@@ -1,9 +1,15 @@
-const knex = require('knex');
-const knexConfig = require('../../knexfile.cjs');
+const mongoose = require('mongoose');
 
-const environment = process.env.NODE_ENV || 'development';
-const config = knexConfig[environment];
+const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/gaia_db';
 
-const db = knex(config);
+const connectDB = async () => {
+    try {
+        await mongoose.connect(MONGO_URI);
+        console.log('MongoDB conectado com sucesso.');
+    } catch (err) {
+        console.error('Erro ao conectar ao MongoDB:', err.message);
+        process.exit(1);
+    }
+};
 
-module.exports = db;
+module.exports = connectDB;
