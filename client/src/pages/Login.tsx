@@ -50,18 +50,11 @@ export default function Login({ onLoginSuccess }: LoginProps) {
       }
 
       // Registrar no backend
-      const response = await register(email, password);
-
-      if (!response.success) {
-        setError(response.message || 'Erro ao registrar');
-        setLoading(false);
-        return;
-      }
+      const response = await register(email, password, email);
 
       // Salvar token
-      if (response.data?.token) {
-        saveToken(response.data.token);
-      }
+      saveToken(response.token);
+      localStorage.setItem('gaia_user_id', response.userId);
 
       // Salvar senha criptografada localmente
       saveEncryptedPassword(password);
@@ -101,16 +94,9 @@ export default function Login({ onLoginSuccess }: LoginProps) {
 
       const response = await login(email, password);
 
-      if (!response.success) {
-        setError(response.message || 'Erro ao fazer login');
-        setLoading(false);
-        return;
-      }
-
       // Salvar token
-      if (response.data?.token) {
-        saveToken(response.data.token);
-      }
+      saveToken(response.token);
+      localStorage.setItem('gaia_user_id', response.userId);
 
       setLoading(false);
       onLoginSuccess();

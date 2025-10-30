@@ -34,22 +34,21 @@ export default function Settings() {
   const loadKeys = async () => {
     try {
       setLoading(true);
-      const result = await getMyData();
+      const userId = localStorage.getItem('gaia_user_id') || 'demo-user';
+      const result = await getMyData(userId);
 
-      if (result.success && result.data) {
-        setKeys({
-          google_ads: result.data.chaves?.google_ads || '',
-          instagram: result.data.chaves?.instagram || '',
-          whatsapp: result.data.chaves?.whatsapp || '',
+      setKeys({
+        google_ads: result.chaves?.google_ads || '',
+        instagram: result.chaves?.instagram || '',
+        whatsapp: result.chaves?.whatsapp || '',
+      });
+
+      if (result.testKeys) {
+        setTestKeys({
+          google_ads: result.testKeys.google_ads || '',
+          instagram: result.testKeys.instagram || '',
+          whatsapp: result.testKeys.whatsapp || '',
         });
-
-        if (result.data.testKeys) {
-          setTestKeys({
-            google_ads: result.data.testKeys.google_ads?.key || '',
-            instagram: result.data.testKeys.instagram?.token || '',
-            whatsapp: result.data.testKeys.whatsapp?.token || '',
-          });
-        }
       }
     } catch (error) {
       console.error('Erro ao carregar chaves:', error);
@@ -61,17 +60,14 @@ export default function Settings() {
   const handleSaveKeys = async () => {
     try {
       setLoading(true);
-      const result = await saveApiKeys(
-        keys.google_ads,
-        keys.instagram,
-        keys.whatsapp
-      );
+      const userId = localStorage.getItem('gaia_user_id') || 'demo-user';
+      const result = await saveApiKeys(userId, {
+        google_ads_key: keys.google_ads,
+        instagram_token: keys.instagram,
+        whatsapp_token: keys.whatsapp,
+      });
 
-      if (result.success) {
-        alert('✅ Chaves salvas com sucesso!');
-      } else {
-        alert('❌ ' + (result.message || 'Erro ao salvar chaves'));
-      }
+      alert('✅ Chaves salvas com sucesso!');
     } catch (error) {
       console.error('Erro ao salvar:', error);
       alert('❌ Erro ao conectar com o servidor');

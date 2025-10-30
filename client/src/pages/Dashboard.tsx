@@ -22,14 +22,13 @@ export default function Dashboard({ onLogout }: DashboardProps) {
 
   const loadUserData = async () => {
     try {
-      const response = await getMyData();
-      if (response.success && response.data) {
-        setUserData(response.data);
-        if (response.data.chaves) {
-          setGoogleAdsKey(response.data.chaves.google_ads || '');
-          setInstagramKey(response.data.chaves.instagram || '');
-          setWhatsappKey(response.data.chaves.whatsapp || '');
-        }
+      const userId = localStorage.getItem('gaia_user_id') || 'demo-user';
+      const response = await getMyData(userId);
+      setUserData(response.usuario);
+      if (response.chaves) {
+        setGoogleAdsKey(response.chaves.google_ads || '');
+        setInstagramKey(response.chaves.instagram || '');
+        setWhatsappKey(response.chaves.whatsapp || '');
       }
     } catch (err) {
       console.error('Erro ao carregar dados:', err);
@@ -47,13 +46,12 @@ export default function Dashboard({ onLogout }: DashboardProps) {
         return;
       }
 
-      const response = await saveApiKeys(googleAdsKey, instagramKey, whatsappKey);
-
-      if (!response.success) {
-        setError(response.message || 'Erro ao salvar chaves');
-        setLoading(false);
-        return;
-      }
+      const userId = localStorage.getItem('gaia_user_id') || 'demo-user';
+      const response = await saveApiKeys(userId, {
+        google_ads_key: googleAdsKey,
+        instagram_token: instagramKey,
+        whatsapp_token: whatsappKey,
+      });
 
       console.log('=== GAIA - API KEYS SALVAS ===');
       console.log('Google Ads Key:', googleAdsKey);

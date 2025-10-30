@@ -14,17 +14,12 @@ export default function Welcome() {
     setError(null);
     try {
       const result = await guestAccess();
-
-      if (result.success && result.data?.token) {
-        saveToken(result.data.token);
-        // Redirecionar para dashboard
-        setLocation('/');
-      } else {
-        setError(result.message || 'Erro ao acessar modo visitante');
-      }
+      saveToken(result.token);
+      // Redirecionar para dashboard
+      setLocation('/');
     } catch (error) {
       console.error('Erro:', error);
-      setError('Erro ao conectar com o servidor');
+      setError(error instanceof Error ? error.message : 'Erro ao conectar com o servidor');
     } finally {
       setLoading(null);
     }

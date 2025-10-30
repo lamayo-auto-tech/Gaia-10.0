@@ -1,342 +1,328 @@
 /**
- * Serviço de API para comunicação com o backend Gaia (Vercel Edge Functions)
+ * Cliente API com Mock Data
+ * Usa localStorage para persistência local
  */
 
-// Detectar URL da API automaticamente
-const getApiUrl = () => {
-  // Em desenvolvimento local
-  if (import.meta.env.DEV) {
-    return 'http://localhost:3000/api';
+import * as mockData from './mock-data';
+
+export interface Campaign {
+  id: string;
+  user_id: string;
+  nome: string;
+  descricao: string;
+  tipo: 'email' | 'sms' | 'push' | 'social';
+  plataforma: 'Google Ads' | 'Instagram' | 'WhatsApp' | 'Email';
+  orcamento: number;
+  status: 'rascunho' | 'ativa' | 'pausada' | 'finalizada';
+  criado_em: string;
+  atualizado_em: string;
+}
+
+export interface Metric {
+  id: string;
+  campaign_id: string;
+  data: string;
+  cliques: number;
+  impressoes: number;
+  conversoes: number;
+  ctr: number;
+  cpc: number;
+  roi: number;
+  criado_em: string;
+}
+
+export interface User {
+  id: string;
+  email: string;
+  nome: string;
+  isGuest: boolean;
+  google_ads_key?: string;
+  instagram_token?: string;
+  whatsapp_token?: string;
+}
+
+/**
+ * Login
+ */
+export async function login(email: string, senha: string): Promise<{ token: string; userId: string; email: string }> {
+  // Simular delay de rede
+  await new Promise(resolve => setTimeout(resolve, 500));
+  
+  const result = mockData.loginUser(email, senha);
+  if (!result) {
+    throw new Error('Email ou senha inválidos');
   }
   
-  // Em produção no Vercel
-  return `${window.location.origin}/api`;
-};
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || getApiUrl();
-
-interface ApiResponse<T> {
-  success: boolean;
-  message?: string;
-  data?: T;
-  error?: string;
-}
-
-/**
- * Faz uma requisição para o backend
- */
-async function apiRequest<T>(
-  endpoint: string,
-  options: RequestInit = {}
-): Promise<ApiResponse<T>> {
-  const url = `${API_BASE_URL}${endpoint}`;
-  const token = localStorage.getItem('gaia_token');
-
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
+  return {
+    token: result.token,
+    userId: result.user.id,
+    email: result.user.email,
   };
-
-  if (options.headers) {
-    Object.assign(headers, options.headers);
-  }
-
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  try {
-    const response = await fetch(url, {
-      ...options,
-      headers,
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      console.error(`Erro na API: ${response.status}`, data);
-      return {
-        success: false,
-        message: data.message || 'Erro na requisição',
-        error: data.error,
-      };
-    }
-
-    return data;
-  } catch (error) {
-    console.error('Erro ao fazer requisição:', error);
-    return {
-      success: false,
-      message: 'Erro ao conectar com o servidor',
-      error: error instanceof Error ? error.message : 'Unknown error',
-    };
-  }
-}
-
-// ============ AUTENTICAÇÃO ============
-
-/**
- * Faz login no backend
- */
-export async function login(email: string, senha: string): Promise<ApiResponse<{
-  token: string;
-  userId: string;
-  email: string;
-}>> {
-  return apiRequest('/auth/login', {
-    method: 'POST',
-    body: JSON.stringify({ email, senha }),
-  });
 }
 
 /**
- * Registra um novo usuário
+ * Registrar
  */
-export async function register(email: string, senha: string): Promise<ApiResponse<{
-  token: string;
-  userId: string;
-  email: string;
-}>> {
-  return apiRequest('/auth/register', {
-    method: 'POST',
-    body: JSON.stringify({ email, senha }),
-  });
+export async function register(email: string, senha: string, nome: string): Promise<{ token: string; userId: string; email: string }> {
+  // Simular delay de rede
+  await new Promise(resolve => setTimeout(resolve, 500));
+  
+  const result = mockData.registerUser(email, senha, nome);
+  
+  return {
+    token: result.token,
+    userId: result.user.id,
+    email: result.user.email,
+  };
 }
 
 /**
- * Acesso ao modo visitante
+ * Modo visitante
  */
-export async function guestAccess(): Promise<ApiResponse<{
-  token: string;
-  userId: string;
-  email: string;
-  isGuest: boolean;
-}>> {
-  return apiRequest('/auth/guest', {
-    method: 'POST',
-  });
+export async function guestAccess(): Promise<{ token: string; userId: string; email: string; isGuest: boolean }> {
+  // Simular delay de rede
+  await new Promise(resolve => setTimeout(resolve, 300));
+  
+  const result = mockData.guestMode();
+  
+  return {
+    token: result.token,
+    userId: result.user.id,
+    email: result.user.email,
+    isGuest: true,
+  };
 }
-
-// ============ CAMPANHAS ============
 
 /**
  * Listar campanhas
  */
-export async function listCampaigns(): Promise<ApiResponse<any[]>> {
-  return apiRequest('/campaigns/list', {
-    method: 'GET',
-  });
+export async function listCampaigns(userId: string): Promise<Campaign[]> {
+  // Simular delay de rede
+  await new Promise(resolve => setTimeout(resolve, 300));
+  
+  return mockData.getCampaigns(userId);
 }
 
 /**
- * Obter campanha por ID
+ * Obter campanha
  */
-export async function getCampaign(campaignId: string): Promise<ApiResponse<any>> {
-  return apiRequest(`/campaigns/get?campaignId=${campaignId}`, {
-    method: 'GET',
-  });
+export async function getCampaign(campaignId: string): Promise<Campaign | null> {
+  // Simular delay de rede
+  await new Promise(resolve => setTimeout(resolve, 200));
+  
+  return mockData.getCampaignById(campaignId);
 }
 
 /**
  * Criar campanha
  */
-export async function createCampaign(
-  nome: string,
-  descricao?: string,
-  tipo?: string,
-  plataforma?: string,
-  orcamento?: number
-): Promise<ApiResponse<any>> {
-  return apiRequest('/campaigns/create', {
-    method: 'POST',
-    body: JSON.stringify({
-      nome,
-      descricao,
-      tipo,
-      plataforma,
-      orcamento,
-    }),
-  });
+export async function createCampaign(userId: string, data: { nome: string; descricao: string; tipo: string; plataforma: string; orcamento: number }): Promise<Campaign> {
+  // Simular delay de rede
+  await new Promise(resolve => setTimeout(resolve, 500));
+  
+  return mockData.createCampaign(userId, {
+    ...data,
+    user_id: userId,
+    status: 'rascunho',
+  } as any);
 }
 
 /**
  * Atualizar campanha
  */
-export async function updateCampaign(
-  campaignId: string,
-  nome?: string,
-  descricao?: string,
-  tipo?: string,
-  plataforma?: string,
-  orcamento?: number,
-  status?: string
-): Promise<ApiResponse<any>> {
-  return apiRequest(`/campaigns/update?campaignId=${campaignId}`, {
-    method: 'PUT',
-    body: JSON.stringify({
-      nome,
-      descricao,
-      tipo,
-      plataforma,
-      orcamento,
-      status,
-    }),
-  });
+export async function updateCampaign(campaignId: string, updates: Partial<Campaign>): Promise<Campaign | null> {
+  // Simular delay de rede
+  await new Promise(resolve => setTimeout(resolve, 500));
+  
+  return mockData.updateCampaign(campaignId, updates);
 }
 
 /**
  * Deletar campanha
  */
-export async function deleteCampaign(campaignId: string): Promise<ApiResponse<any>> {
-  return apiRequest(`/campaigns/delete?campaignId=${campaignId}`, {
-    method: 'DELETE',
-  });
+export async function deleteCampaign(campaignId: string): Promise<boolean> {
+  // Simular delay de rede
+  await new Promise(resolve => setTimeout(resolve, 500));
+  
+  return mockData.deleteCampaign(campaignId);
 }
 
 /**
  * Disparar campanha
  */
-export async function launchCampaign(campaignId: string): Promise<ApiResponse<any>> {
-  return apiRequest('/campaigns/launch', {
-    method: 'POST',
-    body: JSON.stringify({ campaignId }),
-  });
+export async function launchCampaign(campaignId: string): Promise<{ campaignId: string; status: string; disparoEm: string }> {
+  // Simular delay de rede
+  await new Promise(resolve => setTimeout(resolve, 800));
+  
+  const campaign = mockData.updateCampaign(campaignId, { status: 'ativa' });
+  
+  if (!campaign) {
+    throw new Error('Campanha não encontrada');
+  }
+  
+  return {
+    campaignId: campaign.id,
+    status: campaign.status,
+    disparoEm: new Date().toISOString(),
+  };
 }
 
 /**
- * Obter métricas da campanha
+ * Obter métricas
  */
-export async function getCampaignMetrics(campaignId: string): Promise<ApiResponse<any>> {
-  return apiRequest(`/campaigns/metrics?campaignId=${campaignId}`, {
-    method: 'GET',
-  });
-}
-
-// ============ MÉTRICAS ============
-
-/**
- * Adicionar métrica à campanha
- */
-export async function addCampaignMetric(
-  campaignId: string,
-  data: string,
-  cliques?: number,
-  impressoes?: number,
-  conversoes?: number,
-  ctr?: number,
-  cpc?: number,
-  roi?: number
-): Promise<ApiResponse<any>> {
-  return apiRequest('/metrics/add', {
-    method: 'POST',
-    body: JSON.stringify({
+export async function getCampaignMetrics(campaignId: string): Promise<{ campaignId: string; metricas: any; historico: Metric[] }> {
+  // Simular delay de rede
+  await new Promise(resolve => setTimeout(resolve, 300));
+  
+  const metrics = mockData.getCampaignMetrics(campaignId);
+  
+  if (metrics.length === 0) {
+    // Gerar métrica padrão se não existir
+    const newMetric = mockData.addMetric(campaignId, {
+      campaign_id: campaignId,
+      data: new Date().toISOString().split('T')[0],
+      cliques: Math.floor(Math.random() * 2000),
+      impressoes: Math.floor(Math.random() * 50000),
+      conversoes: Math.floor(Math.random() * 200),
+      ctr: parseFloat((Math.random() * 5).toFixed(2)),
+      cpc: parseFloat((Math.random() * 10).toFixed(2)),
+      roi: parseFloat((Math.random() * 500).toFixed(2)),
+    });
+    
+    return {
       campaignId,
-      data,
-      cliques,
-      impressoes,
-      conversoes,
-      ctr,
-      cpc,
-      roi,
-    }),
-  });
-}
-
-// ============ CHAVES DE API ============
-
-/**
- * Salva as chaves de API
- */
-export async function saveApiKeys(
-  google_ads_key?: string,
-  instagram_token?: string,
-  whatsapp_token?: string
-): Promise<ApiResponse<{ userId: string; email: string }>> {
-  return apiRequest('/keys/save', {
-    method: 'POST',
-    body: JSON.stringify({
-      google_ads_key,
-      instagram_token,
-      whatsapp_token,
-    }),
-  });
-}
-
-/**
- * Busca os dados do usuário com chaves
- */
-export async function getMyData(): Promise<ApiResponse<{
-  usuario: {
-    id: string;
-    email: string;
-    nome?: string;
+      metricas: {
+        cliques: newMetric.cliques,
+        impressoes: newMetric.impressoes,
+        conversoes: newMetric.conversoes,
+        ctr: newMetric.ctr.toFixed(2),
+        cpc: newMetric.cpc.toFixed(2),
+        roi: newMetric.roi.toFixed(2),
+      },
+      historico: [newMetric],
+    };
+  }
+  
+  const latestMetric = metrics[metrics.length - 1];
+  
+  return {
+    campaignId,
+    metricas: {
+      cliques: latestMetric.cliques,
+      impressoes: latestMetric.impressoes,
+      conversoes: latestMetric.conversoes,
+      ctr: latestMetric.ctr.toFixed(2),
+      cpc: latestMetric.cpc.toFixed(2),
+      roi: latestMetric.roi.toFixed(2),
+    },
+    historico: metrics,
   };
-  chaves: {
-    google_ads?: any;
-    instagram?: any;
-    whatsapp?: any;
-  };
-  testKeys?: {
-    google_ads: any;
-    instagram: any;
-    whatsapp: any;
-  };
-  isGuest?: boolean;
-}>> {
-  return apiRequest('/keys/get', {
-    method: 'GET',
-  });
 }
 
-// ============ SAÚDE ============
-
 /**
- * Verifica a saúde do servidor
+ * Adicionar métrica
  */
-export async function checkHealth(): Promise<ApiResponse<{
-  status: string;
-  timestamp: string;
-  version?: string;
-  features?: string[];
-}>> {
-  return apiRequest('/health', {
-    method: 'GET',
-  });
+export async function addMetric(campaignId: string, data: Omit<Metric, 'id' | 'criado_em'>): Promise<Metric> {
+  // Simular delay de rede
+  await new Promise(resolve => setTimeout(resolve, 500));
+  
+  return mockData.addMetric(campaignId, data);
 }
 
 /**
- * Inicializa o banco de dados
+ * Obter dados do usuário
  */
-export async function initializeDatabase(): Promise<ApiResponse<any>> {
-  return apiRequest('/init-db', {
-    method: 'POST',
-  });
+export async function getMyData(userId: string): Promise<{ usuario: User; chaves: any; testKeys: any }> {
+  // Simular delay de rede
+  await new Promise(resolve => setTimeout(resolve, 300));
+  
+  const user = mockData.getUserData(userId);
+  
+  if (!user) {
+    throw new Error('Usuário não encontrado');
+  }
+  
+  return {
+    usuario: {
+      id: user.id,
+      email: user.email,
+      nome: user.nome,
+      isGuest: user.isGuest,
+    },
+    chaves: {
+      google_ads: user.google_ads_key || '',
+      instagram: user.instagram_token || '',
+      whatsapp: user.whatsapp_token || '',
+    },
+    testKeys: {
+      google_ads: 'test-key-google-ads',
+      instagram: 'test-token-instagram',
+      whatsapp: 'test-token-whatsapp',
+    },
+  };
 }
 
-// ============ TOKEN ============
+/**
+ * Salvar chaves de API
+ */
+export async function saveApiKeys(userId: string, keys: { google_ads_key?: string; instagram_token?: string; whatsapp_token?: string }): Promise<{ userId: string; email: string; keysUpdated: any }> {
+  // Simular delay de rede
+  await new Promise(resolve => setTimeout(resolve, 500));
+  
+  const user = mockData.saveApiKeys(userId, keys);
+  
+  if (!user) {
+    throw new Error('Usuário não encontrado');
+  }
+  
+  return {
+    userId: user.id,
+    email: user.email,
+    keysUpdated: {
+      googleAds: !!keys.google_ads_key,
+      instagram: !!keys.instagram_token,
+      whatsapp: !!keys.whatsapp_token,
+    },
+  };
+}
 
 /**
- * Salva o token no localStorage
+ * Logout
+ */
+export function logout(): void {
+  mockData.logout();
+}
+
+/**
+ * Obter usuário atual
+ */
+export function getCurrentUser(): User | null {
+  return mockData.getCurrentUser();
+}
+
+/**
+ * Salvar token
  */
 export function saveToken(token: string): void {
   localStorage.setItem('gaia_token', token);
 }
 
 /**
- * Recupera o token do localStorage
+ * Recuperar token
  */
 export function getToken(): string | null {
   return localStorage.getItem('gaia_token');
 }
 
 /**
- * Remove o token do localStorage
+ * Remover token
  */
 export function removeToken(): void {
   localStorage.removeItem('gaia_token');
 }
 
 /**
- * Verifica se o usuário está autenticado
+ * Verificar autenticação
  */
 export function isAuthenticated(): boolean {
   return getToken() !== null;
