@@ -2,10 +2,9 @@
   "buildCommand": "npm install --legacy-peer-deps && npm run build",
   "installCommand": "npm install --legacy-peer-deps",
   "outputDirectory": "./dist/public",
-  "public": true,
   "cleanUrls": true,
-  "framework": "vite",
   "trailingSlash": false,
+  "framework": "vite",
   "nodeVersion": "18.x",
   "functions": {
     "api/**/*.ts": {
