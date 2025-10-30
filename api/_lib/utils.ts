@@ -23,7 +23,12 @@ export async function verifyJWT(token: string): Promise<User | null> {
   try {
     const secret = JWT_SECRET;
     const verified = await jwtVerify(token, secret);
-    return verified.payload as User;
+    const payload = verified.payload as any;
+    return {
+      id: payload.id,
+      email: payload.email,
+      isGuest: payload.isGuest || false
+    };
   } catch (error) {
     return null;
   }
@@ -34,8 +39,8 @@ export async function verifyJWT(token: string): Promise<User | null> {
  */
 export async function createJWT(user: User, expiresIn: string = '7d'): Promise<string> {
   const secret = JWT_SECRET;
-  const jwt = await new SignJWT(user)
-    .setProtocol('HS256')
+  const jwt = await new SignJWT(user as any)
+    .setAlgorithm('HS256')
     .setExpirationTime(expiresIn)
     .sign(secret);
   return jwt;

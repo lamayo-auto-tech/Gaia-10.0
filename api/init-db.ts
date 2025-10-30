@@ -121,7 +121,7 @@ export default async function handler(
       {
         success: false,
         message: 'Erro ao inicializar banco de dados',
-        error: error.message,
+        data: { error: (error as any).message },
       },
       500
     );
