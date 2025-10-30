@@ -1,5 +1,6 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import { createJWT, jsonResponse, handleCORS } from '../_lib/utils';
+import { getUserByEmail } from '../_lib/db';
 
 export default async function handler(
   req: VercelRequest,
@@ -27,31 +28,33 @@ export default async function handler(
       );
     }
 
-    // TODO: Integrar com banco de dados real
-    // Por enquanto, aceitar qualquer email/senha para demo
-    if (email && senha) {
-      const token = await createJWT(
-        { id: `user-${Date.now()}`, email, isGuest: false },
-        '7d'
-      );
+    // Buscar usuário no banco de dados
+    const user = await getUserByEmail(email);
 
+    if (!user || user.senha !== senha) {
       return jsonResponse(
-        {
-          success: true,
-          message: 'Login realizado com sucesso',
-          data: {
-            token,
-            userId: `user-${Date.now()}`,
-            email,
-          },
-        },
-        200
+        { success: false, message: 'Email ou senha inválidos' },
+        401
       );
     }
 
+    // Gerar token JWT
+    const token = await createJWT(
+      { id: user.id, email: user.email, isGuest: false },
+      '7d'
+    );
+
     return jsonResponse(
-      { success: false, message: 'Email ou senha inválidos' },
-      401
+      {
+        success: true,
+        message: 'Login realizado com sucesso',
+        data: {
+          token,
+          userId: user.id,
+          email: user.email,
+        },
+      },
+      200
     );
   } catch (error) {
     console.error('Erro no login:', error);

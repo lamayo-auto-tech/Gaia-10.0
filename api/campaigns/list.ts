@@ -1,5 +1,6 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import { verifyJWT, extractToken, jsonResponse, handleCORS } from '../_lib/utils';
+import { getUserCampaigns } from '../_lib/db';
 import { DEMO_CAMPAIGNS } from '../_lib/demo-data';
 
 export default async function handler(
@@ -47,15 +48,13 @@ export default async function handler(
       );
     }
 
-    // TODO: Buscar campanhas do banco de dados
-    // Por enquanto, retornar campanhas de demo para usuários reais também
+    // Buscar campanhas do banco de dados
+    const campaigns = await getUserCampaigns(user.id);
+
     return jsonResponse(
       {
         success: true,
-        data: DEMO_CAMPAIGNS.map((c) => ({
-          ...c,
-          user_id: user.id,
-        })),
+        data: campaigns,
       },
       200
     );

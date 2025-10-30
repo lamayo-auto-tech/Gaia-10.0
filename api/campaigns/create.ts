@@ -1,6 +1,6 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import { verifyJWT, extractToken, jsonResponse, handleCORS } from '../_lib/utils';
-import crypto from 'crypto';
+import { createCampaign } from '../_lib/db';
 
 export default async function handler(
   req: VercelRequest,
@@ -53,22 +53,22 @@ export default async function handler(
       );
     }
 
-    const campaignId = crypto.randomUUID();
-    const now = new Date().toISOString();
-
-    // TODO: Salvar no banco de dados
-    const campaign = {
-      id: campaignId,
-      user_id: user.id,
+    // Criar campanha no banco de dados
+    const campaign = await createCampaign(
+      user.id,
       nome,
       descricao,
       tipo,
       plataforma,
-      orcamento: orcamento || 0,
-      status: 'rascunho',
-      criado_em: now,
-      atualizado_em: now,
-    };
+      orcamento
+    );
+
+    if (!campaign) {
+      return jsonResponse(
+        { success: false, message: 'Erro ao criar campanha' },
+        500
+      );
+    }
 
     return jsonResponse(
       {

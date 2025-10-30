@@ -1,5 +1,6 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import { verifyJWT, extractToken, jsonResponse, handleCORS } from '../_lib/utils';
+import { getCampaignMetrics } from '../_lib/db';
 import { DEMO_METRICS } from '../_lib/demo-data';
 
 export default async function handler(
@@ -67,22 +68,53 @@ export default async function handler(
       );
     }
 
-    // TODO: Buscar métricas do banco de dados
-    // Por enquanto, retornar dados de demo
+    // Buscar métricas do banco de dados
+    const metrics = await getCampaignMetrics(campaignId as string);
+
+    // Se não houver métricas, retornar dados agregados
+    if (metrics.length === 0) {
+      return jsonResponse(
+        {
+          success: true,
+          data: {
+            campaignId,
+            metricas: {
+              cliques: 0,
+              impressoes: 0,
+              conversoes: 0,
+              ctr: '0.00',
+              cpc: '0.00',
+              roi: '0.00',
+            },
+            historico: [],
+          },
+        },
+        200
+      );
+    }
+
+    // Calcular métricas agregadas
+    const totalCliques = metrics.reduce((sum, m) => sum + (m.cliques || 0), 0);
+    const totalImpressoes = metrics.reduce((sum, m) => sum + (m.impressoes || 0), 0);
+    const totalConversoes = metrics.reduce((sum, m) => sum + (m.conversoes || 0), 0);
+    const avgCtr = (totalCliques / totalImpressoes * 100).toFixed(2);
+    const avgCpc = metrics.reduce((sum, m) => sum + (m.cpc || 0), 0) / metrics.length;
+    const avgRoi = metrics.reduce((sum, m) => sum + (m.roi || 0), 0) / metrics.length;
+
     return jsonResponse(
       {
         success: true,
         data: {
           campaignId,
           metricas: {
-            cliques: 1250,
-            impressoes: 45000,
-            conversoes: 125,
-            ctr: '2.78',
-            cpc: '4.50',
-            roi: '285.5',
+            cliques: totalCliques,
+            impressoes: totalImpressoes,
+            conversoes: totalConversoes,
+            ctr: avgCtr,
+            cpc: avgCpc.toFixed(2),
+            roi: avgRoi.toFixed(2),
           },
-          historico: DEMO_METRICS,
+          historico: metrics,
         },
       },
       200

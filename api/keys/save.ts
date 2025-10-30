@@ -1,5 +1,6 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import { verifyJWT, extractToken, jsonResponse, handleCORS } from '../_lib/utils';
+import { updateUserKeys } from '../_lib/db';
 
 export default async function handler(
   req: VercelRequest,
@@ -45,15 +46,28 @@ export default async function handler(
 
     const { google_ads_key, instagram_token, whatsapp_token } = req.body;
 
-    // TODO: Salvar chaves no banco de dados ou Vercel KV
+    // Atualizar chaves no banco de dados
+    const updatedUser = await updateUserKeys(
+      user.id,
+      google_ads_key,
+      instagram_token,
+      whatsapp_token
+    );
+
+    if (!updatedUser) {
+      return jsonResponse(
+        { success: false, message: 'Erro ao salvar chaves' },
+        500
+      );
+    }
 
     return jsonResponse(
       {
         success: true,
         message: 'Chaves salvas com sucesso',
         data: {
-          userId: user.id,
-          email: user.email,
+          userId: updatedUser.id,
+          email: updatedUser.email,
           keysUpdated: {
             googleAds: !!google_ads_key,
             instagram: !!instagram_token,

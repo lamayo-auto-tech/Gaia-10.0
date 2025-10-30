@@ -1,6 +1,6 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import { createJWT, jsonResponse, handleCORS } from '../_lib/utils';
-import crypto from 'crypto';
+import { getUserByEmail, createUser } from '../_lib/db';
 
 export default async function handler(
   req: VercelRequest,
@@ -28,13 +28,28 @@ export default async function handler(
       );
     }
 
-    // TODO: Integrar com banco de dados real
     // Verificar se usuário já existe
-    // Por enquanto, sempre criar novo usuário
+    const existing = await getUserByEmail(email);
+    if (existing) {
+      return jsonResponse(
+        { success: false, message: 'Usuário já existe' },
+        400
+      );
+    }
 
-    const userId = crypto.randomUUID();
+    // Criar novo usuário
+    const newUser = await createUser(email, senha, nome);
+
+    if (!newUser) {
+      return jsonResponse(
+        { success: false, message: 'Erro ao criar usuário' },
+        500
+      );
+    }
+
+    // Gerar token JWT
     const token = await createJWT(
-      { id: userId, email, isGuest: false },
+      { id: newUser.id, email: newUser.email, isGuest: false },
       '7d'
     );
 
@@ -44,8 +59,8 @@ export default async function handler(
         message: 'Usuário registrado com sucesso',
         data: {
           token,
-          userId,
-          email,
+          userId: newUser.id,
+          email: newUser.email,
         },
       },
       201

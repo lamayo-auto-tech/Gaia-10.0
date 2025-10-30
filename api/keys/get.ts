@@ -1,5 +1,6 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import { verifyJWT, extractToken, jsonResponse, handleCORS } from '../_lib/utils';
+import { getUserData } from '../_lib/db';
 import { DEMO_USER, TEST_KEYS } from '../_lib/demo-data';
 
 export default async function handler(
@@ -55,20 +56,29 @@ export default async function handler(
       );
     }
 
-    // TODO: Buscar dados do usuário real do banco de dados
+    // Buscar dados do usuário real do banco de dados
+    const userData = await getUserData(user.id);
+
+    if (!userData) {
+      return jsonResponse(
+        { success: false, message: 'Usuário não encontrado' },
+        404
+      );
+    }
+
     return jsonResponse(
       {
         success: true,
         data: {
           usuario: {
-            id: user.id,
-            email: user.email,
-            nome: 'Usuário',
+            id: userData.id,
+            email: userData.email,
+            nome: userData.nome,
           },
           chaves: {
-            google_ads: null,
-            instagram: null,
-            whatsapp: null,
+            google_ads: userData.google_ads_key || null,
+            instagram: userData.instagram_token || null,
+            whatsapp: userData.whatsapp_token || null,
           },
           testKeys: {
             google_ads: TEST_KEYS.GOOGLE_ADS,

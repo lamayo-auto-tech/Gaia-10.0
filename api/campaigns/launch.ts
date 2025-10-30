@@ -1,5 +1,6 @@
 import { VercelRequest, VercelResponse } from '@vercel/node';
 import { verifyJWT, extractToken, jsonResponse, handleCORS } from '../_lib/utils';
+import { updateCampaignStatus } from '../_lib/db';
 
 export default async function handler(
   req: VercelRequest,
@@ -52,7 +53,15 @@ export default async function handler(
       );
     }
 
-    // TODO: Atualizar status da campanha no banco de dados
+    // Atualizar status da campanha no banco de dados
+    const campaign = await updateCampaignStatus(campaignId, 'ativa');
+
+    if (!campaign) {
+      return jsonResponse(
+        { success: false, message: 'Campanha não encontrada' },
+        404
+      );
+    }
 
     return jsonResponse(
       {
