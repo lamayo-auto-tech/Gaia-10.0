@@ -1,8 +1,19 @@
 /**
- * Serviço de API para comunicação com o backend Gaia
+ * Serviço de API para comunicação com o backend Gaia (Vercel Edge Functions)
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+// Detectar URL da API automaticamente
+const getApiUrl = () => {
+  // Em desenvolvimento local
+  if (import.meta.env.DEV) {
+    return 'http://localhost:3000/api';
+  }
+  
+  // Em produção no Vercel
+  return `${window.location.origin}/api`;
+};
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || getApiUrl();
 
 interface ApiResponse<T> {
   success: boolean;
@@ -21,10 +32,13 @@ async function apiRequest<T>(
   const url = `${API_BASE_URL}${endpoint}`;
   const token = localStorage.getItem('gaia_token');
 
-  const headers: HeadersInit = {
+  const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    ...options.headers,
   };
+
+  if (options.headers) {
+    Object.assign(headers, options.headers);
+  }
 
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
@@ -87,47 +101,109 @@ export async function register(email: string, senha: string): Promise<ApiRespons
 }
 
 /**
- * Salva as chaves de API
+ * Acesso ao modo visitante
  */
-export async function saveApiKeys(
-  google_ads?: string,
-  instagram?: string,
-  whatsapp?: string
-): Promise<ApiResponse<{ userId: string; email: string }>> {
-  return apiRequest('/keys/salvar', {
+export async function guestAccess(): Promise<ApiResponse<{
+  token: string;
+  userId: string;
+  email: string;
+  isGuest: boolean;
+}>> {
+  return apiRequest('/auth/guest', {
+    method: 'POST',
+  });
+}
+
+/**
+ * Listar campanhas
+ */
+export async function listCampaigns(): Promise<ApiResponse<any[]>> {
+  return apiRequest('/campaigns/list', {
+    method: 'GET',
+  });
+}
+
+/**
+ * Criar campanha
+ */
+export async function createCampaign(
+  nome: string,
+  descricao?: string,
+  tipo?: string,
+  plataforma?: string,
+  orcamento?: number
+): Promise<ApiResponse<any>> {
+  return apiRequest('/campaigns/create', {
     method: 'POST',
     body: JSON.stringify({
-      google_ads,
-      instagram,
-      whatsapp,
+      nome,
+      descricao,
+      tipo,
+      plataforma,
+      orcamento,
     }),
   });
 }
 
 /**
- * Busca os dados do usuário com chaves descriptografadas
+ * Disparar campanha
+ */
+export async function launchCampaign(campaignId: string): Promise<ApiResponse<any>> {
+  return apiRequest('/campaigns/launch', {
+    method: 'POST',
+    body: JSON.stringify({ campaignId }),
+  });
+}
+
+/**
+ * Obter métricas da campanha
+ */
+export async function getCampaignMetrics(campaignId: string): Promise<ApiResponse<any>> {
+  return apiRequest(`/campaigns/metrics?campaignId=${campaignId}`, {
+    method: 'GET',
+  });
+}
+
+/**
+ * Salva as chaves de API
+ */
+export async function saveApiKeys(
+  google_ads_key?: string,
+  instagram_token?: string,
+  whatsapp_token?: string
+): Promise<ApiResponse<{ userId: string; email: string }>> {
+  return apiRequest('/keys/save', {
+    method: 'POST',
+    body: JSON.stringify({
+      google_ads_key,
+      instagram_token,
+      whatsapp_token,
+    }),
+  });
+}
+
+/**
+ * Busca os dados do usuário com chaves
  */
 export async function getMyData(): Promise<ApiResponse<{
   usuario: {
     id: string;
     email: string;
-    criadoEm: string;
-    atualizadoEm: string;
+    nome?: string;
   };
   chaves: {
-    google_ads?: string;
-    instagram?: string;
-    whatsapp?: string;
+    google_ads?: any;
+    instagram?: any;
+    whatsapp?: any;
   };
-  logs: Array<{
-    id: string;
-    ip_address: string;
-    acao: string;
-    timestamp: string;
-    detalhes: any;
-  }>;
+  testKeys?: {
+    google_ads: any;
+    instagram: any;
+    whatsapp: any;
+  };
+  isGuest?: boolean;
 }>> {
-  return apiRequest('/keys/meus-dados', {
+  return apiRequest('/keys/get', {
     method: 'GET',
   });
 }
@@ -138,6 +214,8 @@ export async function getMyData(): Promise<ApiResponse<{
 export async function checkHealth(): Promise<ApiResponse<{
   status: string;
   timestamp: string;
+  version?: string;
+  features?: string[];
 }>> {
   return apiRequest('/health', {
     method: 'GET',

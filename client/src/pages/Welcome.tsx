@@ -1,36 +1,30 @@
 import { Button } from '@/components/ui/button';
 import { useLocation } from 'wouter';
-import { saveToken } from '@/lib/api';
+import { saveToken, guestAccess } from '@/lib/api';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 
 export default function Welcome() {
   const [, setLocation] = useLocation();
   const [loading, setLoading] = useState<'guest' | 'login' | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const handleGuestAccess = async () => {
     setLoading('guest');
+    setError(null);
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:3001'}/auth/guest`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-        }
-      );
+      const result = await guestAccess();
 
-      const data = await response.json();
-
-      if (data.success && data.data?.token) {
-        saveToken(data.data.token);
+      if (result.success && result.data?.token) {
+        saveToken(result.data.token);
         // Redirecionar para dashboard
-        setLocation('/dashboard');
+        setLocation('/');
       } else {
-        alert('Erro ao acessar modo visitante');
+        setError(result.message || 'Erro ao acessar modo visitante');
       }
     } catch (error) {
       console.error('Erro:', error);
-      alert('Erro ao conectar com o servidor');
+      setError('Erro ao conectar com o servidor');
     } finally {
       setLoading(null);
     }
@@ -112,6 +106,7 @@ export default function Welcome() {
               </div>
             </div>
 
+            {error && <div className="mb-4 p-3 bg-red-100 text-red-700 rounded-lg text-sm">{error}</div>}
             <Button
               onClick={handleGuestAccess}
               disabled={loading !== null}

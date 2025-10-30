@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AlertCircle, Eye, EyeOff, Copy, Check } from 'lucide-react';
-import { API_URL, getToken } from '@/lib/api';
+import { getToken, getMyData, saveApiKeys } from '@/lib/api';
 
 export default function Settings() {
   const [activeTab, setActiveTab] = useState('keys');
@@ -34,25 +34,20 @@ export default function Settings() {
   const loadKeys = async () => {
     try {
       setLoading(true);
-      const token = getToken();
-      const response = await fetch(`${API_URL}/keys/meus-dados`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const result = await getMyData();
 
-      const data = await response.json();
-
-      if (data.success) {
+      if (result.success && result.data) {
         setKeys({
-          google_ads: data.data.chaves.google_ads || '',
-          instagram: data.data.chaves.instagram || '',
-          whatsapp: data.data.chaves.whatsapp || '',
+          google_ads: result.data.chaves?.google_ads || '',
+          instagram: result.data.chaves?.instagram || '',
+          whatsapp: result.data.chaves?.whatsapp || '',
         });
 
-        if (data.data.testKeys) {
+        if (result.data.testKeys) {
           setTestKeys({
-            google_ads: data.data.testKeys.google_ads.key || '',
-            instagram: data.data.testKeys.instagram.token || '',
-            whatsapp: data.data.testKeys.whatsapp.token || '',
+            google_ads: result.data.testKeys.google_ads?.key || '',
+            instagram: result.data.testKeys.instagram?.token || '',
+            whatsapp: result.data.testKeys.whatsapp?.token || '',
           });
         }
       }
@@ -66,26 +61,16 @@ export default function Settings() {
   const handleSaveKeys = async () => {
     try {
       setLoading(true);
-      const token = getToken();
-      const response = await fetch(`${API_URL}/keys/salvar`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          google_ads_key: keys.google_ads,
-          instagram_token: keys.instagram,
-          whatsapp_token: keys.whatsapp,
-        }),
-      });
+      const result = await saveApiKeys(
+        keys.google_ads,
+        keys.instagram,
+        keys.whatsapp
+      );
 
-      const data = await response.json();
-
-      if (data.success) {
+      if (result.success) {
         alert('✅ Chaves salvas com sucesso!');
       } else {
-        alert('❌ Erro ao salvar chaves');
+        alert('❌ ' + (result.message || 'Erro ao salvar chaves'));
       }
     } catch (error) {
       console.error('Erro ao salvar:', error);
