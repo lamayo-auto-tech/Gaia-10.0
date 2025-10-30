@@ -1,11 +1,15 @@
 {
   "buildCommand": "npm install --legacy-peer-deps && npm run build",
+  "installCommand": "npm install --legacy-peer-deps",
   "outputDirectory": "./dist/public",
+  "public": true,
   "cleanUrls": true,
+  "framework": "vite",
   "trailingSlash": false,
+  "nodeVersion": "18.x",
   "functions": {
     "api/**/*.ts": {
-      "runtime": "nodejs20.x",
+      "runtime": "nodejs18.x",
       "maxDuration": 30
     }
   },
@@ -30,10 +34,6 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
-    },
     {
       "source": "/(.*)",
       "destination": "/index.html"
