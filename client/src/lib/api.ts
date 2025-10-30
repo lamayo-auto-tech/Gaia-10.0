@@ -72,6 +72,8 @@ async function apiRequest<T>(
   }
 }
 
+// ============ AUTENTICAÇÃO ============
+
 /**
  * Faz login no backend
  */
@@ -114,11 +116,22 @@ export async function guestAccess(): Promise<ApiResponse<{
   });
 }
 
+// ============ CAMPANHAS ============
+
 /**
  * Listar campanhas
  */
 export async function listCampaigns(): Promise<ApiResponse<any[]>> {
   return apiRequest('/campaigns/list', {
+    method: 'GET',
+  });
+}
+
+/**
+ * Obter campanha por ID
+ */
+export async function getCampaign(campaignId: string): Promise<ApiResponse<any>> {
+  return apiRequest(`/campaigns/get?campaignId=${campaignId}`, {
     method: 'GET',
   });
 }
@@ -146,6 +159,40 @@ export async function createCampaign(
 }
 
 /**
+ * Atualizar campanha
+ */
+export async function updateCampaign(
+  campaignId: string,
+  nome?: string,
+  descricao?: string,
+  tipo?: string,
+  plataforma?: string,
+  orcamento?: number,
+  status?: string
+): Promise<ApiResponse<any>> {
+  return apiRequest(`/campaigns/update?campaignId=${campaignId}`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      nome,
+      descricao,
+      tipo,
+      plataforma,
+      orcamento,
+      status,
+    }),
+  });
+}
+
+/**
+ * Deletar campanha
+ */
+export async function deleteCampaign(campaignId: string): Promise<ApiResponse<any>> {
+  return apiRequest(`/campaigns/delete?campaignId=${campaignId}`, {
+    method: 'DELETE',
+  });
+}
+
+/**
  * Disparar campanha
  */
 export async function launchCampaign(campaignId: string): Promise<ApiResponse<any>> {
@@ -163,6 +210,38 @@ export async function getCampaignMetrics(campaignId: string): Promise<ApiRespons
     method: 'GET',
   });
 }
+
+// ============ MÉTRICAS ============
+
+/**
+ * Adicionar métrica à campanha
+ */
+export async function addCampaignMetric(
+  campaignId: string,
+  data: string,
+  cliques?: number,
+  impressoes?: number,
+  conversoes?: number,
+  ctr?: number,
+  cpc?: number,
+  roi?: number
+): Promise<ApiResponse<any>> {
+  return apiRequest('/metrics/add', {
+    method: 'POST',
+    body: JSON.stringify({
+      campaignId,
+      data,
+      cliques,
+      impressoes,
+      conversoes,
+      ctr,
+      cpc,
+      roi,
+    }),
+  });
+}
+
+// ============ CHAVES DE API ============
 
 /**
  * Salva as chaves de API
@@ -208,6 +287,8 @@ export async function getMyData(): Promise<ApiResponse<{
   });
 }
 
+// ============ SAÚDE ============
+
 /**
  * Verifica a saúde do servidor
  */
@@ -221,6 +302,17 @@ export async function checkHealth(): Promise<ApiResponse<{
     method: 'GET',
   });
 }
+
+/**
+ * Inicializa o banco de dados
+ */
+export async function initializeDatabase(): Promise<ApiResponse<any>> {
+  return apiRequest('/init-db', {
+    method: 'POST',
+  });
+}
+
+// ============ TOKEN ============
 
 /**
  * Salva o token no localStorage
