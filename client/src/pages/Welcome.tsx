@@ -4,7 +4,7 @@ import { saveToken, guestAccess } from '@/lib/api';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 
-export default function Welcome() {
+export default function Welcome({ onLoginSuccess }: { onLoginSuccess?: () => void }) {
   const [, setLocation] = useLocation();
   const [loading, setLoading] = useState<'guest' | 'login' | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -15,8 +15,13 @@ export default function Welcome() {
     try {
       const result = await guestAccess();
       saveToken(result.token);
-      // Redirecionar para dashboard
-      setLocation('/');
+      localStorage.setItem('gaia_welcome_shown', 'true');
+      localStorage.setItem('gaia_user_id', result.userId);
+      
+      // Chamar callback para atualizar estado do App
+      if (onLoginSuccess) {
+        onLoginSuccess();
+      }
     } catch (error) {
       console.error('Erro:', error);
       setError(error instanceof Error ? error.message : 'Erro ao conectar com o servidor');
@@ -27,6 +32,7 @@ export default function Welcome() {
 
   const handleLoginReal = () => {
     setLoading('login');
+    localStorage.setItem('gaia_welcome_shown', 'true');
     // Redirecionar para página de login
     setLocation('/login');
   };

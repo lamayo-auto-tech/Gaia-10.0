@@ -55,6 +55,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
       // Salvar token
       saveToken(response.token);
       localStorage.setItem('gaia_user_id', response.userId);
+      localStorage.setItem('gaia_welcome_shown', 'true');
 
       // Salvar senha criptografada localmente
       saveEncryptedPassword(password);
@@ -97,6 +98,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
       // Salvar token
       saveToken(response.token);
       localStorage.setItem('gaia_user_id', response.userId);
+      localStorage.setItem('gaia_welcome_shown', 'true');
 
       setLoading(false);
       onLoginSuccess();

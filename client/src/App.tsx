@@ -26,7 +26,7 @@ function Router({
   showWelcome: boolean;
 }) {
   if (showWelcome) {
-    return <Welcome />;
+    return <Welcome onLoginSuccess={onLogin} />;
   }
 
   if (!isLoggedIn) {
