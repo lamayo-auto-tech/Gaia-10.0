@@ -1,0 +1,138 @@
+name: ${COMPOSE_PROJECT_NAME:-gaia-m0}
+
+x-node: &node
+  image: gaia-m0-node:local
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  environment: &node-env
+    NODE_ENV: production
+    DATABASE_URL: postgresql://gaia_app:${GAIA_APP_PASSWORD:?Run npm run local:init}@postgres:5432/gaia_m0
+    PORT: 3001
+    DB_POOL_MAX: 3
+    DB_TIMEOUT_MS: 2500
+    DB_TLS_MODE: disable
+    LOG_LEVEL: info
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+  networks: [application]
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  postgres:
+    image: postgres:15-alpine@sha256:54e0dd8e8cddcdbb9156c2486eed5a43eccb7214d7c6828097d41ce049fb3984
+    environment:
+      POSTGRES_USER: gaia_migrator
+      POSTGRES_DB: gaia_m0
+      POSTGRES_PASSWORD: ${GAIA_MIGRATOR_PASSWORD:?Run npm run local:init}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    networks: [application]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U gaia_migrator -d gaia_m0"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+  migrate:
+    <<: *node
+    restart: "no"
+    command: [node, scripts/migrate.mjs]
+    environment:
+      MIGRATION_DATABASE_URL: postgresql://gaia_migrator:${GAIA_MIGRATOR_PASSWORD:?Run npm run local:init}@postgres:5432/gaia_m0
+      GAIA_APP_PASSWORD: ${GAIA_APP_PASSWORD:?Run npm run local:init}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *node
+    build:
+      context: .
+      dockerfile: infra/Dockerfile
+      target: api
+      secrets: [proxy_ca]
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://127.0.0.1:3001/api/v1/health/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+
+  worker:
+    <<: *node
+    command: [node, server/dist/entrypoints/worker.js]
+    healthcheck:
+      test: [CMD, node, server/dist/entrypoints/check.js, worker]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  scheduler:
+    <<: *node
+    command: [node, server/dist/entrypoints/scheduler.js]
+    healthcheck:
+      test: [CMD, node, server/dist/entrypoints/check.js, scheduler]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    image: gaia-m0-frontend:local
+    build:
+      context: .
+      dockerfile: infra/Dockerfile
+      target: frontend
+      secrets: [proxy_ca]
+    ports: ["127.0.0.1:${GAIA_HTTPS_PORT:-8443}:8443"]
+    environment:
+      NO_PROXY: "${NO_PROXY:-localhost,127.0.0.1},localhost,127.0.0.1,api,postgres"
+    volumes: [caddy_data:/data, caddy_config:/config]
+    networks: [application, edge]
+    depends_on:
+      api:
+        condition: service_healthy
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          CMD,
+          env,
+          NODE_EXTRA_CA_CERTS=/data/caddy/pki/authorities/local/root.crt,
+          node,
+          -e,
+          "fetch('https://localhost:8443/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+networks:
+  application:
+    internal: true
+  edge:
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:
+secrets:
+  proxy_ca:
+    file: ${GAIA_BUILD_CA_FILE:-/dev/null}

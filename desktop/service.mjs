@@ -1,0 +1,277 @@
+import { randomBytes, randomUUID } from "node:crypto";
+import {
+  mkdir,
+  readFile,
+  writeFile,
+  access,
+  rm,
+  mkdtemp,
+} from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { execFile } from "node:child_process";
+import { createServer } from "node:net";
+import { once } from "node:events";
+import pg from "pg";
+import { migrate } from "../scripts/migrate.mjs";
+import { loadConfig } from "../server/dist/bootstrap/config.js";
+import { createDatabase } from "../server/dist/adapters/postgres/database.js";
+import { createApp } from "../server/dist/http/app.js";
+import { startProcess } from "../server/dist/adapters/queue/process.js";
+
+async function exists(path) {
+  try {
+    await access(path);
+    return true;
+  } catch (error) {
+    if (error.code === "ENOENT") return false;
+    throw error;
+  }
+}
+function execute(file, args, allowed = [0]) {
+  return new Promise((resolvePromise, reject) => {
+    execFile(
+      file,
+      args,
+      { windowsHide: true, timeout: 90000, maxBuffer: 1024 * 1024 },
+      error => {
+        const code = error?.code ?? 0;
+        if (allowed.includes(code)) resolvePromise(code);
+        else reject(new Error("DESKTOP_POSTGRES_COMMAND_FAILED"));
+      }
+    );
+  });
+}
+async function freePort() {
+  const server = createServer();
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const port = server.address().port;
+  await new Promise((resolvePromise, reject) =>
+    server.close(error => (error ? reject(error) : resolvePromise()))
+  );
+  return port;
+}
+function connection(user, password, port, database) {
+  const url = new URL(`postgresql://127.0.0.1:${port}/${database}`);
+  url.username = user;
+  url.password = password;
+  return url.href;
+}
+
+/** Native PostgreSQL lifecycle; never adopts or resets an unrelated database. */
+export async function startDesktop({
+  dataRoot,
+  postgresRoot,
+  staticRoot,
+  secretStore,
+}) {
+  const root = resolve(dataRoot);
+  const data = join(root, "postgres");
+  const configFile = join(root, "credentials.dpapi");
+  const binary = name =>
+    join(
+      postgresRoot,
+      "bin",
+      name + (process.platform === "win32" ? ".exe" : "")
+    );
+  await mkdir(root, { recursive: true, mode: 0o700 });
+  let credentials;
+  if (await exists(configFile)) {
+    try {
+      credentials = JSON.parse(
+        await secretStore.decrypt(await readFile(configFile))
+      );
+    } catch {
+      throw new Error("DESKTOP_CREDENTIALS_REQUIRE_RECOVERY");
+    }
+  } else {
+    if (await exists(data))
+      throw new Error("DESKTOP_DATABASE_REQUIRES_RECOVERY");
+    credentials = {
+      version: 1,
+      cluster: randomUUID(),
+      admin: randomBytes(32).toString("hex"),
+      app: randomBytes(32).toString("hex"),
+    };
+    const encrypted = await secretStore.encrypt(JSON.stringify(credentials));
+    await writeFile(configFile, encrypted, { flag: "wx", mode: 0o600 });
+  }
+  if (
+    credentials.version !== 1 ||
+    !/^[a-f0-9-]{36}$/.test(credentials.cluster) ||
+    !/^[a-f0-9]{64}$/.test(credentials.admin) ||
+    !/^[a-f0-9]{64}$/.test(credentials.app)
+  ) {
+    throw new Error("DESKTOP_CREDENTIALS_REQUIRE_RECOVERY");
+  }
+  if (!(await exists(data))) {
+    const temporary = await mkdtemp(join(root, ".init-"));
+    try {
+      const passwordFile = join(temporary, "password");
+      await writeFile(passwordFile, credentials.admin, {
+        mode: 0o600,
+        flag: "wx",
+      });
+      await execute(binary("initdb"), [
+        "-D",
+        data,
+        "-U",
+        "gaia_migrator",
+        "--encoding=UTF8",
+        "--locale=C",
+        "--auth=scram-sha-256",
+        `--pwfile=${passwordFile}`,
+      ]);
+      await writeFile(join(data, "gaia-cluster-id"), credentials.cluster, {
+        mode: 0o600,
+        flag: "wx",
+      });
+    } finally {
+      await rm(temporary, { recursive: true, force: true });
+    }
+  }
+  if (
+    !(await exists(join(data, "PG_VERSION"))) ||
+    !(await exists(join(data, "gaia-cluster-id")))
+  )
+    throw new Error("DESKTOP_DATABASE_REQUIRES_RECOVERY");
+  if (
+    (await readFile(join(data, "PG_VERSION"), "utf8")).trim() !== "15" ||
+    (await readFile(join(data, "gaia-cluster-id"), "utf8")) !==
+      credentials.cluster
+  ) {
+    throw new Error("DESKTOP_DATABASE_VERSION_OR_OWNER_MISMATCH");
+  }
+
+  let managed = false;
+  let database;
+  let server;
+  const stopProcesses = [];
+  let closing;
+  const stop = () =>
+    (closing ??= (async () => {
+      if (server) {
+        server.closeIdleConnections();
+        await new Promise(resolvePromise => {
+          const timer = setTimeout(() => {
+            server.closeAllConnections();
+            resolvePromise();
+          }, 5000);
+          server.close(() => {
+            clearTimeout(timer);
+            resolvePromise();
+          });
+        });
+      }
+      await Promise.allSettled(stopProcesses.map(close => close()));
+      if (database) await database.close();
+      if (
+        managed &&
+        (await execute(binary("pg_ctl"), ["status", "-D", data], [0, 3])) === 0
+      )
+        await execute(binary("pg_ctl"), [
+          "stop",
+          "-D",
+          data,
+          "-m",
+          "fast",
+          "-w",
+          "-t",
+          "30",
+        ]);
+    })());
+  try {
+    let port;
+    const status = await execute(
+      binary("pg_ctl"),
+      ["status", "-D", data],
+      [0, 3]
+    );
+    if (status === 0) {
+      const lines = (
+        await readFile(join(data, "postmaster.pid"), "utf8")
+      ).split(/\r?\n/);
+      port = Number(lines[3]);
+      if (
+        !Number.isInteger(port) ||
+        port < 1 ||
+        port > 65535 ||
+        resolve(lines[1]).toLowerCase() !== resolve(data).toLowerCase()
+      )
+        throw new Error("DESKTOP_DATABASE_REQUIRES_RECOVERY");
+    } else {
+      port = await freePort();
+      await writeFile(
+        join(data, "postgresql.auto.conf"),
+        `listen_addresses='127.0.0.1'\nport=${port}\nunix_socket_directories=''\npassword_encryption='scram-sha-256'\nlogging_collector=on\nlog_directory='log'\nlog_filename='postgresql-%a.log'\nlog_rotation_age='1d'\nlog_rotation_size='5MB'\nlog_truncate_on_rotation=on\nlog_statement='none'\nlog_min_error_statement='panic'\n`,
+        { mode: 0o600 }
+      );
+      managed = true;
+      await execute(binary("pg_ctl"), [
+        "start",
+        "-D",
+        data,
+        "-l",
+        join(data, "startup.log"),
+        "-w",
+        "-t",
+        "30",
+      ]);
+    }
+    const admin = new pg.Pool({
+      connectionString: connection(
+        "gaia_migrator",
+        credentials.admin,
+        port,
+        "postgres"
+      ),
+      max: 1,
+      connectionTimeoutMillis: 5000,
+      query_timeout: 30000,
+    });
+    try {
+      const identity = await admin.query(
+        "SELECT current_setting('data_directory') AS directory"
+      );
+      if (
+        resolve(identity.rows[0].directory).toLowerCase() !==
+        resolve(data).toLowerCase()
+      ) {
+        throw new Error("DESKTOP_DATABASE_VERSION_OR_OWNER_MISMATCH");
+      }
+      managed = true;
+      const present = await admin.query(
+        "SELECT 1 FROM pg_database WHERE datname='gaia_m0'"
+      );
+      if (!present.rowCount) await admin.query("CREATE DATABASE gaia_m0");
+    } finally {
+      await admin.end();
+    }
+    await migrate(
+      connection("gaia_migrator", credentials.admin, port, "gaia_m0"),
+      credentials.app
+    );
+    const config = loadConfig({
+      DATABASE_URL: connection("gaia_app", credentials.app, port, "gaia_m0"),
+      DB_TLS_MODE: "disable",
+    });
+    database = createDatabase(config);
+    await database.readiness();
+    for (const role of ["worker", "scheduler"])
+      stopProcesses.push(await startProcess(role, config));
+    server = createApp(database, {
+      staticDirectory: resolve(staticRoot),
+    }).listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    return { origin, stop, dataRoot: root };
+  } catch (error) {
+    await stop().catch(() => {});
+    const safe =
+      error instanceof Error && /^DESKTOP_[A-Z_]+$/.test(error.message)
+        ? error.message
+        : "DESKTOP_START_FAILED";
+    // eslint-disable-next-line preserve-caught-error -- Native errors may contain credentials; expose only the allowlisted code.
+    throw new Error(safe);
+  }
+}

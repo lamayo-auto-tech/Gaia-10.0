@@ -1,0 +1,46 @@
+{
+  "electron": "45.2.3",
+  "postgresql": "15.19",
+  "assets": [
+    {
+      "file": "pg-windows.jar",
+      "url": "https://repo.maven.apache.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-windows-amd64/15.19.0/embedded-postgres-binaries-windows-amd64-15.19.0.jar",
+      "sha256": "ae650ee09866166ae357c890bcbc391a9b29202e9400efe59086c1579ea036d1"
+    },
+    {
+      "file": "pg-linux.jar",
+      "url": "https://repo.maven.apache.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-linux-amd64/15.19.0/embedded-postgres-binaries-linux-amd64-15.19.0.jar",
+      "sha256": "95f0b66fe72d4ca66c815773c44cb1196ea38552463e89a35f18114b3ed1565f"
+    },
+    {
+      "file": "nsis.7z",
+      "url": "https://github.com/electron-userland/electron-builder-binaries/releases/download/nsis-3.0.4.1/nsis-3.0.4.1.7z",
+      "sha256": "9877df902530f96357d13a7a31ae2b9df67f48b11ffc9a1700a7c961574ec5fa"
+    },
+    {
+      "file": "electron-v45.2.3-win32-x64.zip",
+      "url": "https://github.com/electron/electron/releases/download/v45.2.3/electron-v45.2.3-win32-x64.zip",
+      "sha256": "489cd061908e697394b004298bf5ffd345c935d10e8ca197ba819f019ab2dec0"
+    },
+    {
+      "file": "electron-v45.2.3-linux-x64.zip",
+      "url": "https://github.com/electron/electron/releases/download/v45.2.3/electron-v45.2.3-linux-x64.zip",
+      "sha256": "a87fe741f6d121285117e574da6c9a2e65210d410123bbc04713b099add0263b"
+    },
+    {
+      "file": "vcruntime140.nupkg",
+      "url": "https://api.nuget.org/v3-flatcontainer/ntvlibs.msvcp.vcruntime140.runtime.win-x64/14.42.34430/ntvlibs.msvcp.vcruntime140.runtime.win-x64.14.42.34430.nupkg",
+      "sha256": "7969733ba666c1e53f8bdb112a0062aec367e65ca08e9ccbfba373ca35601420"
+    },
+    {
+      "file": "vcruntime140_1.nupkg",
+      "url": "https://api.nuget.org/v3-flatcontainer/ntvlibs.msvcp.vcruntime140_1.runtime.win-x64/14.42.34430/ntvlibs.msvcp.vcruntime140_1.runtime.win-x64.14.42.34430.nupkg",
+      "sha256": "cfcba84ba69483be009434c6bcbdb61b3182e9946eb3600efb409177ae0c3ff8"
+    },
+    {
+      "file": "msvcp140.nupkg",
+      "url": "https://api.nuget.org/v3-flatcontainer/ntvlibs.msvcp.msvcp140.runtime.win-x64/14.42.34430/ntvlibs.msvcp.msvcp140.runtime.win-x64.14.42.34430.nupkg",
+      "sha256": "5abfa87011eb23eef01a2ae0e1771faa4b72f52d982249ceb142dcff1ae83455"
+    }
+  ]
+}

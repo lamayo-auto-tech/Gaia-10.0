@@ -1,0 +1,120 @@
+import { app, BrowserWindow, dialog, safeStorage, session } from "electron";
+import { join, isAbsolute } from "node:path";
+import { pathToFileURL, fileURLToPath } from "node:url";
+const directory = fileURLToPath(new URL(".", import.meta.url));
+
+app.setName("GAIA");
+app.disableHardwareAcceleration();
+const profile = app.commandLine.getSwitchValue("user-data-dir");
+if (profile) {
+  if (!isAbsolute(profile)) throw new Error("DESKTOP_PROFILE_PATH_INVALID");
+  app.setPath("userData", profile);
+}
+app.setAppUserModelId("br.gaia.desktop");
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  let window;
+  let services;
+  let allowedOrigin;
+  let quitting = false;
+  let startup;
+  app.on("second-instance", () => {
+    if (window) {
+      if (window.isMinimized()) window.restore();
+      window.focus();
+    }
+  });
+  app.on("web-contents-created", (_event, contents) => {
+    contents.setWindowOpenHandler(() => ({ action: "deny" }));
+    contents.on("will-attach-webview", event => event.preventDefault());
+    contents.on("will-navigate", (event, url) => {
+      try {
+        if (!allowedOrigin || new URL(url).origin !== allowedOrigin)
+          event.preventDefault();
+      } catch {
+        event.preventDefault();
+      }
+    });
+  });
+  app.whenReady().then(() => {
+    session.defaultSession.setPermissionRequestHandler(
+      (_contents, _permission, callback) => callback(false)
+    );
+    session.defaultSession.setPermissionCheckHandler(() => false);
+    window = new BrowserWindow({
+      title: "GAIA",
+      width: 1100,
+      height: 760,
+      minWidth: 720,
+      minHeight: 560,
+      autoHideMenuBar: true,
+      backgroundColor: "#080b17",
+      webPreferences: {
+        nodeIntegration: false,
+        contextIsolation: true,
+        sandbox: true,
+        devTools: false,
+        webSecurity: true,
+        allowRunningInsecureContent: false,
+      },
+    });
+    window.on("page-title-updated", event => event.preventDefault());
+    window.removeMenu();
+    startup = (async () => {
+      await window.loadFile(join(directory, "loading.html"));
+      if (
+        !safeStorage.isEncryptionAvailable() ||
+        (process.platform === "linux" &&
+          safeStorage.getSelectedStorageBackend() === "basic_text")
+      )
+        throw new Error("DESKTOP_SECURE_STORAGE_UNAVAILABLE");
+      const root = app.getAppPath();
+      process.chdir(root);
+      const { startDesktop } = await import(
+        pathToFileURL(join(directory, "service.mjs")).href
+      );
+      services = await startDesktop({
+        dataRoot: app.getPath("userData"),
+        postgresRoot: join(process.resourcesPath, "postgres"),
+        staticRoot: join(root, "dist", "public"),
+        secretStore: {
+          encrypt: value => safeStorage.encryptString(value),
+          decrypt: value => safeStorage.decryptString(value),
+        },
+      });
+      allowedOrigin = services.origin;
+      if (!quitting) await window.loadURL(allowedOrigin);
+    })().catch(error => {
+      const code = /^DESKTOP_[A-Z_]+$/.test(error?.message ?? "")
+        ? error.message
+        : "DESKTOP_START_FAILED";
+      if (!quitting)
+        dialog.showErrorBox(
+          "Não foi possível abrir o GAIA",
+          `Seus dados foram preservados. Feche o aplicativo e tente novamente.\n\nCódigo: ${code}`
+        );
+      app.quit();
+    });
+  });
+  app.on("window-all-closed", () => app.quit());
+  app.on("before-quit", event => {
+    if (quitting) return;
+    event.preventDefault();
+    quitting = true;
+    void (async () => {
+      await startup;
+      if (services) {
+        try {
+          await services.stop();
+        } catch {
+          dialog.showErrorBox(
+            "GAIA",
+            "O encerramento do banco não foi confirmado. Os dados foram mantidos; aguarde antes de abrir novamente."
+          );
+        }
+      }
+      app.exit(0);
+    })();
+  });
+}

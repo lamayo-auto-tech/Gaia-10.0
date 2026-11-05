@@ -3,3 +3,10 @@ node_modules
 .git
 *.min.js
 *.min.css
+
+.local
+artifacts
+playwright-report
+test-results
+client/src/api/generated
+package-lock.json

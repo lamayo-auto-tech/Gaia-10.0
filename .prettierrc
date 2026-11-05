@@ -11,5 +11,13 @@
   "endOfLine": "lf",
   "quoteProps": "as-needed",
   "jsxSingleQuote": false,
-  "proseWrap": "preserve"
+  "proseWrap": "preserve",
+  "overrides": [
+    {
+      "files": "shared/contracts/openapi.yaml",
+      "options": {
+        "parser": "json"
+      }
+    }
+  ]
 }

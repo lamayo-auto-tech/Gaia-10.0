@@ -1,106 +1,81 @@
-import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/NotFound";
-import { Route, Switch } from "wouter";
-import ErrorBoundary from "./components/ErrorBoundary";
-import { ThemeProvider } from "./contexts/ThemeContext";
-import { useState, useEffect } from "react";
-import Login from "./pages/Login";
-import Dashboard from "./pages/Dashboard";
-import AdminPanel from "./pages/AdminPanel";
-import Campaigns from "./pages/Campaigns";
-import Reports from "./pages/Reports";
-import Welcome from "./pages/Welcome";
+import { useEffect, useState } from "react";
+import { checkHealth } from "./api/http";
+import { AsyncState } from "./components/AsyncState";
 
-function Router({
-  isLoggedIn,
-  isAdmin,
-  onLogin,
-  onLogout,
-  showWelcome,
-}: {
-  isLoggedIn: boolean;
-  isAdmin: boolean;
-  onLogin: () => void;
-  onLogout: () => void;
-  showWelcome: boolean;
-}) {
-  if (showWelcome) {
-    return <Welcome />;
-  }
-
-  if (!isLoggedIn) {
-    return <Login onLoginSuccess={onLogin} />;
-  }
-
-  if (isAdmin) {
-    return <AdminPanel onLogout={onLogout} />;
-  }
-
-  return (
-    <Switch>
-      <Route path="/" component={() => <Dashboard onLogout={onLogout} />} />
-      <Route path="/campanhas" component={() => <Campaigns />} />
-      <Route path="/relatorio/:id" component={({ id }: any) => <Reports campaignId={id} />} />
-      <Route path="/404" component={NotFound} />
-      <Route component={NotFound} />
-    </Switch>
-  );
-}
-
-function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [showWelcome, setShowWelcome] = useState(true);
-
+type Health = Awaited<ReturnType<typeof checkHealth>>;
+export default function App() {
+  const [health, setHealth] = useState<Health>();
+  const [request, setRequest] = useState(0);
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
-    const adminMode = localStorage.getItem("gaia_admin") === "true";
-    const token = localStorage.getItem("gaia_token");
-    const welcomeShown = localStorage.getItem("gaia_welcome_shown") === "true";
-
-    if (adminMode) {
-      setIsAdmin(true);
-      setIsLoggedIn(true);
-      setShowWelcome(false);
-    } else if (token) {
-      setIsLoggedIn(true);
-      setShowWelcome(false);
-    } else if (!welcomeShown) {
-      setShowWelcome(true);
-    } else {
-      setShowWelcome(false);
-    }
-  }, []);
-
-  const handleLogin = () => {
-    const adminMode = localStorage.getItem("gaia_admin") === "true";
-    setIsAdmin(adminMode);
-    setIsLoggedIn(true);
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem("gaia_admin");
-    localStorage.removeItem("gaia_token");
-    setIsAdmin(false);
-    setIsLoggedIn(false);
-  };
-
+    const controller = new AbortController();
+    setLoading(true);
+    setHealth(undefined);
+    void checkHealth(controller.signal).then(result => {
+      if (!controller.signal.aborted) {
+        setHealth(result);
+        setLoading(false);
+      }
+    });
+    return () => controller.abort();
+  }, [request]);
   return (
-    <ErrorBoundary>
-      <ThemeProvider defaultTheme="light">
-        <TooltipProvider>
-          <Toaster />
-          <Router
-            isLoggedIn={isLoggedIn}
-            isAdmin={isAdmin}
-            onLogin={handleLogin}
-            onLogout={handleLogout}
-            showWelcome={showWelcome}
-          />
-        </TooltipProvider>
-      </ThemeProvider>
-    </ErrorBoundary>
+    <main>
+      <header>
+        <div className="brand">
+          GAIA <span>LOCAL</span>
+        </div>
+        <span className="milestone">M0 · Fundação</span>
+      </header>
+      <div className="intro">
+        <p className="eyebrow">AMBIENTE DE DESENVOLVIMENTO</p>
+        <h1>Uma base real para o próximo passo.</h1>
+        <p>Confira a disponibilidade da API e de suas dependências locais.</p>
+      </div>
+      <div className="status-grid">
+        <AsyncState title="API" result={health?.live}>
+          {live => (
+            <>
+              <p className="success">API em execução</p>
+              <dl>
+                <dt>Versão</dt>
+                <dd>{live.version}</dd>
+                <dt>Marco</dt>
+                <dd>{live.milestone}</dd>
+              </dl>
+            </>
+          )}
+        </AsyncState>
+        <AsyncState title="Banco e fila" result={health?.ready}>
+          {ready => (
+            <>
+              <p className="success">Dependências verificadas</p>
+              <dl>
+                <dt>Schema GAIA</dt>
+                <dd>{ready.schema_version}</dd>
+                <dt>Schema da fila</dt>
+                <dd>{ready.queue_schema_version}</dd>
+              </dl>
+            </>
+          )}
+        </AsyncState>
+      </div>
+      <button onClick={() => setRequest(value => value + 1)} disabled={loading}>
+        {loading ? "Verificando…" : "Verificar novamente"}
+      </button>
+      <aside>
+        <h2>O que está disponível neste marco</h2>
+        <p>
+          Inicialização local, contrato de API, migrações e verificação de
+          dependências. Autenticação, campanhas, integrações e automação serão
+          entregues nos próximos marcos.
+        </p>
+        <p>
+          Este painel não publica anúncios, não apresenta métricas de campanhas
+          e não oferece acesso de demonstração.
+        </p>
+      </aside>
+      <footer>GAIA · Execução local com PostgreSQL</footer>
+    </main>
   );
 }
-
-export default App;
