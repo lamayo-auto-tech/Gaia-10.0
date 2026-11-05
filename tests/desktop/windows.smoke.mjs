@@ -37,8 +37,46 @@ test(
       application = await launch();
       let page = await application.firstWindow();
       await expect(
-        page.getByText("Dependências verificadas", { exact: true })
+        page.getByRole("heading", { name: "Criar minha conta", exact: true })
       ).toBeVisible({ timeout: 60000 });
+      await page.getByLabel("Seu nome", { exact: true }).fill("Teste Windows");
+      await page
+        .getByLabel("E-mail", { exact: true })
+        .fill("windows@example.invalid");
+      await page
+        .getByLabel("Senha", { exact: true })
+        .fill("A-Windows-test-password-2026!");
+      await page
+        .getByLabel("Repita a senha", { exact: true })
+        .fill("A-Windows-test-password-2026!");
+      await page
+        .getByLabel("Nome do seu espaço de trabalho", { exact: true })
+        .fill("Espaço Windows");
+      await page
+        .getByRole("button", { name: "Criar conta e começar", exact: true })
+        .click();
+      await expect(
+        page.getByRole("heading", {
+          name: "O próximo passo é seu.",
+          exact: true,
+        })
+      ).toBeVisible();
+      await page
+        .getByRole("navigation")
+        .getByRole("button", { name: "Campanhas", exact: true })
+        .click();
+      await page
+        .getByRole("button", { name: "Criar campanha", exact: true })
+        .click();
+      await page
+        .getByLabel("Nome da campanha", { exact: true })
+        .fill("Persistência Windows");
+      await page
+        .getByRole("button", { name: "Salvar campanha", exact: true })
+        .click();
+      await expect(
+        page.getByRole("heading", { name: "Persistência Windows", exact: true })
+      ).toBeVisible();
       assert(new URL(page.url()).hostname === "127.0.0.1");
       assert.equal(
         await page.evaluate(() => typeof globalThis.require),
@@ -56,8 +94,18 @@ test(
       application = await launch();
       page = await application.firstWindow();
       await expect(
-        page.getByText("Dependências verificadas", { exact: true })
+        page.getByRole("heading", {
+          name: "O próximo passo é seu.",
+          exact: true,
+        })
       ).toBeVisible({ timeout: 60000 });
+      await page
+        .getByRole("navigation")
+        .getByRole("button", { name: "Campanhas", exact: true })
+        .click();
+      await expect(
+        page.getByRole("heading", { name: "Persistência Windows", exact: true })
+      ).toBeVisible();
       assert(
         original.equals(await readFile(join(profile, "credentials.dpapi")))
       );

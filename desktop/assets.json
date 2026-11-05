@@ -41,6 +41,16 @@
       "file": "msvcp140.nupkg",
       "url": "https://api.nuget.org/v3-flatcontainer/ntvlibs.msvcp.msvcp140.runtime.win-x64/14.42.34430/ntvlibs.msvcp.msvcp140.runtime.win-x64.14.42.34430.nupkg",
       "sha256": "5abfa87011eb23eef01a2ae0e1771faa4b72f52d982249ceb142dcff1ae83455"
+    },
+    {
+      "file": "postgresql-15.19.0-x86_64-pc-windows-msvc.tar.gz",
+      "url": "https://github.com/theseus-rs/postgresql-binaries/releases/download/15.19.0/postgresql-15.19.0-x86_64-pc-windows-msvc.tar.gz",
+      "sha256": "6668e01f58ac354bc71605cfa2fb20a2121fa810ad466fbdc2f1b58e49d170ec"
+    },
+    {
+      "file": "postgresql-15.19.0-x86_64-unknown-linux-gnu.tar.gz",
+      "url": "https://github.com/theseus-rs/postgresql-binaries/releases/download/15.19.0/postgresql-15.19.0-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "556ad48b5e59fec8fd7c732cb86a8b6606eb4890cb1ce4266e7487a51f2ed971"
     }
   ]
 }

@@ -2,7 +2,7 @@ name: Windows desktop installer
 on:
   workflow_dispatch:
   push:
-    branches: [master]
+    branches: [master, gaia-windows-installer]
 permissions:
   contents: read
 jobs:
@@ -28,10 +28,11 @@ jobs:
       - run: node --import tsx --test --test-concurrency=1 tests/unit/config.test.ts tests/unit/scanner.test.ts tests/contract/http.test.ts
       - run: npm run desktop:build
       - run: npm run desktop:test
+      - run: node --test --test-concurrency=1 tests/functional/identity.test.mjs tests/functional/security.test.mjs tests/functional/product.test.mjs tests/functional/providers.test.mjs
       - name: Install the actual package silently
         shell: pwsh
         run: |
-          $installer = Join-Path $PWD 'gaiaexecutavelwd.exe'
+          $installer = Join-Path $PWD 'executavelgaia2.exe'
           $process = Start-Process -FilePath $installer -ArgumentList "/S /D=$env:GAIA_WINDOWS_INSTALL_DIR" -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw 'Installer failed' }
           if (-not (Test-Path "$env:GAIA_WINDOWS_INSTALL_DIR\GAIA.exe")) { throw 'Installed application missing' }
@@ -45,8 +46,8 @@ jobs:
           if (-not (Test-Path "$env:GAIA_WINDOWS_PROFILE\postgres\PG_VERSION")) { throw 'Database was removed' }
       - uses: actions/upload-artifact@v4
         with:
-          name: gaiaexecutavelwd
-          path: gaiaexecutavelwd.exe
+          name: executavelgaia2
+          path: executavelgaia2.exe
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

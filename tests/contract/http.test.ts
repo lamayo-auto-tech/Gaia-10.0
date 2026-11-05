@@ -61,7 +61,7 @@ test("malformed and oversized JSON retain correct 4xx problem details", async ()
   withServer(async url => {
     for (const [body, status] of [
       ["{", 400],
-      [JSON.stringify({ value: "x".repeat(20000) }), 413],
+      [JSON.stringify({ value: "x".repeat(70000) }), 413],
     ] as const) {
       const r = await fetch(`${url}/api/v1/health/live`, {
         method: "POST",

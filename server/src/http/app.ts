@@ -1,3 +1,6 @@
+import { ApplicationError } from "../domain/errors.js";
+import { productRouter } from "./product.js";
+import type { Product } from "../bootstrap/product.js";
 import express, { type ErrorRequestHandler } from "express";
 import { randomUUID } from "node:crypto";
 import type { DatabasePort } from "../adapters/postgres/database.js";
@@ -7,7 +10,8 @@ import { log } from "../adapters/observability/logger.js";
 
 export function createApp(
   database: DatabasePort,
-  desktop?: { staticDirectory: string }
+  desktop?: { staticDirectory: string },
+  product?: Product
 ) {
   const app = express();
   app.disable("x-powered-by");
@@ -44,12 +48,12 @@ export function createApp(
       next();
     });
   }
-  app.use(express.json({ limit: "16kb", strict: true }));
+  app.use(express.json({ limit: "64kb", strict: true }));
   app.get("/api/v1/health/live", (_req, res, next) => {
     const body = {
       status: "live",
       service: "gaia-api",
-      milestone: "M0",
+      milestone: product ? "M1" : "M0",
       version: contract.info.version,
     };
     if (!conforms("Live", body))
@@ -66,6 +70,7 @@ export function createApp(
       problem(req, res, 503, "DEPENDENCY_UNAVAILABLE");
     }
   });
+  if (product) app.use("/api/v1", productRouter(product));
   if (desktop) {
     app.get("/", (_req, res) =>
       res.sendFile("index.html", { root: desktop.staticDirectory })
@@ -90,6 +95,8 @@ export function createApp(
   });
   const onError: ErrorRequestHandler = (error: unknown, req, res, _next) => {
     if (res.headersSent) return res.end();
+    if (error instanceof ApplicationError)
+      return problem(req, res, error.status, error.code, error.fields);
     const status =
       typeof error === "object" && error !== null && "status" in error
         ? error.status

@@ -1,103 +1,56 @@
-# GAIA para Windows
+# Instalar o GAIA 0.2 no Windows
 
-O arquivo **gaiaexecutavelwd.exe**, na raiz do repositório, instala o GAIA como
-aplicativo para Windows 10/11 de 64 bits. Não exige Docker, Node.js, PostgreSQL,
-PowerShell de configuração ou ferramentas de desenvolvimento instaladas pelo
-usuário. O instalador contém o programa, o runtime e o banco de dados necessários.
+O arquivo **executavelgaia2.exe**, na raiz da branch `gaia-windows-installer`,
+instala o GAIA no Windows 10/11 x64. Electron, Node e PostgreSQL estão incluídos.
 
-## Instalar e usar
+1. Feche o GAIA anterior.
+2. Baixe `executavelgaia2.exe` e abra o instalador.
+3. Instale para o seu usuário e abra o atalho GAIA.
+4. Crie sua conta e espaço na primeira abertura. As demais contas usam convite.
+5. Em Campanhas, crie seu primeiro rascunho. Em Conexões, siga a ajuda de cada
+   provedor, salve as credenciais e clique em Verificar conexão.
+6. Para IA, configure Gemini, verifique a chave e selecione um modelo retornado.
+   Depois revise o aviso e autorize cada envio no Assistente.
 
-1. Baixe `gaiaexecutavelwd.exe` e abra o arquivo.
-2. Conclua as etapas do instalador.
-3. Abra **GAIA** pelo atalho da área de trabalho ou pelo menu Iniciar.
-4. Para encerrar, feche a janela. O aplicativo também encerra seu banco local.
+O programa fica em `%LOCALAPPDATA%\Programs\GAIA`. Os dados ficam em
+`%APPDATA%\GAIA`, separados da instalação:
 
-O programa verifica a API e o banco antes de apresentar a interface. A primeira
-abertura prepara um banco exclusivo. Não pede chave de API nem configura conta
-de demonstração. A instalação e a primeira abertura usam os componentes incluídos
-no arquivo; não baixam outro runtime. Integrações futuras com plataformas externas
-continuarão dependendo de internet e de credenciais válidas.
+- `postgres`: PostgreSQL 15 e dados locais.
+- `credentials.dpapi`: credenciais do banco protegidas pelo Windows.
+- `security.dpapi`: chaves do cofre/autenticação protegidas pelo Windows.
+- `backups`: snapshots criptografados antes das atualizações de schema e os
+  manifests de verificação da restauração.
 
-Esta versão contém a **fundação M0**: consulta de disponibilidade real da API e
-do banco. Login, campanhas, métricas de anúncios e automação ainda não estão
-implementados. O formato de aplicativo não adiciona essas funcionalidades.
+Não apague esses arquivos para corrigir uma falha. Um arquivo de chave ausente
+ou impossível de descriptografar provoca erro de recuperação, sem recriar um
+cofre vazio sobre os dados. A proteção é vinculada ao usuário Windows atual.
+Não há exportação portátil/recuperação por interface nesta versão.
 
-## Seus dados
+A atualização preserva os dados. Antes de mudar o schema, autentica o dump e
+restaura em uma nova base `gaia_verify_*`, comparando migrations, contagens e
+constraints. Só remove essa base temporária depois de verificar; nunca restaura
+sobre o banco original. Falha de verificação interrompe a migração. Dumps maiores
+que 128 MiB falham explicitamente.
 
-O programa fica por padrão em `%LOCALAPPDATA%\Programs\GAIA`. Os dados ficam em
-`%APPDATA%\GAIA`, separados da instalação. Atualizar ou desinstalar o programa
-preserva a pasta de dados. Feche o GAIA antes de atualizar/desinstalar. Não apague
-a pasta de dados para contornar um erro de inicialização.
+O desinstalador remove o programa e os atalhos e mantém o perfil e o banco.
+Backups ficam no mesmo disco e dependem das chaves desta instalação; mantenha
+uma política de recuperação adequada antes de armazenar dados insubstituíveis.
 
-Credenciais locais são geradas na primeira abertura e protegidas pela DPAPI do
-Windows para o usuário atual. Nenhum segredo do ambiente de desenvolvimento é
-incluído no instalador. Copiar somente a pasta para outro usuário/computador não
-constitui um procedimento de recuperação: a proteção do Windows está vinculada
-ao contexto do usuário. Agendamento/retensão e recuperação entre computadores
-exigem o marco de backup correspondente. Bancos antigos em Docker continuam
-separados; esta versão não importa ou modifica seus registros.
+## Integridade e validação
 
-## Verificação desta entrega
+`executavelgaia2.exe.sha256` contém o hash do instalador. Ainda não há assinatura
+digital. O Windows pode identificar o editor como desconhecido.
 
-- Instalador PE/NSIS gerado neste ambiente Linux com componentes Windows fixados.
-- Componentes incluídos: Electron 45.2.3 e PostgreSQL 15.19, além das DLLs C++
-  redistribuídas necessárias. Downloads e versões estão em `desktop/assets.json`.
-- Checksums do Electron conferidos com a publicação oficial; o build também
-  verifica os SHA256 fixados de todos os arquivos antes de extraí-los.
-- Testes nativos de PostgreSQL sem Docker confirmaram readiness, isolamento em
-  loopback, recusa de origem externa, permissões DML, encerramento, reabertura,
-  persistência e recusa de credencial incorreta/banco desconhecido.
-- Tipagem, lint, build, contratos e scanner continuam fazendo parte de `check`.
-- A execução do instalador e da janela em um **Windows real ainda não foi
-  realizada nesta sessão**. Não apresentar esse gate como aprovado. O workflow
-  `windows-desktop.yml` instala o pacote em Windows, remove Node/Docker do PATH
-  do aplicativo, abre e reabre a janela e verifica DPAPI e desinstalação.
-- O `.exe` não tem assinatura digital de editor. Não foi fornecido certificado
-  de assinatura; a distribuição não deve ser anunciada como assinada.
+O workflow `windows-desktop.yml` instala o pacote, abre sem Node/Docker no PATH,
+cria conta/campanha, fecha/reabre e verifica a preservação de dados/DPAPI.
+Workflow configurado não equivale a execução aprovada: confira o resultado na
+aba Actions do repositório. As verificações executadas nesta entrega e seus
+limites estão em [functional-validation.md](functional-validation.md).
 
-O hash de integridade acompanha o arquivo em `gaiaexecutavelwd.exe.sha256`.
-Ele verifica o arquivo recebido, não substitui assinatura de editor nem os testes
-do sistema operacional de destino.
+## Build reproduzível a partir das versões fixadas
 
-## Manutenção e build
-
-Os requisitos a seguir são de quem compila o instalador, não do usuário final:
-Node 24/npm 11, Python 3.13 e acesso aos destinos dos componentes fixados.
-
-```sh
-npm ci
-npm run check
-npm run desktop:build
-npm run desktop:test
-```
-
-`desktop:build` baixa componentes fixados para `.local/desktop-downloads`, monta
-uma aplicação com dependências de produção e usa NSIS para produzir
-`gaiaexecutavelwd.exe` e seu SHA256 na raiz. Dados do usuário, `.local`, segredos,
-fixtures, ferramentas de desenvolvimento e binários Docker não são copiados
-para o aplicativo. Licenças do Electron/Chromium, PostgreSQL e os avisos fornecidos
-com as bibliotecas C++ são incluídos no pacote.
-
-O arquivo supera o limite de blobs comuns do GitHub; `.gitattributes` declara
-Git LFS para versioná-lo. O arquivo binário real está no checkout. Publicação
-remota, upload LFS e execução de GitHub Actions não foram realizados nesta sessão.
-No CI, o instalador é recompilado das fontes e entregue como artifact.
-
-## Arquitetura do aplicativo
-
-O processo principal do Electron mantém o Node embutido fora do renderer.
-A janela usa sandbox, isolamento de contexto, sem Node no renderer, CSP local,
-bloqueio de navegação externa e de novas janelas. Permissões não usadas são
-negadas. Não há importação de CA no Windows nem acesso da API/banco pela LAN.
-
-O PostgreSQL é iniciado como processo do usuário, sem serviço global, com SCRAM e
-porta dinâmica em `127.0.0.1`. A API também escuta somente loopback e serve os
-assets locais na mesma origem; origens e Host externos são recusados. O tráfego
-HTTP de loopback não requer certificados locais. Não há promessa de proteção
-contra administrador do computador ou processo malicioso do mesmo usuário.
-
-Worker/scheduler usam as mesmas implementações operacionais da versão de
-desenvolvimento e encerram antes do PostgreSQL. Continuam sem tarefas de negócio.
-A migration 0001 publicada permanece inalterada; banco com versão/identidade
-desconhecida é recusado sem reset. Falhas são exibidas por código sanitizado,
-preservando dados e evitando mostrar senhas ou strings de conexão.
+`npm run desktop:build` baixa assets HTTPS e verifica SHA256, compila server/client,
+instala somente dependências de produção no pacote e cria NSIS. O SHA é calculado
+sobre o arquivo gerado; timestamps e compressão podem impedir igualdade bit a bit
+entre builds. Configurações locais, testes, dados e credenciais não entram no
+payload. O instalador anterior `gaiaexecutavelwd.exe` é histórico M0.

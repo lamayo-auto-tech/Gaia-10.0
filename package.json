@@ -1,6 +1,6 @@
 {
   "name": "gaia-10",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -37,13 +37,18 @@
     "local:ca": "docker compose --env-file .local/runtime.env cp frontend:/data/caddy/pki/authorities/local/root.crt .local/ca.crt",
     "local:trust": "node scripts/trust-local.mjs .local/ca.crt 'GAIA M0 local'",
     "desktop:build": "node desktop/build.mjs",
-    "desktop:test": "npm run build && node --test --test-concurrency=1 tests/desktop/*.test.mjs"
+    "desktop:test": "npm run build && node --test --test-concurrency=1 tests/desktop/*.test.mjs",
+    "functional:prepare": "node desktop/prepare.mjs",
+    "test:functional": "npm run build && node --test --test-concurrency=1 tests/functional/*.test.mjs",
+    "test:coverage": "npm run build --workspace=server && c8 --all --include=\"server/dist/modules/**/*.js\" --include=\"server/dist/adapters/security/*.js\" --include=\"server/dist/adapters/providers/*.js\" --check-coverage --lines=80 --branches=80 --reporter=text --reporter=json-summary --reports-dir=artifacts/functional/coverage node --test --test-concurrency=1 tests/functional/security.test.mjs tests/functional/identity.test.mjs tests/functional/product.test.mjs tests/functional/providers.test.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.64.1",
     "@types/node": "24.19.2",
     "7zip-bin": "5.2.0",
+    "c8": "12.0.0",
     "electron": "45.2.3",
     "eslint": "10.14.0",
     "openapi-typescript": "7.13.0",
@@ -53,6 +58,9 @@
     "typescript-eslint": "8.72.1"
   },
   "overrides": {
-    "minimatch@>=7.0.0 <11.0.1": "11.0.1"
+    "minimatch@>=7.0.0 <11.0.1": "11.0.1",
+    "test-exclude": {
+      "glob": "14.0.3"
+    }
   }
 }

@@ -1,4 +1,4 @@
-name: M0 checks
+name: GAIA checks
 on: [push, pull_request]
 permissions:
   contents: read
@@ -27,3 +27,28 @@ jobs:
         with:
           name: playwright-failure
           path: playwright-report/
+
+  functional:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run functional:prepare
+      - run: npm run test:functional
+      - run: npm run test:coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: functional-evidence
+          path: artifacts/functional/

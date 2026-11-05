@@ -12,4 +12,4 @@ reset a database or remove volumes to make checks pass.
 OpenAPI in shared/contracts/openapi.yaml is the HTTP contract source. Generate the
 client and validate actual responses. Exercise the compiled production image.
 Fixtures and artificial business data belong only in tests. Never log credentials,
-connection strings, request bodies or unfiltered errors. Stop after M0 for review.
+connection strings, request bodies or unfiltered errors. The user now authorized building the functional flows in sequence: campaign management, advertising account connections, then the AI assistant. Continue through these flows without milestone confirmation prompts. External publication/spend and provider validation require real configured credentials and user-defined resource limits; never simulate success.

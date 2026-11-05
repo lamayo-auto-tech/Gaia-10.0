@@ -50,13 +50,16 @@ test("native desktop runs PostgreSQL without Docker, rejects foreign origins, an
     service = await startDesktop({
       dataRoot,
       postgresRoot,
+      postgresToolsRoot: resolve(
+        `.local/desktop-downloads/postgres-tools-${process.platform === "win32" ? "windows" : "linux"}`
+      ),
       staticRoot,
       secretStore,
     });
     assert(new URL(service.origin).hostname === "127.0.0.1");
     const ready = await fetch(`${service.origin}/api/v1/health/ready`);
     assert.equal(ready.status, 200);
-    assert.equal((await ready.json()).schema_version, "0001");
+    assert.equal((await ready.json()).schema_version, "0005");
     const home = await fetch(service.origin);
     assert.equal(home.status, 200);
     assert((await home.text()).includes('<div id="root">'));
@@ -124,6 +127,9 @@ test("native desktop runs PostgreSQL without Docker, rejects foreign origins, an
     service = await startDesktop({
       dataRoot,
       postgresRoot,
+      postgresToolsRoot: resolve(
+        `.local/desktop-downloads/postgres-tools-${process.platform === "win32" ? "windows" : "linux"}`
+      ),
       staticRoot,
       secretStore,
     });
@@ -154,6 +160,9 @@ test("native desktop runs PostgreSQL without Docker, rejects foreign origins, an
       startDesktop({
         dataRoot,
         postgresRoot,
+        postgresToolsRoot: resolve(
+          `.local/desktop-downloads/postgres-tools-${process.platform === "win32" ? "windows" : "linux"}`
+        ),
         staticRoot,
         secretStore: wrongStore,
       }),
@@ -180,6 +189,9 @@ test("an existing native database is never initialized or overwritten without it
       startDesktop({
         dataRoot,
         postgresRoot,
+        postgresToolsRoot: resolve(
+          `.local/desktop-downloads/postgres-tools-${process.platform === "win32" ? "windows" : "linux"}`
+        ),
         staticRoot,
         secretStore: isolatedTestStore(),
       }),

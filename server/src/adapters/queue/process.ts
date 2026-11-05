@@ -8,9 +8,10 @@ import { log } from "../observability/logger.js";
 /** Run real queue connectivity and process monitoring, without business handlers in M0. */
 export async function startProcess(
   role: "worker" | "scheduler",
-  config: Config = loadConfig()
+  config: Config = loadConfig(),
+  currentSchema = false
 ) {
-  const db = createDatabase(config);
+  const db = createDatabase(config, currentSchema);
   const boss = new PgBoss({
     connectionString: config.databaseUrl,
     schema: "pgboss",

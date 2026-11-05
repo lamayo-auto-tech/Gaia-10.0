@@ -12,7 +12,10 @@ import { execFile } from "node:child_process";
 import { createServer } from "node:net";
 import { once } from "node:events";
 import pg from "pg";
-import { migrate } from "../scripts/migrate.mjs";
+import { migrateAll } from "../scripts/migrate-all.mjs";
+import { nativeSecurity } from "./security.mjs";
+import { backupBeforeUpgrade } from "./backup.mjs";
+import { createProduct } from "../server/dist/bootstrap/product.js";
 import { loadConfig } from "../server/dist/bootstrap/config.js";
 import { createDatabase } from "../server/dist/adapters/postgres/database.js";
 import { createApp } from "../server/dist/http/app.js";
@@ -64,6 +67,8 @@ export async function startDesktop({
   postgresRoot,
   staticRoot,
   secretStore,
+  postgresToolsRoot,
+  transport,
 }) {
   const root = resolve(dataRoot);
   const data = join(root, "postgres");
@@ -145,6 +150,7 @@ export async function startDesktop({
 
   let managed = false;
   let database;
+  let product;
   let server;
   const stopProcesses = [];
   let closing;
@@ -164,6 +170,7 @@ export async function startDesktop({
         });
       }
       await Promise.allSettled(stopProcesses.map(close => close()));
+      if (product) await product.close();
       if (database) await database.close();
       if (
         managed &&
@@ -247,24 +254,68 @@ export async function startDesktop({
     } finally {
       await admin.end();
     }
-    await migrate(
-      connection("gaia_migrator", credentials.admin, port, "gaia_m0"),
-      credentials.app
+    const adminUrl = connection(
+      "gaia_migrator",
+      credentials.admin,
+      port,
+      "gaia_m0"
+    );
+    const inspection = new pg.Pool({
+      connectionString: adminUrl,
+      max: 1,
+      connectionTimeoutMillis: 5000,
+    });
+    let security;
+    try {
+      const present = (
+        await inspection.query(
+          "SELECT to_regclass('gaia_identity.installation') AS name"
+        )
+      ).rows[0].name;
+      security = await nativeSecurity(root, secretStore, Boolean(present));
+    } finally {
+      await inspection.end();
+    }
+    await migrateAll(adminUrl, credentials.app, security.authPassword, range =>
+      backupBeforeUpgrade({
+        connectionString: adminUrl,
+        binaryRoot: join(postgresToolsRoot, "bin"),
+        backupRoot: join(root, "backups"),
+        security,
+        ...range,
+      })
     );
     const config = loadConfig({
       DATABASE_URL: connection("gaia_app", credentials.app, port, "gaia_m0"),
       DB_TLS_MODE: "disable",
     });
-    database = createDatabase(config);
+    database = createDatabase(config, true);
+    product = await createProduct(
+      database.pool,
+      connection("gaia_auth", security.authPassword, port, "gaia_m0"),
+      security,
+      transport
+    );
     await database.readiness();
     for (const role of ["worker", "scheduler"])
-      stopProcesses.push(await startProcess(role, config));
-    server = createApp(database, {
-      staticDirectory: resolve(staticRoot),
-    }).listen(0, "127.0.0.1");
+      stopProcesses.push(await startProcess(role, config, true));
+    server = createApp(
+      database,
+      {
+        staticDirectory: resolve(staticRoot),
+      },
+      product
+    ).listen(0, "127.0.0.1");
     await once(server, "listening");
     const origin = `http://127.0.0.1:${server.address().port}`;
-    return { origin, stop, dataRoot: root };
+    return {
+      origin,
+      stop,
+      dataRoot: root,
+      bootstrapToken: (await product.auth.needsBootstrap())
+        ? security.bootstrapToken
+        : undefined,
+    };
   } catch (error) {
     await stop().catch(() => {});
     const safe =

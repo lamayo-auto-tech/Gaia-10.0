@@ -17,9 +17,9 @@ const compose = [
   "tests/compose.override.yaml",
 ];
 test("frontend displays only live operational state", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?view=diagnostics");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Uma base real para o próximo passo."
+    "Diagnóstico avançado"
   );
   await expect(
     page.getByText("API em execução", { exact: true })
@@ -38,7 +38,7 @@ test("database interruption shows explicit error and recovery preserves schema",
   page,
   request,
 }) => {
-  await page.goto("/");
+  await page.goto("/?view=diagnostics");
   await expect(
     page.getByText("Dependências verificadas", { exact: true })
   ).toBeVisible();

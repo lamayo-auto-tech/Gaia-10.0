@@ -9,4 +9,5 @@ artifacts
 playwright-report
 test-results
 client/src/api/generated
+shared/contracts/generated
 package-lock.json

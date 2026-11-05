@@ -3,6 +3,7 @@
 from pathlib import Path
 import io
 import json
+import shutil
 import tarfile
 import zipfile
 
@@ -28,6 +29,16 @@ if __name__ == "__main__":
             inner = next(name for name in jar.namelist() if name.endswith(".txz"))
             with tarfile.open(fileobj=io.BytesIO(jar.read(inner)), mode="r:xz") as archive:
                 archive.extractall(destination, filter="data")
+    for platform, target in [("windows", "x86_64-pc-windows-msvc"), ("linux", "x86_64-unknown-linux-gnu")]:
+        tools_destination = DOWNLOADS / ("postgres-tools-" + platform)
+        if tools_destination.exists():
+            shutil.rmtree(tools_destination)
+        tools_destination.mkdir()
+        with tarfile.open(DOWNLOADS / ("postgresql-15.19.0-" + target + ".tar.gz")) as archive:
+            for member in archive.getmembers():
+                member.name = "/".join(member.name.split("/")[1:])
+                if member.name:
+                    archive.extract(member, tools_destination, filter="data")
     notices = DOWNLOADS / "postgres-windows" / "licenses"
     notices.mkdir(exist_ok=True)
     for name in ["vcruntime140", "vcruntime140_1", "msvcp140"]:

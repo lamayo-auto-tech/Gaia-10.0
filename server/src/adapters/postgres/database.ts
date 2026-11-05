@@ -1,4 +1,5 @@
 import pg from "pg";
+import { migrations } from "../../bootstrap/migrations.js";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -11,7 +12,7 @@ export const migrationChecksum = () =>
     .digest("hex");
 export interface Readiness {
   status: "ready";
-  schema_version: "0001";
+  schema_version: "0001" | "0005";
   database: "connected";
   queue_schema_version: number;
 }
@@ -21,7 +22,10 @@ export interface DatabasePort {
 }
 
 /** Local M0 database access. Never reads or modifies legacy business tables. */
-export function createDatabase(config: Config) {
+export function createDatabase(config: Config, current = false) {
+  const expected = current
+    ? migrations()
+    : [{ version: SCHEMA_VERSION, checksum: migrationChecksum() }];
   const pool = new pg.Pool({
     connectionString: config.databaseUrl,
     max: config.poolMax,
@@ -44,9 +48,12 @@ export function createDatabase(config: Config) {
         "SELECT version, checksum, queue_schema_version FROM gaia_m0.schema_migrations ORDER BY version"
       );
       if (
-        result.rows.length !== 1 ||
-        result.rows[0]?.version !== SCHEMA_VERSION ||
-        result.rows[0]?.checksum !== migrationChecksum()
+        result.rows.length !== expected.length ||
+        result.rows.some(
+          (r, i) =>
+            r.version !== expected[i]?.version ||
+            r.checksum !== expected[i]?.checksum
+        )
       )
         throw new Error("SCHEMA_INCOMPATIBLE");
       const queue = await pool.query<{ version: number }>(
@@ -62,7 +69,7 @@ export function createDatabase(config: Config) {
         throw new Error("QUEUE_SCHEMA_INCOMPATIBLE");
       return {
         status: "ready",
-        schema_version: SCHEMA_VERSION,
+        schema_version: current ? "0005" : SCHEMA_VERSION,
         database: "connected",
         queue_schema_version: version,
       };

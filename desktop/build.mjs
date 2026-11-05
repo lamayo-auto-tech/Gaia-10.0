@@ -63,9 +63,17 @@ for (const directory of [
 ])
   await cp(join(root, directory), join(app, directory), { recursive: true });
 await mkdir(join(app, "scripts"), { recursive: true });
-await cp(join(root, "scripts/migrate.mjs"), join(app, "scripts/migrate.mjs"));
+for (const file of ["migrate.mjs", "migrate-all.mjs", "backup-lib.mjs"])
+  await cp(join(root, "scripts", file), join(app, "scripts", file));
 await mkdir(join(app, "desktop"), { recursive: true });
-for (const file of ["main.mjs", "service.mjs", "loading.html", "loading.css"])
+for (const file of [
+  "main.mjs",
+  "service.mjs",
+  "security.mjs",
+  "backup.mjs",
+  "loading.html",
+  "loading.css",
+])
   await cp(join(root, "desktop", file), join(app, "desktop", file));
 const pkg = JSON.parse(await readFile(join(app, "package.json"), "utf8"));
 pkg.name = "gaia-desktop";
@@ -101,7 +109,12 @@ const compiler = join(
   process.platform === "win32" ? "Bin/makensis.exe" : "linux/makensis"
 );
 if (process.platform !== "win32") await chmod(compiler, 0o755);
-const output = join(root, "gaiaexecutavelwd.exe");
+await cp(
+  join(downloads, "postgres-tools-windows"),
+  join(distribution, "resources/postgres-tools"),
+  { recursive: true }
+);
+const output = join(root, "executavelgaia2.exe");
 const args = [
   `${process.platform === "win32" ? "/" : "-"}DAPP_DIRECTORY=${distribution}`,
   `${process.platform === "win32" ? "/" : "-"}DOUTPUT_EXE=${output}`,
@@ -114,5 +127,5 @@ execFileSync(compiler, args, {
 const checksum = createHash("sha256")
   .update(await readFile(output))
   .digest("hex");
-await writeFile(`${output}.sha256`, `${checksum}  gaiaexecutavelwd.exe\n`);
+await writeFile(`${output}.sha256`, `${checksum}  executavelgaia2.exe\n`);
 console.log(`Instalador gerado: ${output}`);

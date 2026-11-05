@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0] — Fluxos locais funcionais
+
+- Novo instalador `executavelgaia2.exe`, com preservação do perfil M0.
+- Conta inicial protegida, sessões, convites, espaços e papéis de acesso.
+- Campanhas locais: criar, editar, arquivar e restaurar rascunhos.
+- Cofre AES-GCM/DPAPI, formulários específicos Meta/Google Ads/Gemini e verificações reais.
+- Assistente Gemini com modelo selecionado, contexto restrito e autorização por envio.
+- Navegação em português, ajuda, diagnóstico separado e testes axe/teclado.
+- Backup criptografado e ensaio de restauração antes das migrations aditivas.
+- Publicação, métricas e automação de anúncios permanecem pendentes.
+
 ## [0.1.0] — M0
 
 ### Added

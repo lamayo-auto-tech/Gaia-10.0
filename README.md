@@ -1,97 +1,79 @@
-# GAIA — aplicativo Windows e fundação M0
+# GAIA para Windows
 
-React/TypeScript, Express e PostgreSQL. O aplicativo Windows inclui seus runtimes;
-Docker Compose continua disponível para desenvolvimento. M0 entrega instalação
-reproduzível, migração versionada, API operacional com contrato, frontend de estado
-real, conexão pg-boss, processos monitorados e recuperação básica criptografada.
+Aplicativo local com conta, espaços de trabalho, campanhas em rascunho, conexões
+Meta Ads/Google Ads/Gemini e assistente Gemini. O instalador inclui Electron,
+Node e PostgreSQL: não requer instalação separada de Docker, Node.js ou banco.
 
-**M0 não implementa login, campanhas, integrações, métricas ou automação.** Essas
-rotas não são expostas. Dados e telas demonstrativos foram retirados do produto.
-API e dados legados não são migrados automaticamente; veja o runbook.
+## Baixar e abrir
 
-## Windows — baixar, instalar e abrir
+Baixe [executavelgaia2.exe](https://github.com/keday49c/Gaia-10.0/blob/gaia-windows-installer/executavelgaia2.exe)
+na branch `gaia-windows-installer` e execute no Windows 10/11 x64.
+[Download direto](https://github.com/keday49c/Gaia-10.0/raw/refs/heads/gaia-windows-installer/executavelgaia2.exe).
+O arquivo SHA256 fica ao lado do instalador. O pacote ainda não tem assinatura digital.
 
-O instalador **`gaiaexecutavelwd.exe`** fica na raiz deste repositório.
-Abra-o, conclua a instalação e use o atalho **GAIA**. Não é necessário instalar
-Docker, Node.js, PostgreSQL ou ferramentas de desenvolvimento separadamente.
-Suporta Windows 10/11 de 64 bits. A primeira instalação e execução usam os
-componentes incluídos no arquivo, sem download de runtimes.
+Feche o GAIA anterior antes de atualizar. A instalação preserva os dados em
+`%APPDATA%\GAIA`. Na primeira abertura, crie sua conta e seu espaço. Guarde sua
+senha; recuperação por e-mail ainda não está disponível.
 
-Seus dados ficam em `%APPDATA%\GAIA`, separados dos arquivos do programa.
-Atualizações e desinstalação preservam essa pasta. Não exclua essa pasta para
-resolver erros. Veja [o guia Windows](docs/windows-desktop.md).
+## O que você pode fazer na versão 0.2
 
-## Desenvolvimento
+1. Criar, editar, consultar, arquivar e restaurar campanhas locais, com objetivo,
+   canal, orçamento planejado, moeda, público, datas e anotações.
+2. Salvar/substituir/remover credenciais em um cofre criptografado; verificar
+   contas Meta/Google Ads e modelos Gemini com consultas reais aos provedores.
+3. Selecionar um modelo Gemini retornado pela sua chave e enviar perguntas com
+   contexto de até 20 campanhas do espaço, mediante autorização de cada envio e
+   limite diário local. As respostas vêm do provedor configurado.
+4. Gerenciar espaços, convites e permissões; alterar senha, encerrar sessões e
+   consultar o histórico de atividades. Convites são usados nesta instalação e
+   não são enviados por e-mail automaticamente.
 
-## Requisitos
+Publicação de anúncios, coleta de métricas, automação de campanhas, WhatsApp,
+voz e biometria permanecem pendentes. O assistente oferece orientações e não
+executa alterações. Consultas ao Gemini podem gerar custos no Google; o limite
+local de solicitações não é um limite de faturamento do provedor.
 
-- Docker Engine e Docker Compose v2.
-- Node 24 e npm 11 para desenvolvimento/testes no host.
-- Linux ou WSL2 para os comandos de certificados/recovery verificados aqui.
-- Chromium e `certutil` (pacote NSS tools) para E2E local; CI usa Playwright.
+## Dados e atualização
 
-## Instalar e executar
+O PostgreSQL incluído usa loopback e porta dinâmica, com credenciais locais
+protegidas pelo Windows. Chaves do cofre são protegidas pelo DPAPI e valores de
+credenciais usam AES-256-GCM. Antes de mudanças no banco, o aplicativo salva um
+snapshot criptografado e testa a restauração em uma base nova, preservando o
+original. O limite atual do dump é 128 MiB.
+
+Backups no mesmo computador não protegem contra perda do disco. Chaves são
+vinculadas ao usuário Windows e não há assistente de recuperação/exportação para
+outro computador. Não copie apenas a pasta de PostgreSQL para outro usuário.
+Veja [instalação e dados](docs/windows-desktop.md) e [segurança e operação](docs/functional-operations.md).
+
+## Desenvolvimento e validação
+
+Stack: React/TypeScript, Express, PostgreSQL 15, Electron e NSIS. Dependências e
+assets têm versões/checksums fixados. Não há dados comerciais artificiais no
+runtime. Fixtures de provedores existem somente nos testes.
 
 ```sh
 npm ci
-npm run contracts:check
-npm run local:init
-npm run local:up
-npm run local:ca
-npm run local:trust
-```
-
-`local:init` cria `.local/runtime.env` e chave de backup privados, sem imprimir seus
-valores ou substituir arquivos existentes. O projeto `gaia-m0` usa banco/volumes
-próprios, não o banco anterior. Somente HTTPS local na porta 8443 é publicado;
-PostgreSQL/API ficam internos. A CA gerada é para desenvolvimento local. O comando
-`local:trust` adiciona somente essa CA às lojas NSS do usuário; não desativa TLS.
-Outros navegadores/dispositivos precisam confiar explicitamente nessa CA.
-
-No painel HTTPS de localhost, use “Verificar novamente”. API e dependências são
-consultadas de verdade; banco indisponível retorna erro, nunca dados substitutos.
-
-```sh
-npm run local:logs
-npm run local:down
-```
-
-`down` preserva volumes. Não use `down -v` como solução de instalação.
-
-## Verificações
-
-```sh
 npm run check
 npm run format:check
-npm run test:stack
+npm run functional:prepare
+npm run test:functional
+npm run test:coverage
+npm run desktop:build
 ```
 
-`test:stack` requer imagens construídas por `local:up`, sobe **gaia-m0-test**
-isoladamente, publica PostgreSQL de teste somente em 127.0.0.1:55432, confia na CA
-de teste e executa integração PostgreSQL/fila/restore e E2E HTTPS no navegador.
-Durante o ensaio ele para/reinicia apenas o banco do projeto de teste. Volumes de
-teste são retidos; não há anúncio, mensagem ou chamada de integração externa.
+O build do instalador pode ser feito em Linux ou Windows; a execução do produto
+é para Windows x64. Os testes funcionais usam PostgreSQL incluído em diretórios
+temporários próprios. Em Linux, execute como usuário comum, pois initdb recusa
+root. Os testes de interface usam Chromium instalado ou o browser do Playwright
+(`npx playwright install chromium`).
 
-Em ambiente gerenciado, Docker/rede/localhost podem exigir execução fora do
-sandbox de comandos. Preserve proxy, CA e validação TLS. O build aceita a CA
-pública por secret BuildKit, sem gravá-la na imagem.
+Docker Compose e `local:*`/`test:stack` mantêm o laboratório operacional M0 para
+regressão de infraestrutura. A tela pública desse laboratório é
+`https://localhost:8443/?view=diagnostics`; ele não habilita os serviços de negócio
+do desktop. O produto funcional é iniciado por `desktop/service.mjs` e os testes
+`functional:*` exercitam esse mesmo ponto de composição.
 
-## Contrato e recuperação
-
-OpenAPI 3.1: `shared/contracts/openapi.yaml` (JSON é um subconjunto válido de YAML).
-Tipos gerados: `client/src/api/generated/schema.ts`. Rotas operacionais:
-
-- `GET /api/v1/health/live`: processo em execução.
-- `GET /api/v1/health/ready`: versão/checksum do schema e schema de fila verificados.
-
-Erros são `application/problem+json`, RFC 9457. Veja
-[operações](docs/operations.md), [migrações](docs/migration-runbook.md),
-[decisões e dependências](docs/architecture.md) e [changelog](CHANGELOG.md).
-
-⚠️ Esta entrega interrompe a compatibilidade com as rotas, contas e fluxos de
-demonstração anteriores. Dados existentes são preservados, mas a adoção deles
-exige o marco de segurança e um plano de migração aprovado. Não há autenticação
-nem autorização de operações financeiras em M0.
-
-Evidências desta entrega: [relatório M0](docs/M0-delivery.md) e
-[rastreabilidade dos 140 achados](docs/M0-traceability.md).
+[Arquitetura, UX e escopo](docs/functional-design.md) ·
+[Validação e limites](docs/functional-validation.md) ·
+[Relatório histórico M0](docs/M0-delivery.md)

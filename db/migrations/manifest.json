@@ -1,0 +1,22 @@
+[
+  {
+    "version": "0001",
+    "file": "0001_foundation.sql"
+  },
+  {
+    "version": "0002",
+    "file": "0002_identity.sql"
+  },
+  {
+    "version": "0003",
+    "file": "0003_sessions.sql"
+  },
+  {
+    "version": "0004",
+    "file": "0004_vault_audit.sql"
+  },
+  {
+    "version": "0005",
+    "file": "0005_campaigns.sql"
+  }
+]

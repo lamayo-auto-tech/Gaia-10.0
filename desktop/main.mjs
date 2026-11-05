@@ -1,4 +1,12 @@
-import { app, BrowserWindow, dialog, safeStorage, session } from "electron";
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  safeStorage,
+  session,
+  net,
+  shell,
+} from "electron";
 import { join, isAbsolute } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 const directory = fileURLToPath(new URL(".", import.meta.url));
@@ -26,7 +34,27 @@ if (!app.requestSingleInstanceLock()) {
     }
   });
   app.on("web-contents-created", (_event, contents) => {
-    contents.setWindowOpenHandler(() => ({ action: "deny" }));
+    contents.setWindowOpenHandler(({ url }) => {
+      try {
+        const target = new URL(url);
+        if (
+          target.protocol === "https:" &&
+          !target.username &&
+          !target.password &&
+          !target.search &&
+          [
+            "developers.facebook.com",
+            "developers.google.com",
+            "aistudio.google.com",
+            "ai.google.dev",
+          ].includes(target.hostname)
+        )
+          void shell.openExternal(target.href);
+      } catch {
+        /* Invalid help URLs are ignored. */
+      }
+      return { action: "deny" };
+    });
     contents.on("will-attach-webview", event => event.preventDefault());
     contents.on("will-navigate", (event, url) => {
       try {
@@ -77,6 +105,8 @@ if (!app.requestSingleInstanceLock()) {
       services = await startDesktop({
         dataRoot: app.getPath("userData"),
         postgresRoot: join(process.resourcesPath, "postgres"),
+        postgresToolsRoot: join(process.resourcesPath, "postgres-tools"),
+        transport: (url, init) => net.fetch(url, init),
         staticRoot: join(root, "dist", "public"),
         secretStore: {
           encrypt: value => safeStorage.encryptString(value),
@@ -84,6 +114,21 @@ if (!app.requestSingleInstanceLock()) {
         },
       });
       allowedOrigin = services.origin;
+      session.defaultSession.webRequest.onBeforeSendHeaders(
+        { urls: [allowedOrigin + "/api/v1/auth/register"] },
+        (details, callback) => {
+          const headers = { ...details.requestHeaders };
+          delete headers["X-Gaia-Bootstrap-Token"];
+          if (
+            services.bootstrapToken &&
+            details.method === "POST" &&
+            details.webContentsId === window.webContents.id &&
+            details.url === allowedOrigin + "/api/v1/auth/register"
+          )
+            headers["X-Gaia-Bootstrap-Token"] = services.bootstrapToken;
+          callback({ requestHeaders: headers });
+        }
+      );
       if (!quitting) await window.loadURL(allowedOrigin);
     })().catch(error => {
       const code = /^DESKTOP_[A-Z_]+$/.test(error?.message ?? "")
