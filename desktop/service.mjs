@@ -8,7 +8,11 @@ import {
   mkdtemp,
 } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { execFile } from "node:child_process";
+import {
+  nativeCommand,
+  NativeCommandError,
+  readStartupHints,
+} from "./native-process.mjs";
 import { createServer } from "node:net";
 import { once } from "node:events";
 import pg from "pg";
@@ -31,18 +35,15 @@ async function exists(path) {
   }
 }
 function execute(file, args, allowed = [0]) {
-  return new Promise((resolvePromise, reject) => {
-    execFile(
-      file,
-      args,
-      { windowsHide: true, timeout: 90000, maxBuffer: 1024 * 1024 },
-      error => {
-        const code = error?.code ?? 0;
-        if (allowed.includes(code)) resolvePromise(code);
-        else reject(new Error("DESKTOP_POSTGRES_COMMAND_FAILED"));
-      }
-    );
-  });
+  const step =
+    args[0] === "status"
+      ? "status"
+      : args[0] === "start"
+        ? "start"
+        : args[0] === "stop"
+          ? "stop"
+          : "init";
+  return nativeCommand(file, args, { step, allowed });
 }
 async function freePort() {
   const server = createServer();
@@ -154,6 +155,7 @@ export async function startDesktop({
   let server;
   const stopProcesses = [];
   let closing;
+  let startupLog;
   const stop = () =>
     (closing ??= (async () => {
       if (server) {
@@ -214,12 +216,13 @@ export async function startDesktop({
         { mode: 0o600 }
       );
       managed = true;
+      startupLog = join(data, "startup-" + randomUUID() + ".log");
       await execute(binary("pg_ctl"), [
         "start",
         "-D",
         data,
         "-l",
-        join(data, "startup.log"),
+        startupLog,
         "-w",
         "-t",
         "30",
@@ -318,6 +321,10 @@ export async function startDesktop({
     };
   } catch (error) {
     await stop().catch(() => {});
+    if (error instanceof NativeCommandError) {
+      error.startupHints = await readStartupHints(startupLog);
+      throw error;
+    }
     const safe =
       error instanceof Error && /^DESKTOP_[A-Z_]+$/.test(error.message)
         ? error.message

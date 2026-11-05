@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "GAIA local application API",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "Contas, espaços, campanhas locais, conexões verificadas e assistente Gemini."
   },
   "servers": [
@@ -1572,7 +1572,7 @@
           },
           "version": {
             "type": "string",
-            "const": "0.2.0"
+            "const": "0.2.1"
           }
         }
       },

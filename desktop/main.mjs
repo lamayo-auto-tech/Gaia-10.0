@@ -6,7 +6,10 @@ import {
   session,
   net,
   shell,
+  clipboard,
 } from "electron";
+import { safeStartupDiagnostic, startupGuidance } from "./native-process.mjs";
+import { writeFile } from "node:fs/promises";
 import { join, isAbsolute } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 const directory = fileURLToPath(new URL(".", import.meta.url));
@@ -130,15 +133,33 @@ if (!app.requestSingleInstanceLock()) {
         }
       );
       if (!quitting) await window.loadURL(allowedOrigin);
-    })().catch(error => {
-      const code = /^DESKTOP_[A-Z_]+$/.test(error?.message ?? "")
-        ? error.message
-        : "DESKTOP_START_FAILED";
-      if (!quitting)
-        dialog.showErrorBox(
-          "Não foi possível abrir o GAIA",
-          `Seus dados foram preservados. Feche o aplicativo e tente novamente.\n\nCódigo: ${code}`
-        );
+    })().catch(async error => {
+      const report = safeStartupDiagnostic(error, app.getVersion());
+      const diagnostic = JSON.stringify(report, null, 2);
+      await writeFile(
+        join(app.getPath("userData"), "diagnostico-inicializacao.json"),
+        diagnostic + "\n",
+        { mode: 0o600 }
+      ).catch(() => {});
+      if (!quitting) {
+        const result = await dialog.showMessageBox(window, {
+          type: "error",
+          title: "GAIA",
+          message: "Não foi possível abrir o GAIA",
+          detail:
+            startupGuidance(report) +
+            "\n\nCódigo: " +
+            report.code +
+            (report.command?.windowsStatus
+              ? "\nWindows: " + report.command.windowsStatus
+              : ""),
+          buttons: ["Copiar diagnóstico", "Fechar"],
+          defaultId: 1,
+          cancelId: 1,
+          noLink: true,
+        });
+        if (result.response === 0) clipboard.writeText(diagnostic);
+      }
       app.quit();
     });
   });

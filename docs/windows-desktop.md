@@ -54,3 +54,14 @@ instala somente dependências de produção no pacote e cria NSIS. O SHA é calc
 sobre o arquivo gerado; timestamps e compressão podem impedir igualdade bit a bit
 entre builds. Configurações locais, testes, dados e credenciais não entram no
 payload. O instalador anterior `gaiaexecutavelwd.exe` é histórico M0.
+
+## Se aparecer erro ao abrir (0.2.1)
+
+Clique em **Copiar diagnóstico** na janela do erro e cole o texto no atendimento.
+O texto informa versão, etapa e códigos do processo, sem credenciais ou caminhos
+pessoais. A cópia também fica em `%APPDATA%\GAIA\diagnostico-inicializacao.json`.
+Não é necessário procurar o log do PostgreSQL. Não apague a pasta de dados.
+
+O pacote 0.2.1 corrige o controle de processos filhos e separa os logs de cada
+abertura. Isso trata falhas possíveis do lançador; a causa do erro genérico
+`DESKTOP_POSTGRES_COMMAND_FAILED` no computador relatado não foi confirmada.

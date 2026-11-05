@@ -1,4 +1,4 @@
-# GAIA para Windows
+# GAIA para Windows — 0.2.1
 
 Aplicativo local com conta, espaços de trabalho, campanhas em rascunho, conexões
 Meta Ads/Google Ads/Gemini e assistente Gemini. O instalador inclui Electron,
@@ -10,6 +10,8 @@ Baixe [executavelgaia2.exe](https://github.com/keday49c/Gaia-10.0/blob/gaia-wind
 na branch `gaia-windows-installer` e execute no Windows 10/11 x64.
 [Download direto](https://github.com/keday49c/Gaia-10.0/raw/refs/heads/gaia-windows-installer/executavelgaia2.exe).
 O arquivo SHA256 fica ao lado do instalador. O pacote ainda não tem assinatura digital.
+
+A atualização 0.2.1 corrige o controle de inicialização dos processos locais e adiciona **Copiar diagnóstico** à tela de erro.
 
 Feche o GAIA anterior antes de atualizar. A instalação preserva os dados em
 `%APPDATA%\GAIA`. Na primeira abertura, crie sua conta e seu espaço. Guarde sua
@@ -75,5 +77,5 @@ do desktop. O produto funcional é iniciado por `desktop/service.mjs` e os teste
 `functional:*` exercitam esse mesmo ponto de composição.
 
 [Arquitetura, UX e escopo](docs/functional-design.md) ·
-[Validação e limites](docs/functional-validation.md) ·
+[Validação e limites](docs/validation-0.2.1.md) ·
 [Relatório histórico M0](docs/M0-delivery.md)

@@ -1,4 +1,6 @@
-# Validação da versão 0.2
+# Validação histórica da versão 0.2
+
+A correção de inicialização 0.2.1 está documentada em [validation-0.2.1.md](validation-0.2.1.md). O hash abaixo identifica o instalador anterior, preservado no commit `815562c944d887d9b0c9fe9915e5f40be92275ca`.
 
 Evidências coletadas em 2026-11-05, no ambiente Linux desta tarefa. A cobertura é
 medida sobre os módulos de negócio e adaptadores de segurança/provedores; não é

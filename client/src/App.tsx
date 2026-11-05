@@ -506,7 +506,7 @@ export default function App() {
         </main>
       </div>
       <footer className="app-footer">
-        GAIA 0.2 · Aplicativo local para Windows
+        GAIA 0.2.1 · Aplicativo local para Windows
       </footer>
     </div>
   );

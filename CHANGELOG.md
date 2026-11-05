@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.1] — Inicialização e diagnóstico Windows
+
+- Comandos nativos passam a usar spawn com stdio fechado e confirmação pelo evento exit; processos descendentes não mantêm a inicialização presa aos pipes do comando.
+- Falha, sinal e timeout são distinguidos; encerramento por sinal não é aceito como sucesso.
+- Ambiente dos filhos não herda substituições PG*; Windows usa o cmd.exe do sistema para as operações internas do pg_ctl.
+- Cada abertura usa um arquivo de log de startup próprio, evitando reabrir um log ainda bloqueado no Windows.
+- O trecho final do log de startup é convertido em categorias seguras; texto bruto e caminhos não entram no diagnóstico.
+- Erro informa etapa e código; botão Copiar diagnóstico inclui somente versão, plataforma, etapa e códigos seguros. Nenhum caminho, senha, argumento ou erro bruto é incluído.
+- O código genérico da imagem enviada não permite comprovar a causa naquela máquina. A confirmação no Windows continua necessária.
+
 ## [0.2.0] — Fluxos locais funcionais
 
 - Novo instalador `executavelgaia2.exe`, com preservação do perfil M0.

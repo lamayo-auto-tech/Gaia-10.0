@@ -69,6 +69,7 @@ await mkdir(join(app, "desktop"), { recursive: true });
 for (const file of [
   "main.mjs",
   "service.mjs",
+  "native-process.mjs",
   "security.mjs",
   "backup.mjs",
   "loading.html",
