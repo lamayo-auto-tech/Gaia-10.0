@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.0] — Interface compacta e personalizável
+
+- Estilo grafite/violeta discreto, ícones originais de navegação, tipografia e controles menores. Comando, lista e detalhes da campanha compartilham o espaço da tela.
+- Resumo apresenta contagens reais de planos, estados e IAs configuradas; não inventa métricas de campanha.
+- Estilos Obsidiana, Rubi, Maré e Papel, cores personalizadas, três famílias locais de fonte, seis tamanhos de texto, densidade, barra lateral, cantos e brilho discreto.
+- Contraste do texto recalculado por superfície, incluindo fundos personalizados; navegação por teclado e tela estreita preservadas.
+- Preferências antigas compatíveis; persistência desktop restrita a exibição, sem acesso geral a arquivos ou processos. Campanhas, banco, quotas e aprovações preservados.
+- Inclui o diagnóstico de limites de IA da 0.4.1. Continua sem assinatura digital, homologação em contas reais ou implantação AWS.
+
 ## [0.4.1] — Diagnóstico dos limites de IA
 
 - Erros OpenAI distinguem cota/saldo insuficiente, limitação temporária e causa não especificada. Corpos de erro do provedor não são exibidos nem registrados.

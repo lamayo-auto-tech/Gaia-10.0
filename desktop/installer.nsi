@@ -9,11 +9,11 @@ InstallDirRegKey HKCU "Software\GAIA" "InstallDir"
 RequestExecutionLevel user
 SetCompressor lzma
 SetCompressorDictSize 32
-VIProductVersion "0.4.1.0"
+VIProductVersion "0.5.0.0"
 VIAddVersionKey "ProductName" "GAIA"
 VIAddVersionKey "FileDescription" "Instalador GAIA para Windows"
-VIAddVersionKey "FileVersion" "0.4.1"
-VIAddVersionKey "ProductVersion" "0.4.1"
+VIAddVersionKey "FileVersion" "0.5.0"
+VIAddVersionKey "ProductVersion" "0.5.0"
 VIAddVersionKey "LegalCopyright" "Criado por David Cruner. Licencas de terceiros preservadas."
 VIAddVersionKey "CompanyName" "David Cruner"
 ManifestDPIAware true
@@ -83,7 +83,7 @@ Section "GAIA"
   WriteRegStr HKCU "Software\GAIA" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GAIA" "DisplayName" "GAIA"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GAIA" "Publisher" "David Cruner"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GAIA" "DisplayVersion" "0.4.1"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GAIA" "DisplayVersion" "0.5.0"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GAIA" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GAIA" "DisplayIcon" "$INSTDIR\GAIA.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GAIA" "UninstallString" '$\"$INSTDIR\Desinstalar GAIA.exe$\"'

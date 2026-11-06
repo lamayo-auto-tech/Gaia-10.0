@@ -166,7 +166,7 @@ export default function Studio({
     setApproval({ plan: target, review });
   }
   return (
-    <section className="studio">
+    <section className={editable ? "studio" : "studio studio-readonly"}>
       <div className="page-heading">
         <div>
           <p className="eyebrow">SEU CENTRO DE CAMPANHAS</p>
@@ -182,6 +182,32 @@ export default function Studio({
           )}
         </div>
       </div>
+      {loaded && (
+        <div className="studio-overview" aria-label="Resumo do espaço">
+          <div className="overview-stat">
+            <span>Planos salvos</span>
+            <strong>{plans.filter(p => p.state !== "archived").length}</strong>
+            <small>Neste espaço</small>
+          </div>
+          <div className="overview-stat">
+            <span>Rascunhos e revisão</span>
+            <strong>
+              {plans.filter(p => ["draft", "review"].includes(p.state)).length}
+            </strong>
+            <small>Preparação de campanhas</small>
+          </div>
+          <div className="overview-stat">
+            <span>Estado ativo registrado</span>
+            <strong>{plans.filter(p => p.state === "active").length}</strong>
+            <small>Confira a coleta na campanha</small>
+          </div>
+          <div className="overview-stat">
+            <span>IAs configuradas</span>
+            <strong>{models.length}</strong>
+            <small>Geração depende da cota</small>
+          </div>
+        </div>
+      )}
       {editable && (
         <div className="command-card">
           <span className="eyebrow">GAIA · COMANDOS SIMPLES</span>

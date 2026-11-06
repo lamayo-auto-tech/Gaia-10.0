@@ -3,24 +3,34 @@ body {
   min-height: 100vh;
   display: grid;
   place-items: center;
-  background: #080b17;
-  color: #edf2ff;
-  font-family: system-ui, sans-serif;
+  background: #0b0d13;
+  color: #f1f0f7;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
 }
 main {
-  padding: 48px;
-  max-width: 560px;
+  padding: 32px;
+  max-width: 480px;
+  margin: 24px;
+  border: 1px solid #383442;
+  border-radius: 7px;
+  background: #141720;
+  box-shadow: 0 0 36px #a394f509;
 }
 span {
-  color: #8aa6ff;
-  letter-spacing: 0.3em;
-  font-weight: 700;
+  color: #b7a6ff;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  font-weight: 650;
 }
 h1 {
-  font-size: 36px;
-  margin: 24px 0 12px;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+  margin: 20px 0 12px;
 }
 p {
-  color: #b0bad2;
-  line-height: 1.7;
+  color: #b5b4c1;
+  line-height: 1.6;
+  margin-bottom: 0;
 }

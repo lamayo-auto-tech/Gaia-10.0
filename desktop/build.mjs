@@ -71,6 +71,10 @@ for (const directory of [
   "dist/public",
 ])
   await cp(join(root, directory), join(app, directory), { recursive: true });
+await cp(
+  join(root, "shared/appearance.mjs"),
+  join(app, "shared/appearance.mjs")
+);
 await mkdir(join(app, "desktop/branding"), { recursive: true });
 for (const file of ["gaia.png", "gaia.ico"])
   await cp(

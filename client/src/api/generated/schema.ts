@@ -988,7 +988,7 @@ export interface components {
             /** @enum {string} */
             milestone: "M0" | "M1";
             /** @constant */
-            version: "0.4.1";
+            version: "0.5.0";
         };
         Ready: {
             /** @constant */

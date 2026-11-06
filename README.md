@@ -1,4 +1,4 @@
-# GAIA para Windows — 0.4.1
+# GAIA para Windows — 0.5.0
 
 Crie campanhas por comandos em português, revise grupos e anúncios, publique
 pausado e aprove a ativação. O GAIA inclui seu banco e todos os componentes de
@@ -11,8 +11,11 @@ execução: você não precisa instalar Docker, Node.js ou PostgreSQL separadame
 Windows 10/11 x64. O instalador ainda não tem assinatura digital. Feche a versão
 anterior antes de atualizar. Os dados existentes são preservados.
 
-Criado por **David Cruner**. Temas claro/escuro, cor de destaque e tamanho do texto
-podem ser personalizados em Configurações. O assistente de voz permite ditar,
+Criado por **David Cruner**. Visual compacto em grafite e violeta, com detalhes
+discretos inspirados no estilo cyberpunk. Em **Configurações → Personalização**,
+escolha estilos prontos ou ajuste cores do fundo, painéis e destaque, fonte,
+tamanho, espaçamento, cantos, iluminação e barra lateral.
+[Conheça a aparência 0.5](docs/personalization/appearance-0.5.md). O assistente de voz permite ditar,
 revisar, ouvir a resposta, escolher a voz e interromper a leitura.
 
 O alerta SmartScreen de editor não identificado pode continuar enquanto o

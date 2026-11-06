@@ -1,17 +1,12 @@
+import { normalizeAppearance } from "../shared/appearance.mjs";
 import { readFile, writeFile, rename, stat } from "node:fs/promises";
 import { join } from "node:path";
 export function displayPreferences(value) {
-  if (
-    !value ||
-    typeof value !== "object" ||
-    Array.isArray(value) ||
-    Object.keys(value).sort().join(",") !== "accent,textSize,theme" ||
-    !["dark", "light", "system"].includes(value.theme) ||
-    !["blue", "green", "violet"].includes(value.accent) ||
-    !["normal", "large"].includes(value.textSize)
-  )
+  try {
+    return normalizeAppearance(value);
+  } catch {
     throw new Error("DESKTOP_APPEARANCE_INVALID");
-  return { theme: value.theme, accent: value.accent, textSize: value.textSize };
+  }
 }
 export function appearanceStore(root) {
   const file = join(root, "appearance.json");
@@ -19,9 +14,9 @@ export function appearanceStore(root) {
   return {
     async read() {
       try {
-        if ((await stat(file)).size > 1024) return null;
+        if ((await stat(file)).size > 4096) return null;
         const raw = await readFile(file, "utf8");
-        if (raw.length > 1024) return null;
+        if (raw.length > 4096) return null;
         return displayPreferences(JSON.parse(raw));
       } catch {
         return null;

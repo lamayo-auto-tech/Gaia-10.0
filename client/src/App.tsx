@@ -1,3 +1,4 @@
+import NavIcon from "./features/NavIcon";
 import Appearance, {
   applyAppearance,
   readAppearance,
@@ -385,13 +386,16 @@ export default function App() {
                 <button
                   className={page === k ? "nav-item active" : "nav-item"}
                   aria-current={page === k ? "page" : undefined}
+                  aria-label={navigation[k]}
+                  title={navigation[k]}
                   key={k}
                   onClick={() => {
                     setPage(k);
                     document.getElementById("main-content")?.focus();
                   }}
                 >
-                  {navigation[k]}
+                  <NavIcon kind={k} />
+                  <span className="nav-label">{navigation[k]}</span>
                 </button>
               ))}
           </nav>
@@ -516,7 +520,7 @@ export default function App() {
         </main>
       </div>
       <footer className="app-footer">
-        GAIA 0.4.1 · Criado por David Cruner · Aplicativo local para Windows
+        GAIA 0.5.0 · Criado por David Cruner · Aplicativo local para Windows
       </footer>
     </div>
   );

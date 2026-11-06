@@ -11,7 +11,7 @@ import { testSecretStore } from "./native-fixture.mjs";
 
 test(
   "compiled UI supports registration, campaign persistence, provider forms, keyboard dialogs and WCAG checks",
-  { timeout: 120000 },
+  { timeout: 180000 },
   async () => {
     const root = await mkdtemp(join(tmpdir(), "gaia-ui-"));
     let service, browser;
@@ -288,7 +288,7 @@ test(
         .selectOption("violet");
       await page
         .getByLabel("Tamanho do texto", { exact: true })
-        .selectOption("large");
+        .selectOption("18");
       await accessible();
       await nav("Campanhas").click();
       await page
@@ -310,6 +310,8 @@ test(
       await page
         .getByRole("link", { name: "Pular para o conteúdo", exact: true })
         .evaluate(el => el.blur());
+      await page.getByRole("heading", { name: "Da ideia à campanha." }).click();
+      await page.evaluate(() => globalThis.scrollTo(0, 0));
       await page.screenshot({
         path: "artifacts/functional/studio-light.png",
         fullPage: true,
@@ -321,6 +323,75 @@ test(
         "violet"
       );
       await nav("Configurações").click();
+      for (const style of ["Rubi", "Maré", "Papel", "Obsidiana"]) {
+        await page
+          .getByRole("button", { name: new RegExp("^" + style) })
+          .click();
+        await accessible();
+      }
+      await page
+        .getByLabel("Fonte da interface", { exact: true })
+        .selectOption("mono");
+      await page
+        .getByLabel("Espaçamento", { exact: true })
+        .selectOption("comfortable");
+      await page
+        .getByLabel("Barra lateral", { exact: true })
+        .selectOption("compact");
+      await page
+        .getByLabel("Cantos dos painéis", { exact: true })
+        .selectOption("sharp");
+      await page
+        .getByLabel("Iluminação dos destaques", { exact: true })
+        .selectOption("off");
+      await page
+        .getByLabel("Cor de destaque", { exact: true })
+        .selectOption("custom");
+      await page
+        .getByLabel("Destaque personalizado", { exact: true })
+        .fill("#ff0000");
+      await page
+        .getByLabel("Personalizar cores do fundo e dos painéis", {
+          exact: true,
+        })
+        .check();
+      for (const [background, panel] of [
+        ["#000000", "#ffffff"],
+        ["#ffffff", "#000000"],
+        ["#777777", "#808080"],
+      ]) {
+        await page.getByLabel("Cor do fundo", { exact: true }).fill(background);
+        await page.getByLabel("Cor dos painéis", { exact: true }).fill(panel);
+        await accessible();
+        await nav("Campanhas").click();
+        await page
+          .getByRole("button")
+          .filter({ hasText: "Campanha completa do estúdio" })
+          .click();
+        await page.locator(".campaign-item.selected").hover();
+        await accessible();
+        await nav("Configurações").click();
+      }
+      await page.reload();
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-sidebar",
+        "compact"
+      );
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-density",
+        "comfortable"
+      );
+      await nav("Configurações").click();
+      await expect(
+        page.getByLabel("Cor do fundo", { exact: true })
+      ).toHaveValue("#777777");
+      await expect(
+        page.getByLabel("Fonte da interface", { exact: true })
+      ).toHaveValue("mono");
+      assert.deepEqual(
+        await page.evaluate(() => Object.keys(globalThis.localStorage)),
+        ["gaia.appearance.v1"]
+      );
       await page
         .getByRole("button", {
           name: "Restaurar aparência padrão",
@@ -328,6 +399,65 @@ test(
         })
         .click();
       await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+      await expect(
+        page.getByLabel("Tamanho do texto", { exact: true })
+      ).toHaveValue("13");
+      await expect(
+        page.getByLabel("Barra lateral", { exact: true })
+      ).toHaveValue("expanded");
+      await page
+        .getByRole("heading", { name: "Personalização", exact: true })
+        .click();
+      await page.evaluate(() => globalThis.scrollTo(0, 0));
+      await page.screenshot({
+        path: "artifacts/functional/personalization.png",
+        fullPage: true,
+      });
+      await page
+        .locator(".appearance-page")
+        .screenshot({ path: "artifacts/functional/appearance-panel.png" });
+      await page
+        .getByLabel("Tamanho do texto", { exact: true })
+        .selectOption("18");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await accessible();
+      assert(
+        await page.evaluate(
+          () =>
+            globalThis.document.documentElement.scrollWidth <=
+            globalThis.innerWidth
+        )
+      );
+      await nav("Campanhas").click();
+      await accessible();
+      assert(
+        await page.evaluate(
+          () =>
+            globalThis.document.documentElement.scrollWidth <=
+            globalThis.innerWidth
+        )
+      );
+      await page.setViewportSize({ width: 1366, height: 960 });
+      await nav("Configurações").click();
+      await page
+        .getByRole("button", {
+          name: "Restaurar aparência padrão",
+          exact: true,
+        })
+        .click();
+      await nav("Campanhas").click();
+      await page.getByRole("heading", { name: "Da ideia à campanha." }).click();
+      await page.evaluate(() => globalThis.scrollTo(0, 0));
+      await page.screenshot({
+        path: "artifacts/functional/studio-refined.png",
+        fullPage: true,
+      });
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.screenshot({
+        path: "artifacts/functional/studio-mobile.png",
+        fullPage: true,
+      });
+      await page.setViewportSize({ width: 1366, height: 960 });
       await nav("Ajuda").click();
       await accessible();
       await page.setViewportSize({ width: 390, height: 844 });
