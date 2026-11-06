@@ -2,7 +2,6 @@
 **/node_modules
 .pnpm-store/
 pnpm-lock.yaml
-package-lock.json
 
 # Build outputs
 dist/
@@ -111,3 +110,12 @@ postgres_data/
 # Docker
 .docker/
 docker-compose.override.yml
+
+.local/
+artifacts/
+playwright-report/
+test-results/
+*.gaia-backup
+*.key
+*.gaia-auto
+*.dpapi

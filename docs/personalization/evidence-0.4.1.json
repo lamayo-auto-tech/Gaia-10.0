@@ -1,0 +1,1001 @@
+{
+  "version": "0.4.1",
+  "releaseDate": "2026-11-06",
+  "checkedAtUTC": "2026-11-06T03:28:21.387925+00:00",
+  "scope": "Targeted hotfix regression with compiled API/UI, PostgreSQL and controlled provider responses; no actual user account accessed",
+  "suites": {
+    "unitAndContract": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "cases": [
+        "live and ready responses conform to the canonical contract",
+        "database failures return 503 without error details or false readiness",
+        "malformed and oversized JSON retain correct 4xx problem details",
+        "legacy business routes and unsupported methods cannot return fake success",
+        "outgoing payload validation prevents invalid runtime responses",
+        "slow dependencies cannot grow the HTTP queue without bound and capacity recovers",
+        "authenticated backup roundtrip, wrong key and corruption",
+        "recovery keys must have restrictive permissions and correct size",
+        "missing database configuration fails without a fallback",
+        "invalid or remote connection inputs fail without echoing their values",
+        "local validated configuration and bounded operational numbers",
+        "simulation guard rejects fake business measurements and ignores test fixtures"
+      ]
+    },
+    "targetedFunctionalAndUI": {
+      "tests": 31,
+      "pass": 31,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "cases": [
+        "openai uses official model discovery, secure headers and validated structured/chat responses",
+        "openai is stored encrypted, creates a tenant draft once and shares authorization with existing AI flows",
+        "anthropic uses official model discovery, secure headers and validated structured/chat responses",
+        "anthropic is stored encrypted, creates a tenant draft once and shares authorization with existing AI flows",
+        "AI model validation and Gemini thought parts cannot leak into the structured JSON",
+        "OpenAI voice uses multipart audio with a fixed transcription model, safe errors and no hidden tool execution",
+        "OpenAI audio reuses the protected connection, enforces idempotency and never repeats a paid transcription",
+        "Gemini truncation or a safety stop never becomes a complete proposal",
+        "prepare proposal gives actionable setup feedback, sends the configured model and persists the returned draft",
+        "safe defaults block publication, and structured plans and media are tenant scoped",
+        "approval binds policy version; publication creates only paused entities and cannot replay",
+        "activation, real fixture metrics, budget guards and kill-switch pause execute through the durable queue",
+        "structured commands create a complex local plan once, reject injected foreign IDs and share workspace AI quota",
+        "voice transcribes real audio request structure once and reports use stored metric facts",
+        "L1 recommendations honor sample/policy gates, support rejection and approval, and compare actual periods",
+        "explicit L2 owner grant synchronizes, evaluates guarded decisions and records actual execution",
+        "a successful empty reprocessing removes stale metrics instead of preserving invented results",
+        "a fresh human approval resumes a known rejected partial publication without duplicating confirmed entities",
+        "unconfirmed remote creation is marked uncertain and never automatically duplicated",
+        "HTTP account creation requires native bootstrap and CSRF, then issues HttpOnly refresh cookie",
+        "campaign saves are idempotent, versioned, persisted and constrained",
+        "provider-specific vault never returns secrets and verification depends on provider transport",
+        "AI selects only verified models, enforces limits and caches requests without executing actions",
+        "connection replacement resets verification and records real provider failures without exposing secrets",
+        "campaign pagination and business bounds preserve consistent cursors and archived drafts",
+        "AI rejects unverified configuration and never retries uncertain provider outcomes",
+        "UTF-8 campaign notes fit the documented field limits",
+        "compiled UI supports registration, campaign persistence, provider forms, keyboard dialogs and WCAG checks",
+        "OpenAI quota, temporary rate limits and unknown limits have distinct safe errors without retries",
+        "actual HTTP errors distinguish OpenAI billing from rate limits, do not leak provider text and never promise a timed billing reset",
+        "local daily limits count the configured local day, distinguish user/workspace caps and return the next reset instead of fifteen seconds"
+      ]
+    },
+    "nativeDesktop": {
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "cases": [
+        "display preferences survive a new store, serialize writes and reject extra fields or executable values",
+        "display preferences IPC allows only the trusted main frame at the current application origin",
+        "custom executable icon changes resources while preserving PE architecture, executable code and all other sections",
+        "native launcher reports command exits without treating interruption as success",
+        "native launcher does not wait on inherited output from a server descendant",
+        "native environment removes PostgreSQL overrides and chooses the Windows command interpreter",
+        "diagnostics exclude paths, arguments, error messages and secret values",
+        "startup log classification returns only known hints, without raw log contents",
+        "native desktop runs PostgreSQL without Docker, rejects foreign origins, and preserves data on reopen",
+        "an existing native database is never initialized or overwritten without its protected credentials",
+        "real PostgreSQL startup failure yields a safe configuration hint and preserves the cluster"
+      ]
+    },
+    "backendCoverage": {
+      "tests": 64,
+      "pass": 64,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "cases": [
+        "Google validates then creates atomic paused search tree, without partial failure or text masquerading as success",
+        "Google rejects cross-account mutation acknowledgements and missing metric objects",
+        "domain rejects malformed money, date normalization, untrusted destinations and unsafe plan budgets",
+        "Google control updates verified resource names, enables children before the parent and preserves exact budget units",
+        "complex Meta campaigns preserve groups, custom audiences, pixels and ad variations while reusing a shared image",
+        "openai uses official model discovery, secure headers and validated structured/chat responses",
+        "openai is stored encrypted, creates a tenant draft once and shares authorization with existing AI flows",
+        "anthropic uses official model discovery, secure headers and validated structured/chat responses",
+        "anthropic is stored encrypted, creates a tenant draft once and shares authorization with existing AI flows",
+        "AI model validation and Gemini thought parts cannot leak into the structured JSON",
+        "OpenAI voice uses multipart audio with a fixed transcription model, safe errors and no hidden tool execution",
+        "OpenAI audio reuses the protected connection, enforces idempotency and never repeats a paid transcription",
+        "Gemini truncation or a safety stop never becomes a complete proposal",
+        "safe defaults block publication, and structured plans and media are tenant scoped",
+        "approval binds policy version; publication creates only paused entities and cannot replay",
+        "activation, real fixture metrics, budget guards and kill-switch pause execute through the durable queue",
+        "structured commands create a complex local plan once, reject injected foreign IDs and share workspace AI quota",
+        "voice transcribes real audio request structure once and reports use stored metric facts",
+        "L1 recommendations honor sample/policy gates, support rejection and approval, and compare actual periods",
+        "explicit L2 owner grant synchronizes, evaluates guarded decisions and records actual execution",
+        "a successful empty reprocessing removes stale metrics instead of preserving invented results",
+        "a fresh human approval resumes a known rejected partial publication without duplicating confirmed entities",
+        "unconfirmed remote creation is marked uncertain and never automatically duplicated",
+        "image validation rejects tampering, malformed chunks, oversized expansion, dangerous paths and invalid JPEG metadata",
+        "resource lookups enforce provider, account ownership, active account state and supported capability",
+        "provider errors retain safe certainty, reject foreign ports, and cannot turn a malformed acknowledgement into success",
+        "installation backup grants reject co-owner escalation, wrong session/operation, replay, busy work and expiry",
+        "owner policies reject invalid zones, impossible limits, missing autonomy grants and caps below live reservations",
+        "M0 upgrade restores its encrypted snapshot in isolation and preserves existing rows",
+        "owner bootstrap is gated, atomic, idempotent and never seeds a public password",
+        "session tokens are hashed and refresh replay revokes all access in the family",
+        "invites are email-bound and single-use, analysts cannot write, and pool context never leaks tenants",
+        "last owner and append-only audit are protected by database rules",
+        "workspace mutations and invitation roles obey live membership, including stale sessions",
+        "concurrent refresh replay is detected, password changes and session revocation invalidate prior access",
+        "revocation during an in-flight publication preserves remote IDs but prevents further steps and local success",
+        "credential rotation and forged/expired confirmation block publication without external writes",
+        "expired write leases become uncertain; SKIP LOCKED claims are exclusive and do not replay writes",
+        "only approved supported templates and current opt-in create one durable message with truthful accepted status",
+        "delivery updates require a valid HMAC and never regress from read to sent",
+        "a delivery webhook arriving before the provider acknowledgement is buffered and reconciled",
+        "a signed reply binds phone, contact version, decision snapshot and single-use execution authorization",
+        "STOP revokes consent and pending grants; unconfirmed sending is not retried",
+        "HTTP account creation requires native bootstrap and CSRF, then issues HttpOnly refresh cookie",
+        "campaign saves are idempotent, versioned, persisted and constrained",
+        "provider-specific vault never returns secrets and verification depends on provider transport",
+        "AI selects only verified models, enforces limits and caches requests without executing actions",
+        "connection replacement resets verification and records real provider failures without exposing secrets",
+        "campaign pagination and business bounds preserve consistent cursors and archived drafts",
+        "AI rejects unverified configuration and never retries uncertain provider outcomes",
+        "UTF-8 campaign notes fit the documented field limits",
+        "provider gateway uses fixed HTTPS origins and maps errors without response disclosure",
+        "Meta and Google Ads preserve unknown metadata and never put credentials in URLs",
+        "Gemini uses the API key header, verifies generation models and returns only actual text and usage",
+        "portable encryption authenticates passphrase, bytes and format without exposing database content",
+        "native portable restore validates a separate database, preserves the original, revokes sessions and survives restart",
+        "automatic copies are encrypted, isolated-restore verified, rate limited to daily and restorable without replacing the original database",
+        "vault authenticates content, workspace context and purpose, with retained-key rotation",
+        "RBAC permissions reject self changes and privilege escalation",
+        "identity parsing rejects ambiguous tokens and input bounds",
+        "Argon2id verifies passwords and bounds parallel memory work without weakening parameters",
+        "OpenAI quota, temporary rate limits and unknown limits have distinct safe errors without retries",
+        "actual HTTP errors distinguish OpenAI billing from rate limits, do not leak provider text and never promise a timed billing reset",
+        "local daily limits count the configured local day, distinguish user/workspace caps and return the next reset instead of fifteen seconds"
+      ]
+    }
+  },
+  "distinctTestCases": 89,
+  "coverage": {
+    "scope": ["business modules", "security/media/provider adapters"],
+    "excludes": ["SQL coverage", "UI coverage", "Electron GUI coverage"],
+    "results": {
+      "total": {
+        "lines": {
+          "total": 8325,
+          "covered": 8025,
+          "skipped": 0,
+          "pct": 96.39
+        },
+        "statements": {
+          "total": 8325,
+          "covered": 8025,
+          "skipped": 0,
+          "pct": 96.39
+        },
+        "functions": {
+          "total": 253,
+          "covered": 247,
+          "skipped": 0,
+          "pct": 97.62
+        },
+        "branches": {
+          "total": 1871,
+          "covered": 1522,
+          "skipped": 0,
+          "pct": 81.34
+        },
+        "branchesTrue": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "server/src/adapters/media/files.ts": {
+        "lines": {
+          "total": 201,
+          "covered": 199,
+          "skipped": 0,
+          "pct": 99
+        },
+        "functions": {
+          "total": 8,
+          "covered": 7,
+          "skipped": 0,
+          "pct": 87.5
+        },
+        "statements": {
+          "total": 201,
+          "covered": 199,
+          "skipped": 0,
+          "pct": 99
+        },
+        "branches": {
+          "total": 89,
+          "covered": 81,
+          "skipped": 0,
+          "pct": 91.01
+        }
+      },
+      "server/src/adapters/providers/advertising.ts": {
+        "lines": {
+          "total": 735,
+          "covered": 727,
+          "skipped": 0,
+          "pct": 98.91
+        },
+        "functions": {
+          "total": 22,
+          "covered": 22,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 735,
+          "covered": 727,
+          "skipped": 0,
+          "pct": 98.91
+        },
+        "branches": {
+          "total": 150,
+          "covered": 105,
+          "skipped": 0,
+          "pct": 70
+        }
+      },
+      "server/src/adapters/providers/ai.ts": {
+        "lines": {
+          "total": 194,
+          "covered": 194,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 8,
+          "covered": 8,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 194,
+          "covered": 194,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 74,
+          "covered": 63,
+          "skipped": 0,
+          "pct": 85.13
+        }
+      },
+      "server/src/adapters/providers/gateway.ts": {
+        "lines": {
+          "total": 526,
+          "covered": 524,
+          "skipped": 0,
+          "pct": 99.61
+        },
+        "functions": {
+          "total": 13,
+          "covered": 13,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 526,
+          "covered": 524,
+          "skipped": 0,
+          "pct": 99.61
+        },
+        "branches": {
+          "total": 192,
+          "covered": 164,
+          "skipped": 0,
+          "pct": 85.41
+        }
+      },
+      "server/src/adapters/providers/resources.ts": {
+        "lines": {
+          "total": 200,
+          "covered": 200,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 8,
+          "covered": 8,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 200,
+          "covered": 200,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 75,
+          "covered": 63,
+          "skipped": 0,
+          "pct": 84
+        }
+      },
+      "server/src/adapters/security/passwords.ts": {
+        "lines": {
+          "total": 46,
+          "covered": 46,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 3,
+          "covered": 3,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 46,
+          "covered": 46,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 16,
+          "covered": 16,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "server/src/adapters/security/vault.ts": {
+        "lines": {
+          "total": 156,
+          "covered": 156,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 7,
+          "covered": 7,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 156,
+          "covered": 156,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 48,
+          "covered": 48,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "server/src/modules/assistant/application.ts": {
+        "lines": {
+          "total": 123,
+          "covered": 123,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 3,
+          "covered": 3,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 123,
+          "covered": 123,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 22,
+          "covered": 22,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "server/src/modules/audit/application.ts": {
+        "lines": {
+          "total": 119,
+          "covered": 119,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 4,
+          "covered": 4,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 119,
+          "covered": 119,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 17,
+          "covered": 17,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "server/src/modules/auth/application.ts": {
+        "lines": {
+          "total": 560,
+          "covered": 560,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 24,
+          "covered": 24,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 560,
+          "covered": 560,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 87,
+          "covered": 72,
+          "skipped": 0,
+          "pct": 82.75
+        }
+      },
+      "server/src/modules/auth/domain.ts": {
+        "lines": {
+          "total": 37,
+          "covered": 37,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 4,
+          "covered": 4,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 37,
+          "covered": 37,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 15,
+          "covered": 15,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "server/src/modules/auth/recovery.ts": {
+        "lines": {
+          "total": 132,
+          "covered": 132,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 5,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 132,
+          "covered": 132,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 38,
+          "covered": 31,
+          "skipped": 0,
+          "pct": 81.57
+        }
+      },
+      "server/src/modules/campaigns/application.ts": {
+        "lines": {
+          "total": 186,
+          "covered": 186,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 6,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 186,
+          "covered": 186,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 47,
+          "covered": 45,
+          "skipped": 0,
+          "pct": 95.74
+        }
+      },
+      "server/src/modules/commands/application.ts": {
+        "lines": {
+          "total": 264,
+          "covered": 254,
+          "skipped": 0,
+          "pct": 96.21
+        },
+        "functions": {
+          "total": 5,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 264,
+          "covered": 254,
+          "skipped": 0,
+          "pct": 96.21
+        },
+        "branches": {
+          "total": 69,
+          "covered": 53,
+          "skipped": 0,
+          "pct": 76.81
+        }
+      },
+      "server/src/modules/commands/quota.ts": {
+        "lines": {
+          "total": 34,
+          "covered": 34,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 1,
+          "covered": 1,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 34,
+          "covered": 34,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 8,
+          "covered": 8,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "server/src/modules/commands/voice.ts": {
+        "lines": {
+          "total": 194,
+          "covered": 194,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 3,
+          "covered": 3,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 194,
+          "covered": 194,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 42,
+          "covered": 34,
+          "skipped": 0,
+          "pct": 80.95
+        }
+      },
+      "server/src/modules/integrations/application.ts": {
+        "lines": {
+          "total": 350,
+          "covered": 350,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 11,
+          "covered": 11,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 350,
+          "covered": 350,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 90,
+          "covered": 81,
+          "skipped": 0,
+          "pct": 90
+        }
+      },
+      "server/src/modules/marketing/automation.ts": {
+        "lines": {
+          "total": 151,
+          "covered": 151,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 5,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 151,
+          "covered": 151,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 21,
+          "covered": 15,
+          "skipped": 0,
+          "pct": 71.42
+        }
+      },
+      "server/src/modules/marketing/decisions.ts": {
+        "lines": {
+          "total": 318,
+          "covered": 306,
+          "skipped": 0,
+          "pct": 96.22
+        },
+        "functions": {
+          "total": 6,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 318,
+          "covered": 306,
+          "skipped": 0,
+          "pct": 96.22
+        },
+        "branches": {
+          "total": 48,
+          "covered": 35,
+          "skipped": 0,
+          "pct": 72.91
+        }
+      },
+      "server/src/modules/marketing/domain.ts": {
+        "lines": {
+          "total": 234,
+          "covered": 229,
+          "skipped": 0,
+          "pct": 97.86
+        },
+        "functions": {
+          "total": 11,
+          "covered": 11,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 234,
+          "covered": 229,
+          "skipped": 0,
+          "pct": 97.86
+        },
+        "branches": {
+          "total": 101,
+          "covered": 79,
+          "skipped": 0,
+          "pct": 78.21
+        }
+      },
+      "server/src/modules/marketing/execution.ts": {
+        "lines": {
+          "total": 1516,
+          "covered": 1338,
+          "skipped": 0,
+          "pct": 88.25
+        },
+        "functions": {
+          "total": 29,
+          "covered": 26,
+          "skipped": 0,
+          "pct": 89.65
+        },
+        "statements": {
+          "total": 1516,
+          "covered": 1338,
+          "skipped": 0,
+          "pct": 88.25
+        },
+        "branches": {
+          "total": 288,
+          "covered": 215,
+          "skipped": 0,
+          "pct": 74.65
+        }
+      },
+      "server/src/modules/marketing/media.ts": {
+        "lines": {
+          "total": 132,
+          "covered": 120,
+          "skipped": 0,
+          "pct": 90.9
+        },
+        "functions": {
+          "total": 6,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 83.33
+        },
+        "statements": {
+          "total": 132,
+          "covered": 120,
+          "skipped": 0,
+          "pct": 90.9
+        },
+        "branches": {
+          "total": 12,
+          "covered": 7,
+          "skipped": 0,
+          "pct": 58.33
+        }
+      },
+      "server/src/modules/marketing/metrics.ts": {
+        "lines": {
+          "total": 196,
+          "covered": 156,
+          "skipped": 0,
+          "pct": 79.59
+        },
+        "functions": {
+          "total": 6,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 83.33
+        },
+        "statements": {
+          "total": 196,
+          "covered": 156,
+          "skipped": 0,
+          "pct": 79.59
+        },
+        "branches": {
+          "total": 53,
+          "covered": 50,
+          "skipped": 0,
+          "pct": 94.33
+        }
+      },
+      "server/src/modules/marketing/plans.ts": {
+        "lines": {
+          "total": 246,
+          "covered": 223,
+          "skipped": 0,
+          "pct": 90.65
+        },
+        "functions": {
+          "total": 9,
+          "covered": 9,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 246,
+          "covered": 223,
+          "skipped": 0,
+          "pct": 90.65
+        },
+        "branches": {
+          "total": 25,
+          "covered": 16,
+          "skipped": 0,
+          "pct": 64
+        }
+      },
+      "server/src/modules/marketing/resources.ts": {
+        "lines": {
+          "total": 94,
+          "covered": 94,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 4,
+          "covered": 4,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 94,
+          "covered": 94,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 11,
+          "covered": 7,
+          "skipped": 0,
+          "pct": 63.63
+        }
+      },
+      "server/src/modules/messaging/application.ts": {
+        "lines": {
+          "total": 942,
+          "covered": 934,
+          "skipped": 0,
+          "pct": 99.15
+        },
+        "functions": {
+          "total": 21,
+          "covered": 21,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 942,
+          "covered": 934,
+          "skipped": 0,
+          "pct": 99.15
+        },
+        "branches": {
+          "total": 150,
+          "covered": 100,
+          "skipped": 0,
+          "pct": 66.66
+        }
+      },
+      "server/src/modules/policies/application.ts": {
+        "lines": {
+          "total": 136,
+          "covered": 136,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 5,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 136,
+          "covered": 136,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 25,
+          "covered": 24,
+          "skipped": 0,
+          "pct": 96
+        }
+      },
+      "server/src/modules/workspaces/application.ts": {
+        "lines": {
+          "total": 265,
+          "covered": 265,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 11,
+          "covered": 11,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 265,
+          "covered": 265,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 36,
+          "covered": 34,
+          "skipped": 0,
+          "pct": 94.44
+        }
+      },
+      "server/src/modules/workspaces/domain.ts": {
+        "lines": {
+          "total": 38,
+          "covered": 38,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 5,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 38,
+          "covered": 38,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 22,
+          "covered": 22,
+          "skipped": 0,
+          "pct": 100
+        }
+      }
+    }
+  },
+  "dependencyAudit": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 122,
+      "dev": 333,
+      "optional": 84,
+      "peer": 1,
+      "peerOptional": 0,
+      "total": 456
+    }
+  },
+  "gates": {
+    "contracts": "passed",
+    "types": "passed",
+    "eslint": "passed",
+    "productionBuild": "passed",
+    "noSimulation": "passed"
+  },
+  "specificAssertions": [
+    "OpenAI insufficient_quota is not shown as temporary request frequency",
+    "Unknown provider limit remains explicitly unknown",
+    "Billing quota has no fabricated Retry-After",
+    "Known rate limit preserves bounded numeric Retry-After",
+    "Local user and workspace limits are distinct",
+    "Local reset follows configured workspace midnight, including calls with failures",
+    "Provider failures do not trigger automatic retries",
+    "Only safe error codes are audited, without raw provider messages",
+    "UI shows guidance and official OpenAI billing/limits links"
+  ],
+  "loadRetested": false,
+  "previousLoadEvidence": "evidence-0.4.0.json",
+  "limitations": {
+    "userOpenAiBalanceOrQuotaVerified": false,
+    "realProviderCallsExecuted": false,
+    "windowsGUIExecutedHere": false,
+    "digitallySigned": false,
+    "awsDeployed": false
+  },
+  "installerEvidence": "../installer-0.4.1.json"
+}

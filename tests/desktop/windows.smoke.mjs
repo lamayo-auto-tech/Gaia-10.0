@@ -1,0 +1,167 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { _electron as electron, expect } from "@playwright/test";
+import { mkdir, readFile, access } from "node:fs/promises";
+import { join, resolve } from "node:path";
+
+if (
+  process.platform !== "win32" ||
+  !process.env.GAIA_WINDOWS_INSTALL_DIR ||
+  !process.env.GAIA_WINDOWS_PROFILE
+) {
+  throw new Error("RUN_ON_WINDOWS_WITH_INSTALLED_DESKTOP_PACKAGE");
+}
+const install = resolve(process.env.GAIA_WINDOWS_INSTALL_DIR);
+const profile = resolve(process.env.GAIA_WINDOWS_PROFILE);
+
+test(
+  "installed Windows app starts without Node or Docker in PATH and preserves DPAPI-protected data",
+  { timeout: 120000 },
+  async () => {
+    await access(join(install, "GAIA.exe"));
+    await mkdir(profile, { recursive: true });
+    const env = {
+      ...process.env,
+      PATH: `${process.env.SystemRoot};${process.env.SystemRoot}\\System32`,
+    };
+    const launch = () =>
+      electron.launch({
+        executablePath: join(install, "GAIA.exe"),
+        args: [`--user-data-dir=${profile}`],
+        env,
+        timeout: 60000,
+      });
+    let application;
+    let original;
+    try {
+      application = await launch();
+      let page = await application.firstWindow();
+      await expect(
+        page.getByRole("heading", { name: "Criar minha conta", exact: true })
+      ).toBeVisible({ timeout: 60000 });
+      await page.getByLabel("Seu nome", { exact: true }).fill("Teste Windows");
+      await page
+        .getByLabel("E-mail", { exact: true })
+        .fill("windows@example.invalid");
+      await page
+        .getByLabel("Senha", { exact: true })
+        .fill("A-Windows-test-password-2026!");
+      await page
+        .getByLabel("Repita a senha", { exact: true })
+        .fill("A-Windows-test-password-2026!");
+      await page
+        .getByLabel("Nome do seu espaço de trabalho", { exact: true })
+        .fill("Espaço Windows");
+      await page
+        .getByRole("button", { name: "Criar conta e começar", exact: true })
+        .click();
+      await expect(
+        page.getByRole("heading", {
+          name: "Da ideia à campanha.",
+          exact: true,
+        })
+      ).toBeVisible();
+      await page
+        .getByRole("navigation")
+        .getByRole("button", { name: "Campanhas", exact: true })
+        .click();
+      await page
+        .getByRole("button", { name: "Criar campanha", exact: true })
+        .click();
+      await page
+        .getByLabel("Nome da campanha", { exact: true })
+        .fill("Persistência Windows");
+      await page
+        .getByLabel("Página de destino", { exact: true })
+        .fill("https://www.amazon.com.br/ofertas");
+      await page
+        .getByLabel("Resumo do plano", { exact: true })
+        .fill("Validação de persistência no pacote instalado.");
+      await page
+        .getByLabel("Descrição do público", { exact: true })
+        .fill("Pessoas adultas interessadas nos produtos.");
+      await page
+        .getByLabel("Palavras-chave (uma por linha)", { exact: true })
+        .fill("produtos selecionados");
+      await page
+        .getByLabel("Títulos (um por linha)", { exact: true })
+        .fill("Conheça a loja\nVeja os produtos\nEscolha sua oferta");
+      await page
+        .getByLabel("Descrições (uma por linha)", { exact: true })
+        .fill(
+          "Conheça os produtos disponíveis.\nVisite o site e veja os detalhes."
+        );
+      await page
+        .getByRole("button", { name: "Salvar plano", exact: true })
+        .click();
+      await expect(
+        page.getByRole("heading", { name: "Persistência Windows", exact: true })
+      ).toBeVisible();
+      assert(new URL(page.url()).hostname === "127.0.0.1");
+      assert.equal(
+        await page.evaluate(() => typeof globalThis.require),
+        "undefined"
+      );
+      await mkdir("artifacts/windows-smoke", { recursive: true });
+      await page.screenshot({ path: "artifacts/windows-smoke/main.png" });
+      await page
+        .getByRole("navigation")
+        .getByRole("button", { name: "Configurações", exact: true })
+        .click();
+      await page.getByLabel("Tema", { exact: true }).selectOption("light");
+      await expect(
+        page.getByText("Preferências salvas neste computador.", { exact: true })
+      ).toBeVisible();
+      await page
+        .getByLabel("Cor de destaque", { exact: true })
+        .selectOption("violet");
+      await expect(
+        page.getByText("Preferências salvas neste computador.", { exact: true })
+      ).toBeVisible();
+      assert.deepEqual(
+        await page.evaluate(() =>
+          Object.keys(globalThis.gaiaAppearance).sort()
+        ),
+        ["read", "write"]
+      );
+      original = await readFile(join(profile, "credentials.dpapi"));
+      const encrypted = await application.evaluate(({ safeStorage }) =>
+        safeStorage.isEncryptionAvailable()
+      );
+      assert(encrypted);
+      await application.close();
+      application = undefined;
+      application = await launch();
+      page = await application.firstWindow();
+      await expect(
+        page.getByRole("heading", {
+          name: "Da ideia à campanha.",
+          exact: true,
+        })
+      ).toBeVisible({ timeout: 60000 });
+      await page
+        .getByRole("navigation")
+        .getByRole("button", { name: "Campanhas", exact: true })
+        .click();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-accent",
+        "violet"
+      );
+      await page.getByRole("button", { name: /Persistência Windows/ }).click();
+      await expect(
+        page.getByRole("heading", { name: "Persistência Windows", exact: true })
+      ).toBeVisible();
+      assert(
+        original.equals(await readFile(join(profile, "credentials.dpapi")))
+      );
+      const blocked = await page.request.get(
+        `${new URL(page.url()).origin}/api/v1/health/ready`,
+        { headers: { Origin: "https://foreign.invalid" } }
+      );
+      assert.equal(blocked.status(), 404);
+    } finally {
+      if (application) await application.close();
+    }
+  }
+);

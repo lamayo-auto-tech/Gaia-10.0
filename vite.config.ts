@@ -1,56 +1,19 @@
-import { jsxLocPlugin } from "@builder.io/vite-plugin-jsx-loc";
-import tailwindcss from "@tailwindcss/vite";
+import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
-import fs from "node:fs";
-import path from "path";
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
-// Removed vitePluginManusRuntime - not needed for local development
-
-const plugins = [react(), tailwindcss(), jsxLocPlugin()];
 
 export default defineConfig({
-  plugins,
-  resolve: {
-    alias: {
-      "@": path.resolve(import.meta.dirname, "client", "src"),
-      "@shared": path.resolve(import.meta.dirname, "shared"),
-      "@assets": path.resolve(import.meta.dirname, "attached_assets"),
-    },
-  },
-  envDir: path.resolve(import.meta.dirname),
-  root: path.resolve(import.meta.dirname, "client"),
+  root: fileURLToPath(new URL("./client", import.meta.url)),
+  plugins: [react(), tailwindcss()],
   build: {
-    outDir: path.resolve(import.meta.dirname, "dist/public"),
+    outDir: fileURLToPath(new URL("./dist/public", import.meta.url)),
     emptyOutDir: true,
-    rollupOptions: {
-      output: {
-        entryFileNames: 'assets/[name]-[hash].js',
-        chunkFileNames: 'assets/[name]-[hash].js',
-        assetFileNames: 'assets/[name]-[hash][extname]',
-      },
-    },
   },
   server: {
+    host: "127.0.0.1",
     port: 3000,
-    strictPort: false,
-    host: true,
-    allowedHosts: [
-      ".manuspre.computer",
-      ".manus.computer",
-      ".manus-asia.computer",
-      ".manuscomputer.ai",
-      ".manusvm.computer",
-      "localhost",
-      "127.0.0.1",
-    ],
-    fs: {
-      strict: true,
-      deny: ["**/.*"],
-    },
-    middlewareMode: false,
-  },
-  preview: {
-    port: 3000,
-    host: true,
+    strictPort: true,
+    proxy: { "/api/v1": "http://127.0.0.1:3001" },
   },
 });

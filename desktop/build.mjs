@@ -1,0 +1,181 @@
+import { createHash } from "node:crypto";
+import {
+  cp,
+  mkdir,
+  readFile,
+  writeFile,
+  rm,
+  rename,
+  chmod,
+} from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { resolve, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
+process.chdir(root);
+const downloads = join(root, ".local/desktop-downloads");
+const stage = join(root, ".local/desktop-stage");
+const python = process.platform === "win32" ? "python" : "python3";
+execFileSync(python, ["desktop/download-assets.py"], { stdio: "inherit" });
+execFileSync(python, ["desktop/extract-assets.py"], { stdio: "inherit" });
+execFileSync(
+  process.platform === "win32" ? "npm.cmd" : "npm",
+  ["run", "build"],
+  { stdio: "inherit", shell: process.platform === "win32" }
+);
+await rm(stage, { recursive: true, force: true });
+await mkdir(stage, { recursive: true });
+const distribution = join(stage, "windows");
+await cp(join(downloads, "electron-win32"), distribution, { recursive: true });
+await rename(
+  join(distribution, "electron.exe"),
+  join(distribution, "GAIA.exe")
+);
+execFileSync(
+  python,
+  [
+    "desktop/brand-executable.py",
+    join(distribution, "GAIA.exe"),
+    join(root, "desktop/branding/gaia.ico"),
+  ],
+  { stdio: "inherit" }
+);
+await rm(join(distribution, "resources/default_app.asar"), { force: true });
+const app = join(distribution, "resources/app");
+await mkdir(app, { recursive: true });
+for (const file of [
+  "package.json",
+  "package-lock.json",
+  ".npmrc",
+  "client/package.json",
+  "server/package.json",
+]) {
+  await mkdir(resolve(app, file, ".."), { recursive: true });
+  await cp(join(root, file), join(app, file));
+}
+execFileSync(
+  process.platform === "win32" ? "npm.cmd" : "npm",
+  ["ci", "--omit=dev", "--no-audit", "--no-fund"],
+  {
+    cwd: app,
+    stdio: "inherit",
+    shell: process.platform === "win32",
+    env: { ...process.env, ELECTRON_SKIP_BINARY_DOWNLOAD: "1" },
+  }
+);
+for (const directory of [
+  "server/dist",
+  "shared/contracts",
+  "db/migrations",
+  "dist/public",
+])
+  await cp(join(root, directory), join(app, directory), { recursive: true });
+await cp(
+  join(root, "shared/appearance.mjs"),
+  join(app, "shared/appearance.mjs")
+);
+await mkdir(join(app, "desktop/branding"), { recursive: true });
+for (const file of ["gaia.png", "gaia.ico"])
+  await cp(
+    join(root, "desktop/branding", file),
+    join(app, "desktop/branding", file)
+  );
+await mkdir(join(app, "scripts"), { recursive: true });
+for (const file of ["migrate.mjs", "migrate-all.mjs", "backup-lib.mjs"])
+  await cp(join(root, "scripts", file), join(app, "scripts", file));
+await mkdir(join(app, "desktop"), { recursive: true });
+for (const file of [
+  "main.mjs",
+  "appearance.mjs",
+  "preload.cjs",
+  "service.mjs",
+  "native-process.mjs",
+  "security.mjs",
+  "backup.mjs",
+  "portable-backup.mjs",
+  "loading.html",
+  "loading.css",
+])
+  await cp(join(root, "desktop", file), join(app, "desktop", file));
+const pkg = JSON.parse(await readFile(join(app, "package.json"), "utf8"));
+pkg.name = "gaia-desktop";
+pkg.main = "desktop/main.mjs";
+await writeFile(join(app, "package.json"), JSON.stringify(pkg, null, 2));
+await cp(
+  join(downloads, "postgres-windows"),
+  join(distribution, "resources/postgres"),
+  { recursive: true }
+);
+await cp(
+  join(root, "desktop/POSTGRESQL-LICENSE.txt"),
+  join(distribution, "resources/postgres/POSTGRESQL-LICENSE.txt")
+);
+await cp(
+  join(root, "desktop/assets.json"),
+  join(distribution, "resources/component-versions.json")
+);
+const archive = join(
+  root,
+  "node_modules/7zip-bin",
+  process.platform === "win32" ? "win/x64/7za.exe" : "linux/x64/7za"
+);
+if (process.platform !== "win32") await chmod(archive, 0o755);
+execFileSync(
+  archive,
+  ["x", join(downloads, "nsis.7z"), `-o${join(downloads, "nsis")}`, "-y"],
+  { stdio: "ignore" }
+);
+const compiler = join(
+  downloads,
+  "nsis",
+  process.platform === "win32" ? "Bin/makensis.exe" : "linux/makensis"
+);
+if (process.platform !== "win32") await chmod(compiler, 0o755);
+await cp(
+  join(downloads, "postgres-tools-windows"),
+  join(distribution, "resources/postgres-tools"),
+  { recursive: true }
+);
+function signWindows(file) {
+  const certificate = process.env.GAIA_SIGN_CERT_SHA1;
+  if (!certificate) return;
+  if (process.platform !== "win32" || !/^[a-fA-F0-9]{40}$/.test(certificate))
+    throw new Error("DESKTOP_SIGNING_CONFIGURATION_INVALID");
+  const tool = process.env.GAIA_SIGNTOOL ?? "signtool.exe";
+  execFileSync(
+    tool,
+    [
+      "sign",
+      "/sha1",
+      certificate,
+      "/fd",
+      "SHA256",
+      "/tr",
+      "https://timestamp.digicert.com",
+      "/td",
+      "SHA256",
+      file,
+    ],
+    { stdio: "inherit" }
+  );
+  execFileSync(tool, ["verify", "/pa", file], { stdio: "inherit" });
+}
+signWindows(join(distribution, "GAIA.exe"));
+const output = join(root, "executavelgaia2.exe");
+const args = [
+  `${process.platform === "win32" ? "/" : "-"}DAPP_DIRECTORY=${distribution}`,
+  `${process.platform === "win32" ? "/" : "-"}DOUTPUT_EXE=${output}`,
+  `${process.platform === "win32" ? "/" : "-"}DBRAND_DIRECTORY=${join(root, "desktop/branding")}`,
+  join(root, "desktop/installer.nsi"),
+];
+execFileSync(compiler, args, {
+  env: { ...process.env, NSISDIR: join(downloads, "nsis") },
+  stdio: "inherit",
+});
+signWindows(output);
+const checksum = createHash("sha256")
+  .update(await readFile(output))
+  .digest("hex");
+await writeFile(`${output}.sha256`, `${checksum}  executavelgaia2.exe\n`);
+console.log(`Instalador gerado: ${output}`);

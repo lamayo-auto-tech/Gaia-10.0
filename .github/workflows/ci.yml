@@ -1,0 +1,54 @@
+name: GAIA checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run format:check
+      - run: sudo apt-get update && sudo apt-get install -y libnss3-tools
+      - run: npx playwright install --with-deps chromium
+      - run: npm run local:init
+      - run: docker compose --env-file .local/runtime.env build api frontend
+      - run: npm run test:stack
+        env:
+          PLAYWRIGHT_USE_BUNDLED_BROWSER: "1"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-failure
+          path: playwright-report/
+
+  functional:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run functional:prepare
+      - run: npm run test:functional
+      - run: npm run test:coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: functional-evidence
+          path: artifacts/functional/

@@ -1,0 +1,1040 @@
+{
+  "version": "0.3.0",
+  "checkedAt": "2026-11-05T21:34:18.048337-03:00",
+  "scope": "Local native GAIA on Linux; compiled production API/UI, temporary PostgreSQL and provider fixtures only",
+  "gates": {
+    "contractsGenerated": "passed",
+    "typeCheck": "passed",
+    "eslint": "passed",
+    "productionBuild": "passed",
+    "noSimulation": "passed",
+    "prettier": "passed"
+  },
+  "suites": {
+    "unitAndContract": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "cases": [
+        "live and ready responses conform to the canonical contract",
+        "database failures return 503 without error details or false readiness",
+        "malformed and oversized JSON retain correct 4xx problem details",
+        "legacy business routes and unsupported methods cannot return fake success",
+        "outgoing payload validation prevents invalid runtime responses",
+        "slow dependencies cannot grow the HTTP queue without bound and capacity recovers",
+        "authenticated backup roundtrip, wrong key and corruption",
+        "recovery keys must have restrictive permissions and correct size",
+        "missing database configuration fails without a fallback",
+        "invalid or remote connection inputs fail without echoing their values",
+        "local validated configuration and bounded operational numbers",
+        "simulation guard rejects fake business measurements and ignores test fixtures"
+      ]
+    },
+    "nativeDesktop": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "cases": [
+        "native launcher reports command exits without treating interruption as success",
+        "native launcher does not wait on inherited output from a server descendant",
+        "native environment removes PostgreSQL overrides and chooses the Windows command interpreter",
+        "diagnostics exclude paths, arguments, error messages and secret values",
+        "startup log classification returns only known hints, without raw log contents",
+        "native desktop runs PostgreSQL without Docker, rejects foreign origins, and preserves data on reopen",
+        "an existing native database is never initialized or overwritten without its protected credentials",
+        "real PostgreSQL startup failure yields a safe configuration hint and preserves the cluster"
+      ]
+    },
+    "functionalIncludingUIAndLoad": {
+      "tests": 55,
+      "pass": 55,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "cases": [
+        "Google validates then creates atomic paused search tree, without partial failure or text masquerading as success",
+        "Google rejects cross-account mutation acknowledgements and missing metric objects",
+        "domain rejects malformed money, date normalization, untrusted destinations and unsafe plan budgets",
+        "Google control updates verified resource names, enables children before the parent and preserves exact budget units",
+        "complex Meta campaigns preserve groups, custom audiences, pixels and ad variations while reusing a shared image",
+        "safe defaults block publication, and structured plans and media are tenant scoped",
+        "approval binds policy version; publication creates only paused entities and cannot replay",
+        "activation, real fixture metrics, budget guards and kill-switch pause execute through the durable queue",
+        "structured commands create a complex local plan once, reject injected foreign IDs and share workspace AI quota",
+        "voice transcribes real audio request structure once and reports use stored metric facts",
+        "L1 recommendations honor sample/policy gates, support rejection and approval, and compare actual periods",
+        "explicit L2 owner grant synchronizes, evaluates guarded decisions and records actual execution",
+        "a successful empty reprocessing removes stale metrics instead of preserving invented results",
+        "a fresh human approval resumes a known rejected partial publication without duplicating confirmed entities",
+        "unconfirmed remote creation is marked uncertain and never automatically duplicated",
+        "image validation rejects tampering, malformed chunks, oversized expansion, dangerous paths and invalid JPEG metadata",
+        "resource lookups enforce provider, account ownership, active account state and supported capability",
+        "provider errors retain safe certainty, reject foreign ports, and cannot turn a malformed acknowledgement into success",
+        "installation backup grants reject co-owner escalation, wrong session/operation, replay, busy work and expiry",
+        "owner policies reject invalid zones, impossible limits, missing autonomy grants and caps below live reservations",
+        "M0 upgrade restores its encrypted snapshot in isolation and preserves existing rows",
+        "owner bootstrap is gated, atomic, idempotent and never seeds a public password",
+        "session tokens are hashed and refresh replay revokes all access in the family",
+        "invites are email-bound and single-use, analysts cannot write, and pool context never leaks tenants",
+        "last owner and append-only audit are protected by database rules",
+        "workspace mutations and invitation roles obey live membership, including stale sessions",
+        "concurrent refresh replay is detected, password changes and session revocation invalidate prior access",
+        "revocation during an in-flight publication preserves remote IDs but prevents further steps and local success",
+        "credential rotation and forged/expired confirmation block publication without external writes",
+        "expired write leases become uncertain; SKIP LOCKED claims are exclusive and do not replay writes",
+        "authenticated mixed load has bounded latency, coherent versions, controlled overload and stable local recovery",
+        "only approved supported templates and current opt-in create one durable message with truthful accepted status",
+        "delivery updates require a valid HMAC and never regress from read to sent",
+        "a delivery webhook arriving before the provider acknowledgement is buffered and reconciled",
+        "a signed reply binds phone, contact version, decision snapshot and single-use execution authorization",
+        "STOP revokes consent and pending grants; unconfirmed sending is not retried",
+        "HTTP account creation requires native bootstrap and CSRF, then issues HttpOnly refresh cookie",
+        "campaign saves are idempotent, versioned, persisted and constrained",
+        "provider-specific vault never returns secrets and verification depends on provider transport",
+        "AI selects only verified models, enforces limits and caches requests without executing actions",
+        "connection replacement resets verification and records real provider failures without exposing secrets",
+        "campaign pagination and business bounds preserve consistent cursors and archived drafts",
+        "AI rejects unverified configuration and never retries uncertain provider outcomes",
+        "UTF-8 campaign notes fit the documented field limits",
+        "provider gateway uses fixed HTTPS origins and maps errors without response disclosure",
+        "Meta and Google Ads preserve unknown metadata and never put credentials in URLs",
+        "Gemini uses the API key header, verifies generation models and returns only actual text and usage",
+        "portable encryption authenticates passphrase, bytes and format without exposing database content",
+        "native portable restore validates a separate database, preserves the original, revokes sessions and survives restart",
+        "automatic copies are encrypted, isolated-restore verified, rate limited to daily and restorable without replacing the original database",
+        "vault authenticates content, workspace context and purpose, with retained-key rotation",
+        "RBAC permissions reject self changes and privilege escalation",
+        "identity parsing rejects ambiguous tokens and input bounds",
+        "Argon2id verifies passwords and bounds parallel memory work without weakening parameters",
+        "compiled UI supports registration, campaign persistence, provider forms, keyboard dialogs and WCAG checks"
+      ]
+    },
+    "loadInstrumentationRevalidation": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "cases": [
+        "authenticated mixed load has bounded latency, coherent versions, controlled overload and stable local recovery"
+      ]
+    }
+  },
+  "distinctTestCasesAcrossPrimarySuites": 75,
+  "coverage": {
+    "tests": 53,
+    "scope": [
+      "server modules",
+      "security adapters",
+      "provider adapters",
+      "media adapters"
+    ],
+    "excludes": ["SQL coverage", "Electron GUI", "whole application coverage"],
+    "results": {
+      "total": {
+        "lines": {
+          "total": 7949,
+          "covered": 7648,
+          "skipped": 0,
+          "pct": 96.21
+        },
+        "statements": {
+          "total": 7949,
+          "covered": 7648,
+          "skipped": 0,
+          "pct": 96.21
+        },
+        "functions": {
+          "total": 243,
+          "covered": 237,
+          "skipped": 0,
+          "pct": 97.53
+        },
+        "branches": {
+          "total": 1700,
+          "covered": 1368,
+          "skipped": 0,
+          "pct": 80.47
+        },
+        "branchesTrue": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "server/src/adapters/media/files.ts": {
+        "lines": {
+          "total": 201,
+          "covered": 199,
+          "skipped": 0,
+          "pct": 99
+        },
+        "functions": {
+          "total": 8,
+          "covered": 7,
+          "skipped": 0,
+          "pct": 87.5
+        },
+        "statements": {
+          "total": 201,
+          "covered": 199,
+          "skipped": 0,
+          "pct": 99
+        },
+        "branches": {
+          "total": 89,
+          "covered": 81,
+          "skipped": 0,
+          "pct": 91.01
+        }
+      },
+      "server/src/adapters/providers/advertising.ts": {
+        "lines": {
+          "total": 735,
+          "covered": 727,
+          "skipped": 0,
+          "pct": 98.91
+        },
+        "functions": {
+          "total": 22,
+          "covered": 22,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 735,
+          "covered": 727,
+          "skipped": 0,
+          "pct": 98.91
+        },
+        "branches": {
+          "total": 150,
+          "covered": 105,
+          "skipped": 0,
+          "pct": 70
+        }
+      },
+      "server/src/adapters/providers/gateway.ts": {
+        "lines": {
+          "total": 405,
+          "covered": 403,
+          "skipped": 0,
+          "pct": 99.5
+        },
+        "functions": {
+          "total": 11,
+          "covered": 11,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 405,
+          "covered": 403,
+          "skipped": 0,
+          "pct": 99.5
+        },
+        "branches": {
+          "total": 132,
+          "covered": 109,
+          "skipped": 0,
+          "pct": 82.57
+        }
+      },
+      "server/src/adapters/providers/resources.ts": {
+        "lines": {
+          "total": 200,
+          "covered": 200,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 8,
+          "covered": 8,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 200,
+          "covered": 200,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 75,
+          "covered": 63,
+          "skipped": 0,
+          "pct": 84
+        }
+      },
+      "server/src/adapters/security/passwords.ts": {
+        "lines": {
+          "total": 46,
+          "covered": 46,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 3,
+          "covered": 3,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 46,
+          "covered": 46,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 16,
+          "covered": 16,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "server/src/adapters/security/vault.ts": {
+        "lines": {
+          "total": 156,
+          "covered": 156,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 7,
+          "covered": 7,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 156,
+          "covered": 156,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 48,
+          "covered": 48,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "server/src/modules/assistant/application.ts": {
+        "lines": {
+          "total": 122,
+          "covered": 122,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 3,
+          "covered": 3,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 122,
+          "covered": 122,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 22,
+          "covered": 22,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "server/src/modules/audit/application.ts": {
+        "lines": {
+          "total": 119,
+          "covered": 119,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 4,
+          "covered": 4,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 119,
+          "covered": 119,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 17,
+          "covered": 17,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "server/src/modules/auth/application.ts": {
+        "lines": {
+          "total": 560,
+          "covered": 560,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 24,
+          "covered": 24,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 560,
+          "covered": 560,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 87,
+          "covered": 72,
+          "skipped": 0,
+          "pct": 82.75
+        }
+      },
+      "server/src/modules/auth/domain.ts": {
+        "lines": {
+          "total": 37,
+          "covered": 37,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 4,
+          "covered": 4,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 37,
+          "covered": 37,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 15,
+          "covered": 15,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "server/src/modules/auth/recovery.ts": {
+        "lines": {
+          "total": 132,
+          "covered": 132,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 5,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 132,
+          "covered": 132,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 37,
+          "covered": 29,
+          "skipped": 0,
+          "pct": 78.37
+        }
+      },
+      "server/src/modules/campaigns/application.ts": {
+        "lines": {
+          "total": 186,
+          "covered": 186,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 6,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 186,
+          "covered": 186,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 47,
+          "covered": 45,
+          "skipped": 0,
+          "pct": 95.74
+        }
+      },
+      "server/src/modules/commands/application.ts": {
+        "lines": {
+          "total": 252,
+          "covered": 242,
+          "skipped": 0,
+          "pct": 96.03
+        },
+        "functions": {
+          "total": 5,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 252,
+          "covered": 242,
+          "skipped": 0,
+          "pct": 96.03
+        },
+        "branches": {
+          "total": 59,
+          "covered": 44,
+          "skipped": 0,
+          "pct": 74.57
+        }
+      },
+      "server/src/modules/commands/quota.ts": {
+        "lines": {
+          "total": 20,
+          "covered": 20,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 1,
+          "covered": 1,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 20,
+          "covered": 20,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 6,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "server/src/modules/commands/voice.ts": {
+        "lines": {
+          "total": 167,
+          "covered": 166,
+          "skipped": 0,
+          "pct": 99.4
+        },
+        "functions": {
+          "total": 3,
+          "covered": 3,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 167,
+          "covered": 166,
+          "skipped": 0,
+          "pct": 99.4
+        },
+        "branches": {
+          "total": 21,
+          "covered": 14,
+          "skipped": 0,
+          "pct": 66.66
+        }
+      },
+      "server/src/modules/integrations/application.ts": {
+        "lines": {
+          "total": 344,
+          "covered": 344,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 11,
+          "covered": 11,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 344,
+          "covered": 344,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 87,
+          "covered": 78,
+          "skipped": 0,
+          "pct": 89.65
+        }
+      },
+      "server/src/modules/marketing/automation.ts": {
+        "lines": {
+          "total": 151,
+          "covered": 151,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 5,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 151,
+          "covered": 151,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 21,
+          "covered": 15,
+          "skipped": 0,
+          "pct": 71.42
+        }
+      },
+      "server/src/modules/marketing/decisions.ts": {
+        "lines": {
+          "total": 317,
+          "covered": 305,
+          "skipped": 0,
+          "pct": 96.21
+        },
+        "functions": {
+          "total": 6,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 317,
+          "covered": 305,
+          "skipped": 0,
+          "pct": 96.21
+        },
+        "branches": {
+          "total": 48,
+          "covered": 35,
+          "skipped": 0,
+          "pct": 72.91
+        }
+      },
+      "server/src/modules/marketing/domain.ts": {
+        "lines": {
+          "total": 234,
+          "covered": 229,
+          "skipped": 0,
+          "pct": 97.86
+        },
+        "functions": {
+          "total": 11,
+          "covered": 11,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 234,
+          "covered": 229,
+          "skipped": 0,
+          "pct": 97.86
+        },
+        "branches": {
+          "total": 101,
+          "covered": 79,
+          "skipped": 0,
+          "pct": 78.21
+        }
+      },
+      "server/src/modules/marketing/execution.ts": {
+        "lines": {
+          "total": 1516,
+          "covered": 1338,
+          "skipped": 0,
+          "pct": 88.25
+        },
+        "functions": {
+          "total": 29,
+          "covered": 26,
+          "skipped": 0,
+          "pct": 89.65
+        },
+        "statements": {
+          "total": 1516,
+          "covered": 1338,
+          "skipped": 0,
+          "pct": 88.25
+        },
+        "branches": {
+          "total": 288,
+          "covered": 215,
+          "skipped": 0,
+          "pct": 74.65
+        }
+      },
+      "server/src/modules/marketing/media.ts": {
+        "lines": {
+          "total": 132,
+          "covered": 120,
+          "skipped": 0,
+          "pct": 90.9
+        },
+        "functions": {
+          "total": 6,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 83.33
+        },
+        "statements": {
+          "total": 132,
+          "covered": 120,
+          "skipped": 0,
+          "pct": 90.9
+        },
+        "branches": {
+          "total": 12,
+          "covered": 7,
+          "skipped": 0,
+          "pct": 58.33
+        }
+      },
+      "server/src/modules/marketing/metrics.ts": {
+        "lines": {
+          "total": 196,
+          "covered": 156,
+          "skipped": 0,
+          "pct": 79.59
+        },
+        "functions": {
+          "total": 6,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 83.33
+        },
+        "statements": {
+          "total": 196,
+          "covered": 156,
+          "skipped": 0,
+          "pct": 79.59
+        },
+        "branches": {
+          "total": 53,
+          "covered": 50,
+          "skipped": 0,
+          "pct": 94.33
+        }
+      },
+      "server/src/modules/marketing/plans.ts": {
+        "lines": {
+          "total": 246,
+          "covered": 223,
+          "skipped": 0,
+          "pct": 90.65
+        },
+        "functions": {
+          "total": 9,
+          "covered": 9,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 246,
+          "covered": 223,
+          "skipped": 0,
+          "pct": 90.65
+        },
+        "branches": {
+          "total": 25,
+          "covered": 16,
+          "skipped": 0,
+          "pct": 64
+        }
+      },
+      "server/src/modules/marketing/resources.ts": {
+        "lines": {
+          "total": 94,
+          "covered": 94,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 4,
+          "covered": 4,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 94,
+          "covered": 94,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 11,
+          "covered": 7,
+          "skipped": 0,
+          "pct": 63.63
+        }
+      },
+      "server/src/modules/messaging/application.ts": {
+        "lines": {
+          "total": 942,
+          "covered": 934,
+          "skipped": 0,
+          "pct": 99.15
+        },
+        "functions": {
+          "total": 21,
+          "covered": 21,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 942,
+          "covered": 934,
+          "skipped": 0,
+          "pct": 99.15
+        },
+        "branches": {
+          "total": 150,
+          "covered": 100,
+          "skipped": 0,
+          "pct": 66.66
+        }
+      },
+      "server/src/modules/policies/application.ts": {
+        "lines": {
+          "total": 136,
+          "covered": 136,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 5,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 136,
+          "covered": 136,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 25,
+          "covered": 24,
+          "skipped": 0,
+          "pct": 96
+        }
+      },
+      "server/src/modules/workspaces/application.ts": {
+        "lines": {
+          "total": 265,
+          "covered": 265,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 11,
+          "covered": 11,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 265,
+          "covered": 265,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 36,
+          "covered": 34,
+          "skipped": 0,
+          "pct": 94.44
+        }
+      },
+      "server/src/modules/workspaces/domain.ts": {
+        "lines": {
+          "total": 38,
+          "covered": 38,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 5,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 38,
+          "covered": 38,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 22,
+          "covered": 22,
+          "skipped": 0,
+          "pct": 100
+        }
+      }
+    }
+  },
+  "dependencyAudit": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 122,
+      "dev": 333,
+      "optional": 84,
+      "peer": 1,
+      "peerOptional": 0,
+      "total": 456
+    }
+  },
+  "load": {
+    "generatedAt": "2026-11-06T00:34:04.045Z",
+    "scope": "One native localhost installation; fixture workspace, no provider traffic, no AWS capacity claim",
+    "machine": {
+      "os": "linux",
+      "release": "6.18.57",
+      "cpuModel": "AMD EPYC 9V74 80-Core Processor",
+      "logicalCpus": 5,
+      "totalMemoryBytes": 35743748096,
+      "cgroupMemoryLimit": "34359738368",
+      "node": "v24.22.1"
+    },
+    "stages": [
+      {
+        "concurrency": 10,
+        "operations": 1000,
+        "httpRequests": 1100,
+        "seconds": 1.7853707899999995,
+        "operationsPerSecond": 560.1077409807966,
+        "httpRequestsPerSecond": 616.1185150788763,
+        "latencyScope": "Whole mixed operation, including the lookup before an optimistic update",
+        "p50Ms": 15.095253000000412,
+        "p95Ms": 34.21283200000016,
+        "p99Ms": 45.43080800000007,
+        "statuses": {
+          "200": 950,
+          "409": 50
+        }
+      },
+      {
+        "concurrency": 50,
+        "operations": 1000,
+        "httpRequests": 1100,
+        "seconds": 1.5567899930000004,
+        "operationsPerSecond": 642.347397206066,
+        "httpRequestsPerSecond": 706.5821369266727,
+        "latencyScope": "Whole mixed operation, including the lookup before an optimistic update",
+        "p50Ms": 66.8811169999999,
+        "p95Ms": 137.7931639999997,
+        "p99Ms": 165.5395209999997,
+        "statuses": {
+          "200": 918,
+          "409": 82
+        }
+      },
+      {
+        "concurrency": 100,
+        "operations": 1000,
+        "httpRequests": 1100,
+        "seconds": 1.2655214850000003,
+        "operationsPerSecond": 790.1880859810134,
+        "httpRequestsPerSecond": 869.2068945791148,
+        "latencyScope": "Whole mixed operation, including the lookup before an optimistic update",
+        "p50Ms": 114.83930700000019,
+        "p95Ms": 223.3688319999992,
+        "p99Ms": 251.89979700000004,
+        "statuses": {
+          "200": 911,
+          "409": 89
+        }
+      },
+      {
+        "concurrency": 10,
+        "operations": 101093,
+        "httpRequests": 111203,
+        "seconds": 120.043067403,
+        "operationsPerSecond": 842.1394270159543,
+        "httpRequestsPerSecond": 926.3592009580799,
+        "latencyScope": "Whole mixed operation, including the lookup before an optimistic update",
+        "p50Ms": 9.879481999989366,
+        "p95Ms": 24.857327999998233,
+        "p99Ms": 37.90079400000104,
+        "statuses": {
+          "200": 96038,
+          "409": 5055
+        }
+      }
+    ],
+    "overload": {
+      "requests": 220,
+      "statuses": {
+        "200": 220
+      }
+    },
+    "successfulWrites": 5134,
+    "finalVersion": 5135,
+    "memory": {
+      "before": {
+        "rss": 185548800,
+        "heapTotal": 63037440,
+        "heapUsed": 26773760,
+        "external": 72492617,
+        "arrayBuffers": 414446
+      },
+      "peak": {
+        "rss": 349675520,
+        "heapUsed": 192144640
+      },
+      "after": {
+        "rss": 342847488,
+        "heapTotal": 260202496,
+        "heapUsed": 128479952,
+        "external": 6596036,
+        "arrayBuffers": 2091074
+      }
+    },
+    "eventLoop": {
+      "p95Ms": 22.773759,
+      "p99Ms": 37.093375,
+      "maxMs": 86.114303
+    }
+  },
+  "limitations": {
+    "windowsGUIExecuted": false,
+    "realProviderAccountsHomologated": false,
+    "publicWebhookProvisioned": false,
+    "awsDeployed": false,
+    "commercialCapacityCertified": false,
+    "originalUserDeviceStartupIssueConfirmedResolved": false,
+    "installerDigitallySigned": false
+  },
+  "installerEvidence": "../installer-0.3.0.json"
+}

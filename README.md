@@ -1,124 +1,137 @@
-# Gaia 10.0 - Esqueleto Frontend
+# GAIA para Windows — 0.5.0
 
-**Gaia** é uma plataforma pessoal de automação de marketing digital que permite criar campanhas, publicar em tempo real no Google Ads, Instagram, TikTok, gerenciar conversas no WhatsApp por voz e analisar tudo com IA Gemini. Roda no PC ou no celular, sem servidor obrigatório.
+Crie campanhas por comandos em português, revise grupos e anúncios, publique
+pausado e aprove a ativação. O GAIA inclui seu banco e todos os componentes de
+execução: você não precisa instalar Docker, Node.js ou PostgreSQL separadamente.
 
-## 📋 Fase 1: Esqueleto
+[Baixar executavelgaia2.exe](https://github.com/keday49c/Gaia-10.0/raw/refs/heads/gaia-windows-installer/executavelgaia2.exe)
+· [Arquivo no repositório](https://github.com/keday49c/Gaia-10.0/blob/gaia-windows-installer/executavelgaia2.exe)
+· [SHA-256](executavelgaia2.exe.sha256)
 
-Este é o esqueleto do frontend do projeto Gaia, construído com **React 19** e **TailwindCSS 4**.
+Windows 10/11 x64. O instalador ainda não tem assinatura digital. Feche a versão
+anterior antes de atualizar. Os dados existentes são preservados.
 
-### ✨ Funcionalidades Implementadas
+Criado por **David Cruner**. Visual compacto em grafite e violeta, com detalhes
+discretos inspirados no estilo cyberpunk. Em **Configurações → Personalização**,
+escolha estilos prontos ou ajuste cores do fundo, painéis e destaque, fonte,
+tamanho, espaçamento, cantos, iluminação e barra lateral.
+[Conheça a aparência 0.5](docs/personalization/appearance-0.5.md). O assistente de voz permite ditar,
+revisar, ouvir a resposta, escolher a voz e interromper a leitura.
 
-- **Layout Responsivo**: Gradiente azul marinho (#001F3F) para verde (#2ECC40)
-- **Barra de Alertas**: Alertas em vermelho (#FF4136)
-- **Logomarca**: Seta pirâmide com degradê azul-roxo-vermelho-preto e efeito glow
-- **Tela de Definição de Senha**: Primeira execução - cria senha forte (20+ caracteres)
-- **Criptografia AES-256**: Senha armazenada criptografada no localStorage
-- **Tela de Login**: Acesso permanente após primeira execução
-- **Painel Principal**: Três campos de API (Google Ads, Instagram, WhatsApp)
-- **Botão Salvar**: Loga as chaves no console (F12)
-- **Modo Admin Oculto**: E-mail: `admin`, Senha: `senha123`
-- **Painel Admin**: Visualizar código, logs, deletar tudo
+O alerta SmartScreen de editor não identificado pode continuar enquanto o
+instalador não tiver assinatura digital. Veja [assinatura e confiança](docs/personalization/windows-trust.md).
 
-## 🚀 Instruções de Inicialização
+Se aparecer um limite da OpenAI ao preparar a proposta, consulte o
+[guia de saldo, cota e limites](docs/personalization/usage-limits-0.4.1.md).
+A verificação da conexão consulta os modelos; a geração também depende de cota
+disponível no projeto do provedor.
 
-### Pré-requisitos
+## Começar
 
-- Node.js 18+ instalado
-- npm ou pnpm
+1. Instale e abra o GAIA. Na primeira abertura, crie sua conta e seu espaço.
+2. Em **Conexões**, configure os serviços que pretende usar. Verifique a conexão;
+   para IA, selecione um modelo Gemini, OpenAI ou Anthropic retornado pela sua chave. Para transcrever voz, use Gemini ou OpenAI.
+3. Em **Campanhas**, descreva objetivo, site HTTPS, orçamento diário, plataformas
+   e período. O comando pode preparar vários grupos e variações de anúncios.
+   Você também pode começar pelo formulário, sem IA.
+4. Revise o rascunho. Selecione contas, páginas, pixels e locais consultados nas
+   plataformas. Remarketing Meta exige um público personalizado verificado.
+5. Em **Limites e segurança**, configure os valores permitidos e libere a parada
+   de novas ações. A criação na plataforma começa **pausada**. Ativar exige outra
+   aprovação e pode gerar cobrança.
 
-### Instalação
+Exemplo de pedido — substitua o endereço e os detalhes pelos seus:
 
-```bash
-# Clone o repositório
-git clone https://github.com/seu-usuario/Gaia-10.0.git
-cd Gaia-10.0
+> Prepare uma campanha de pesquisa Google Ads para meu site HTTPS, com dois
+> grupos e três anúncios por grupo, palavras-chave de frase e negativas. Use
+> R$ 60 por dia, de 10 a 20 de dezembro de 2026. Quero revisar antes de publicar.
 
-# Instale as dependências
-npm install
-# ou
-pnpm install
+Se faltar informação essencial, a IA deverá pedir esclarecimento. Nenhuma chave
+ou senha deve ser colada no chat: use os campos de conexão do aplicativo.
+
+## Funções desta versão
+
+- Campanhas com grupos, anúncios, imagens, textos, palavras-chave, negativas e
+  segmentação verificada. Meta: anúncios de imagem para site; Google: pesquisa.
+- Publicação pausada, ativação, pausa e alteração de orçamento com aprovação,
+  limites, versões, auditoria e fila persistente. Resultado incerto não provoca
+  repetição automática da publicação. Etapas confirmadas podem ser reutilizadas
+  em uma retomada explicitamente aprovada.
+- Métricas consultadas nas plataformas, reprocessamento, indicadores, comparação
+  de períodos e exportação CSV. Ausência de coleta não vira resultado fictício.
+- Recomendações da IA selecionada com amostra mínima, dados recentes e regras no servidor.
+  L0 recomenda; L1 exige aprovação; L2 executa somente ações autorizadas pelo
+  proprietário dentro dos limites. A execução periódica depende do GAIA aberto.
+- Voz: gravação ou arquivo → transcrição Gemini ou OpenAI → comando editável. Leitura da
+  proposta usa uma voz disponível no sistema. Ações continuam sujeitas à revisão.
+- WhatsApp Business: contatos e consentimento, templates aprovados, revisão de
+  envio, fila, assinaturas de webhook, opt-out e aprovação de recomendações por
+  resposta vinculada ao número autorizado.
+- Contas locais, equipes, convites, permissões, sessões, cofre criptografado,
+  histórico de atividades e recuperação de dados.
+- Cópias automáticas diárias enquanto aberto, retenção de sete cópias e validação
+  em banco separado. Exportação portátil protegida por senha e restauração pela
+  interface, preservando o banco anterior.
+
+**Custos e limites:** os limites do GAIA controlam o orçamento configurado; a
+entrega e a cobrança efetivas seguem as regras das plataformas. Os provedores de IA e WhatsApp
+podem gerar custos próprios. As categorias de anúncio reguladas não são
+publicadas por este fluxo. O aplicativo não configura a medição de conversões no
+seu site. Conversões de plataformas diferentes podem se sobrepor.
+
+**WhatsApp no computador:** envio pode usar a conexão de saída. Entrega, leitura
+e aprovação por resposta precisam de um webhook público HTTPS. O servidor local
+não está exposto à internet; essa ligação será feita na etapa de hospedagem. Até
+lá, aprove as recomendações no painel.
+
+## Dados e recuperação
+
+O PostgreSQL 15 incluído salva o cluster em `%APPDATA%\GAIA\postgres` e escuta
+somente no computador local. Credenciais e chaves locais usam o armazenamento
+protegido do Windows; os valores do cofre usam AES-256-GCM.
+
+Em **Configurações**, o proprietário da instalação pode exportar uma cópia
+portátil e restaurar uma cópia compatível. Guarde a cópia e a senha em locais
+seguros, fora deste computador. Cópias automáticas no mesmo disco não protegem
+contra perda do equipamento. O limite atual de cópia é 128 MiB de conteúdo
+serializado; o aplicativo não deve declarar uma cópia incompleta como válida.
+
+Após restaurar, feche e abra o GAIA e entre com a conta existente na cópia.
+Sessões anteriores são invalidadas e novas ações ficam bloqueadas. A restauração
+não reverte campanhas ou gastos já existentes nas plataformas externas. O banco
+anterior permanece disponível para recuperação técnica.
+
+[Operação e recuperação](docs/commercial/operations.md) ·
+[Arquitetura e regras](docs/commercial/architecture.md) ·
+[Validação e limites da entrega](docs/personalization/validation-0.4.md)
+
+[O que falta antes da AWS e da venda](docs/personalization/before-aws.md) ·
+[Decisões da versão 0.4](docs/personalization/architecture-0.4.md)
+
+## Desenvolvimento
+
+React/TypeScript, Express, PostgreSQL, Electron e NSIS. OpenAPI é o contrato
+canônico. Dependências e assets têm versões e checksums fixados; fixtures existem
+somente nos testes. Execute como usuário comum, pois `initdb` recusa root.
+
+```sh
+npm ci
+npm run check
+npm run format:check
+npm run functional:prepare
+npm run test:functional
+npm run test:coverage
+npm run desktop:test
+npm run desktop:build
 ```
 
-### Execução
+A suíte usa bancos temporários próprios e Chromium instalado ou do Playwright.
+O build pode gerar o instalador Windows em Linux ou Windows. A composição do
+produto é `desktop/service.mjs`; o laboratório Docker Compose permanece M0 e não
+é a distribuição funcional do aplicativo.
 
-```bash
-# Inicie o servidor de desenvolvimento
-npm start
-# ou
-pnpm start
-```
-
-O aplicativo abrirá automaticamente em `http://localhost:3000`
-
-## 🔐 Segurança
-
-- **Armazenamento Local**: Todas as chaves são armazenadas apenas no localStorage do navegador
-- **Criptografia AES-256**: Senhas e chaves são criptografadas antes do armazenamento
-- **Sem Servidor**: Nenhum dado é enviado para servidores externos
-- **Acesso Exclusivo**: Apenas você tem acesso às suas chaves
-
-## 📁 Estrutura do Projeto
-
-```
-gaia-skeleton/
-├── client/
-│   ├── public/
-│   │   └── logo.png          # Logomarca Gaia
-│   ├── src/
-│   │   ├── pages/
-│   │   │   ├── Login.tsx      # Tela de login e definição de senha
-│   │   │   ├── Dashboard.tsx  # Painel principal com campos de API
-│   │   │   └── AdminPanel.tsx # Painel admin oculto
-│   │   ├── lib/
-│   │   │   └── crypto.ts      # Funções de criptografia AES-256
-│   │   ├── App.tsx            # Roteamento principal
-│   │   └── main.tsx           # Entry point
-│   └── package.json
-├── README.md
-└── todo.md
-```
-
-## 🔑 Credenciais de Teste
-
-### Modo Admin
-
-- **E-mail**: `admin`
-- **Senha**: `senha123`
-
-> ⚠️ **Importante**: Altere a senha de admin em produção!
-
-## 📝 Próximas Fases
-
-1. **Fase 2**: Integração com APIs (Google Ads, Instagram, TikTok, WhatsApp)
-2. **Fase 3**: Mobile (React Native)
-3. **Fase 4**: Interações por Voz
-4. **Fase 5**: Segurança Avançada
-5. **Fase 6**: Backup e Sincronização
-6. **Fase 7**: Entrega Final
-
-## 🛠️ Tecnologias
-
-- **React 19**: Framework UI
-- **TailwindCSS 4**: Estilização
-- **Wouter**: Roteamento
-- **crypto-js**: Criptografia AES-256
-- **shadcn/ui**: Componentes UI
-- **Vite**: Build tool
-
-## 📝 Notas de Desenvolvimento
-
-- Código limpo e comentado
-- Sem backend ainda (apenas esqueleto frontend)
-- Pronto para expansão nas próximas fases
-- Console.log para debugging (F12)
-
-## 📞 Suporte
-
-Para dúvidas ou problemas, consulte a documentação ou abra uma issue no repositório.
-
----
-
-**Versão**: 1.0.0  
-**Data**: Outubro 2025  
-**Autor**: Gaia Team
-
+A implantação na AWS, domínio, autenticação de um serviço público, cobrança de
+assinaturas e operação de produção são uma etapa posterior. Este instalador não
+provisiona recursos AWS. A homologação com contas reais dos provedores e a
+validação do pacote em Windows precisam de evidência própria; testes com fixtures
+não as substituem.

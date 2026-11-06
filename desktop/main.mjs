@@ -1,0 +1,244 @@
+import { appearanceStore, trustedAppearanceSender } from "./appearance.mjs";
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  safeStorage,
+  session,
+  net,
+  shell,
+  clipboard,
+  ipcMain,
+} from "electron";
+import { safeStartupDiagnostic, startupGuidance } from "./native-process.mjs";
+import { writeFile } from "node:fs/promises";
+import { join, isAbsolute } from "node:path";
+import { pathToFileURL, fileURLToPath } from "node:url";
+const directory = fileURLToPath(new URL(".", import.meta.url));
+
+app.setName("GAIA");
+
+app.disableHardwareAcceleration();
+const profile = app.commandLine.getSwitchValue("user-data-dir");
+if (profile) {
+  if (!isAbsolute(profile)) throw new Error("DESKTOP_PROFILE_PATH_INVALID");
+  app.setPath("userData", profile);
+}
+app.setAppUserModelId("br.gaia.desktop");
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  let window;
+  let services;
+  let allowedOrigin;
+  let quitting = false;
+  let startup;
+  app.on("second-instance", () => {
+    if (window) {
+      if (window.isMinimized()) window.restore();
+      window.focus();
+    }
+  });
+  app.on("web-contents-created", (_event, contents) => {
+    contents.setWindowOpenHandler(({ url }) => {
+      try {
+        const target = new URL(url);
+        if (
+          target.protocol === "https:" &&
+          !target.username &&
+          !target.password &&
+          !target.search &&
+          [
+            "developers.facebook.com",
+            "developers.google.com",
+            "aistudio.google.com",
+            "ai.google.dev",
+            "platform.openai.com",
+            "console.anthropic.com",
+          ].includes(target.hostname)
+        )
+          void shell.openExternal(target.href);
+      } catch {
+        /* Invalid help URLs are ignored. */
+      }
+      return { action: "deny" };
+    });
+    contents.on("will-attach-webview", event => event.preventDefault());
+    contents.on("will-navigate", (event, url) => {
+      try {
+        if (!allowedOrigin || new URL(url).origin !== allowedOrigin)
+          event.preventDefault();
+      } catch {
+        event.preventDefault();
+      }
+    });
+  });
+  app.whenReady().then(() => {
+    app.setAboutPanelOptions({
+      applicationName: "GAIA",
+      applicationVersion: app.getVersion(),
+      authors: ["David Cruner"],
+      copyright:
+        "Criado por David Cruner. Componentes de terceiros sob suas próprias licenças.",
+    });
+
+    const preferences = appearanceStore(app.getPath("userData"));
+    ipcMain.handle("gaia:appearance:read", event =>
+      trustedAppearanceSender(event, window, allowedOrigin)
+        ? preferences.read()
+        : null
+    );
+    ipcMain.handle("gaia:appearance:write", (event, value) => {
+      if (!trustedAppearanceSender(event, window, allowedOrigin))
+        throw new Error("DESKTOP_APPEARANCE_NOT_ALLOWED");
+      return preferences.write(value);
+    });
+    session.defaultSession.setPermissionRequestHandler(
+      (contents, permission, callback, details) => {
+        let trusted = false;
+        try {
+          trusted =
+            Boolean(allowedOrigin) &&
+            new URL(contents.getURL()).origin === allowedOrigin &&
+            new URL(details.requestingUrl ?? contents.getURL()).origin ===
+              allowedOrigin;
+        } catch {
+          /* Deny invalid origins. */
+        }
+        callback(
+          trusted &&
+            permission === "media" &&
+            details.mediaTypes?.length === 1 &&
+            details.mediaTypes[0] === "audio"
+        );
+      }
+    );
+    session.defaultSession.setPermissionCheckHandler(
+      (contents, permission, origin, details) => {
+        let trusted = false;
+        try {
+          trusted =
+            Boolean(allowedOrigin) &&
+            new URL(contents?.getURL() ?? "").origin === allowedOrigin &&
+            new URL(origin).origin === allowedOrigin;
+        } catch {
+          /* Deny invalid origins. */
+        }
+        return (
+          trusted && permission === "media" && details.mediaType === "audio"
+        );
+      }
+    );
+    window = new BrowserWindow({
+      title: "GAIA",
+      icon: join(directory, "branding", "gaia.png"),
+      width: 1100,
+      height: 760,
+      minWidth: 720,
+      minHeight: 560,
+      autoHideMenuBar: true,
+      backgroundColor: "#080b17",
+      webPreferences: {
+        preload: join(directory, "preload.cjs"),
+        nodeIntegration: false,
+        contextIsolation: true,
+        sandbox: true,
+        devTools: false,
+        webSecurity: true,
+        allowRunningInsecureContent: false,
+      },
+    });
+    window.on("page-title-updated", event => event.preventDefault());
+    window.removeMenu();
+    startup = (async () => {
+      await window.loadFile(join(directory, "loading.html"));
+      if (
+        !safeStorage.isEncryptionAvailable() ||
+        (process.platform === "linux" &&
+          safeStorage.getSelectedStorageBackend() === "basic_text")
+      )
+        throw new Error("DESKTOP_SECURE_STORAGE_UNAVAILABLE");
+      const root = app.getAppPath();
+      process.chdir(root);
+      const { startDesktop } = await import(
+        pathToFileURL(join(directory, "service.mjs")).href
+      );
+      services = await startDesktop({
+        dataRoot: app.getPath("userData"),
+        postgresRoot: join(process.resourcesPath, "postgres"),
+        postgresToolsRoot: join(process.resourcesPath, "postgres-tools"),
+        transport: (url, init) => net.fetch(url, init),
+        staticRoot: join(root, "dist", "public"),
+        secretStore: {
+          encrypt: value => safeStorage.encryptString(value),
+          decrypt: value => safeStorage.decryptString(value),
+        },
+      });
+      allowedOrigin = services.origin;
+      session.defaultSession.webRequest.onBeforeSendHeaders(
+        { urls: [allowedOrigin + "/api/v1/auth/register"] },
+        (details, callback) => {
+          const headers = { ...details.requestHeaders };
+          delete headers["X-Gaia-Bootstrap-Token"];
+          if (
+            services.bootstrapToken &&
+            details.method === "POST" &&
+            details.webContentsId === window.webContents.id &&
+            details.url === allowedOrigin + "/api/v1/auth/register"
+          )
+            headers["X-Gaia-Bootstrap-Token"] = services.bootstrapToken;
+          callback({ requestHeaders: headers });
+        }
+      );
+      if (!quitting) await window.loadURL(allowedOrigin);
+    })().catch(async error => {
+      const report = safeStartupDiagnostic(error, app.getVersion());
+      const diagnostic = JSON.stringify(report, null, 2);
+      await writeFile(
+        join(app.getPath("userData"), "diagnostico-inicializacao.json"),
+        diagnostic + "\n",
+        { mode: 0o600 }
+      ).catch(() => {});
+      if (!quitting) {
+        const result = await dialog.showMessageBox(window, {
+          type: "error",
+          title: "GAIA",
+          message: "Não foi possível abrir o GAIA",
+          detail:
+            startupGuidance(report) +
+            "\n\nCódigo: " +
+            report.code +
+            (report.command?.windowsStatus
+              ? "\nWindows: " + report.command.windowsStatus
+              : ""),
+          buttons: ["Copiar diagnóstico", "Fechar"],
+          defaultId: 1,
+          cancelId: 1,
+          noLink: true,
+        });
+        if (result.response === 0) clipboard.writeText(diagnostic);
+      }
+      app.quit();
+    });
+  });
+  app.on("window-all-closed", () => app.quit());
+  app.on("before-quit", event => {
+    if (quitting) return;
+    event.preventDefault();
+    quitting = true;
+    void (async () => {
+      await startup;
+      if (services) {
+        try {
+          await services.stop();
+        } catch {
+          dialog.showErrorBox(
+            "GAIA",
+            "O encerramento do banco não foi confirmado. Os dados foram mantidos; aguarde antes de abrir novamente."
+          );
+        }
+      }
+      app.exit(0);
+    })();
+  });
+}

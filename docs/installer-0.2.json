@@ -1,0 +1,19 @@
+{
+  "file": "executavelgaia2.exe",
+  "version": "0.2.0",
+  "bytes": 142937797,
+  "sha256": "56aab34a11df44322841a8257d3c99c33c464420987c922b80ac40fa5415f740",
+  "nsisCRC": "passed",
+  "payloadWindowsX64": [
+    "GAIA.exe",
+    "resources/postgres/bin/postgres.exe",
+    "resources/postgres/bin/initdb.exe",
+    "resources/postgres/bin/pg_ctl.exe",
+    "resources/postgres-tools/bin/pg_dump.exe",
+    "resources/postgres-tools/bin/pg_restore.exe"
+  ],
+  "noRuntimeDataOrDevDependencies": true,
+  "windowsGUIExecutionVerified": false,
+  "providerAccountHomologationVerified": false,
+  "checkedAt": "2026-11-05T15:44:23.728181+00:00"
+}
