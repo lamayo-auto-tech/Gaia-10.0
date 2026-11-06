@@ -988,13 +988,13 @@ export interface components {
             /** @enum {string} */
             milestone: "M0" | "M1";
             /** @constant */
-            version: "0.3.0";
+            version: "0.4.0";
         };
         Ready: {
             /** @constant */
             status: "ready";
             /** @enum {string} */
-            schema_version: "0001" | "0005" | "0006" | "0007";
+            schema_version: "0001" | "0005" | "0006" | "0007" | "0008";
             /** @constant */
             database: "connected";
             queue_schema_version: number;
@@ -1153,7 +1153,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            provider: "meta" | "google_ads" | "gemini" | "whatsapp";
+            provider: "meta" | "google_ads" | "gemini" | "whatsapp" | "openai" | "anthropic";
             label: string;
             /** @enum {string} */
             status: "not_verified" | "disconnected" | "connected" | "attention" | "error";
@@ -1229,8 +1229,8 @@ export interface components {
             model?: string;
             version: number;
         };
-        ConnectionCreate: components["schemas"]["MetaConnection"] | components["schemas"]["GoogleAdsConnection"] | components["schemas"]["GeminiConnection"] | components["schemas"]["WhatsAppConnection"];
-        ConnectionUpdate: components["schemas"]["MetaConnectionUpdate"] | components["schemas"]["GoogleAdsConnectionUpdate"] | components["schemas"]["GeminiConnectionUpdate"] | components["schemas"]["WhatsAppConnectionUpdate"];
+        ConnectionCreate: components["schemas"]["MetaConnection"] | components["schemas"]["GoogleAdsConnection"] | components["schemas"]["GeminiConnection"] | components["schemas"]["WhatsAppConnection"] | components["schemas"]["OpenAiConnection"] | components["schemas"]["AnthropicConnection"];
+        ConnectionUpdate: components["schemas"]["MetaConnectionUpdate"] | components["schemas"]["GoogleAdsConnectionUpdate"] | components["schemas"]["GeminiConnectionUpdate"] | components["schemas"]["WhatsAppConnectionUpdate"] | components["schemas"]["OpenAiConnectionUpdate"] | components["schemas"]["AnthropicConnectionUpdate"];
         VersionRequest: {
             version: number;
         };
@@ -1429,7 +1429,7 @@ export interface components {
             /** @enum {string} */
             state: "draft" | "review" | "publishing" | "paused" | "active" | "completed" | "failed" | "attention" | "archived";
             /** @enum {string} */
-            origin: "manual" | "gemini";
+            origin: "manual" | "gemini" | "openai" | "anthropic";
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -1897,6 +1897,36 @@ export interface components {
             ctrPoints: number | null;
             observations: string[];
             complete: boolean;
+        };
+        OpenAiConnection: {
+            /** @constant */
+            provider: "openai";
+            label: string;
+            apiKey: string;
+            model?: string;
+        };
+        OpenAiConnectionUpdate: {
+            /** @constant */
+            provider: "openai";
+            label: string;
+            apiKey: string;
+            model?: string;
+            version: number;
+        };
+        AnthropicConnection: {
+            /** @constant */
+            provider: "anthropic";
+            label: string;
+            apiKey: string;
+            model?: string;
+        };
+        AnthropicConnectionUpdate: {
+            /** @constant */
+            provider: "anthropic";
+            label: string;
+            apiKey: string;
+            model?: string;
+            version: number;
         };
     };
     responses: never;

@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.0] — Personalização, mais IAs e assistente de voz
+
+- Preparar proposta sempre mostra validações, configuração ausente e processamento; limite do pedido alinhado à API. Teste completo do clique até o rascunho salvo.
+- Gemini, OpenAI e Anthropic com descoberta de modelos, cofre, propostas estruturadas e as mesmas quotas e aprovações.
+- Transcrição por Gemini/OpenAI, leitura por voz com seleção e velocidade, parada e orientação de permissão do microfone. Ações permanecem sujeitas à revisão.
+- Temas claro/escuro/sistema, cores e texto maior; preferências do desktop persistem entre aberturas por ponte restrita a configurações de exibição.
+- Ícone original no instalador, aplicativo e atalhos; painéis personalizados, progresso real de instalação e crédito ao criador David Cruner.
+- Processo opcional de assinatura Authenticode preparado. Nenhum certificado incluído: o build desta sessão permanece não assinado e o aviso SmartScreen pode continuar.
+- Migration 0008 preserva as anteriores; cópias portáteis 0.3 compatíveis são verificadas em banco isolado.
+
 ## [0.3.0] — Estúdio de campanhas e execução com aprovação
 
 - Estúdio visual e comandos em português para propor e editar campanhas Meta e Google Search com grupos, anúncios, públicos, imagens e orçamento.

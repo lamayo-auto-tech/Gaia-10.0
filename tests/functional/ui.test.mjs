@@ -78,7 +78,10 @@ test(
           result.violations.map(v => ({
             id: v.id,
             impact: v.impact,
-            nodes: v.nodes.map(n => n.target),
+            nodes: v.nodes.map(n => ({
+              target: n.target,
+              reason: n.failureSummary,
+            })),
           })),
           []
         );
@@ -260,7 +263,7 @@ test(
       );
       await nav("Assistente de IA").click();
       await expect(
-        page.getByText("Configure o Gemini para começar")
+        page.getByText("Configure uma IA para começar")
       ).toBeVisible();
       await accessible();
       await nav("Mensagens").click();
@@ -278,6 +281,53 @@ test(
         page.getByRole("heading", { name: "Equipe", exact: true })
       ).toBeVisible();
       await accessible();
+      await page.getByLabel("Tema", { exact: true }).selectOption("light");
+      await accessible();
+      await page
+        .getByLabel("Cor de destaque", { exact: true })
+        .selectOption("violet");
+      await page
+        .getByLabel("Tamanho do texto", { exact: true })
+        .selectOption("large");
+      await accessible();
+      await nav("Campanhas").click();
+      await page
+        .getByRole("button")
+        .filter({ hasText: "Campanha completa do estúdio" })
+        .click();
+      await accessible();
+      await page
+        .getByRole("button", { name: "Editar plano", exact: true })
+        .click();
+      await accessible();
+      await page.keyboard.press("Escape");
+      await page.locator(".campaign-detail details summary").first().click();
+      await accessible();
+      await page
+        .getByRole("link", { name: "Pular para o conteúdo", exact: true })
+        .focus();
+      await accessible();
+      await page
+        .getByRole("link", { name: "Pular para o conteúdo", exact: true })
+        .evaluate(el => el.blur());
+      await page.screenshot({
+        path: "artifacts/functional/studio-light.png",
+        fullPage: true,
+      });
+      await page.reload();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-accent",
+        "violet"
+      );
+      await nav("Configurações").click();
+      await page
+        .getByRole("button", {
+          name: "Restaurar aparência padrão",
+          exact: true,
+        })
+        .click();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
       await nav("Ajuda").click();
       await accessible();
       await page.setViewportSize({ width: 390, height: 844 });

@@ -1,3 +1,4 @@
+import { isAiProvider, validAiModel } from "../../adapters/providers/ai.js";
 import { randomUUID } from "node:crypto";
 import type { Actor, Tenant } from "../../adapters/postgres/transactions.js";
 import { Vault, type Envelope } from "../../adapters/security/vault.js";
@@ -128,7 +129,7 @@ export class Integrations {
                   : {}),
               }
             : {
-                provider: "gemini",
+                provider: body.provider,
                 apiKey: body.apiKey!,
                 ...(body.model ? { model: body.model } : {}),
               };
@@ -151,7 +152,7 @@ export class Integrations {
                 ? { loginCustomerId: body.loginCustomerId.replaceAll("-", "") }
                 : {}),
             }
-          : body.provider === "gemini" && body.model
+          : isAiProvider(body.provider) && body.model
             ? { model: body.model }
             : {};
     return this.workspaces.mutation(
@@ -281,15 +282,19 @@ export class Integrations {
         current.credential_version !== snapshot.credentialVersion
       )
         throw new ApplicationError("CONFLICT");
-      const usable =
-        current.provider === "gemini"
-          ? result.models.length > 0
-          : result.accounts.length > 0;
-      const settings = {
+      const usable = isAiProvider(current.provider)
+        ? result.models.length > 0
+        : result.accounts.length > 0;
+      const settings: Record<string, unknown> = {
         ...current.settings,
-        ...(current.provider === "gemini" ? { models: result.models } : {}),
+        ...(isAiProvider(current.provider) ? { models: result.models } : {}),
         hasMore: result.hasMore,
       };
+      if (
+        isAiProvider(current.provider) &&
+        !result.models.includes(String(settings.model ?? ""))
+      )
+        delete settings.model;
       await t.client.query(
         "UPDATE gaia_business.integrations SET status=$1,accounts=$2,settings=$3,checked_at=now(),check_code=$4,version=version+1,updated_at=now() WHERE workspace_id=$5 AND id=$6",
         [
@@ -325,9 +330,10 @@ export class Integrations {
         const models = r.settings.models as unknown;
         if (r.version !== version) throw new ApplicationError("CONFLICT");
         if (
-          r.provider !== "gemini" ||
+          !isAiProvider(r.provider) ||
           !Array.isArray(models) ||
-          !models.includes(model)
+          !models.includes(model) ||
+          !validAiModel(r.provider, model)
         )
           throw new ApplicationError("INVALID_INPUT");
         await t.client.query(

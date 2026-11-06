@@ -7,14 +7,26 @@ OutFile "${OUTPUT_EXE}"
 InstallDir "$LOCALAPPDATA\Programs\GAIA"
 InstallDirRegKey HKCU "Software\GAIA" "InstallDir"
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
+SetCompressor lzma
 SetCompressorDictSize 32
-VIProductVersion "0.3.0.0"
+VIProductVersion "0.4.0.0"
 VIAddVersionKey "ProductName" "GAIA"
 VIAddVersionKey "FileDescription" "Instalador GAIA para Windows"
-VIAddVersionKey "FileVersion" "0.3.0"
-VIAddVersionKey "ProductVersion" "0.3.0"
-VIAddVersionKey "LegalCopyright" "GAIA contributors"
+VIAddVersionKey "FileVersion" "0.4.0"
+VIAddVersionKey "ProductVersion" "0.4.0"
+VIAddVersionKey "LegalCopyright" "Criado por David Cruner. Licencas de terceiros preservadas."
+VIAddVersionKey "CompanyName" "David Cruner"
+ManifestDPIAware true
+ShowInstDetails hide
+BrandingText "GAIA - David Cruner"
+!define MUI_ICON "${BRAND_DIRECTORY}/gaia.ico"
+!define MUI_UNICON "${BRAND_DIRECTORY}/gaia.ico"
+!define MUI_HEADERIMAGE
+!define MUI_HEADERIMAGE_RIGHT
+!define MUI_HEADERIMAGE_BITMAP "${BRAND_DIRECTORY}/header.bmp"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "${BRAND_DIRECTORY}/welcome.bmp"
+!define MUI_WELCOMEPAGE_TITLE "Bem-vindo ao GAIA"
+!define MUI_WELCOMEPAGE_TEXT "Seu centro de campanhas, ideias e resultados.$\r$\n$\r$\nCriado por David Cruner.$\r$\n$\r$\nO instalador inclui os componentes necessarios. Feche o GAIA antes de atualizar. Seus dados serao preservados."
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\GAIA.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Abrir GAIA"
@@ -51,6 +63,9 @@ FunctionEnd
 
 Section "GAIA"
   SetShellVarContext current
+  SetDetailsPrint textonly
+  DetailPrint "Instalando o GAIA e seus componentes..."
+  SetDetailsPrint listonly
   SetOutPath "$INSTDIR"
   ClearErrors
   File /r "${APP_DIRECTORY}/*"
@@ -63,11 +78,12 @@ Section "GAIA"
   FileClose $0
   WriteUninstaller "$INSTDIR\Desinstalar GAIA.exe"
   CreateDirectory "$SMPROGRAMS\GAIA"
-  CreateShortcut "$SMPROGRAMS\GAIA\GAIA.lnk" "$INSTDIR\GAIA.exe"
-  CreateShortcut "$DESKTOP\GAIA.lnk" "$INSTDIR\GAIA.exe"
+  CreateShortcut "$SMPROGRAMS\GAIA\GAIA.lnk" "$INSTDIR\GAIA.exe" "" "$INSTDIR\resources\app\desktop\branding\gaia.ico"
+  CreateShortcut "$DESKTOP\GAIA.lnk" "$INSTDIR\GAIA.exe" "" "$INSTDIR\resources\app\desktop\branding\gaia.ico"
   WriteRegStr HKCU "Software\GAIA" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GAIA" "DisplayName" "GAIA"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GAIA" "DisplayVersion" "0.3.0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GAIA" "Publisher" "David Cruner"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GAIA" "DisplayVersion" "0.4.0"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GAIA" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GAIA" "DisplayIcon" "$INSTDIR\GAIA.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\GAIA" "UninstallString" '$\"$INSTDIR\Desinstalar GAIA.exe$\"'

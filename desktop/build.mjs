@@ -32,6 +32,15 @@ await rename(
   join(distribution, "electron.exe"),
   join(distribution, "GAIA.exe")
 );
+execFileSync(
+  python,
+  [
+    "desktop/brand-executable.py",
+    join(distribution, "GAIA.exe"),
+    join(root, "desktop/branding/gaia.ico"),
+  ],
+  { stdio: "inherit" }
+);
 await rm(join(distribution, "resources/default_app.asar"), { force: true });
 const app = join(distribution, "resources/app");
 await mkdir(app, { recursive: true });
@@ -62,12 +71,20 @@ for (const directory of [
   "dist/public",
 ])
   await cp(join(root, directory), join(app, directory), { recursive: true });
+await mkdir(join(app, "desktop/branding"), { recursive: true });
+for (const file of ["gaia.png", "gaia.ico"])
+  await cp(
+    join(root, "desktop/branding", file),
+    join(app, "desktop/branding", file)
+  );
 await mkdir(join(app, "scripts"), { recursive: true });
 for (const file of ["migrate.mjs", "migrate-all.mjs", "backup-lib.mjs"])
   await cp(join(root, "scripts", file), join(app, "scripts", file));
 await mkdir(join(app, "desktop"), { recursive: true });
 for (const file of [
   "main.mjs",
+  "appearance.mjs",
+  "preload.cjs",
   "service.mjs",
   "native-process.mjs",
   "security.mjs",
@@ -116,16 +133,43 @@ await cp(
   join(distribution, "resources/postgres-tools"),
   { recursive: true }
 );
+function signWindows(file) {
+  const certificate = process.env.GAIA_SIGN_CERT_SHA1;
+  if (!certificate) return;
+  if (process.platform !== "win32" || !/^[a-fA-F0-9]{40}$/.test(certificate))
+    throw new Error("DESKTOP_SIGNING_CONFIGURATION_INVALID");
+  const tool = process.env.GAIA_SIGNTOOL ?? "signtool.exe";
+  execFileSync(
+    tool,
+    [
+      "sign",
+      "/sha1",
+      certificate,
+      "/fd",
+      "SHA256",
+      "/tr",
+      "https://timestamp.digicert.com",
+      "/td",
+      "SHA256",
+      file,
+    ],
+    { stdio: "inherit" }
+  );
+  execFileSync(tool, ["verify", "/pa", file], { stdio: "inherit" });
+}
+signWindows(join(distribution, "GAIA.exe"));
 const output = join(root, "executavelgaia2.exe");
 const args = [
   `${process.platform === "win32" ? "/" : "-"}DAPP_DIRECTORY=${distribution}`,
   `${process.platform === "win32" ? "/" : "-"}DOUTPUT_EXE=${output}`,
+  `${process.platform === "win32" ? "/" : "-"}DBRAND_DIRECTORY=${join(root, "desktop/branding")}`,
   join(root, "desktop/installer.nsi"),
 ];
 execFileSync(compiler, args, {
   env: { ...process.env, NSISDIR: join(downloads, "nsis") },
   stdio: "inherit",
 });
+signWindows(output);
 const checksum = createHash("sha256")
   .update(await readFile(output))
   .digest("hex");

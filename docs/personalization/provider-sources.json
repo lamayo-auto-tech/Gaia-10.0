@@ -1,0 +1,14 @@
+[
+  {
+    "file": "openai-responses.ts",
+    "url": "https://raw.githubusercontent.com/openai/openai-node/master/src/resources/responses/responses.ts",
+    "sha256": "bb832c58be9f31d5adb09d532d7d141ff47bde7b9d4c35e76de34033d453c168",
+    "usage": "Official type definitions consulted; no real provider account called"
+  },
+  {
+    "file": "anthropic-messages.ts",
+    "url": "https://raw.githubusercontent.com/anthropics/anthropic-sdk-typescript/main/src/resources/messages/messages.ts",
+    "sha256": "a9633531667b07c83882369322fb07aa639269f4538b59fff9a67d9c898daa0f",
+    "usage": "Official type definitions consulted; no real provider account called"
+  }
+]

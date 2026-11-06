@@ -1,3 +1,4 @@
+import { isAiProvider } from "../../adapters/providers/ai.js";
 import { randomUUID } from "node:crypto";
 import type { components } from "../../../../shared/contracts/generated/schema.js";
 import type { Actor, Tenant } from "../../adapters/postgres/transactions.js";
@@ -91,7 +92,7 @@ export class Decisions {
       await enforceAiQuota(t, policy.aiDailyLimit);
       const integration = await connections.row(t, body.integrationId);
       if (
-        integration.provider !== "gemini" ||
+        !isAiProvider(integration.provider) ||
         integration.status !== "connected"
       )
         throw new ApplicationError("INTEGRATION_NOT_CONFIGURED");

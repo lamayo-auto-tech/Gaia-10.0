@@ -1,3 +1,4 @@
+import { isAiProvider, aiProviderNames } from "../api/ai";
 import Voice from "./Voice";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -85,7 +86,16 @@ export default function Studio({
   const base = "/workspaces/" + workspace.id,
     action = useAction(),
     commandAction = useAction();
-  const [plans, setPlans] = useState<Plan[]>([]),
+  const commandFeedback = useRef<HTMLDivElement>(null),
+    commandReply = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (commandAction.error) {
+      commandFeedback.current?.scrollIntoView({ block: "nearest" });
+      commandFeedback.current?.focus({ preventScroll: true });
+    }
+  }, [commandAction.error]);
+  const [loaded, setLoaded] = useState(false),
+    [plans, setPlans] = useState<Plan[]>([]),
     [integrations, setIntegrations] = useState<Schemas["Integration"][]>([]),
     [jobs, setJobs] = useState<Schemas["MarketingJob"][]>([]),
     [selected, setSelected] = useState<string>(),
@@ -104,10 +114,15 @@ export default function Studio({
     plan = plans.find(p => p.id === selected),
     models = integrations.filter(
       i =>
-        i.provider === "gemini" &&
+        isAiProvider(i.provider) &&
         i.status === "connected" &&
         typeof i.settings.model === "string"
     );
+  const selectedAi =
+    models.find(m => m.id === ai) ?? (!ai ? models[0] : undefined);
+  useEffect(() => {
+    if (result) commandReply.current?.scrollIntoView({ block: "nearest" });
+  }, [result]);
   async function load() {
     const [p, i, j] = await Promise.all([
       api<"PlanList">(base + "/plans"),
@@ -117,6 +132,7 @@ export default function Studio({
     setPlans(p.items);
     setIntegrations(i.items);
     setJobs(j.items);
+    setLoaded(true);
   }
   useEffect(() => {
     void action.run(load);
@@ -170,14 +186,32 @@ export default function Studio({
           <span className="eyebrow">GAIA · COMANDOS SIMPLES</span>
           <h2>O que vamos criar hoje?</h2>
           <form
+            noValidate
+            aria-busy={commandAction.busy}
             onSubmit={e => {
               e.preventDefault();
               void commandAction.run(async () => {
+                if (!selectedAi)
+                  throw new ApiError(
+                    "Em Conexões, salve a chave de IA, verifique a conexão e selecione um modelo antes de preparar a proposta.",
+                    "INTEGRATION_NOT_CONFIGURED"
+                  );
+                if (!command.trim())
+                  throw new ApiError(
+                    "Escreva ou dite seu pedido no campo Seu pedido.",
+                    "INVALID_INPUT"
+                  );
+                if (command.length > 6000)
+                  throw new ApiError(
+                    "Use até 6.000 caracteres no pedido.",
+                    "INVALID_INPUT"
+                  );
+                setResult(undefined);
                 const output = await api<"CommandResult">(
                   base + "/command",
                   "POST",
                   {
-                    integrationId: ai || models[0]?.id,
+                    integrationId: selectedAi.id,
                     message: command,
                     maxRequests: 20,
                   }
@@ -192,11 +226,11 @@ export default function Studio({
           >
             <Field
               label="Seu pedido"
-              hint="Inclua objetivo, site, orçamento diário, plataformas e datas. O texto será enviado ao Gemini selecionado."
+              hint="Inclua objetivo, site, orçamento diário, plataformas e datas. O texto será enviado ao provedor de IA selecionado."
             >
               <textarea
                 required
-                maxLength={8000}
+                maxLength={6000}
                 rows={3}
                 value={command}
                 onChange={e => setCommand(e.target.value)}
@@ -206,41 +240,51 @@ export default function Studio({
             <div className="command-bottom">
               <Field label="Modelo de IA conectado">
                 <select
-                  value={ai || models[0]?.id || ""}
+                  value={selectedAi?.id || ""}
                   onChange={e => setAi(e.target.value)}
                   required
                 >
-                  <option value="">Selecione uma conexão Gemini</option>
+                  <option value="">Selecione uma conexão de IA</option>
                   {models.map(i => (
                     <option value={i.id} key={i.id}>
-                      {i.label} · {String(i.settings.model)}
+                      {i.label} ·{" "}
+                      {isAiProvider(i.provider)
+                        ? aiProviderNames[i.provider]
+                        : i.provider}{" "}
+                      · {String(i.settings.model)}
                     </option>
                   ))}
                 </select>
               </Field>
-              <button disabled={commandAction.busy || !models.length}>
-                Preparar proposta →
+              <button type="submit" disabled={commandAction.busy || !loaded}>
+                {commandAction.busy
+                  ? "Preparando proposta…"
+                  : "Preparar proposta →"}
               </button>
             </div>
           </form>
           <Voice
+            connections={integrations}
             base={base}
-            integrationId={ai || models[0]?.id || ""}
+            integrationId={selectedAi?.id || ""}
             onText={setCommand}
             readText={result?.intent.reply}
           />
           {!models.length && (
             <p className="muted">
-              Conecte o Gemini para usar comandos. Você também pode criar pelo
-              formulário.{" "}
+              Para usar comandos, salve a chave de IA em Conexões, clique em
+              Verificar conexão e selecione um modelo. Você também pode criar
+              pelo formulário.{" "}
               <button className="quiet" onClick={onConnections}>
                 Abrir conexões
               </button>
             </p>
           )}
-          <Feedback action={commandAction} />
+          <div ref={commandFeedback} tabIndex={-1}>
+            <Feedback action={commandAction} />
+          </div>
           {result && (
-            <div className="command-reply" role="status">
+            <div className="command-reply" role="status" ref={commandReply}>
               <p>{result.intent.reply}</p>
               {result.report && (
                 <div className="metric-strip">
@@ -2094,7 +2138,7 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
                   {integrations
                     .filter(
                       i =>
-                        i.provider === "gemini" &&
+                        isAiProvider(i.provider) &&
                         i.status === "connected" &&
                         i.settings.model
                     )

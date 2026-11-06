@@ -104,6 +104,26 @@ test(
       );
       await mkdir("artifacts/windows-smoke", { recursive: true });
       await page.screenshot({ path: "artifacts/windows-smoke/main.png" });
+      await page
+        .getByRole("navigation")
+        .getByRole("button", { name: "Configurações", exact: true })
+        .click();
+      await page.getByLabel("Tema", { exact: true }).selectOption("light");
+      await expect(
+        page.getByText("Preferências salvas neste computador.", { exact: true })
+      ).toBeVisible();
+      await page
+        .getByLabel("Cor de destaque", { exact: true })
+        .selectOption("violet");
+      await expect(
+        page.getByText("Preferências salvas neste computador.", { exact: true })
+      ).toBeVisible();
+      assert.deepEqual(
+        await page.evaluate(() =>
+          Object.keys(globalThis.gaiaAppearance).sort()
+        ),
+        ["read", "write"]
+      );
       original = await readFile(join(profile, "credentials.dpapi"));
       const encrypted = await application.evaluate(({ safeStorage }) =>
         safeStorage.isEncryptionAvailable()
@@ -123,6 +143,11 @@ test(
         .getByRole("navigation")
         .getByRole("button", { name: "Campanhas", exact: true })
         .click();
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-accent",
+        "violet"
+      );
       await page.getByRole("button", { name: /Persistência Windows/ }).click();
       await expect(
         page.getByRole("heading", { name: "Persistência Windows", exact: true })

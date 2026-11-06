@@ -240,7 +240,13 @@ export function portableRecovery({
         }));
       if (
         packageData?.format !== "gaia-portable-1" ||
-        JSON.stringify(packageData.ledger) !== JSON.stringify(expected) ||
+        !(
+          JSON.stringify(packageData.ledger) === JSON.stringify(expected) ||
+          (expected.at(-1)?.version === "0008" &&
+            packageData.ledger?.length === expected.length - 1 &&
+            JSON.stringify(packageData.ledger) ===
+              JSON.stringify(expected.slice(0, -1)))
+        ) ||
         !packageData.data ||
         Array.isArray(packageData.data) ||
         !Array.isArray(packageData.files) ||

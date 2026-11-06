@@ -1,3 +1,4 @@
+import { isAiProvider } from "../../adapters/providers/ai.js";
 import { enforceAiQuota } from "../commands/quota.js";
 import { randomUUID } from "node:crypto";
 import { ApplicationError } from "../../domain/errors.js";
@@ -57,7 +58,7 @@ export class Assistant {
         await enforceAiQuota(t, input.maxRequests);
         const connection = await this.connections.row(t, input.integrationId);
         if (
-          connection.provider !== "gemini" ||
+          !isAiProvider(connection.provider) ||
           connection.status !== "connected"
         )
           throw new ApplicationError("INTEGRATION_NOT_CONFIGURED");

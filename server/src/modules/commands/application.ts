@@ -1,3 +1,4 @@
+import { isAiProvider } from "../../adapters/providers/ai.js";
 import { enforceAiQuota } from "./quota.js";
 import { randomUUID } from "node:crypto";
 import type { Actor, Tenant } from "../../adapters/postgres/transactions.js";
@@ -80,7 +81,7 @@ export class Commands {
         const policy = await this.policies.get(t),
           connection = await this.connections.row(t, body.integrationId);
         if (
-          connection.provider !== "gemini" ||
+          !isAiProvider(connection.provider) ||
           connection.status !== "connected"
         )
           throw new ApplicationError("INTEGRATION_NOT_CONFIGURED");
@@ -179,7 +180,7 @@ export class Commands {
             t,
             intent.blueprint,
             reservation.id,
-            "gemini"
+            reservation.secret.provider as "gemini" | "openai" | "anthropic"
           );
           campaignId = plan.campaignId;
           planId = plan.id;

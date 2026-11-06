@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "GAIA local application API",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "description": "Contas, espaços, campanhas locais, conexões verificadas e assistente Gemini."
   },
   "servers": [
@@ -4171,7 +4171,7 @@
           },
           "version": {
             "type": "string",
-            "const": "0.3.0"
+            "const": "0.4.0"
           }
         }
       },
@@ -4190,7 +4190,7 @@
           },
           "schema_version": {
             "type": "string",
-            "enum": ["0001", "0005", "0006", "0007"]
+            "enum": ["0001", "0005", "0006", "0007", "0008"]
           },
           "database": {
             "const": "connected"
@@ -4766,7 +4766,14 @@
           },
           "provider": {
             "type": "string",
-            "enum": ["meta", "google_ads", "gemini", "whatsapp"]
+            "enum": [
+              "meta",
+              "google_ads",
+              "gemini",
+              "whatsapp",
+              "openai",
+              "anthropic"
+            ]
           },
           "label": {
             "type": "string",
@@ -5146,6 +5153,12 @@
           },
           {
             "$ref": "#/components/schemas/WhatsAppConnection"
+          },
+          {
+            "$ref": "#/components/schemas/OpenAiConnection"
+          },
+          {
+            "$ref": "#/components/schemas/AnthropicConnection"
           }
         ]
       },
@@ -5162,6 +5175,12 @@
           },
           {
             "$ref": "#/components/schemas/WhatsAppConnectionUpdate"
+          },
+          {
+            "$ref": "#/components/schemas/OpenAiConnectionUpdate"
+          },
+          {
+            "$ref": "#/components/schemas/AnthropicConnectionUpdate"
           }
         ]
       },
@@ -6184,7 +6203,7 @@
           },
           "origin": {
             "type": "string",
-            "enum": ["manual", "gemini"]
+            "enum": ["manual", "gemini", "openai", "anthropic"]
           },
           "createdAt": {
             "type": "string",
@@ -8567,6 +8586,124 @@
           "observations",
           "complete"
         ]
+      },
+      "OpenAiConnection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "openai"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "apiKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          }
+        },
+        "required": ["provider", "label", "apiKey"]
+      },
+      "OpenAiConnectionUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "openai"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "apiKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": ["provider", "label", "apiKey", "version"]
+      },
+      "AnthropicConnection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "anthropic"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "apiKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          }
+        },
+        "required": ["provider", "label", "apiKey"]
+      },
+      "AnthropicConnectionUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "anthropic"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "apiKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": ["provider", "label", "apiKey", "version"]
       }
     },
     "securitySchemes": {

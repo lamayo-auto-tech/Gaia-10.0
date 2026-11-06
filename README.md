@@ -1,4 +1,4 @@
-# GAIA para Windows — 0.3.0
+# GAIA para Windows — 0.4.0
 
 Crie campanhas por comandos em português, revise grupos e anúncios, publique
 pausado e aprove a ativação. O GAIA inclui seu banco e todos os componentes de
@@ -11,11 +11,18 @@ execução: você não precisa instalar Docker, Node.js ou PostgreSQL separadame
 Windows 10/11 x64. O instalador ainda não tem assinatura digital. Feche a versão
 anterior antes de atualizar. Os dados existentes são preservados.
 
+Criado por **David Cruner**. Temas claro/escuro, cor de destaque e tamanho do texto
+podem ser personalizados em Configurações. O assistente de voz permite ditar,
+revisar, ouvir a resposta, escolher a voz e interromper a leitura.
+
+O alerta SmartScreen de editor não identificado pode continuar enquanto o
+instalador não tiver assinatura digital. Veja [assinatura e confiança](docs/personalization/windows-trust.md).
+
 ## Começar
 
 1. Instale e abra o GAIA. Na primeira abertura, crie sua conta e seu espaço.
 2. Em **Conexões**, configure os serviços que pretende usar. Verifique a conexão;
-   para IA e voz, selecione um modelo Gemini retornado pela sua chave.
+   para IA, selecione um modelo Gemini, OpenAI ou Anthropic retornado pela sua chave. Para transcrever voz, use Gemini ou OpenAI.
 3. Em **Campanhas**, descreva objetivo, site HTTPS, orçamento diário, plataformas
    e período. O comando pode preparar vários grupos e variações de anúncios.
    Você também pode começar pelo formulário, sem IA.
@@ -44,10 +51,10 @@ ou senha deve ser colada no chat: use os campos de conexão do aplicativo.
   em uma retomada explicitamente aprovada.
 - Métricas consultadas nas plataformas, reprocessamento, indicadores, comparação
   de períodos e exportação CSV. Ausência de coleta não vira resultado fictício.
-- Recomendações Gemini com amostra mínima, dados recentes e regras no servidor.
+- Recomendações da IA selecionada com amostra mínima, dados recentes e regras no servidor.
   L0 recomenda; L1 exige aprovação; L2 executa somente ações autorizadas pelo
   proprietário dentro dos limites. A execução periódica depende do GAIA aberto.
-- Voz: gravação ou arquivo → transcrição Gemini → comando editável. Leitura da
+- Voz: gravação ou arquivo → transcrição Gemini ou OpenAI → comando editável. Leitura da
   proposta usa uma voz disponível no sistema. Ações continuam sujeitas à revisão.
 - WhatsApp Business: contatos e consentimento, templates aprovados, revisão de
   envio, fila, assinaturas de webhook, opt-out e aprovação de recomendações por
@@ -59,7 +66,7 @@ ou senha deve ser colada no chat: use os campos de conexão do aplicativo.
   interface, preservando o banco anterior.
 
 **Custos e limites:** os limites do GAIA controlam o orçamento configurado; a
-entrega e a cobrança efetivas seguem as regras das plataformas. Gemini e WhatsApp
+entrega e a cobrança efetivas seguem as regras das plataformas. Os provedores de IA e WhatsApp
 podem gerar custos próprios. As categorias de anúncio reguladas não são
 publicadas por este fluxo. O aplicativo não configura a medição de conversões no
 seu site. Conversões de plataformas diferentes podem se sobrepor.
@@ -88,7 +95,10 @@ anterior permanece disponível para recuperação técnica.
 
 [Operação e recuperação](docs/commercial/operations.md) ·
 [Arquitetura e regras](docs/commercial/architecture.md) ·
-[Validação e limites da entrega](docs/commercial/validation.md)
+[Validação e limites da entrega](docs/personalization/validation-0.4.md)
+
+[O que falta antes da AWS e da venda](docs/personalization/before-aws.md) ·
+[Decisões da versão 0.4](docs/personalization/architecture-0.4.md)
 
 ## Desenvolvimento
 

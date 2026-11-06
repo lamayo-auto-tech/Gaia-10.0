@@ -14,7 +14,7 @@ export interface PlanRow {
   blueprint: Blueprint;
   version: number;
   state: PlanState;
-  origin: "manual" | "gemini";
+  origin: "manual" | "gemini" | "openai" | "anthropic";
   created_at: Date;
   updated_at: Date;
 }
@@ -54,7 +54,7 @@ export class Plans {
     t: Tenant,
     blueprint: Blueprint,
     key: string,
-    origin: "manual" | "gemini" = "manual"
+    origin: "manual" | "gemini" | "openai" | "anthropic" = "manual"
   ) {
     validateBlueprint(blueprint);
     return this.workspaces.mutation(

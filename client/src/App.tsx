@@ -1,3 +1,8 @@
+import Appearance, {
+  applyAppearance,
+  readAppearance,
+  loadNativeAppearance,
+} from "./features/Appearance";
 import { useEffect, useState } from "react";
 import {
   api,
@@ -38,6 +43,14 @@ const navigation: Record<Page, string> = {
   diagnostics: "Diagnóstico avançado",
 };
 export default function App() {
+  useEffect(() => {
+    applyAppearance(readAppearance());
+    void loadNativeAppearance();
+    const query = matchMedia("(prefers-color-scheme: light)");
+    const update = () => applyAppearance(readAppearance());
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   const [session, setCurrent] = useState<Schemas["Session"]>(),
     [bootstrap, setBootstrap] = useState<Schemas["AuthBootstrap"]>(),
     [starting, setStarting] = useState(true),
@@ -96,6 +109,20 @@ export default function App() {
     return (
       <main className="welcome">
         <div className="brand">
+          <svg className="brand-mark" viewBox="0 0 256 256" aria-hidden="true">
+            <rect width="256" height="256" rx="55" fill="#20395c" />
+            <path
+              d="M183 80a75 75 0 1 0 12 88v-41h-66v25h38v9a47 47 0 1 1-4-61z"
+              fill="#8ce1d0"
+            />
+            <path
+              d="M45 181c45 27 126-1 171-58"
+              fill="none"
+              stroke="#a5c1ff"
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+          </svg>
           GAIA<span>LOCAL</span>
         </div>
         <h1>Abrindo seu espaço</h1>
@@ -106,6 +133,20 @@ export default function App() {
     return (
       <main className="welcome">
         <div className="brand">
+          <svg className="brand-mark" viewBox="0 0 256 256" aria-hidden="true">
+            <rect width="256" height="256" rx="55" fill="#20395c" />
+            <path
+              d="M183 80a75 75 0 1 0 12 88v-41h-66v25h38v9a47 47 0 1 1-4-61z"
+              fill="#8ce1d0"
+            />
+            <path
+              d="M45 181c45 27 126-1 171-58"
+              fill="none"
+              stroke="#a5c1ff"
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+          </svg>
           GAIA<span>LOCAL</span>
         </div>
         <div className="auth-layout">
@@ -282,6 +323,20 @@ export default function App() {
       </a>
       <header className="app-header">
         <div className="brand">
+          <svg className="brand-mark" viewBox="0 0 256 256" aria-hidden="true">
+            <rect width="256" height="256" rx="55" fill="#20395c" />
+            <path
+              d="M183 80a75 75 0 1 0 12 88v-41h-66v25h38v9a47 47 0 1 1-4-61z"
+              fill="#8ce1d0"
+            />
+            <path
+              d="M45 181c45 27 126-1 171-58"
+              fill="none"
+              stroke="#a5c1ff"
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+          </svg>
           GAIA<span>LOCAL</span>
         </div>
         <Field label="Espaço de trabalho">
@@ -379,6 +434,7 @@ export default function App() {
               )}
               {page === "settings" && (
                 <>
+                  <Appearance />
                   {workspace.role === "owner" && (
                     <Recovery workspace={workspace} />
                   )}
@@ -394,6 +450,7 @@ export default function App() {
                 <section>
                   <p className="eyebrow">QUANDO PRECISAR</p>
                   <h1>Ajuda</h1>
+                  <p className="muted">GAIA · Criado por David Cruner</p>
                   <article className="card">
                     <h2>Primeiros passos</h2>
                     <ol>
@@ -407,8 +464,9 @@ export default function App() {
                         confirmação depende do provedor.
                       </li>
                       <li>
-                        Para IA, verifique o Gemini e selecione um modelo. No
-                        Assistente, revise e autorize cada envio.
+                        Para IA, verifique uma conexão Gemini, OpenAI ou
+                        Anthropic e selecione um modelo. No Assistente, revise e
+                        autorize cada envio.
                       </li>
                     </ol>
                   </article>
@@ -458,7 +516,7 @@ export default function App() {
         </main>
       </div>
       <footer className="app-footer">
-        GAIA 0.3.0 · Aplicativo local para Windows
+        GAIA 0.4.0 · Criado por David Cruner · Aplicativo local para Windows
       </footer>
     </div>
   );

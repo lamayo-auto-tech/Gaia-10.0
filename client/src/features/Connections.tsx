@@ -1,3 +1,4 @@
+import { isAiProvider, aiProviderNames } from "../api/ai";
 import { useEffect, useState } from "react";
 import { api, ApiError, type Schemas } from "../api/product";
 import {
@@ -15,6 +16,8 @@ export const providerNames = {
   meta: "Meta Ads",
   google_ads: "Google Ads",
   gemini: "Gemini (IA)",
+  openai: "OpenAI (IA)",
+  anthropic: "Anthropic (IA)",
   whatsapp: "WhatsApp Business",
 };
 const statusNames: Record<string, string> = {
@@ -73,7 +76,7 @@ export default function Connections({
       {loaded && items.length === 0 ? (
         <Empty title="Nenhuma conexão configurada">
           Comece pela plataforma que você já usa. Para o assistente, adicione
-          uma chave do Gemini.
+          uma conexão de IA.
         </Empty>
       ) : (
         <div className="campaign-grid">
@@ -121,7 +124,7 @@ export default function Connections({
                   primeira página.
                 </p>
               )}
-              {c.provider === "gemini" &&
+              {isAiProvider(c.provider) &&
                 c.settings.models &&
                 c.settings.models.length > 0 &&
                 canEdit && (
@@ -451,6 +454,34 @@ export default function Connections({
                         rel="noreferrer"
                       >
                         Ajuda oficial ↗
+                      </a>
+                    </p>
+                  </>
+                )}
+                {(provider === "openai" || provider === "anthropic") && (
+                  <>
+                    <p className="notice">
+                      Use uma chave de API de {aiProviderNames[provider]}. O
+                      acesso à API e sua cobrança são configurados no provedor.
+                      Cada pedido pode gerar custo. Após salvar, verifique a
+                      conexão e selecione um modelo de texto.
+                    </p>
+                    <Secret
+                      name="apiKey"
+                      label={"Chave de API da " + aiProviderNames[provider]}
+                      hint="A chave será protegida no cofre. Não use senhas nem cole a chave nos comandos."
+                    />
+                    <p>
+                      <a
+                        href={
+                          provider === "openai"
+                            ? "https://platform.openai.com/api-keys"
+                            : "https://console.anthropic.com/settings/keys"
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Obter chave no painel oficial ↗
                       </a>
                     </p>
                   </>

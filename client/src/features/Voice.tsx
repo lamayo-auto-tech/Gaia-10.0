@@ -6,25 +6,34 @@ export default function Voice({
   integrationId,
   onText,
   readText,
+  connections = [],
 }: {
   base: string;
   integrationId: string;
   onText: (text: string) => void;
   readText?: string;
+  connections?: Schemas["Integration"][];
 }) {
   const action = useAction(),
     [recording, setRecording] = useState(false),
     [blob, setBlob] = useState<Blob>(),
     [consent, setConsent] = useState(false),
     [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]),
+    [voiceName, setVoiceName] = useState(""),
+    [rate, setRate] = useState(1),
+    [speaking, setSpeaking] = useState(false),
+    [voiceConnection, setVoiceConnection] = useState(""),
+    mounted = useRef(true),
     recorder = useRef<MediaRecorder>(),
     stream = useRef<MediaStream>(),
     timer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => {
+    mounted.current = true;
     const load = () => setVoices(window.speechSynthesis?.getVoices() ?? []);
     load();
     window.speechSynthesis?.addEventListener("voiceschanged", load);
     return () => {
+      mounted.current = false;
       if (timer.current) clearTimeout(timer.current);
       if (recorder.current?.state === "recording") recorder.current.stop();
       stream.current?.getTracks().forEach(t => t.stop());
@@ -32,6 +41,19 @@ export default function Voice({
       window.speechSynthesis?.cancel();
     };
   }, []);
+  const compatible = connections.filter(
+    c =>
+      ["gemini", "openai"].includes(c.provider) &&
+      c.status === "connected" &&
+      c.settings.model
+  );
+  const chosen =
+    compatible.find(c => c.id === voiceConnection) ??
+    compatible.find(c => c.id === integrationId) ??
+    compatible[0];
+  const transcriptionId = connections.length
+    ? (chosen?.id ?? "")
+    : integrationId;
   async function start() {
     if (
       !navigator.mediaDevices?.getUserMedia ||
@@ -41,10 +63,22 @@ export default function Voice({
         "A gravação não está disponível. Selecione um arquivo de áudio ou digite seu pedido.",
         "CAPABILITY_NOT_SUPPORTED"
       );
-    const capture = await navigator.mediaDevices.getUserMedia({
-      audio: true,
-      video: false,
-    });
+    let capture: MediaStream;
+    try {
+      capture = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+        video: false,
+      });
+    } catch {
+      throw new ApiError(
+        "Não foi possível abrir o microfone. Confira a permissão de microfone do GAIA nas configurações de privacidade do Windows ou escolha um arquivo de áudio.",
+        "CAPABILITY_NOT_SUPPORTED"
+      );
+    }
+    if (!mounted.current) {
+      capture.getTracks().forEach(t => t.stop());
+      return;
+    }
     stream.current = capture;
     const type = [
       "audio/webm;codecs=opus",
@@ -87,16 +121,39 @@ export default function Voice({
   }
   return (
     <details className="voice">
-      <summary>Usar voz ou ouvir a proposta</summary>
+      <summary>Assistente de voz</summary>
+      {compatible.length > 0 && (
+        <Field label="Conexão para transcrever a voz">
+          <select
+            value={transcriptionId}
+            onChange={e => setVoiceConnection(e.target.value)}
+            disabled={recording || action.busy}
+          >
+            {compatible.map(c => (
+              <option key={c.id} value={c.id}>
+                {c.label} ·{" "}
+                {c.provider === "openai" ? "OpenAI Whisper" : "Gemini"}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
+      {!transcriptionId && (
+        <p role="status">
+          Para transcrever, configure uma conexão Gemini ou OpenAI verificada e
+          selecione um modelo. A leitura usa as vozes disponíveis no sistema.
+        </p>
+      )}
       <p className="muted">
         Grave até um minuto ou selecione áudio de até 5 MB. A transcrição será
-        enviada ao Gemini e ficará no campo de comando para sua revisão.
+        enviada ao provedor de transcrição selecionado e ficará no campo de
+        comando para sua revisão.
       </p>
       <div className="actions">
         <button
           type="button"
           className="secondary"
-          disabled={action.busy || !integrationId}
+          disabled={action.busy || !transcriptionId}
           onClick={() =>
             recording ? recorder.current?.stop() : void action.run(start)
           }
@@ -129,13 +186,13 @@ export default function Voice({
               checked={consent}
               onChange={e => setConsent(e.target.checked)}
             />
-            Autorizo enviar este áudio ao Gemini selecionado para transcrição. A
-            chamada pode ser cobrada pelo provedor.
+            Autorizo enviar este áudio ao provedor selecionado para transcrição.
+            A chamada pode ser cobrada pelo provedor.
           </label>
           <button
             type="button"
             className="secondary"
-            disabled={!consent || !integrationId || action.busy}
+            disabled={!consent || !transcriptionId || action.busy}
             onClick={() =>
               void action.run(async () => {
                 if (blob.size > 5242880)
@@ -147,7 +204,7 @@ export default function Voice({
                   "/api/v1" +
                     base +
                     "/integrations/" +
-                    integrationId +
+                    transcriptionId +
                     "/transcribe",
                   {
                     method: "POST",
@@ -157,6 +214,7 @@ export default function Voice({
                       "Idempotency-Key": crypto.randomUUID(),
                     },
                     body: blob,
+                    signal: AbortSignal.timeout(65000),
                   }
                 );
                 const output = await r.json();
@@ -166,6 +224,14 @@ export default function Voice({
                     output.code
                   );
                 const transcript = output as Schemas["VoiceTranscript"];
+                if (
+                  typeof transcript.text !== "string" ||
+                  transcript.text.length > 6000
+                )
+                  throw new ApiError(
+                    "A transcrição é longa demais. Grave um pedido mais curto, de até 6.000 caracteres.",
+                    "INVALID_INPUT"
+                  );
                 onText(transcript.text);
                 setBlob(undefined);
                 setConsent(false);
@@ -178,22 +244,69 @@ export default function Voice({
       )}
       <Feedback action={action} />
       {readText && voices.length > 0 && (
-        <button
-          type="button"
-          className="quiet"
-          onClick={() => {
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(readText);
-            utterance.lang = "pt-BR";
-            utterance.voice =
-              voices.find(v => v.lang === "pt-BR") ??
-              voices.find(v => v.lang.startsWith("pt")) ??
-              null;
-            window.speechSynthesis.speak(utterance);
-          }}
-        >
-          Ouvir a proposta com a voz do sistema
-        </button>
+        <div className="voice-options">
+          <Field label="Voz para ouvir a resposta">
+            <select
+              value={voiceName}
+              onChange={e => setVoiceName(e.target.value)}
+            >
+              <option value="">Português disponível no sistema</option>
+              {voices.map(v => (
+                <option key={v.voiceURI} value={v.voiceURI}>
+                  {v.name} · {v.lang}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Velocidade de leitura">
+            <select
+              value={rate}
+              onChange={e => setRate(Number(e.target.value))}
+            >
+              <option value={0.8}>Mais lenta</option>
+              <option value={1}>Normal</option>
+              <option value={1.2}>Mais rápida</option>
+            </select>
+          </Field>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => {
+              window.speechSynthesis.cancel();
+              const utterance = new SpeechSynthesisUtterance(readText);
+              utterance.lang = "pt-BR";
+              utterance.rate = rate;
+              utterance.voice =
+                voices.find(v => v.voiceURI === voiceName) ??
+                voices.find(v => v.lang === "pt-BR") ??
+                voices.find(v => v.lang.startsWith("pt")) ??
+                null;
+              utterance.onend = () => setSpeaking(false);
+              utterance.onerror = () => setSpeaking(false);
+              setSpeaking(true);
+              window.speechSynthesis.speak(utterance);
+            }}
+          >
+            Ouvir resposta
+          </button>
+          <button
+            type="button"
+            className="quiet"
+            disabled={!speaking}
+            onClick={() => {
+              window.speechSynthesis.cancel();
+              setSpeaking(false);
+            }}
+          >
+            Parar leitura
+          </button>
+        </div>
+      )}
+      {readText && !voices.length && (
+        <p className="muted">
+          Nenhuma voz de leitura foi disponibilizada pelo sistema. A resposta
+          permanece disponível em texto.
+        </p>
       )}
     </details>
   );

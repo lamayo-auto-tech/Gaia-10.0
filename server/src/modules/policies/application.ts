@@ -54,7 +54,7 @@ export class Policies {
       if (body.automaticAiIntegrationId) {
         const connection = (
           await t.client.query(
-            "SELECT 1 FROM gaia_business.integrations WHERE workspace_id=$1 AND id=$2 AND provider='gemini' AND status='connected' AND settings ? 'model'",
+            "SELECT 1 FROM gaia_business.integrations WHERE workspace_id=$1 AND id=$2 AND provider IN ('gemini','openai','anthropic') AND status='connected' AND settings ? 'model'",
             [t.workspaceId, body.automaticAiIntegrationId]
           )
         ).rowCount;

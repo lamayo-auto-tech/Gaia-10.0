@@ -232,6 +232,26 @@ test(
         secretStore: f.native.secretStore,
         appPassword: f.native.credentials.app,
       });
+      const currentBytes = await recovery.export(
+        "A-compatible-backup-password-2026!"
+      );
+      const compatible = await decryptPortable(
+        currentBytes,
+        "A-compatible-backup-password-2026!"
+      );
+      assert.equal(compatible.ledger.at(-1).version, "0008");
+      compatible.ledger.pop();
+      assert.equal(compatible.ledger.at(-1).version, "0007");
+      const oldBytes = await encryptPortable(
+        compatible,
+        "A-compatible-backup-password-2026!"
+      );
+      const isolated = await recovery.restore(
+        oldBytes,
+        "A-compatible-backup-password-2026!",
+        { activate: false }
+      );
+      assert.equal(isolated.restartRequired, false);
       assert.deepEqual((await recovery.listAutomatic()).items, []);
       await recovery.automatic();
       let list = await recovery.listAutomatic();

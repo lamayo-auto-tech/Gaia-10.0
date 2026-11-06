@@ -1,3 +1,4 @@
+import { appearanceStore, trustedAppearanceSender } from "./appearance.mjs";
 import {
   app,
   BrowserWindow,
@@ -7,6 +8,7 @@ import {
   net,
   shell,
   clipboard,
+  ipcMain,
 } from "electron";
 import { safeStartupDiagnostic, startupGuidance } from "./native-process.mjs";
 import { writeFile } from "node:fs/promises";
@@ -15,6 +17,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 const directory = fileURLToPath(new URL(".", import.meta.url));
 
 app.setName("GAIA");
+
 app.disableHardwareAcceleration();
 const profile = app.commandLine.getSwitchValue("user-data-dir");
 if (profile) {
@@ -50,6 +53,8 @@ if (!app.requestSingleInstanceLock()) {
             "developers.google.com",
             "aistudio.google.com",
             "ai.google.dev",
+            "platform.openai.com",
+            "console.anthropic.com",
           ].includes(target.hostname)
         )
           void shell.openExternal(target.href);
@@ -69,6 +74,25 @@ if (!app.requestSingleInstanceLock()) {
     });
   });
   app.whenReady().then(() => {
+    app.setAboutPanelOptions({
+      applicationName: "GAIA",
+      applicationVersion: app.getVersion(),
+      authors: ["David Cruner"],
+      copyright:
+        "Criado por David Cruner. Componentes de terceiros sob suas próprias licenças.",
+    });
+
+    const preferences = appearanceStore(app.getPath("userData"));
+    ipcMain.handle("gaia:appearance:read", event =>
+      trustedAppearanceSender(event, window, allowedOrigin)
+        ? preferences.read()
+        : null
+    );
+    ipcMain.handle("gaia:appearance:write", (event, value) => {
+      if (!trustedAppearanceSender(event, window, allowedOrigin))
+        throw new Error("DESKTOP_APPEARANCE_NOT_ALLOWED");
+      return preferences.write(value);
+    });
     session.defaultSession.setPermissionRequestHandler(
       (contents, permission, callback, details) => {
         let trusted = false;
@@ -107,6 +131,7 @@ if (!app.requestSingleInstanceLock()) {
     );
     window = new BrowserWindow({
       title: "GAIA",
+      icon: join(directory, "branding", "gaia.png"),
       width: 1100,
       height: 760,
       minWidth: 720,
@@ -114,6 +139,7 @@ if (!app.requestSingleInstanceLock()) {
       autoHideMenuBar: true,
       backgroundColor: "#080b17",
       webPreferences: {
+        preload: join(directory, "preload.cjs"),
         nodeIntegration: false,
         contextIsolation: true,
         sandbox: true,
