@@ -28,7 +28,7 @@ jobs:
       - run: node --import tsx --test --test-concurrency=1 tests/unit/config.test.ts tests/unit/scanner.test.ts tests/contract/http.test.ts
       - run: npm run desktop:build
       - run: npm run desktop:test
-      - run: node --test --test-concurrency=1 tests/functional/identity.test.mjs tests/functional/security.test.mjs tests/functional/product.test.mjs tests/functional/providers.test.mjs
+      - run: node --test --test-concurrency=1 tests/functional/identity.test.mjs tests/functional/security.test.mjs tests/functional/product.test.mjs tests/functional/providers.test.mjs tests/functional/advertising.test.mjs tests/functional/commercial.test.mjs tests/functional/job-security.test.mjs tests/functional/messaging.test.mjs tests/functional/recovery.test.mjs tests/functional/edges.test.mjs
       - name: Install the actual package silently
         shell: pwsh
         run: |

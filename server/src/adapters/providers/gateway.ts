@@ -1,7 +1,19 @@
-import { ApplicationError } from "../../domain/errors.js";
+import { ApplicationError, type ApplicationCode } from "../../domain/errors.js";
+export class ProviderFailure extends ApplicationError {
+  constructor(
+    code: ApplicationCode,
+    readonly certainty: "rejected" | "unknown"
+  ) {
+    super(code);
+  }
+}
 export type Transport = (url: string, init: RequestInit) => Promise<Response>;
 export interface ProviderSecret {
-  provider: "meta" | "google_ads" | "gemini";
+  provider: "meta" | "google_ads" | "gemini" | "whatsapp";
+  phoneNumberId?: string;
+  businessAccountId?: string;
+  appSecret?: string;
+  webhookVerifyToken?: string;
   accessToken?: string;
   clientId?: string;
   clientSecret?: string;
@@ -30,7 +42,7 @@ const text = (v: unknown, max = 200) =>
   typeof v === "string" ? v.slice(0, max) : "";
 export class ProviderGateway {
   constructor(private readonly transport: Transport = fetch) {}
-  private async request(url: string, init: RequestInit) {
+  async request(url: string, init: RequestInit) {
     const parsed = new URL(url);
     if (
       parsed.protocol !== "https:" ||
@@ -40,6 +52,7 @@ export class ProviderGateway {
         "googleads.googleapis.com",
         "generativelanguage.googleapis.com",
       ].includes(parsed.hostname) ||
+      (parsed.port && parsed.port !== "443") ||
       parsed.username ||
       parsed.password
     )
@@ -50,39 +63,62 @@ export class ProviderGateway {
         redirect: "error",
         signal: AbortSignal.timeout(20000),
       });
-      if (!response.ok) {
-        await response.body?.cancel();
-        throw new ApplicationError(
-          response.status === 401
-            ? "PROVIDER_CREDENTIAL_INVALID"
-            : response.status === 403
-              ? "PROVIDER_PERMISSION_MISSING"
-              : response.status === 429
-                ? "RATE_LIMITED"
-                : "PROVIDER_UNAVAILABLE"
-        );
-      }
       const reader = response.body?.getReader();
-      if (!reader) throw new ApplicationError("PROVIDER_UNAVAILABLE");
       const chunks: Uint8Array[] = [];
       let length = 0;
-      for (;;) {
-        const part = await reader.read();
-        if (part.done) break;
-        length += part.value.length;
-        if (length > 2 * 1024 * 1024) {
-          await reader.cancel();
-          throw new ApplicationError("PROVIDER_UNAVAILABLE");
+      if (reader)
+        for (;;) {
+          const part = await reader.read();
+          if (part.done) break;
+          length += part.value.length;
+          if (length > 2 * 1024 * 1024) {
+            await reader.cancel();
+            throw new ProviderFailure("PROVIDER_UNAVAILABLE", "unknown");
+          }
+          chunks.push(part.value);
         }
-        chunks.push(part.value);
+      let payload: Record<string, unknown> = {};
+      try {
+        payload = object(JSON.parse(Buffer.concat(chunks).toString("utf8")));
+      } catch {
+        if (response.ok)
+          throw new ProviderFailure("PROVIDER_UNAVAILABLE", "unknown");
       }
-      return object(JSON.parse(Buffer.concat(chunks).toString("utf8")));
+      if (!response.ok) {
+        const providerError = object(payload.error),
+          metaCode = providerError.code;
+        const credential =
+          response.status === 401 ||
+          metaCode === 190 ||
+          ["invalid_grant", "invalid_client"].includes(String(payload.error));
+        const permission =
+          response.status === 403 || [10, 200, 294].includes(Number(metaCode));
+        const limited =
+          response.status === 429 ||
+          [4, 17, 32, 613].includes(Number(metaCode));
+        throw new ProviderFailure(
+          credential
+            ? "PROVIDER_CREDENTIAL_INVALID"
+            : permission
+              ? "PROVIDER_PERMISSION_MISSING"
+              : limited
+                ? "RATE_LIMITED"
+                : response.status >= 400 && response.status < 500
+                  ? "PROVIDER_REJECTED"
+                  : "PROVIDER_UNAVAILABLE",
+          response.status >= 400 && response.status < 500
+            ? "rejected"
+            : "unknown"
+        );
+      }
+      if (!reader) throw new ProviderFailure("PROVIDER_UNAVAILABLE", "unknown");
+      return payload;
     } catch (error) {
       if (error instanceof ApplicationError) throw error;
-      throw new ApplicationError("PROVIDER_UNAVAILABLE");
+      throw new ProviderFailure("PROVIDER_UNAVAILABLE", "unknown");
     }
   }
-  private async googleHeaders(s: ProviderSecret) {
+  async googleHeaders(s: ProviderSecret) {
     const token = await this.request("https://oauth2.googleapis.com/token", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -107,6 +143,39 @@ export class ProviderGateway {
     };
   }
   async verify(s: ProviderSecret): Promise<Verification> {
+    if (s.provider === "whatsapp") {
+      if (
+        !/^\d{1,30}$/.test(s.businessAccountId ?? "") ||
+        !/^\d{1,30}$/.test(s.phoneNumberId ?? "")
+      )
+        throw new ApplicationError("INVALID_INPUT");
+      const result = await this.request(
+        "https://graph.facebook.com/v26.0/" +
+          s.businessAccountId +
+          "/phone_numbers?fields=id,display_phone_number,verified_name,code_verification_status&limit=100",
+        { headers: { Authorization: "Bearer " + s.accessToken } }
+      );
+      if (!Array.isArray(result.data))
+        throw new ApplicationError("PROVIDER_UNAVAILABLE");
+      const phone = result.data.map(object).find(p => p.id === s.phoneNumberId);
+      if (!phone || phone.code_verification_status !== "VERIFIED")
+        throw new ApplicationError("RESOURCE_NOT_VERIFIED");
+      return {
+        accounts: [
+          {
+            id: String(phone.id),
+            name:
+              text(phone.verified_name) ||
+              text(phone.display_phone_number) ||
+              "WhatsApp Business",
+            currency: null,
+            timeZone: null,
+          },
+        ],
+        models: [],
+        hasMore: false,
+      };
+    }
     if (s.provider === "meta") {
       const result = await this.request(
         "https://graph.facebook.com/v26.0/me/adaccounts?fields=id,name,currency,timezone_name&limit=100",
@@ -135,6 +204,49 @@ export class ProviderGateway {
       );
       if (!Array.isArray(result.resourceNames))
         throw new ApplicationError("PROVIDER_UNAVAILABLE");
+      if (s.loginCustomerId) {
+        const manager = s.loginCustomerId.replaceAll("-", "");
+        if (!/^\d{1,20}$/.test(manager))
+          throw new ApplicationError("INVALID_INPUT");
+        const children = await this.request(
+          "https://googleads.googleapis.com/v26/customers/" +
+            manager +
+            "/googleAds:search",
+          {
+            method: "POST",
+            headers: {
+              ...(await this.googleHeaders(s)),
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              query:
+                "SELECT customer_client.client_customer, customer_client.descriptive_name, customer_client.currency_code, customer_client.time_zone, customer_client.manager, customer_client.status FROM customer_client WHERE customer_client.manager = FALSE AND customer_client.status = 'ENABLED' LIMIT 101",
+            }),
+          }
+        );
+        if (!Array.isArray(children.results))
+          throw new ApplicationError("PROVIDER_UNAVAILABLE");
+        return {
+          accounts: children.results
+            .slice(0, 100)
+            .map(object)
+            .map(row => object(row.customerClient))
+            .filter(row =>
+              /^customers\/\d{1,20}$/.test(text(row.clientCustomer))
+            )
+            .map(row => ({
+              id: text(row.clientCustomer).slice(10),
+              name:
+                text(row.descriptiveName) ||
+                "Conta " + text(row.clientCustomer).slice(10),
+              currency: text(row.currencyCode) || null,
+              timeZone: text(row.timeZone) || null,
+            })),
+          models: [],
+          hasMore:
+            children.results.length > 100 || Boolean(children.nextPageToken),
+        };
+      }
       return {
         accounts: result.resourceNames
           .filter(
@@ -168,6 +280,60 @@ export class ProviderGateway {
       .map(r => text(r.name, 150))
       .filter(m => /^models\/[A-Za-z0-9_.-]+$/.test(m));
     return { accounts: [], models, hasMore: Boolean(result.nextPageToken) };
+  }
+  async structured(
+    s: ProviderSecret,
+    schema: unknown,
+    instruction: string,
+    context: unknown,
+    maxOutputTokens = 8192
+  ) {
+    if (
+      s.provider !== "gemini" ||
+      !s.model ||
+      !/^models\/[A-Za-z0-9_.-]{1,130}$/.test(s.model)
+    )
+      throw new ApplicationError("INTEGRATION_NOT_CONFIGURED");
+    const response = await this.request(
+      "https://generativelanguage.googleapis.com/v1beta/" +
+        s.model +
+        ":generateContent",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": s.apiKey!,
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: instruction }] },
+          contents: [
+            { role: "user", parts: [{ text: JSON.stringify(context) }] },
+          ],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseJsonSchema: schema,
+            maxOutputTokens,
+            temperature: 0.2,
+          },
+        }),
+      }
+    );
+    const candidates = Array.isArray(response.candidates)
+        ? response.candidates
+        : [],
+      parts = object(object(candidates[0]).content).parts;
+    if (!Array.isArray(parts)) throw new ApplicationError("AI_OUTPUT_INVALID");
+    const raw = parts
+      .map(object)
+      .map(p => (typeof p.text === "string" ? p.text : ""))
+      .join("");
+    if (Buffer.byteLength(raw) > 60000)
+      throw new ApplicationError("AI_OUTPUT_INVALID");
+    try {
+      return JSON.parse(raw) as unknown;
+    } catch {
+      throw new ApplicationError("AI_OUTPUT_INVALID");
+    }
   }
   async chat(s: ProviderSecret, message: string, context: unknown) {
     if (!s.model || !/^models\/[A-Za-z0-9_.-]{1,130}$/.test(s.model))

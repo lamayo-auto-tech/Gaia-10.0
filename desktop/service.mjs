@@ -18,6 +18,7 @@ import { once } from "node:events";
 import pg from "pg";
 import { migrateAll } from "../scripts/migrate-all.mjs";
 import { nativeSecurity } from "./security.mjs";
+import { activeProfile, portableRecovery } from "./portable-backup.mjs";
 import { backupBeforeUpgrade } from "./backup.mjs";
 import { createProduct } from "../server/dist/bootstrap/product.js";
 import { loadConfig } from "../server/dist/bootstrap/config.js";
@@ -156,6 +157,14 @@ export async function startDesktop({
   const stopProcesses = [];
   let closing;
   let startupLog;
+  let backupTimer,
+    backupRunning,
+    backupsStopped = false;
+  const stopBackups = async () => {
+    backupsStopped = true;
+    if (backupTimer) clearTimeout(backupTimer);
+    await backupRunning;
+  };
   const stop = () =>
     (closing ??= (async () => {
       if (server) {
@@ -171,6 +180,7 @@ export async function startDesktop({
           });
         });
       }
+      await stopBackups();
       await Promise.allSettled(stopProcesses.map(close => close()));
       if (product) await product.close();
       if (database) await database.close();
@@ -228,6 +238,7 @@ export async function startDesktop({
         "30",
       ]);
     }
+    const active = await activeProfile(root);
     const admin = new pg.Pool({
       connectionString: connection(
         "gaia_migrator",
@@ -251,9 +262,14 @@ export async function startDesktop({
       }
       managed = true;
       const present = await admin.query(
-        "SELECT 1 FROM pg_database WHERE datname='gaia_m0'"
+        "SELECT 1 FROM pg_database WHERE datname=$1",
+        [active.database]
       );
-      if (!present.rowCount) await admin.query("CREATE DATABASE gaia_m0");
+      if (!present.rowCount) {
+        if (active.database !== "gaia_m0")
+          throw new Error("DESKTOP_DATABASE_REQUIRES_RECOVERY");
+        await admin.query("CREATE DATABASE gaia_m0");
+      }
     } finally {
       await admin.end();
     }
@@ -261,7 +277,7 @@ export async function startDesktop({
       "gaia_migrator",
       credentials.admin,
       port,
-      "gaia_m0"
+      active.database
     );
     const inspection = new pg.Pool({
       connectionString: adminUrl,
@@ -275,7 +291,11 @@ export async function startDesktop({
           "SELECT to_regclass('gaia_identity.installation') AS name"
         )
       ).rows[0].name;
-      security = await nativeSecurity(root, secretStore, Boolean(present));
+      security = await nativeSecurity(
+        active.profileRoot,
+        secretStore,
+        Boolean(present)
+      );
     } finally {
       await inspection.end();
     }
@@ -289,15 +309,34 @@ export async function startDesktop({
       })
     );
     const config = loadConfig({
-      DATABASE_URL: connection("gaia_app", credentials.app, port, "gaia_m0"),
+      DATABASE_URL: connection(
+        "gaia_app",
+        credentials.app,
+        port,
+        active.database
+      ),
       DB_TLS_MODE: "disable",
     });
     database = createDatabase(config, true);
+    const recovery = portableRecovery({
+      connectionString: adminUrl,
+      root,
+      profileRoot: active.profileRoot,
+      security,
+      secretStore,
+      appPassword: credentials.app,
+      beforeActivate: async () => {
+        await stopBackups();
+        await product.worker.stop();
+      },
+    });
     product = await createProduct(
       database.pool,
-      connection("gaia_auth", security.authPassword, port, "gaia_m0"),
+      connection("gaia_auth", security.authPassword, port, active.database),
       security,
-      transport
+      transport,
+      join(active.profileRoot, "media"),
+      recovery
     );
     await database.readiness();
     for (const role of ["worker", "scheduler"])
@@ -311,6 +350,24 @@ export async function startDesktop({
     ).listen(0, "127.0.0.1");
     await once(server, "listening");
     const origin = `http://127.0.0.1:${server.address().port}`;
+    const scheduleBackup = delay => {
+      if (backupsStopped) return;
+      backupTimer = setTimeout(() => {
+        backupRunning = (async () => {
+          if (!(await product.auth.needsBootstrap()))
+            await recovery.automatic();
+        })()
+          .catch(() => {
+            /* Keep the last verified copies and retry later; never terminate the application. */
+          })
+          .finally(() => {
+            backupRunning = undefined;
+            scheduleBackup(3600000);
+          });
+      }, delay);
+      backupTimer.unref();
+    };
+    scheduleBackup(5000);
     return {
       origin,
       stop,

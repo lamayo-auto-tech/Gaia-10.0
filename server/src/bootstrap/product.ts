@@ -1,4 +1,18 @@
 import pg from "pg";
+import { Messaging } from "../modules/messaging/application.js";
+import { Voice } from "../modules/commands/voice.js";
+import { Recovery, type NativeRecovery } from "../modules/auth/recovery.js";
+import { AutomaticCampaigns } from "../modules/marketing/automation.js";
+import { Decisions } from "../modules/marketing/decisions.js";
+import { Execution, MarketingWorker } from "../modules/marketing/execution.js";
+import { Metrics } from "../modules/marketing/metrics.js";
+import { MediaFiles } from "../adapters/media/files.js";
+import { Advertising } from "../adapters/providers/advertising.js";
+import { Plans } from "../modules/marketing/plans.js";
+import { Media } from "../modules/marketing/media.js";
+import { Resources } from "../modules/marketing/resources.js";
+import { Policies } from "../modules/policies/application.js";
+import { Commands } from "../modules/commands/application.js";
 import { Vault, type KeyringConfig } from "../adapters/security/vault.js";
 import { TenantStore } from "../adapters/postgres/transactions.js";
 import {
@@ -15,7 +29,9 @@ export async function createProduct(
   appPool: pg.Pool,
   authUrl: string,
   security: KeyringConfig,
-  transport?: Transport
+  transport: Transport | undefined,
+  mediaRoot: string,
+  nativeRecovery?: NativeRecovery
 ) {
   const authPool = new pg.Pool({
     connectionString: authUrl,
@@ -41,7 +57,43 @@ export async function createProduct(
     await authPool.end();
     throw error;
   }
+  const plans = new Plans(workspaces),
+    policies = new Policies(workspaces),
+    advertising = new Advertising(connections.gateway),
+    media = new Media(workspaces, new MediaFiles(mediaRoot)),
+    resources = new Resources(connections, advertising.resources, vault, store),
+    metrics = new Metrics(plans),
+    commands = new Commands(plans, policies, connections, vault, metrics);
+  const execution = new Execution(
+    plans,
+    policies,
+    connections,
+    resources,
+    media,
+    advertising,
+    vault,
+    auth,
+    authPool
+  );
+  const decisions = new Decisions(execution, metrics),
+    automation = new AutomaticCampaigns(execution, decisions),
+    messaging = new Messaging(execution, vault),
+    worker = new MarketingWorker(execution, automation, messaging);
+  worker.start();
   return {
+    messaging,
+    voice: new Voice(workspaces, connections, vault),
+    recovery: new Recovery(auth, workspaces, nativeRecovery),
+    decisions,
+    execution,
+    worker,
+    metrics,
+    plans,
+    policies,
+    advertising,
+    media,
+    resources,
+    commands,
     auth,
     store,
     audit,
@@ -49,7 +101,10 @@ export async function createProduct(
     campaigns,
     connections,
     assistant: new Assistant(store, connections, campaigns, vault, audit),
-    close: () => authPool.end(),
+    close: async () => {
+      await worker.stop();
+      await authPool.end();
+    },
   };
 }
 export type Product = Awaited<ReturnType<typeof createProduct>>;

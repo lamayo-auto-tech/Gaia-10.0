@@ -1,4 +1,12 @@
 export const problemCatalog = {
+  RESTART_REQUIRED: [
+    503,
+    "Os dados foram restaurados. Feche e abra o GAIA para continuar.",
+  ],
+  BACKUP_INVALID: [
+    422,
+    "Não foi possível validar a cópia. Confira a senha e use um backup compatível com esta versão.",
+  ],
   INVALID_INPUT: [422, "Revise os campos informados e tente novamente."],
   UNAUTHENTICATED: [401, "Entre na sua conta para continuar."],
   SESSION_EXPIRED: [401, "Sua sessão terminou. Entre novamente."],
@@ -49,6 +57,10 @@ export const problemCatalog = {
     409,
     "Configure a conexão necessária para continuar.",
   ],
+  PROVIDER_REJECTED: [
+    422,
+    "A plataforma recusou a configuração. Revise os dados, permissões e requisitos da conta.",
+  ],
   PROVIDER_UNAVAILABLE: [
     503,
     "Não foi possível consultar o provedor. Tente novamente mais tarde.",
@@ -68,6 +80,35 @@ export const problemCatalog = {
   DEPENDENCY_UNAVAILABLE: [
     503,
     "Não foi possível acessar seus dados locais. Tente novamente.",
+  ],
+  POLICY_BLOCKED: [
+    409,
+    "A ação foi bloqueada pelos limites ou pela parada de segurança.",
+  ],
+  APPROVAL_EXPIRED: [
+    409,
+    "A revisão expirou ou os dados mudaram. Revise novamente.",
+  ],
+  AI_OUTPUT_INVALID: [
+    422,
+    "A IA retornou uma proposta inválida. Nenhuma ação externa foi executada.",
+  ],
+  REMOTE_OUTCOME_UNKNOWN: [
+    409,
+    "O provedor não confirmou o resultado. Confira a plataforma antes de repetir.",
+  ],
+  RESOURCE_NOT_VERIFIED: [
+    409,
+    "Verifique a conta e os recursos selecionados antes de publicar.",
+  ],
+  MEDIA_INVALID: [
+    422,
+    "Use uma imagem PNG ou JPEG válida, de até 5 MB e 8192 pixels por lado.",
+  ],
+  QUEUE_FULL: [503, "A aplicação está ocupada. Aguarde e tente novamente."],
+  ACTION_NOT_ALLOWED: [
+    409,
+    "Esta ação não é permitida no estado atual da campanha.",
   ],
   INTERNAL_ERROR: [
     500,

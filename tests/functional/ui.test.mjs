@@ -110,12 +110,12 @@ test(
       );
       await page.getByRole("button", { name: "Entrar", exact: true }).click();
       await expect(
-        page.getByRole("heading", { name: "O próximo passo é seu." })
+        page.getByRole("heading", { name: "Da ideia à campanha." })
       ).toBeVisible();
       await accessible();
       const nav = name =>
         page.getByRole("navigation").getByRole("button", { name, exact: true });
-      await nav("Campanhas").click();
+      await nav("Rascunhos anteriores").click();
       await expect(
         page.getByText("Sua primeira campanha começa aqui")
       ).toBeVisible();
@@ -143,9 +143,9 @@ test(
       await expect(page.getByText("R$ 250,99", { exact: true })).toBeVisible();
       await page.reload();
       await expect(
-        page.getByRole("heading", { name: "O próximo passo é seu." })
+        page.getByRole("heading", { name: "Da ideia à campanha." })
       ).toBeVisible();
-      await nav("Campanhas").click();
+      await nav("Rascunhos anteriores").click();
       await expect(
         page.getByRole("heading", { name: "Campanha da loja" })
       ).toBeVisible();
@@ -165,6 +165,62 @@ test(
         .getByRole("button", { name: "Confirmar", exact: true })
         .click();
       await expect(page.getByText("Arquivada", { exact: true })).toBeVisible();
+      await nav("Campanhas").click();
+      await page
+        .getByRole("button", { name: "Criar campanha", exact: true })
+        .click();
+      await page
+        .getByLabel("Nome da campanha", { exact: true })
+        .fill("Campanha completa do estúdio");
+      await page
+        .getByLabel("Página de destino", { exact: true })
+        .fill("https://www.amazon.com.br/ofertas");
+      await page
+        .getByLabel("Resumo do plano", { exact: true })
+        .fill("Campanha de pesquisa preparada para revisão humana.");
+      await page
+        .getByLabel("Descrição do público", { exact: true })
+        .fill("Pessoas interessadas em produtos disponíveis no site.");
+      await page
+        .getByLabel("Palavras-chave (uma por linha)", { exact: true })
+        .fill("produtos selecionados\nofertas da loja");
+      await page
+        .getByLabel("Títulos (um por linha)", { exact: true })
+        .fill("Conheça a loja\nVeja os produtos\nEscolha sua oferta");
+      await page
+        .getByLabel("Descrições (uma por linha)", { exact: true })
+        .fill(
+          "Visite o site para conhecer os produtos.\nCompare as opções e veja os detalhes."
+        );
+      await accessible();
+      await page
+        .getByRole("button", { name: "Salvar plano", exact: true })
+        .click();
+      await expect(
+        page.getByRole("heading", {
+          name: "Campanha completa do estúdio",
+          exact: true,
+        })
+      ).toBeVisible();
+      await expect(
+        page.getByRole("heading", { name: "Prepare a publicação", exact: true })
+      ).toBeVisible();
+      await accessible();
+      await mkdir("artifacts/functional", { recursive: true });
+      await page.screenshot({
+        path: "artifacts/functional/studio.png",
+        fullPage: true,
+      });
+      await page.setViewportSize({ width: 390, height: 844 });
+      await accessible();
+      assert(
+        await page.evaluate(
+          () =>
+            globalThis.document.documentElement.scrollWidth <=
+            globalThis.innerWidth
+        )
+      );
+      await page.setViewportSize({ width: 1366, height: 960 });
       await nav("Conexões").click();
       await page
         .getByRole("button", { name: "Adicionar conexão", exact: true })
@@ -207,6 +263,16 @@ test(
         page.getByText("Configure o Gemini para começar")
       ).toBeVisible();
       await accessible();
+      await nav("Mensagens").click();
+      await expect(
+        page.getByRole("heading", { name: "Mensagens", exact: true })
+      ).toBeVisible();
+      await accessible();
+      await page
+        .getByRole("button", { name: "Adicionar contato", exact: true })
+        .click();
+      await accessible();
+      await page.keyboard.press("Escape");
       await nav("Configurações").click();
       await expect(
         page.getByRole("heading", { name: "Equipe", exact: true })
@@ -215,7 +281,7 @@ test(
       await nav("Ajuda").click();
       await accessible();
       await page.setViewportSize({ width: 390, height: 844 });
-      await nav("Campanhas").click();
+      await nav("Rascunhos anteriores").click();
       await accessible();
       assert(
         await page.evaluate(

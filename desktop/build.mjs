@@ -72,6 +72,7 @@ for (const file of [
   "native-process.mjs",
   "security.mjs",
   "backup.mjs",
+  "portable-backup.mjs",
   "loading.html",
   "loading.css",
 ])

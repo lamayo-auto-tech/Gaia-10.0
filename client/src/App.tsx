@@ -8,14 +8,19 @@ import {
   type Schemas,
 } from "./api/product";
 import { data, value, Field, Secret, Feedback, useAction } from "./features/ui";
+import Messages from "./features/Messages";
+import Recovery from "./features/Recovery";
+import Studio from "./features/Studio";
 import Campaigns from "./features/Campaigns";
 import Connections from "./features/Connections";
 import Assistant from "./features/Assistant";
-import Settings, { roles } from "./features/Settings";
+import Settings from "./features/Settings";
 import Diagnostics from "./features/Diagnostics";
 type Page =
   | "home"
+  | "messages"
   | "campaigns"
+  | "drafts"
   | "connections"
   | "assistant"
   | "settings"
@@ -24,6 +29,8 @@ type Page =
 const navigation: Record<Page, string> = {
   home: "Início",
   campaigns: "Campanhas",
+  messages: "Mensagens",
+  drafts: "Rascunhos anteriores",
   connections: "Conexões",
   assistant: "Assistente de IA",
   settings: "Configurações",
@@ -336,7 +343,7 @@ export default function App() {
           <p className="sidebar-foot">
             Dados locais
             <br />
-            Sem publicação automática
+            Aprovações e limites ativos
           </p>
         </aside>
         <main id="main-content" tabIndex={-1} className="content">
@@ -350,80 +357,19 @@ export default function App() {
             </section>
           ) : (
             <div key={workspace.id + page}>
-              {page === "home" && (
-                <section>
-                  <div className="page-heading">
-                    <div>
-                      <p className="eyebrow">BEM-VINDO AO SEU ESPAÇO</p>
-                      <h1>O próximo passo é seu.</h1>
-                      <p>
-                        {workspace.name} · {roles[workspace.role]}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="hero card">
-                    <p className="eyebrow">COMECE PELO PLANEJAMENTO</p>
-                    <h2>Transforme uma ideia em campanha.</h2>
-                    <p>
-                      Defina o objetivo, descreva o público e organize o
-                      orçamento em um rascunho. Você pode começar agora, sem
-                      conectar serviços.
-                    </p>
-                    <button onClick={() => setPage("campaigns")}>
-                      Abrir campanhas
-                    </button>
-                  </div>
-                  <div className="three">
-                    <article className="card">
-                      <span className="step">01</span>
-                      <h2>Organize campanhas</h2>
-                      <p>
-                        Crie, edite e arquive rascunhos com objetivos e datas.
-                      </p>
-                      <button
-                        className="secondary"
-                        onClick={() => setPage("campaigns")}
-                      >
-                        Gerenciar campanhas
-                      </button>
-                    </article>
-                    <article className="card">
-                      <span className="step">02</span>
-                      <h2>Conecte seus serviços</h2>
-                      <p>
-                        Verifique suas contas Meta Ads, Google Ads e sua chave
-                        Gemini.
-                      </p>
-                      <button
-                        className="secondary"
-                        onClick={() => setPage("connections")}
-                      >
-                        Ver conexões
-                      </button>
-                    </article>
-                    <article className="card">
-                      <span className="step">03</span>
-                      <h2>Explore ideias com IA</h2>
-                      <p>
-                        Peça orientações com base nos rascunhos do seu espaço.
-                      </p>
-                      <button
-                        className="secondary"
-                        onClick={() => setPage("assistant")}
-                      >
-                        Abrir assistente
-                      </button>
-                    </article>
-                  </div>
-                  <p className="notice">
-                    Esta versão organiza rascunhos, verifica conexões e consulta
-                    o Gemini configurado por você. Publicação de anúncios,
-                    métricas sincronizadas, WhatsApp, voz, biometria e automação
-                    de campanhas ainda não estão disponíveis.
-                  </p>
-                </section>
+              {(page === "home" || page === "campaigns") && (
+                <Studio
+                  workspace={workspace}
+                  onConnections={() => setPage("connections")}
+                />
               )}
-              {page === "campaigns" && <Campaigns workspace={workspace} />}
+              {page === "drafts" && <Campaigns workspace={workspace} />}
+              {page === "messages" && (
+                <Messages
+                  workspace={workspace}
+                  onConnections={() => setPage("connections")}
+                />
+              )}
               {page === "connections" && <Connections workspace={workspace} />}
               {page === "assistant" && (
                 <Assistant
@@ -432,12 +378,17 @@ export default function App() {
                 />
               )}
               {page === "settings" && (
-                <Settings
-                  workspace={workspace}
-                  session={session}
-                  onSession={updateSession}
-                  onWorkspace={loadSpaces}
-                />
+                <>
+                  {workspace.role === "owner" && (
+                    <Recovery workspace={workspace} />
+                  )}
+                  <Settings
+                    workspace={workspace}
+                    session={session}
+                    onSession={updateSession}
+                    onWorkspace={loadSpaces}
+                  />
+                </>
               )}
               {page === "help" && (
                 <section>
@@ -478,11 +429,12 @@ export default function App() {
                       restauração em uma base separada.
                     </p>
                     <p>
-                      O backup fica em <code>%APPDATA%\GAIA\backups</code>. Ele
-                      depende das chaves protegidas desta instalação. Não
-                      constitui uma cópia recuperável em outro computador nem
-                      protege contra perda do disco. Exportação e recuperação
-                      assistida ainda não possuem interface.
+                      As cópias automáticas de atualização ficam em{" "}
+                      <code>%APPDATA%\GAIA\backups</code> e dependem das chaves
+                      desta instalação. Em Configurações, o proprietário da
+                      instalação pode exportar uma cópia portátil protegida por
+                      senha e restaurá-la nesta versão do GAIA. Guarde a cópia
+                      fora do computador.
                     </p>
                     <h3>Falha ao abrir ou conectar</h3>
                     <p>
@@ -506,7 +458,7 @@ export default function App() {
         </main>
       </div>
       <footer className="app-footer">
-        GAIA 0.2.1 · Aplicativo local para Windows
+        GAIA 0.3.0 · Aplicativo local para Windows
       </footer>
     </div>
   );

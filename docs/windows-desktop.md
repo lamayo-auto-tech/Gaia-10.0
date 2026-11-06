@@ -1,3 +1,7 @@
+> Versão atual: 0.3.0. Consulte também o [guia de operação](commercial/operations.md)
+> e as [evidências e limites](commercial/validation.md). As referências a marcos
+> anteriores abaixo descrevem a evolução da distribuição.
+
 # Instalar o GAIA 0.2 no Windows
 
 O arquivo **executavelgaia2.exe**, na raiz da branch `gaia-windows-installer`,

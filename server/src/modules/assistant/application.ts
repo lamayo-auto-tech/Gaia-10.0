@@ -1,3 +1,4 @@
+import { enforceAiQuota } from "../commands/quota.js";
 import { randomUUID } from "node:crypto";
 import { ApplicationError } from "../../domain/errors.js";
 import { Vault, type Envelope } from "../../adapters/security/vault.js";
@@ -53,14 +54,7 @@ export class Assistant {
             ) as Awaited<ReturnType<Integrations["gateway"]["chat"]>>,
           };
         }
-        const count = (
-          await t.client.query<{ n: number }>(
-            "SELECT count(*)::int AS n FROM gaia_business.ai_calls WHERE workspace_id=$1 AND actor_id=$2 AND created_at>=date_trunc('day',now())",
-            [workspaceId, actor.userId]
-          )
-        ).rows[0]!.n;
-        if (count >= Math.min(input.maxRequests, 50))
-          throw new ApplicationError("RATE_LIMITED");
+        await enforceAiQuota(t, input.maxRequests);
         const connection = await this.connections.row(t, input.integrationId);
         if (
           connection.provider !== "gemini" ||

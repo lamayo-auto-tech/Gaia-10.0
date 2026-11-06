@@ -1,58 +1,100 @@
-# GAIA para Windows — 0.2.1
+# GAIA para Windows — 0.3.0
 
-Aplicativo local com conta, espaços de trabalho, campanhas em rascunho, conexões
-Meta Ads/Google Ads/Gemini e assistente Gemini. O instalador inclui Electron,
-Node e PostgreSQL: não requer instalação separada de Docker, Node.js ou banco.
+Crie campanhas por comandos em português, revise grupos e anúncios, publique
+pausado e aprove a ativação. O GAIA inclui seu banco e todos os componentes de
+execução: você não precisa instalar Docker, Node.js ou PostgreSQL separadamente.
 
-## Baixar e abrir
+[Baixar executavelgaia2.exe](https://github.com/keday49c/Gaia-10.0/raw/refs/heads/gaia-windows-installer/executavelgaia2.exe)
+· [Arquivo no repositório](https://github.com/keday49c/Gaia-10.0/blob/gaia-windows-installer/executavelgaia2.exe)
+· [SHA-256](executavelgaia2.exe.sha256)
 
-Baixe [executavelgaia2.exe](https://github.com/keday49c/Gaia-10.0/blob/gaia-windows-installer/executavelgaia2.exe)
-na branch `gaia-windows-installer` e execute no Windows 10/11 x64.
-[Download direto](https://github.com/keday49c/Gaia-10.0/raw/refs/heads/gaia-windows-installer/executavelgaia2.exe).
-O arquivo SHA256 fica ao lado do instalador. O pacote ainda não tem assinatura digital.
+Windows 10/11 x64. O instalador ainda não tem assinatura digital. Feche a versão
+anterior antes de atualizar. Os dados existentes são preservados.
 
-A atualização 0.2.1 corrige o controle de inicialização dos processos locais e adiciona **Copiar diagnóstico** à tela de erro.
+## Começar
 
-Feche o GAIA anterior antes de atualizar. A instalação preserva os dados em
-`%APPDATA%\GAIA`. Na primeira abertura, crie sua conta e seu espaço. Guarde sua
-senha; recuperação por e-mail ainda não está disponível.
+1. Instale e abra o GAIA. Na primeira abertura, crie sua conta e seu espaço.
+2. Em **Conexões**, configure os serviços que pretende usar. Verifique a conexão;
+   para IA e voz, selecione um modelo Gemini retornado pela sua chave.
+3. Em **Campanhas**, descreva objetivo, site HTTPS, orçamento diário, plataformas
+   e período. O comando pode preparar vários grupos e variações de anúncios.
+   Você também pode começar pelo formulário, sem IA.
+4. Revise o rascunho. Selecione contas, páginas, pixels e locais consultados nas
+   plataformas. Remarketing Meta exige um público personalizado verificado.
+5. Em **Limites e segurança**, configure os valores permitidos e libere a parada
+   de novas ações. A criação na plataforma começa **pausada**. Ativar exige outra
+   aprovação e pode gerar cobrança.
 
-## O que você pode fazer na versão 0.2
+Exemplo de pedido — substitua o endereço e os detalhes pelos seus:
 
-1. Criar, editar, consultar, arquivar e restaurar campanhas locais, com objetivo,
-   canal, orçamento planejado, moeda, público, datas e anotações.
-2. Salvar/substituir/remover credenciais em um cofre criptografado; verificar
-   contas Meta/Google Ads e modelos Gemini com consultas reais aos provedores.
-3. Selecionar um modelo Gemini retornado pela sua chave e enviar perguntas com
-   contexto de até 20 campanhas do espaço, mediante autorização de cada envio e
-   limite diário local. As respostas vêm do provedor configurado.
-4. Gerenciar espaços, convites e permissões; alterar senha, encerrar sessões e
-   consultar o histórico de atividades. Convites são usados nesta instalação e
-   não são enviados por e-mail automaticamente.
+> Prepare uma campanha de pesquisa Google Ads para meu site HTTPS, com dois
+> grupos e três anúncios por grupo, palavras-chave de frase e negativas. Use
+> R$ 60 por dia, de 10 a 20 de dezembro de 2026. Quero revisar antes de publicar.
 
-Publicação de anúncios, coleta de métricas, automação de campanhas, WhatsApp,
-voz e biometria permanecem pendentes. O assistente oferece orientações e não
-executa alterações. Consultas ao Gemini podem gerar custos no Google; o limite
-local de solicitações não é um limite de faturamento do provedor.
+Se faltar informação essencial, a IA deverá pedir esclarecimento. Nenhuma chave
+ou senha deve ser colada no chat: use os campos de conexão do aplicativo.
 
-## Dados e atualização
+## Funções desta versão
 
-O PostgreSQL incluído usa loopback e porta dinâmica, com credenciais locais
-protegidas pelo Windows. Chaves do cofre são protegidas pelo DPAPI e valores de
-credenciais usam AES-256-GCM. Antes de mudanças no banco, o aplicativo salva um
-snapshot criptografado e testa a restauração em uma base nova, preservando o
-original. O limite atual do dump é 128 MiB.
+- Campanhas com grupos, anúncios, imagens, textos, palavras-chave, negativas e
+  segmentação verificada. Meta: anúncios de imagem para site; Google: pesquisa.
+- Publicação pausada, ativação, pausa e alteração de orçamento com aprovação,
+  limites, versões, auditoria e fila persistente. Resultado incerto não provoca
+  repetição automática da publicação. Etapas confirmadas podem ser reutilizadas
+  em uma retomada explicitamente aprovada.
+- Métricas consultadas nas plataformas, reprocessamento, indicadores, comparação
+  de períodos e exportação CSV. Ausência de coleta não vira resultado fictício.
+- Recomendações Gemini com amostra mínima, dados recentes e regras no servidor.
+  L0 recomenda; L1 exige aprovação; L2 executa somente ações autorizadas pelo
+  proprietário dentro dos limites. A execução periódica depende do GAIA aberto.
+- Voz: gravação ou arquivo → transcrição Gemini → comando editável. Leitura da
+  proposta usa uma voz disponível no sistema. Ações continuam sujeitas à revisão.
+- WhatsApp Business: contatos e consentimento, templates aprovados, revisão de
+  envio, fila, assinaturas de webhook, opt-out e aprovação de recomendações por
+  resposta vinculada ao número autorizado.
+- Contas locais, equipes, convites, permissões, sessões, cofre criptografado,
+  histórico de atividades e recuperação de dados.
+- Cópias automáticas diárias enquanto aberto, retenção de sete cópias e validação
+  em banco separado. Exportação portátil protegida por senha e restauração pela
+  interface, preservando o banco anterior.
 
-Backups no mesmo computador não protegem contra perda do disco. Chaves são
-vinculadas ao usuário Windows e não há assistente de recuperação/exportação para
-outro computador. Não copie apenas a pasta de PostgreSQL para outro usuário.
-Veja [instalação e dados](docs/windows-desktop.md) e [segurança e operação](docs/functional-operations.md).
+**Custos e limites:** os limites do GAIA controlam o orçamento configurado; a
+entrega e a cobrança efetivas seguem as regras das plataformas. Gemini e WhatsApp
+podem gerar custos próprios. As categorias de anúncio reguladas não são
+publicadas por este fluxo. O aplicativo não configura a medição de conversões no
+seu site. Conversões de plataformas diferentes podem se sobrepor.
 
-## Desenvolvimento e validação
+**WhatsApp no computador:** envio pode usar a conexão de saída. Entrega, leitura
+e aprovação por resposta precisam de um webhook público HTTPS. O servidor local
+não está exposto à internet; essa ligação será feita na etapa de hospedagem. Até
+lá, aprove as recomendações no painel.
 
-Stack: React/TypeScript, Express, PostgreSQL 15, Electron e NSIS. Dependências e
-assets têm versões/checksums fixados. Não há dados comerciais artificiais no
-runtime. Fixtures de provedores existem somente nos testes.
+## Dados e recuperação
+
+O PostgreSQL 15 incluído salva o cluster em `%APPDATA%\GAIA\postgres` e escuta
+somente no computador local. Credenciais e chaves locais usam o armazenamento
+protegido do Windows; os valores do cofre usam AES-256-GCM.
+
+Em **Configurações**, o proprietário da instalação pode exportar uma cópia
+portátil e restaurar uma cópia compatível. Guarde a cópia e a senha em locais
+seguros, fora deste computador. Cópias automáticas no mesmo disco não protegem
+contra perda do equipamento. O limite atual de cópia é 128 MiB de conteúdo
+serializado; o aplicativo não deve declarar uma cópia incompleta como válida.
+
+Após restaurar, feche e abra o GAIA e entre com a conta existente na cópia.
+Sessões anteriores são invalidadas e novas ações ficam bloqueadas. A restauração
+não reverte campanhas ou gastos já existentes nas plataformas externas. O banco
+anterior permanece disponível para recuperação técnica.
+
+[Operação e recuperação](docs/commercial/operations.md) ·
+[Arquitetura e regras](docs/commercial/architecture.md) ·
+[Validação e limites da entrega](docs/commercial/validation.md)
+
+## Desenvolvimento
+
+React/TypeScript, Express, PostgreSQL, Electron e NSIS. OpenAPI é o contrato
+canônico. Dependências e assets têm versões e checksums fixados; fixtures existem
+somente nos testes. Execute como usuário comum, pois `initdb` recusa root.
 
 ```sh
 npm ci
@@ -61,21 +103,17 @@ npm run format:check
 npm run functional:prepare
 npm run test:functional
 npm run test:coverage
+npm run desktop:test
 npm run desktop:build
 ```
 
-O build do instalador pode ser feito em Linux ou Windows; a execução do produto
-é para Windows x64. Os testes funcionais usam PostgreSQL incluído em diretórios
-temporários próprios. Em Linux, execute como usuário comum, pois initdb recusa
-root. Os testes de interface usam Chromium instalado ou o browser do Playwright
-(`npx playwright install chromium`).
+A suíte usa bancos temporários próprios e Chromium instalado ou do Playwright.
+O build pode gerar o instalador Windows em Linux ou Windows. A composição do
+produto é `desktop/service.mjs`; o laboratório Docker Compose permanece M0 e não
+é a distribuição funcional do aplicativo.
 
-Docker Compose e `local:*`/`test:stack` mantêm o laboratório operacional M0 para
-regressão de infraestrutura. A tela pública desse laboratório é
-`https://localhost:8443/?view=diagnostics`; ele não habilita os serviços de negócio
-do desktop. O produto funcional é iniciado por `desktop/service.mjs` e os testes
-`functional:*` exercitam esse mesmo ponto de composição.
-
-[Arquitetura, UX e escopo](docs/functional-design.md) ·
-[Validação e limites](docs/validation-0.2.1.md) ·
-[Relatório histórico M0](docs/M0-delivery.md)
+A implantação na AWS, domínio, autenticação de um serviço público, cobrança de
+assinaturas e operação de produção são uma etapa posterior. Este instalador não
+provisiona recursos AWS. A homologação com contas reais dos provedores e a
+validação do pacote em Windows precisam de evidência própria; testes com fixtures
+não as substituem.

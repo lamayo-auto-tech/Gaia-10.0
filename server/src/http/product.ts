@@ -7,6 +7,7 @@ import {
 import { randomBytes } from "node:crypto";
 import cookie from "cookie";
 import type { Product } from "../bootstrap/product.js";
+import { commercialRouter } from "./commercial.js";
 import { input, conforms, type SchemaName } from "./contracts.js";
 import { ApplicationError } from "../domain/errors.js";
 import { uuid, refreshLifetimeSeconds } from "../modules/auth/domain.js";
@@ -403,8 +404,11 @@ export function productRouter(p: Product) {
       return send(
         res,
         "Integration",
-        await tenant(req, "editor", t =>
-          p.connections.verify(t, uuid(String(req.params.id)), b.version)
+        await p.connections.verify(
+          await actor(req),
+          uuid(String(req.params.workspaceId)),
+          uuid(String(req.params.id)),
+          b.version
         )
       );
     })
@@ -444,5 +448,6 @@ export function productRouter(p: Product) {
       );
     })
   );
+  router.use(commercialRouter(p));
   return router;
 }

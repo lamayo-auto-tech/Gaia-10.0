@@ -65,10 +65,9 @@ test("Meta and Google Ads preserve unknown metadata and never put credentials in
   });
   assert.equal(result.accounts.length, 1);
   assert.equal(result.hasMore, true);
-  let step = 0;
   const google = new ProviderGateway(async (url, init) => {
     assert(!url.includes("fixture-secret"));
-    if (++step === 1) {
+    if (url.includes("oauth2.googleapis.com")) {
       assert.equal(url, "https://oauth2.googleapis.com/token");
       const params = new URLSearchParams(init.body);
       assert.equal(params.get("refresh_token"), "fixture-refresh");
@@ -79,6 +78,21 @@ test("Meta and Google Ads preserve unknown metadata and never put credentials in
     assert.equal(h.get("Authorization"), "Bearer fixture-access");
     assert.equal(h.get("developer-token"), "fixture-developer");
     assert.equal(h.get("login-customer-id"), "1234567890");
+    if (url.includes("googleAds:search"))
+      return Response.json({
+        results: [
+          {
+            customerClient: {
+              clientCustomer: "customers/123",
+              descriptiveName: "Conta 123",
+              currencyCode: "BRL",
+              timeZone: "America/Sao_Paulo",
+              manager: false,
+              status: "ENABLED",
+            },
+          },
+        ],
+      });
     return Response.json({ resourceNames: ["customers/123", "bad"] });
   });
   const g = await google.verify({
@@ -90,7 +104,12 @@ test("Meta and Google Ads preserve unknown metadata and never put credentials in
     loginCustomerId: "123-456-7890",
   });
   assert.deepEqual(g.accounts, [
-    { id: "123", name: "Conta 123", currency: null, timeZone: null },
+    {
+      id: "123",
+      name: "Conta 123",
+      currency: "BRL",
+      timeZone: "America/Sao_Paulo",
+    },
   ]);
   await assert.rejects(
     new ProviderGateway(async () => Response.json({})).verify({

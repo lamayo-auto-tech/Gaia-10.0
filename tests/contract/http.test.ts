@@ -104,3 +104,58 @@ test("outgoing payload validation prevents invalid runtime responses", async () 
     async () => ({ ...ready, queue_schema_version: 0 })
   );
 });
+
+test(
+  "slow dependencies cannot grow the HTTP queue without bound and capacity recovers",
+  { timeout: 15000 },
+  async () => {
+    let release!: () => void;
+    let saturated!: () => void;
+    let entered = 0;
+    const gate = new Promise<void>(resolve => {
+      release = resolve;
+    });
+    const full = new Promise<void>(resolve => {
+      saturated = resolve;
+    });
+    await withServer(
+      async url => {
+        const pending = Array.from({ length: 128 }, async () => {
+          const response = await fetch(`${url}/api/v1/health/ready`);
+          await response.arrayBuffer();
+          return response.status;
+        });
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        try {
+          await Promise.race([
+            full,
+            new Promise<void>((_resolve, reject) => {
+              timer = setTimeout(
+                () => reject(new Error("HTTP_QUEUE_DID_NOT_SATURATE")),
+                5000
+              );
+            }),
+          ]);
+          const overflow = await fetch(`${url}/api/v1/health/live`);
+          assert.equal(overflow.status, 503);
+          assert.equal(overflow.headers.get("retry-after"), "1");
+          const body = await overflow.json();
+          assert.equal(body.code, "QUEUE_FULL");
+          assert(conforms("Problem", body));
+        } finally {
+          clearTimeout(timer);
+          release();
+          assert((await Promise.all(pending)).every(status => status === 200));
+        }
+        const recovered = await fetch(`${url}/api/v1/health/live`);
+        assert.equal(recovered.status, 200);
+        assert(conforms("Live", await recovered.json()));
+      },
+      async () => {
+        if (++entered === 128) saturated();
+        await gate;
+        return ready;
+      }
+    );
+  }
+);

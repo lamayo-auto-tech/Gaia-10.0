@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0] — Estúdio de campanhas e execução com aprovação
+
+- Estúdio visual e comandos em português para propor e editar campanhas Meta e Google Search com grupos, anúncios, públicos, imagens e orçamento.
+- Revisão vinculada ao plano e às credenciais; publicação inicialmente pausada, ativação separada, limites, cooldown e interrupção de emergência.
+- Jobs duráveis, preservação dos IDs confirmados, retomada de falhas conhecidas e bloqueio de repetição quando o resultado remoto é incerto.
+- Sincronização de métricas, comparação de períodos, exportação CSV e recomendações L1/L2 limitadas pela política e pelos dados disponíveis.
+- WhatsApp Business com templates, consentimento, fila e verificação dos webhooks; voz para transformar áudio em proposta editável.
+- Cópias portáteis criptografadas e cópias automáticas verificadas em banco isolado, com restauração sem apagar o perfil original.
+- Interface responsiva, revisão por teclado e testes de acessibilidade, segurança, concorrência, recuperação e carga.
+- Runtimes incluídos no instalador Windows; contas reais, webhook público, execução da GUI Windows e implantação AWS têm validação própria ainda pendente. Evidências e limites em `docs/commercial/validation.md`.
+
 ## [0.2.1] — Inicialização e diagnóstico Windows
 
 - Comandos nativos passam a usar spawn com stdio fechado e confirmação pelo evento exit; processos descendentes não mantêm a inicialização presa aos pipes do comando.

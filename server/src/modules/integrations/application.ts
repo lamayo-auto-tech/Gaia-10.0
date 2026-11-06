@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Tenant } from "../../adapters/postgres/transactions.js";
+import type { Actor, Tenant } from "../../adapters/postgres/transactions.js";
 import { Vault, type Envelope } from "../../adapters/security/vault.js";
 import {
   ProviderGateway,
@@ -103,24 +103,35 @@ export class Integrations {
   ) {
     const label = normalizedName(body.label);
     const secret: ProviderSecret =
-      body.provider === "meta"
-        ? { provider: body.provider, accessToken: body.accessToken! }
-        : body.provider === "google_ads"
-          ? {
-              provider: body.provider,
-              clientId: body.clientId!,
-              clientSecret: body.clientSecret!,
-              refreshToken: body.refreshToken!,
-              developerToken: body.developerToken!,
-              ...(body.loginCustomerId
-                ? { loginCustomerId: body.loginCustomerId.replaceAll("-", "") }
-                : {}),
-            }
-          : {
-              provider: "gemini",
-              apiKey: body.apiKey!,
-              ...(body.model ? { model: body.model } : {}),
-            };
+      body.provider === "whatsapp"
+        ? {
+            provider: "whatsapp",
+            accessToken: body.accessToken!,
+            phoneNumberId: body.phoneNumberId!,
+            businessAccountId: body.businessAccountId!,
+            appSecret: body.appSecret!,
+            webhookVerifyToken: body.webhookVerifyToken!,
+          }
+        : body.provider === "meta"
+          ? { provider: body.provider, accessToken: body.accessToken! }
+          : body.provider === "google_ads"
+            ? {
+                provider: body.provider,
+                clientId: body.clientId!,
+                clientSecret: body.clientSecret!,
+                refreshToken: body.refreshToken!,
+                developerToken: body.developerToken!,
+                ...(body.loginCustomerId
+                  ? {
+                      loginCustomerId: body.loginCustomerId.replaceAll("-", ""),
+                    }
+                  : {}),
+              }
+            : {
+                provider: "gemini",
+                apiKey: body.apiKey!,
+                ...(body.model ? { model: body.model } : {}),
+              };
     for (const value of Object.values(secret))
       if (
         !value.trim() ||
@@ -128,16 +139,21 @@ export class Integrations {
       )
         throw new ApplicationError("INVALID_INPUT");
     const settings =
-      body.provider === "google_ads"
+      body.provider === "whatsapp"
         ? {
-            clientId: body.clientId!,
-            ...(body.loginCustomerId
-              ? { loginCustomerId: body.loginCustomerId.replaceAll("-", "") }
-              : {}),
+            phoneNumberId: body.phoneNumberId!,
+            businessAccountId: body.businessAccountId!,
           }
-        : body.provider === "gemini" && body.model
-          ? { model: body.model }
-          : {};
+        : body.provider === "google_ads"
+          ? {
+              clientId: body.clientId!,
+              ...(body.loginCustomerId
+                ? { loginCustomerId: body.loginCustomerId.replaceAll("-", "") }
+                : {}),
+            }
+          : body.provider === "gemini" && body.model
+            ? { model: body.model }
+            : {};
     return this.workspaces.mutation(
       t,
       "connection.save:" + (id ?? "new"),
@@ -240,42 +256,57 @@ export class Integrations {
       }
     );
   }
-  async verify(t: Tenant, id: string, version: number) {
-    const r = await this.row(t, id);
-    if (r.version !== version) throw new ApplicationError("CONFLICT");
+  async verify(actor: Actor, workspaceId: string, id: string, version: number) {
+    const store = this.workspaces.store;
+    const snapshot = await store.run(actor, workspaceId, "editor", async t => {
+      const row = await this.row(t, id);
+      if (row.version !== version) throw new ApplicationError("CONFLICT");
+      return {
+        secret: await this.secret(t, id),
+        credentialVersion: row.credential_version,
+      };
+    });
     let result: Verification = { accounts: [], models: [], hasMore: false },
       code: string | null = null;
     try {
-      result = await this.gateway.verify(await this.secret(t, id));
+      result = await this.gateway.verify(snapshot.secret);
     } catch (error) {
       if (!(error instanceof ApplicationError)) throw error;
       code = error.code;
     }
-    const usable =
-      r.provider === "gemini"
-        ? result.models.length > 0
-        : result.accounts.length > 0;
-    const settings = {
-      ...r.settings,
-      ...(r.provider === "gemini" ? { models: result.models } : {}),
-      hasMore: result.hasMore,
-    };
-    await t.client.query(
-      "UPDATE gaia_business.integrations SET status=$1,accounts=$2,settings=$3,checked_at=now(),check_code=$4,version=version+1,updated_at=now() WHERE workspace_id=$5 AND id=$6",
-      [
-        code ? "error" : usable ? "connected" : "attention",
-        JSON.stringify(result.accounts),
-        settings,
-        code,
-        t.workspaceId,
-        id,
-      ]
-    );
-    await this.workspaces.audit.append(t, "connection.checked", id, {
-      provider: r.provider,
-      result: code ?? (usable ? "connected" : "no_resources"),
+    return store.run(actor, workspaceId, "editor", async t => {
+      const current = await this.row(t, id);
+      if (
+        current.version !== version ||
+        current.credential_version !== snapshot.credentialVersion
+      )
+        throw new ApplicationError("CONFLICT");
+      const usable =
+        current.provider === "gemini"
+          ? result.models.length > 0
+          : result.accounts.length > 0;
+      const settings = {
+        ...current.settings,
+        ...(current.provider === "gemini" ? { models: result.models } : {}),
+        hasMore: result.hasMore,
+      };
+      await t.client.query(
+        "UPDATE gaia_business.integrations SET status=$1,accounts=$2,settings=$3,checked_at=now(),check_code=$4,version=version+1,updated_at=now() WHERE workspace_id=$5 AND id=$6",
+        [
+          code ? "error" : usable ? "connected" : "attention",
+          JSON.stringify(result.accounts),
+          settings,
+          code,
+          t.workspaceId,
+          id,
+        ]
+      );
+      await this.workspaces.audit.append(t, "connection.checked", id, {
+        provider: current.provider,
+        result: code ?? (usable ? "connected" : "no_resources"),
+      });
+      return dto(await this.row(t, id));
     });
-    return dto(await this.row(t, id));
   }
   async model(
     t: Tenant,

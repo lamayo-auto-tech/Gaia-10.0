@@ -48,6 +48,59 @@ export function createApp(
       next();
     });
   }
+  let pendingRequests = 0;
+  app.use((req, res, next) => {
+    if (pendingRequests >= 128) {
+      res.set("Retry-After", "1");
+      return problem(req, res, 503, "QUEUE_FULL");
+    }
+    pendingRequests++;
+    let released = false;
+    const release = () => {
+      if (!released) {
+        released = true;
+        pendingRequests--;
+      }
+    };
+    res.once("finish", release);
+    res.once("close", release);
+    next();
+  });
+  if (product)
+    app.use((req, res, next) => {
+      if (product.recovery.needsRestart)
+        return problem(req, res, 503, "RESTART_REQUIRED");
+      next();
+    });
+  if (product) {
+    app.get("/api/v1/webhooks/whatsapp/:workspaceId/:id", (req, res, next) => {
+      void product.messaging
+        .verifyWebhook(
+          String(req.params.workspaceId),
+          String(req.params.id),
+          String(req.query["hub.mode"] ?? ""),
+          String(req.query["hub.verify_token"] ?? ""),
+          String(req.query["hub.challenge"] ?? "")
+        )
+        .then(challenge => res.type("text/plain").send(challenge))
+        .catch(next);
+    });
+    app.post(
+      "/api/v1/webhooks/whatsapp/:workspaceId/:id",
+      express.raw({ type: "application/json", limit: "64kb" }),
+      (req, res, next) => {
+        void product.messaging
+          .webhook(
+            String(req.params.workspaceId),
+            String(req.params.id),
+            req.body,
+            req.get("X-Hub-Signature-256") ?? ""
+          )
+          .then(result => res.json(result))
+          .catch(next);
+      }
+    );
+  }
   app.use(express.json({ limit: "64kb", strict: true }));
   app.get("/api/v1/health/live", (_req, res, next) => {
     const body = {
@@ -95,8 +148,11 @@ export function createApp(
   });
   const onError: ErrorRequestHandler = (error: unknown, req, res, _next) => {
     if (res.headersSent) return res.end();
-    if (error instanceof ApplicationError)
+    if (error instanceof ApplicationError) {
+      if (error.code === "QUEUE_FULL" || error.code === "RATE_LIMITED")
+        res.set("Retry-After", error.code === "QUEUE_FULL" ? "1" : "15");
       return problem(req, res, error.status, error.code, error.fields);
+    }
     const status =
       typeof error === "object" && error !== null && "status" in error
         ? error.status

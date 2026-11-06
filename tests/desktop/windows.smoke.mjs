@@ -57,7 +57,7 @@ test(
         .click();
       await expect(
         page.getByRole("heading", {
-          name: "O próximo passo é seu.",
+          name: "Da ideia à campanha.",
           exact: true,
         })
       ).toBeVisible();
@@ -72,7 +72,27 @@ test(
         .getByLabel("Nome da campanha", { exact: true })
         .fill("Persistência Windows");
       await page
-        .getByRole("button", { name: "Salvar campanha", exact: true })
+        .getByLabel("Página de destino", { exact: true })
+        .fill("https://www.amazon.com.br/ofertas");
+      await page
+        .getByLabel("Resumo do plano", { exact: true })
+        .fill("Validação de persistência no pacote instalado.");
+      await page
+        .getByLabel("Descrição do público", { exact: true })
+        .fill("Pessoas adultas interessadas nos produtos.");
+      await page
+        .getByLabel("Palavras-chave (uma por linha)", { exact: true })
+        .fill("produtos selecionados");
+      await page
+        .getByLabel("Títulos (um por linha)", { exact: true })
+        .fill("Conheça a loja\nVeja os produtos\nEscolha sua oferta");
+      await page
+        .getByLabel("Descrições (uma por linha)", { exact: true })
+        .fill(
+          "Conheça os produtos disponíveis.\nVisite o site e veja os detalhes."
+        );
+      await page
+        .getByRole("button", { name: "Salvar plano", exact: true })
         .click();
       await expect(
         page.getByRole("heading", { name: "Persistência Windows", exact: true })
@@ -95,7 +115,7 @@ test(
       page = await application.firstWindow();
       await expect(
         page.getByRole("heading", {
-          name: "O próximo passo é seu.",
+          name: "Da ideia à campanha.",
           exact: true,
         })
       ).toBeVisible({ timeout: 60000 });
@@ -103,6 +123,7 @@ test(
         .getByRole("navigation")
         .getByRole("button", { name: "Campanhas", exact: true })
         .click();
+      await page.getByRole("button", { name: /Persistência Windows/ }).click();
       await expect(
         page.getByRole("heading", { name: "Persistência Windows", exact: true })
       ).toBeVisible();

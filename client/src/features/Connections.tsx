@@ -15,6 +15,7 @@ export const providerNames = {
   meta: "Meta Ads",
   google_ads: "Google Ads",
   gemini: "Gemini (IA)",
+  whatsapp: "WhatsApp Business",
 };
 const statusNames: Record<string, string> = {
   not_verified: "Ainda não verificada",
@@ -223,17 +224,25 @@ export default function Connections({
                   label: value(f, "label"),
                   ...(provider === "meta"
                     ? { accessToken: value(f, "accessToken") }
-                    : provider === "google_ads"
+                    : provider === "whatsapp"
                       ? {
-                          clientId: value(f, "clientId"),
-                          clientSecret: value(f, "clientSecret"),
-                          refreshToken: value(f, "refreshToken"),
-                          developerToken: value(f, "developerToken"),
-                          ...(value(f, "loginCustomerId")
-                            ? { loginCustomerId: value(f, "loginCustomerId") }
-                            : {}),
+                          accessToken: value(f, "accessToken"),
+                          phoneNumberId: value(f, "phoneNumberId"),
+                          businessAccountId: value(f, "businessAccountId"),
+                          appSecret: value(f, "appSecret"),
+                          webhookVerifyToken: value(f, "webhookVerifyToken"),
                         }
-                      : { apiKey: value(f, "apiKey") }),
+                      : provider === "google_ads"
+                        ? {
+                            clientId: value(f, "clientId"),
+                            clientSecret: value(f, "clientSecret"),
+                            refreshToken: value(f, "refreshToken"),
+                            developerToken: value(f, "developerToken"),
+                            ...(value(f, "loginCustomerId")
+                              ? { loginCustomerId: value(f, "loginCustomerId") }
+                              : {}),
+                          }
+                        : { apiKey: value(f, "apiKey") }),
                   ...(selected ? { version: selected.version } : {}),
                 };
                 await api<"Integration">(
@@ -281,8 +290,11 @@ export default function Connections({
                     <p className="notice">
                       Use um token de acesso de usuário ou usuário do sistema
                       com acesso à conta de anúncios e permissão{" "}
-                      <code>ads_read</code>. Este teste consulta contas; não
-                      publica anúncios.
+                      <code>ads_read</code>. Para publicar, são necessários{" "}
+                      <code>ads_management</code> e acesso aos recursos e
+                      páginas selecionados, incluindo permissões de páginas
+                      quando aplicáveis. Esta verificação consulta contas; a
+                      publicação passa por uma revisão separada.
                     </p>
                     <Secret
                       name="accessToken"
@@ -364,6 +376,52 @@ export default function Connections({
                         Token de desenvolvedor ↗
                       </a>
                     </p>
+                  </>
+                )}
+                {provider === "whatsapp" && (
+                  <>
+                    <p className="notice">
+                      Use uma conta WhatsApp Business Cloud API e um número
+                      registrado na Meta, com permissões
+                      whatsapp_business_management e
+                      whatsapp_business_messaging. O envio de templates pode ser
+                      cobrado pela Meta. Atualizações de entrega e respostas
+                      dependem de um webhook público HTTPS, configurado na etapa
+                      de hospedagem.
+                    </p>
+                    <Field label="ID da conta WhatsApp Business">
+                      <input
+                        name="businessAccountId"
+                        required
+                        pattern="[0-9]{1,30}"
+                        maxLength={30}
+                        defaultValue={selected?.settings.businessAccountId}
+                      />
+                    </Field>
+                    <Field label="ID do número de telefone na Meta">
+                      <input
+                        name="phoneNumberId"
+                        required
+                        pattern="[0-9]{1,30}"
+                        maxLength={30}
+                        defaultValue={selected?.settings.phoneNumberId}
+                      />
+                    </Field>
+                    <Secret
+                      name="accessToken"
+                      label="Token de acesso do WhatsApp Business"
+                    />
+                    <Secret
+                      name="appSecret"
+                      label="Segredo do aplicativo Meta"
+                      hint="Usado para validar a assinatura dos webhooks. Disponível no painel do aplicativo Meta."
+                    />
+                    <Secret
+                      name="webhookVerifyToken"
+                      label="Token para verificar o webhook"
+                      hint="Escolha pelo menos 16 caracteres e use o mesmo valor na configuração do webhook na Meta."
+                      minLength={16}
+                    />
                   </>
                 )}
                 {provider === "gemini" && (

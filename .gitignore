@@ -117,3 +117,5 @@ playwright-report/
 test-results/
 *.gaia-backup
 *.key
+*.gaia-auto
+*.dpapi

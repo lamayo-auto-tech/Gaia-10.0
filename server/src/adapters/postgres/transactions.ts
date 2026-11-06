@@ -40,6 +40,7 @@ export async function transaction<T>(
   pool: Pool,
   operation: (client: PoolClient) => Promise<T>
 ): Promise<T> {
+  if (pool.waitingCount >= 128) throw new ApplicationError("QUEUE_FULL");
   const client = await pool.connect();
   try {
     await client.query("BEGIN");

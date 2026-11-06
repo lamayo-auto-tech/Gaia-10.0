@@ -450,6 +450,30 @@ export class Authentication {
       await this.event(client, row.user_id, "logout");
     });
   }
+  async verifyCurrentPassword(actor: Actor, password: string): Promise<void> {
+    await this.rate("reauth:" + actor.userId, 10);
+    const user = (
+      await this.pool.query<UserRow>(
+        "SELECT * FROM gaia_identity.users WHERE id=$1",
+        [actor.userId]
+      )
+    ).rows[0];
+    if (
+      !user ||
+      user.disabled_at ||
+      !(await verifyPassword(password, user.password_hash))
+    )
+      throw new ApplicationError("LOGIN_INVALID");
+  }
+  async actorActive(actor: Actor, requireSession = true): Promise<boolean> {
+    const row = (
+      await this.pool.query<{ active: boolean }>(
+        "SELECT EXISTS(SELECT 1 FROM gaia_identity.users u WHERE u.id=$1 AND u.disabled_at IS NULL AND (NOT $3::boolean OR EXISTS(SELECT 1 FROM gaia_identity.sessions s WHERE s.id=$2 AND s.user_id=u.id AND s.revoked_at IS NULL AND s.expires_at>now()))) AS active",
+        [actor.userId, actor.sessionId, requireSession]
+      )
+    ).rows[0];
+    return row?.active === true;
+  }
   async sessions(actor: Actor) {
     const rows = (
       await this.pool.query<SessionRow>(

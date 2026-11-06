@@ -1,3 +1,4 @@
+import { uuid } from "../auth/domain.js";
 import { randomUUID } from "node:crypto";
 import type { Tenant } from "../../adapters/postgres/transactions.js";
 import { ApplicationError } from "../../domain/errors.js";
@@ -28,10 +29,11 @@ interface Row {
   status: string;
   version: number;
   created_at: Date;
+  cursor_date: string;
   updated_at: Date;
 }
 const fields =
-  "id,name,objective,channel,budget_minor::text,currency,audience,notes,starts_on::text,ends_on::text,status,version,created_at,updated_at";
+  "id,name,objective,channel,budget_minor::text,currency,audience,notes,starts_on::text,ends_on::text,status,version,created_at,updated_at,to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS cursor_date";
 const dto = (r: Row) => ({
   id: r.id,
   name: r.name,
@@ -58,7 +60,10 @@ export class Campaigns {
         if (
           !cursor ||
           !Number.isFinite(Date.parse(cursor.date)) ||
-          !/^[a-f0-9-]{36}$/.test(cursor.id)
+          !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3,6}Z$/.test(
+            cursor.date
+          ) ||
+          uuid(cursor.id) !== cursor.id
         )
           throw 0;
       } catch {
@@ -79,7 +84,7 @@ export class Campaigns {
         rows.length > 50 && last
           ? Buffer.from(
               JSON.stringify({
-                date: last.created_at.toISOString(),
+                date: last.cursor_date,
                 id: last.id,
               })
             ).toString("base64url")
@@ -93,6 +98,16 @@ export class Campaigns {
     id?: string,
     version?: number
   ) {
+    if (
+      id &&
+      (
+        await t.client.query(
+          "SELECT 1 FROM gaia_business.campaign_plans WHERE workspace_id=$1 AND campaign_id=$2",
+          [t.workspaceId, id]
+        )
+      ).rowCount
+    )
+      throw new ApplicationError("ACTION_NOT_ALLOWED");
     const body = { ...input, name: normalizedName(input.name) };
     if (
       !/^\d{1,12}$/.test(body.budgetMinor) ||
@@ -141,6 +156,15 @@ export class Campaigns {
     );
   }
   async archive(t: Tenant, id: string, version: number, key: string) {
+    if (
+      (
+        await t.client.query(
+          "SELECT 1 FROM gaia_business.campaign_plans WHERE workspace_id=$1 AND campaign_id=$2",
+          [t.workspaceId, id]
+        )
+      ).rowCount
+    )
+      throw new ApplicationError("ACTION_NOT_ALLOWED");
     return this.workspaces.mutation(
       t,
       "campaign.archive:" + id,

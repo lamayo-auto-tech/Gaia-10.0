@@ -70,9 +70,41 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.whenReady().then(() => {
     session.defaultSession.setPermissionRequestHandler(
-      (_contents, _permission, callback) => callback(false)
+      (contents, permission, callback, details) => {
+        let trusted = false;
+        try {
+          trusted =
+            Boolean(allowedOrigin) &&
+            new URL(contents.getURL()).origin === allowedOrigin &&
+            new URL(details.requestingUrl ?? contents.getURL()).origin ===
+              allowedOrigin;
+        } catch {
+          /* Deny invalid origins. */
+        }
+        callback(
+          trusted &&
+            permission === "media" &&
+            details.mediaTypes?.length === 1 &&
+            details.mediaTypes[0] === "audio"
+        );
+      }
     );
-    session.defaultSession.setPermissionCheckHandler(() => false);
+    session.defaultSession.setPermissionCheckHandler(
+      (contents, permission, origin, details) => {
+        let trusted = false;
+        try {
+          trusted =
+            Boolean(allowedOrigin) &&
+            new URL(contents?.getURL() ?? "").origin === allowedOrigin &&
+            new URL(origin).origin === allowedOrigin;
+        } catch {
+          /* Deny invalid origins. */
+        }
+        return (
+          trusted && permission === "media" && details.mediaType === "audio"
+        );
+      }
+    );
     window = new BrowserWindow({
       title: "GAIA",
       width: 1100,
