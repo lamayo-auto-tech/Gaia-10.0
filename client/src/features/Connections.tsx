@@ -98,9 +98,15 @@ export default function Connections({
                     ? "A credencial foi recusada. Confira ou substitua os dados."
                     : c.checkCode === "PROVIDER_PERMISSION_MISSING"
                       ? "O provedor recusou o acesso. Confira as permissões da conta."
-                      : c.checkCode === "RATE_LIMITED"
-                        ? "O provedor limitou as consultas. Aguarde antes de tentar novamente."
-                        : "A consulta não foi concluída. Confira a internet e tente novamente."}
+                      : c.checkCode === "PROVIDER_QUOTA_EXCEEDED"
+                        ? "A OpenAI informou cota ou saldo insuficiente para a API. Confira faturamento e limites do projeto na plataforma OpenAI."
+                        : c.checkCode === "PROVIDER_USAGE_LIMIT"
+                          ? "A OpenAI informou um limite de uso. Confira saldo, cota e limites do projeto."
+                          : ["RATE_LIMITED", "PROVIDER_RATE_LIMITED"].includes(
+                                c.checkCode
+                              )
+                            ? "O provedor limitou as consultas. Aguarde antes de tentar novamente."
+                            : "A consulta não foi concluída. Confira a internet e tente novamente."}
                 </p>
               )}
               {c.accounts.length > 0 && (

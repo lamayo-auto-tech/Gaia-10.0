@@ -3,9 +3,10 @@ import { ApplicationError, type ApplicationCode } from "../../domain/errors.js";
 export class ProviderFailure extends ApplicationError {
   constructor(
     code: ApplicationCode,
-    readonly certainty: "rejected" | "unknown"
+    readonly certainty: "rejected" | "unknown",
+    retryAfterSeconds?: number
   ) {
-    super(code);
+    super(code, undefined, retryAfterSeconds);
   }
 }
 export type Transport = (url: string, init: RequestInit) => Promise<Response>;
@@ -104,19 +105,52 @@ export class ProviderGateway {
         const limited =
           response.status === 429 ||
           [4, 17, 32, 613].includes(Number(metaCode));
+        let openAiLimit: ApplicationCode | undefined;
+        if (
+          parsed.hostname === "api.openai.com" &&
+          response.status >= 400 &&
+          response.status < 500
+        ) {
+          const codes = [providerError.code, providerError.type].filter(
+            (code): code is string => typeof code === "string"
+          );
+          if (
+            codes.some(code =>
+              [
+                "insufficient_quota",
+                "billing_hard_limit_reached",
+                "billing_not_active",
+              ].includes(code)
+            )
+          )
+            openAiLimit = "PROVIDER_QUOTA_EXCEEDED";
+          else if (codes.includes("rate_limit_exceeded"))
+            openAiLimit = "PROVIDER_RATE_LIMITED";
+          else if (response.status === 429)
+            openAiLimit = "PROVIDER_USAGE_LIMIT";
+        }
+        const retryHeader = response.headers.get("Retry-After");
+        const retryAfter =
+          retryHeader && /^\d{1,6}$/.test(retryHeader)
+            ? Math.max(1, Math.min(Number(retryHeader), 86400))
+            : undefined;
         throw new ProviderFailure(
           credential
             ? "PROVIDER_CREDENTIAL_INVALID"
             : permission
               ? "PROVIDER_PERMISSION_MISSING"
-              : limited
-                ? "RATE_LIMITED"
-                : response.status >= 400 && response.status < 500
-                  ? "PROVIDER_REJECTED"
-                  : "PROVIDER_UNAVAILABLE",
+              : (openAiLimit ??
+                (limited
+                  ? "RATE_LIMITED"
+                  : response.status >= 400 && response.status < 500
+                    ? "PROVIDER_REJECTED"
+                    : "PROVIDER_UNAVAILABLE")),
           response.status >= 400 && response.status < 500
             ? "rejected"
-            : "unknown"
+            : "unknown",
+          openAiLimit === "PROVIDER_RATE_LIMITED" || (!openAiLimit && limited)
+            ? retryAfter
+            : undefined
         );
       }
       if (!reader) throw new ProviderFailure("PROVIDER_UNAVAILABLE", "unknown");

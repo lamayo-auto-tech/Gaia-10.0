@@ -1,4 +1,4 @@
-# GAIA para Windows — 0.4.0
+# GAIA para Windows — 0.4.1
 
 Crie campanhas por comandos em português, revise grupos e anúncios, publique
 pausado e aprove a ativação. O GAIA inclui seu banco e todos os componentes de
@@ -17,6 +17,11 @@ revisar, ouvir a resposta, escolher a voz e interromper a leitura.
 
 O alerta SmartScreen de editor não identificado pode continuar enquanto o
 instalador não tiver assinatura digital. Veja [assinatura e confiança](docs/personalization/windows-trust.md).
+
+Se aparecer um limite da OpenAI ao preparar a proposta, consulte o
+[guia de saldo, cota e limites](docs/personalization/usage-limits-0.4.1.md).
+A verificação da conexão consulta os modelos; a geração também depende de cota
+disponível no projeto do provedor.
 
 ## Começar
 

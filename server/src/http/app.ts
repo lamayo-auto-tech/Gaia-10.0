@@ -149,7 +149,15 @@ export function createApp(
   const onError: ErrorRequestHandler = (error: unknown, req, res, _next) => {
     if (res.headersSent) return res.end();
     if (error instanceof ApplicationError) {
-      if (error.code === "QUEUE_FULL" || error.code === "RATE_LIMITED")
+      if (
+        Number.isSafeInteger(error.retryAfterSeconds) &&
+        error.retryAfterSeconds! > 0 &&
+        error.retryAfterSeconds! <= 172800
+      )
+        res.set("Retry-After", String(error.retryAfterSeconds));
+      else if (error.code === "PROVIDER_RATE_LIMITED")
+        res.set("Retry-After", "15");
+      else if (error.code === "QUEUE_FULL" || error.code === "RATE_LIMITED")
         res.set("Retry-After", error.code === "QUEUE_FULL" ? "1" : "15");
       return problem(req, res, error.status, error.code, error.fields);
     }

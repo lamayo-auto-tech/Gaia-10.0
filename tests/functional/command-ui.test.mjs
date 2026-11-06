@@ -18,7 +18,9 @@ test(
       mode = "clarify",
       finish;
     const calls = [];
-    let audioCalls = 0;
+    let audioCalls = 0,
+      openAiCalls = 0,
+      openAiCode = "insufficient_quota";
     const day = new Intl.DateTimeFormat("sv-SE", {
       timeZone: "America/Sao_Paulo",
     }).format(new Date());
@@ -95,6 +97,17 @@ test(
             (process.platform === "win32" ? "windows" : "linux")
         ),
         transport: async (url, init) => {
+          if (url.startsWith("https://api.openai.com/")) {
+            if (url.includes("/models"))
+              return Response.json({ data: [{ id: "gpt-4.1-mini" }] });
+            openAiCalls++;
+            return Response.json(
+              {
+                error: { code: openAiCode, message: "private-upstream-error" },
+              },
+              { status: 429, headers: { "Retry-After": "31" } }
+            );
+          }
           assert(url.startsWith("https://generativelanguage.googleapis.com/"));
           if (!url.includes(":generateContent"))
             return Response.json({
@@ -411,6 +424,83 @@ test(
         page.getByRole("heading", { name: blueprint.name, exact: true })
       ).toBeVisible();
       assert.equal(calls.length, 3);
+      await nav("Conexões").click();
+      await page
+        .getByRole("button", { name: "Adicionar conexão", exact: true })
+        .click();
+      await page.getByLabel("Serviço", { exact: true }).selectOption("openai");
+      await page
+        .getByLabel("Nome para identificar a conexão", { exact: true })
+        .fill("OpenAI limites");
+      await page
+        .getByLabel("Chave de API da OpenAI", { exact: true })
+        .fill("fixture-only-key");
+      await page
+        .getByRole("button", { name: "Salvar credenciais", exact: true })
+        .click();
+      const card = page.getByRole("article").filter({
+        has: page.getByRole("heading", {
+          name: "OpenAI limites",
+          exact: true,
+        }),
+      });
+      await card
+        .getByRole("button", { name: "Verificar conexão", exact: true })
+        .click();
+      await page
+        .getByLabel("Modelo para OpenAI limites", { exact: true })
+        .selectOption("gpt-4.1-mini");
+      await expect(
+        page.getByText("Modelo selecionado.", { exact: true })
+      ).toBeVisible();
+      await nav("Campanhas").click();
+      await page
+        .getByLabel("Seu pedido", { exact: true })
+        .fill("Planeje uma campanha teste.");
+      await prepare().click();
+      await expect(page.getByRole("alert")).toContainText(
+        "cota ou saldo insuficiente"
+      );
+      await expect(page.getByRole("alert")).toBeInViewport();
+      await expect(
+        page.getByRole("link", {
+          name: "Ver saldo e faturamento da API OpenAI ↗",
+          exact: true,
+        })
+      ).toHaveAttribute(
+        "href",
+        "https://platform.openai.com/settings/organization/billing/overview"
+      );
+      assert(
+        !(await page.locator("body").innerText()).includes(
+          "private-upstream-error"
+        )
+      );
+      assert.equal(openAiCalls, 1);
+      openAiCode = "rate_limit_exceeded";
+      await prepare().click();
+      await expect(page.getByRole("alert")).toContainText("limite temporário");
+      assert.equal(openAiCalls, 2);
+      openAiCode = "unknown-limit";
+      await prepare().click();
+      await expect(page.getByRole("alert")).toContainText(
+        "sem informar uma causa específica"
+      );
+      assert.equal(openAiCalls, 3);
+      await page.getByText("Limite de uso da IA", { exact: true }).click();
+      await page
+        .getByLabel("Máximo de solicitações de IA por dia, por usuário", {
+          exact: true,
+        })
+        .fill("2");
+      await prepare().click();
+      await expect(page.getByRole("alert")).toContainText(
+        "limite diário de solicitações"
+      );
+      await expect(
+        page.getByRole("button", { name: "Ver limites do GAIA", exact: true })
+      ).toBeVisible();
+      assert.equal(openAiCalls, 3);
     } finally {
       finish?.();
       if (browser) await browser.close();

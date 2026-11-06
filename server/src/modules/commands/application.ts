@@ -245,6 +245,17 @@ export class Commands {
             "UPDATE gaia_business.ai_calls SET state='unknown' WHERE workspace_id=$1 AND id=$2 AND state='pending'",
             [workspaceId, reservation.id]
           );
+          await this.plans.workspaces.audit.append(
+            t,
+            "command.failed",
+            reservation.id,
+            {
+              code:
+                error instanceof ApplicationError
+                  ? error.code
+                  : "INTERNAL_ERROR",
+            }
+          );
         })
         .catch(() => {});
       throw error;

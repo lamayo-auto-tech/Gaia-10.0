@@ -102,6 +102,7 @@ export default function Studio({
     [editing, setEditing] = useState<Plan | "new">(),
     [command, setCommand] = useState(""),
     [ai, setAi] = useState(""),
+    [maxAiRequests, setMaxAiRequests] = useState(20),
     [result, setResult] = useState<Schemas["CommandResult"]>(),
     [approval, setApproval] = useState<{
       plan: Plan;
@@ -206,6 +207,15 @@ export default function Studio({
                     "Use até 6.000 caracteres no pedido.",
                     "INVALID_INPUT"
                   );
+                if (
+                  !Number.isInteger(maxAiRequests) ||
+                  maxAiRequests < 1 ||
+                  maxAiRequests > 50
+                )
+                  throw new ApiError(
+                    "Escolha um limite diário por usuário entre 1 e 50 solicitações.",
+                    "INVALID_INPUT"
+                  );
                 setResult(undefined);
                 const output = await api<"CommandResult">(
                   base + "/command",
@@ -213,7 +223,7 @@ export default function Studio({
                   {
                     integrationId: selectedAi.id,
                     message: command,
-                    maxRequests: 20,
+                    maxRequests: maxAiRequests,
                   }
                 );
                 setResult(output);
@@ -262,6 +272,21 @@ export default function Studio({
                   : "Preparar proposta →"}
               </button>
             </div>
+            <details>
+              <summary>Limite de uso da IA</summary>
+              <Field
+                label="Máximo de solicitações de IA por dia, por usuário"
+                hint="De 1 a 50. O limite do espaço também se aplica, somando as conexões de IA. Tentativas com falha também contam. Não é um limite financeiro no provedor."
+              >
+                <input
+                  type="number"
+                  min={1}
+                  max={50}
+                  value={maxAiRequests}
+                  onChange={e => setMaxAiRequests(Number(e.target.value))}
+                />
+              </Field>
+            </details>
           </form>
           <Voice
             connections={integrations}
@@ -282,6 +307,58 @@ export default function Studio({
           )}
           <div ref={commandFeedback} tabIndex={-1}>
             <Feedback action={commandAction} />
+            {commandAction.error instanceof ApiError &&
+              [
+                "PROVIDER_QUOTA_EXCEEDED",
+                "PROVIDER_RATE_LIMITED",
+                "PROVIDER_USAGE_LIMIT",
+              ].includes(commandAction.error.code) && (
+                <div className="notice">
+                  <p>
+                    A conta de API da OpenAI possui cobrança e limites próprios.
+                    A assinatura do ChatGPT não inclui créditos de API.
+                    Verificar a conexão consulta os modelos; preparar a proposta
+                    depende da cota de geração disponível.
+                  </p>
+                  <p>
+                    <a
+                      href="https://platform.openai.com/settings/organization/billing/overview"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Ver saldo e faturamento da API OpenAI ↗
+                    </a>
+                    {" · "}
+                    <a
+                      href="https://platform.openai.com/settings/organization/limits"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Ver limites da OpenAI ↗
+                    </a>
+                  </p>
+                </div>
+              )}
+            {commandAction.error instanceof ApiError &&
+              ["AI_WORKSPACE_DAILY_LIMIT", "AI_USER_DAILY_LIMIT"].includes(
+                commandAction.error.code
+              ) && (
+                <div className="notice">
+                  <p>
+                    O limite diário local é contado no fuso do espaço, incluindo
+                    as tentativas com falha. O limite por usuário está em Limite
+                    de uso da IA, acima; o proprietário configura o limite total
+                    em Limites e segurança.
+                  </p>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => setShowPolicy(true)}
+                  >
+                    Ver limites do GAIA
+                  </button>
+                </div>
+              )}
           </div>
           {result && (
             <div className="command-reply" role="status" ref={commandReply}>

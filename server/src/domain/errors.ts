@@ -53,6 +53,26 @@ export const problemCatalog = {
     429,
     "Muitas tentativas em pouco tempo. Aguarde antes de tentar novamente.",
   ],
+  AI_WORKSPACE_DAILY_LIMIT: [
+    429,
+    "O limite diário de IA deste espaço foi atingido. Confira Limites e segurança ou aguarde a renovação diária no fuso configurado.",
+  ],
+  AI_USER_DAILY_LIMIT: [
+    429,
+    "Você atingiu o limite diário de solicitações de IA. Confira o limite por usuário deste fluxo ou aguarde a renovação diária no fuso do espaço.",
+  ],
+  PROVIDER_QUOTA_EXCEEDED: [
+    429,
+    "A OpenAI informou cota ou saldo insuficiente para a API. Confira o faturamento, os créditos e o limite de gastos do projeto na plataforma OpenAI.",
+  ],
+  PROVIDER_RATE_LIMITED: [
+    429,
+    "A OpenAI informou um limite temporário de requisições ou tokens. Aguarde antes de tentar novamente e confira os limites do projeto.",
+  ],
+  PROVIDER_USAGE_LIMIT: [
+    429,
+    "A OpenAI bloqueou o pedido por um limite de uso, sem informar uma causa específica. Confira saldo, cota e limites na plataforma OpenAI.",
+  ],
   INTEGRATION_NOT_CONFIGURED: [
     409,
     "Configure a conexão necessária para continuar.",
@@ -120,7 +140,8 @@ export class ApplicationError extends Error {
   readonly status: number;
   constructor(
     readonly code: ApplicationCode,
-    readonly fields?: Record<string, string>
+    readonly fields?: Record<string, string>,
+    readonly retryAfterSeconds?: number
   ) {
     super(problemCatalog[code][1]);
     this.status = problemCatalog[code][0];

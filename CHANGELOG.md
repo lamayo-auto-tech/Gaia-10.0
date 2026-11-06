@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.1] — Diagnóstico dos limites de IA
+
+- Erros OpenAI distinguem cota/saldo insuficiente, limitação temporária e causa não especificada. Corpos de erro do provedor não são exibidos nem registrados.
+- Mensagens e links orientam para faturamento/limites da API; assinatura ChatGPT é separada da API.
+- Limites locais identificam usuário/espaço e retornam o tempo até a renovação diária no fuso configurado. Não são apresentados como uma espera de 15 segundos.
+- Limite por usuário do fluxo de comandos fica visível e ajustável de 1 a 50, subordinado ao limite do espaço. Sem alteração automática de cotas ou contadores.
+- Falhas de comandos registram somente código seguro na auditoria; não há repetição automática de chamadas pagas.
+
 ## [0.4.0] — Personalização, mais IAs e assistente de voz
 
 - Preparar proposta sempre mostra validações, configuração ausente e processamento; limite do pedido alinhado à API. Teste completo do clique até o rascunho salvo.
