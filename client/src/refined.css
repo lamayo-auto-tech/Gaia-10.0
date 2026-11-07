@@ -1105,3 +1105,35 @@ dialog {
   background: transparent;
   color: inherit;
 }
+
+/* Read-only Ads foundation uses the existing configurable palette and density. */
+.ad-foundation {
+  margin-block: var(--space);
+  min-width: 0;
+}
+.ad-platform-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: var(--space);
+}
+.ad-foundation .card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.ad-foundation :is(h3, h4) {
+  font-size: 1rem;
+  margin-block: 0 8px;
+}
+.ad-foundation summary {
+  cursor: pointer;
+  padding-block: 8px;
+}
+.destination-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 5px 10px;
+}
+.destination-facts dd {
+  margin: 0;
+}

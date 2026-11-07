@@ -1,3 +1,4 @@
+import DestinationStatus from "./DestinationStatus";
 import { isAiProvider, aiProviderNames } from "../api/ai";
 import Voice from "./Voice";
 import { useEffect, useState, useRef } from "react";
@@ -521,6 +522,13 @@ export default function Studio({
                     </button>
                   )}
               </div>
+              <DestinationStatus
+                key={plan.id}
+                base={base}
+                planId={plan.id}
+                version={plan.version}
+                revision={jobs}
+              />
               <div className="metric-strip">
                 <div>
                   <small>Orçamento diário total</small>

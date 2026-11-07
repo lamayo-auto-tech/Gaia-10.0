@@ -208,6 +208,42 @@ test(
       await expect(
         page.getByRole("heading", { name: "Prepare a publicação", exact: true })
       ).toBeVisible();
+      const destinationPanel = page.getByRole("region", {
+        name: "Estado por plataforma",
+      });
+      await expect(
+        destinationPanel.getByText("Sem publicação confirmada", { exact: true })
+      ).toBeVisible();
+      await expect(
+        destinationPanel.getByText("Não consultada", { exact: true })
+      ).toHaveCount(3);
+      // A failed local read is visible and retryable; no false provider success.
+      await page.route("**/plans/*/destinations", route =>
+        route.fulfill({
+          status: 503,
+          contentType: "application/problem+json",
+          body: JSON.stringify({
+            title: "Consulta indisponível",
+            code: "DEPENDENCY_UNAVAILABLE",
+          }),
+        })
+      );
+      await page.reload();
+      await page
+        .getByRole("button")
+        .filter({ hasText: "Campanha completa do estúdio" })
+        .click();
+      await expect(destinationPanel.getByRole("alert")).toContainText(
+        "Não foi possível consultar os destinos"
+      );
+      await page.unroute("**/plans/*/destinations");
+      await destinationPanel
+        .getByRole("button", { name: "Consultar destinos novamente" })
+        .click();
+      await expect(
+        destinationPanel.getByText("Sem publicação confirmada", { exact: true })
+      ).toBeVisible();
+
       await accessible();
       await mkdir("artifacts/functional", { recursive: true });
       await page.screenshot({
@@ -225,6 +261,35 @@ test(
       );
       await page.setViewportSize({ width: 1366, height: 960 });
       await nav("Conexões").click();
+      const catalog = page.getByRole("region", {
+        name: "Plataformas de anúncios",
+      });
+      await expect(
+        catalog.getByRole("heading", { name: "TikTok Ads", exact: true })
+      ).toBeVisible();
+      await expect(
+        catalog.getByRole("heading", { name: "Spotify Ads", exact: true })
+      ).toBeVisible();
+      await expect(
+        catalog.getByText("Conector indisponível", { exact: true })
+      ).toHaveCount(2);
+      await catalog
+        .locator("article")
+        .filter({ hasText: "TikTok Ads" })
+        .getByText("Capacidades e limites", { exact: true })
+        .click();
+      await accessible();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await accessible();
+      assert(
+        await page.evaluate(
+          () =>
+            globalThis.document.documentElement.scrollWidth <=
+            globalThis.innerWidth
+        )
+      );
+      await page.setViewportSize({ width: 1366, height: 960 });
+
       await page
         .getByRole("button", { name: "Adicionar conexão", exact: true })
         .click();

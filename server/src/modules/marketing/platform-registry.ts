@@ -1,0 +1,114 @@
+import type { Tenant } from "../../adapters/postgres/transactions.js";
+import type { components } from "../../../../shared/contracts/generated/schema.js";
+type S = components["schemas"];
+const evidence = {
+  meta: "https://github.com/facebook/facebook-python-business-sdk/tree/b08e5c1d36a2adad3c4ede6578654c8eaca5f225",
+  google_ads:
+    "https://github.com/googleads/google-ads-python/tree/1b7e72b9cb185b44dda2f08289180250ff107ca5",
+  tiktok_ads:
+    "https://github.com/tiktok/tiktok-business-api-sdk/tree/f809c396520df2d7b201a9ccc5378d822b728ed3",
+  spotify_ads:
+    "https://github.com/spotify/ads-agentic-tools/tree/65d6776eef29b51f9e11f33a083845b6e78f5335",
+};
+const catalog = [
+  { id: "meta", name: "Meta Ads", apiVersion: "v26.0", implemented: true },
+  {
+    id: "google_ads",
+    name: "Google Ads",
+    apiVersion: "v26",
+    implemented: true,
+  },
+  {
+    id: "tiktok_ads",
+    name: "TikTok Ads",
+    apiVersion: "v1.3",
+    implemented: false,
+  },
+  {
+    id: "spotify_ads",
+    name: "Spotify Ads",
+    apiVersion: "v3",
+    implemented: false,
+  },
+] as const;
+const operations = [
+  "account_discovery",
+  "local_validation",
+  "provider_validation",
+  "create_paused",
+  "activate",
+  "pause",
+  "change_budget",
+  "insights",
+] as const;
+export class PlatformRegistry {
+  async list(t: Tenant): Promise<S["AdPlatformList"]> {
+    // Cached, non-secret verification facts only. Never calls a provider or opens the vault.
+    const rows = (
+      await t.client.query<{
+        provider: string;
+        status: string;
+        configured: boolean;
+        accounts: { id: string }[];
+        checked_at: Date | null;
+      }>(
+        "SELECT provider,status,credential_id IS NOT NULL AS configured,accounts,checked_at FROM gaia_business.integrations WHERE workspace_id=$1 AND provider IN ('meta','google_ads')",
+        [t.workspaceId]
+      )
+    ).rows;
+    return {
+      items: catalog.map(p => {
+        const connections = rows.filter(
+            r => r.provider === p.id && r.configured
+          ),
+          verified = connections.filter(
+            r => r.status === "connected" && r.checked_at && r.accounts.length
+          ),
+          dates = connections
+            .flatMap(r => (r.checked_at ? [r.checked_at.toISOString()] : []))
+            .sort();
+        return {
+          id: p.id,
+          name: p.name,
+          apiVersion: p.apiVersion,
+          implementation: p.implemented ? "partial" : "not_implemented",
+          documentation: "sdk_evidence_live_pending",
+          evidenceUrl: evidence[p.id],
+          evidenceDate: "2026-11-06",
+          access: !p.implemented
+            ? "unavailable"
+            : verified.length
+              ? "verification_snapshot"
+              : connections.length
+                ? "needs_verification"
+                : "not_configured",
+          configuredConnections: connections.length,
+          verifiedConnections: verified.length,
+          discoveredAccounts: new Set(
+            verified.flatMap(r => r.accounts.map(a => a.id))
+          ).size,
+          lastCheckedAt: dates.at(-1) ?? null,
+          capabilities: operations.map(operation => ({
+            operation,
+            implementation:
+              p.implemented &&
+              !(p.id === "meta" && operation === "provider_validation")
+                ? "implemented"
+                : "not_implemented",
+            eligibility: "requires_separate_review",
+          })),
+          limitations: p.implemented
+            ? [
+                "A verificação da conexão é uma consulta anterior, não autorização para publicar.",
+                "Publicação depende de recursos, política e aprovação próprios. Homologação real não comprovada pelo catálogo.",
+                "Requisitos atuais do portal oficial ainda pendentes de verificação.",
+              ]
+            : [
+                "Conector não implementado. Não há conexão ou publicação disponível no GAIA.",
+                "Documentação encontrada não significa acesso concedido ao aplicativo.",
+              ],
+        };
+      }),
+    };
+  }
+}

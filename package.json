@@ -1,6 +1,6 @@
 {
   "name": "gaia-10",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -40,7 +40,7 @@
     "desktop:test": "npm run build && node --test --test-concurrency=1 tests/desktop/*.test.mjs",
     "functional:prepare": "node desktop/prepare.mjs",
     "test:functional": "npm run build && node --test --test-concurrency=1 tests/functional/*.test.mjs",
-    "test:coverage": "npm run build --workspace=server && c8 --all --include=\"server/dist/modules/**/*.js\" --include=\"server/dist/adapters/security/*.js\" --include=\"server/dist/adapters/providers/*.js\" --include=\"server/dist/adapters/media/*.js\" --check-coverage --lines=80 --branches=80 --reporter=text --reporter=json-summary --reports-dir=artifacts/functional/coverage node --test --test-concurrency=1 tests/functional/usage-limits.test.mjs tests/functional/ai-providers.test.mjs tests/functional/security.test.mjs tests/functional/identity.test.mjs tests/functional/product.test.mjs tests/functional/providers.test.mjs tests/functional/advertising.test.mjs tests/functional/commercial.test.mjs tests/functional/job-security.test.mjs tests/functional/messaging.test.mjs tests/functional/recovery.test.mjs tests/functional/edges.test.mjs"
+    "test:coverage": "npm run build --workspace=server && c8 --all --include=\"server/dist/modules/**/*.js\" --include=\"server/dist/adapters/security/*.js\" --include=\"server/dist/adapters/providers/*.js\" --include=\"server/dist/adapters/media/*.js\" --check-coverage --lines=80 --branches=80 --reporter=text --reporter=json-summary --reports-dir=artifacts/functional/coverage node --test --test-concurrency=1 tests/functional/usage-limits.test.mjs tests/functional/ai-providers.test.mjs tests/functional/security.test.mjs tests/functional/identity.test.mjs tests/functional/product.test.mjs tests/functional/providers.test.mjs tests/functional/advertising.test.mjs tests/functional/commercial.test.mjs tests/functional/job-security.test.mjs tests/functional/messaging.test.mjs tests/functional/recovery.test.mjs tests/functional/edges.test.mjs tests/functional/destinations.test.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

@@ -30,5 +30,9 @@
   {
     "version": "0008",
     "file": "0008_ai_providers.sql"
+  },
+  {
+    "version": "0009",
+    "file": "0009_campaign_destinations.sql"
   }
 ]

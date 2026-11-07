@@ -73,6 +73,28 @@ export function commercialRouter(p: Product) {
       .catch(next);
   });
   router.get(
+    "/workspaces/:workspaceId/ad-platforms",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "AdPlatformList",
+        await tenant(req, res, "read", t => p.registry.list(t))
+      )
+    )
+  );
+  router.get(
+    "/workspaces/:workspaceId/plans/:id/destinations",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "CampaignDestinationList",
+        await tenant(req, res, "read", t =>
+          p.destinations.list(t, uuid(String(req.params.id)))
+        )
+      )
+    )
+  );
+  router.get(
     "/workspaces/:workspaceId/plans",
     wrap(async (req, res) =>
       send(

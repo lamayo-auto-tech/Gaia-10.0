@@ -1,4 +1,12 @@
-# GAIA para Windows — 0.5.0
+# GAIA — fontes 0.6.0 / M0 Ads (em revisão)
+
+Este ramo contém a fundação M0 de Ads: catálogo de capacidades e estado por
+plataforma, sem novos conectores ou ações financeiras. Consulte o
+[escopo, validação e limites](docs/ads/M0-IMPLEMENTACAO.md).
+
+O instalador disponível abaixo continua na **0.5.0** e não contém este M0.
+Não abra um banco migrado para 0009 com o executável antigo. Não há novo
+instalador publicado por esta etapa.
 
 Crie campanhas por comandos em português, revise grupos e anúncios, publique
 pausado e aprove a ativação. O GAIA inclui seu banco e todos os componentes de

@@ -239,7 +239,20 @@ test(
         currentBytes,
         "A-compatible-backup-password-2026!"
       );
+      assert.equal(compatible.ledger.at(-1).version, "0009");
+      compatible.ledger.pop();
+      delete compatible.data["gaia_business.campaign_destinations"];
       assert.equal(compatible.ledger.at(-1).version, "0008");
+      const version8 = await encryptPortable(
+        compatible,
+        "A-compatible-backup-password-2026!"
+      );
+      const restored8 = await recovery.restore(
+        version8,
+        "A-compatible-backup-password-2026!",
+        { activate: false }
+      );
+      assert.equal(restored8.restartRequired, false);
       compatible.ledger.pop();
       assert.equal(compatible.ledger.at(-1).version, "0007");
       const oldBytes = await encryptPortable(

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0] — M0 Ads, fontes em revisão
+
+- Catálogo consultado no backend separa evidência documental, implementação e verificação anterior de conexões. TikTok e Spotify permanecem indisponíveis.
+- Identidades estáveis por plano/plataforma, com migração aditiva 0009 e isolamento por espaço de trabalho.
+- Painel distingue recursos parciais, publicação confirmada, configuração, moderação e entrega. Jobs anteriores aparecem como operações compartilhadas, sem reenvio.
+- Recuperação portátil aceita cópias conhecidas 0007/0008 e a atual 0009, com checksums e tabelas exatos. Cópias antigas recebem destinos derivados somente na base de restauração.
+- Aprovações, orçamento, credenciais, mecanismos de execução e instalador 0.5 preservados. Nenhum novo conector, instalador ou deploy AWS nesta etapa.
+
 ## [0.5.0] — Interface compacta e personalizável
 
 - Estilo grafite/violeta discreto, ícones originais de navegação, tipografia e controles menores. Comando, lista e detalhes da campanha compartilham o espaço da tela.

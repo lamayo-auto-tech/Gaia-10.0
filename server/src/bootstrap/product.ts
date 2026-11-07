@@ -1,3 +1,5 @@
+import { PlatformRegistry } from "../modules/marketing/platform-registry.js";
+import { Destinations } from "../modules/marketing/destinations.js";
 import pg from "pg";
 import { Messaging } from "../modules/messaging/application.js";
 import { Voice } from "../modules/commands/voice.js";
@@ -81,6 +83,8 @@ export async function createProduct(
     worker = new MarketingWorker(execution, automation, messaging);
   worker.start();
   return {
+    registry: new PlatformRegistry(),
+    destinations: new Destinations(plans),
     messaging,
     voice: new Voice(workspaces, connections, vault),
     recovery: new Recovery(auth, workspaces, nativeRecovery),

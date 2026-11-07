@@ -1,3 +1,4 @@
+import AdPlatforms from "./AdPlatforms";
 import { isAiProvider, aiProviderNames } from "../api/ai";
 import { useEffect, useState } from "react";
 import { api, ApiError, type Schemas } from "../api/product";
@@ -73,6 +74,11 @@ export default function Connections({
         )}
       </div>
       <Feedback action={action} />
+      <AdPlatforms
+        key={workspace.id}
+        workspaceId={workspace.id}
+        revision={items}
+      />
       {loaded && items.length === 0 ? (
         <Empty title="Nenhuma conexão configurada">
           Comece pela plataforma que você já usa. Para o assistente, adicione

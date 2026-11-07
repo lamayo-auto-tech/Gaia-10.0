@@ -238,14 +238,17 @@ export function portableRecovery({
           version: m.version,
           checksum: m.checksum,
         }));
+      const legacy =
+        expected.at(-1)?.version === "0009" &&
+        Array.isArray(packageData?.ledger) &&
+        [7, 8].includes(packageData.ledger.length) &&
+        JSON.stringify(packageData.ledger) ===
+          JSON.stringify(expected.slice(0, packageData.ledger.length));
       if (
         packageData?.format !== "gaia-portable-1" ||
         !(
           JSON.stringify(packageData.ledger) === JSON.stringify(expected) ||
-          (expected.at(-1)?.version === "0008" &&
-            packageData.ledger?.length === expected.length - 1 &&
-            JSON.stringify(packageData.ledger) ===
-              JSON.stringify(expected.slice(0, -1)))
+          legacy
         ) ||
         !packageData.data ||
         Array.isArray(packageData.data) ||
@@ -292,9 +295,17 @@ export function portableRecovery({
           const names = await tables(client);
           if (
             JSON.stringify(Object.keys(packageData.data).sort()) !==
-            JSON.stringify([...names].sort())
+            JSON.stringify(
+              names
+                .filter(
+                  n => !legacy || n !== "gaia_business.campaign_destinations"
+                )
+                .sort()
+            )
           )
             fail();
+          if (legacy)
+            packageData.data["gaia_business.campaign_destinations"] = [];
           await client.query("BEGIN");
           await client.query("SET LOCAL session_replication_role='replica'");
           for (const table of names) {
@@ -341,6 +352,11 @@ export function portableRecovery({
                 fk.definition
             );
           }
+          await client.query("SET LOCAL session_replication_role='origin'");
+          if (legacy)
+            await client.query(
+              "UPDATE gaia_business.campaign_plans SET blueprint=blueprint"
+            );
           await client.query(
             "UPDATE gaia_identity.sessions SET revoked_at=coalesce(revoked_at,now())"
           );

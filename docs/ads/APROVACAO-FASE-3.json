@@ -1,0 +1,18 @@
+{
+  "approvedAtRecorded": "2026-11-06T18:55:50.227692-03:00",
+  "approval": "FASE 3 APROVADA",
+  "scope": "Architecture and seven ADRs accepted for roadmap planning; no implementation, external publication or spend approval implied",
+  "architecture": {
+    "path": "/workspace/gaia-review/phase3/FASE-3-ARQUITETURA-GAIA.md",
+    "sha256": "870c462e060a60f5bd7ea405bc61d7ffd5016023a18b8384ae577a10baee56c0"
+  },
+  "adrs": {
+    "adr/001-modelo-campanha.md": "9137eaf7d44a4d1ed9b7d192547fa8901c23efa8a76e574857e51f328ce0e933",
+    "adr/002-capabilities-adaptadores.md": "f98288b8cc087f88b09ecc3421bdbe2ee4ea5db55a3eec72b14abee96605299c",
+    "adr/003-orquestracao.md": "5a3f33e4dfd8f0db4103383378dff4f6146d6c7b8c875fc28bd0ae1f3150654b",
+    "adr/004-filas.md": "8bad5f8a0800ec3e40c61d00b97b6427f5b76ce3292419fd4df064e3d3aba1a7",
+    "adr/005-credenciais.md": "e817d26069d1c87ef65c2f984d49cf191d5efa26b90845706fd9002e36f6bd8d",
+    "adr/006-metricas.md": "362aa2f64a7a471fc9159f18ee3698bc00be26691e2970b7b97f2743f6d488fa",
+    "adr/007-canais.md": "0784f94cb768f34c9426c64fe61363bb15e99c31568c3ea4ac2f9ba272eb0ebe"
+  }
+}

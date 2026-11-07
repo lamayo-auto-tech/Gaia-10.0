@@ -976,6 +976,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspaceId}/ad-platforms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_AdPlatformList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/plans/{id}/destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_CampaignDestinationList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -988,13 +1020,13 @@ export interface components {
             /** @enum {string} */
             milestone: "M0" | "M1";
             /** @constant */
-            version: "0.5.0";
+            version: "0.6.0";
         };
         Ready: {
             /** @constant */
             status: "ready";
             /** @enum {string} */
-            schema_version: "0001" | "0005" | "0006" | "0007" | "0008";
+            schema_version: "0001" | "0005" | "0006" | "0007" | "0008" | "0009";
             /** @constant */
             database: "connected";
             queue_schema_version: number;
@@ -1927,6 +1959,82 @@ export interface components {
             apiKey: string;
             model?: string;
             version: number;
+        };
+        AdPlatformCapability: {
+            /** @enum {string} */
+            operation: "account_discovery" | "local_validation" | "provider_validation" | "create_paused" | "activate" | "pause" | "change_budget" | "insights";
+            /** @enum {string} */
+            implementation: "implemented" | "not_implemented";
+            /** @enum {string} */
+            eligibility: "requires_separate_review";
+        };
+        AdPlatform: {
+            /** @enum {string} */
+            id: "meta" | "google_ads" | "tiktok_ads" | "spotify_ads";
+            name: string;
+            apiVersion: string;
+            /** @enum {string} */
+            implementation: "partial" | "not_implemented";
+            /** @enum {string} */
+            documentation: "sdk_evidence_live_pending";
+            /** Format: uri */
+            evidenceUrl: string;
+            /** Format: date */
+            evidenceDate: string;
+            /** @enum {string} */
+            access: "unavailable" | "verification_snapshot" | "needs_verification" | "not_configured";
+            configuredConnections: number;
+            verifiedConnections: number;
+            discoveredAccounts: number;
+            lastCheckedAt: string | null;
+            capabilities: components["schemas"]["AdPlatformCapability"][];
+            limitations: string[];
+        };
+        AdPlatformList: {
+            items: components["schemas"]["AdPlatform"][];
+        };
+        LegacyDestinationOperation: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            operation: "publish" | "pause" | "resume" | "change_budget" | "sync_metrics" | "decision";
+            /** @enum {string} */
+            state: "queued" | "running" | "complete" | "failed" | "uncertain" | "cancelled";
+            code: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @enum {string} */
+            scope: "legacy_shared";
+        };
+        CampaignDestination: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            provider: "meta" | "google_ads";
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string} */
+            publication: "confirmed" | "unconfirmed" | "partial_resources" | "not_confirmed";
+            /** @enum {string} */
+            configuration: "paused" | "active" | "completed" | "unknown" | "not_observed";
+            /** @enum {string} */
+            moderation: "not_reported";
+            /** @enum {string} */
+            delivery: "not_reported";
+            externalCampaignId: string | null;
+            confirmedResourceCount: number;
+            integrationId: string | null;
+            accountId: string | null;
+            /** @enum {string} */
+            access: "not_bound" | "disconnected" | "verification_snapshot" | "needs_verification";
+            lastCheckedAt: string | null;
+            latestOperation: components["schemas"]["LegacyDestinationOperation"] | null;
+        };
+        CampaignDestinationList: {
+            /** Format: uuid */
+            planId: string;
+            planVersion: number;
+            items: components["schemas"]["CampaignDestination"][];
         };
     };
     responses: never;
@@ -4461,6 +4569,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MetricsComparison"];
+                };
+            };
+            /** @description Erro seguro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_AdPlatformList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultado validado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdPlatformList"];
+                };
+            };
+            /** @description Erro seguro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_CampaignDestinationList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultado validado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDestinationList"];
                 };
             };
             /** @description Erro seguro */

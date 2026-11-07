@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "GAIA local application API",
-    "version": "0.5.0",
-    "description": "Contas, espaços, campanhas locais, conexões verificadas e assistente Gemini."
+    "version": "0.6.0",
+    "description": "Contas, espa\u00e7os, campanhas locais, conex\u00f5es verificadas e assistente Gemini."
   },
   "servers": [
     {
@@ -69,22 +69,22 @@
       "get": {
         "operationId": "get_auth_bootstrap",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthBootstrap"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -96,22 +96,22 @@
       "post": {
         "operationId": "post_auth_register",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "201": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RegisterResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -154,22 +154,22 @@
       "post": {
         "operationId": "post_auth_login",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -203,22 +203,22 @@
       "get": {
         "operationId": "get_auth_session",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SessionProof"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -230,22 +230,22 @@
       "post": {
         "operationId": "post_auth_refresh",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -279,8 +279,11 @@
       "post": {
         "operationId": "post_auth_logout",
         "responses": {
+          "204": {
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o."
+          },
           "default": {
-            "description": "Falha com mensagem segura e referência.",
+            "description": "Falha com mensagem segura e refer\u00eancia.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -288,9 +291,6 @@
                 }
               }
             }
-          },
-          "204": {
-            "description": "Resultado confirmado pela aplicação."
           }
         },
         "parameters": [
@@ -321,22 +321,22 @@
       "get": {
         "operationId": "get_auth_sessions",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SessionList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -353,22 +353,22 @@
       "delete": {
         "operationId": "delete_auth_sessions_sessionId",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SessionRevoked"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -406,22 +406,22 @@
       "post": {
         "operationId": "post_auth_password",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -460,22 +460,22 @@
       "get": {
         "operationId": "get_workspaces",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WorkspaceList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -490,22 +490,22 @@
       "post": {
         "operationId": "post_workspaces",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "201": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Workspace"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -543,22 +543,22 @@
       "get": {
         "operationId": "get_workspaces_workspaceId_members",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MemberList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -586,22 +586,22 @@
       "post": {
         "operationId": "post_workspaces_workspaceId_invitations",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "201": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Invitation"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -648,22 +648,22 @@
       "post": {
         "operationId": "post_invitations_accept",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InvitationAccepted"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -690,22 +690,22 @@
       "patch": {
         "operationId": "patch_workspaces_workspaceId_members_userId",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MemberChanged"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -759,22 +759,22 @@
       "delete": {
         "operationId": "delete_workspaces_workspaceId_members_userId",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MemberChanged"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -820,22 +820,22 @@
       "get": {
         "operationId": "get_workspaces_workspaceId_integrations",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/IntegrationList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -861,22 +861,22 @@
       "post": {
         "operationId": "post_workspaces_workspaceId_integrations",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "201": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Integration"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -923,22 +923,22 @@
       "put": {
         "operationId": "put_workspaces_workspaceId_integrations_integrationId",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Integration"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -992,22 +992,22 @@
       "delete": {
         "operationId": "delete_workspaces_workspaceId_integrations_integrationId",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Integration"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -1063,22 +1063,22 @@
       "get": {
         "operationId": "get_workspaces_workspaceId_audit",
         "responses": {
-          "default": {
-            "description": "Falha com mensagem segura e referência.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
-            "description": "Resultado confirmado pela aplicação.",
+            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuditList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -4129,11 +4129,106 @@
         ],
         "responses": {
           "200": {
-            "description": "Comparação de períodos e variações observadas",
+            "description": "Compara\u00e7\u00e3o de per\u00edodos e varia\u00e7\u00f5es observadas",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MetricsComparison"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/ad-platforms": {
+      "get": {
+        "operationId": "get_AdPlatformList",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado validado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdPlatformList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/plans/{id}/destinations": {
+      "get": {
+        "operationId": "get_CampaignDestinationList",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado validado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignDestinationList"
                 }
               }
             }
@@ -4171,7 +4266,7 @@
           },
           "version": {
             "type": "string",
-            "const": "0.5.0"
+            "const": "0.6.0"
           }
         }
       },
@@ -4190,7 +4285,7 @@
           },
           "schema_version": {
             "type": "string",
-            "enum": ["0001", "0005", "0006", "0007", "0008"]
+            "enum": ["0001", "0005", "0006", "0007", "0008", "0009"]
           },
           "database": {
             "const": "connected"
@@ -8709,6 +8804,348 @@
           }
         },
         "required": ["provider", "label", "apiKey", "version"]
+      },
+      "AdPlatformCapability": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "account_discovery",
+              "local_validation",
+              "provider_validation",
+              "create_paused",
+              "activate",
+              "pause",
+              "change_budget",
+              "insights"
+            ]
+          },
+          "implementation": {
+            "type": "string",
+            "enum": ["implemented", "not_implemented"]
+          },
+          "eligibility": {
+            "type": "string",
+            "enum": ["requires_separate_review"]
+          }
+        },
+        "required": ["operation", "implementation", "eligibility"]
+      },
+      "AdPlatform": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": ["meta", "google_ads", "tiktok_ads", "spotify_ads"]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "apiVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "implementation": {
+            "type": "string",
+            "enum": ["partial", "not_implemented"]
+          },
+          "documentation": {
+            "type": "string",
+            "enum": ["sdk_evidence_live_pending"]
+          },
+          "evidenceUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 500
+          },
+          "evidenceDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "unavailable",
+              "verification_snapshot",
+              "needs_verification",
+              "not_configured"
+            ]
+          },
+          "configuredConnections": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "verifiedConnections": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "discoveredAccounts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lastCheckedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdPlatformCapability"
+            },
+            "maxItems": 20
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "maxItems": 10
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "apiVersion",
+          "implementation",
+          "documentation",
+          "evidenceUrl",
+          "evidenceDate",
+          "access",
+          "configuredConnections",
+          "verifiedConnections",
+          "discoveredAccounts",
+          "lastCheckedAt",
+          "capabilities",
+          "limitations"
+        ]
+      },
+      "AdPlatformList": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdPlatform"
+            },
+            "maxItems": 20
+          }
+        },
+        "required": ["items"]
+      },
+      "LegacyDestinationOperation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "pause",
+              "resume",
+              "change_budget",
+              "sync_metrics",
+              "decision"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "complete",
+              "failed",
+              "uncertain",
+              "cancelled"
+            ]
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scope": {
+            "type": "string",
+            "enum": ["legacy_shared"]
+          }
+        },
+        "required": ["id", "operation", "state", "code", "updatedAt", "scope"]
+      },
+      "CampaignDestination": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string",
+            "enum": ["meta", "google_ads"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publication": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "unconfirmed",
+              "partial_resources",
+              "not_confirmed"
+            ]
+          },
+          "configuration": {
+            "type": "string",
+            "enum": ["paused", "active", "completed", "unknown", "not_observed"]
+          },
+          "moderation": {
+            "type": "string",
+            "enum": ["not_reported"]
+          },
+          "delivery": {
+            "type": "string",
+            "enum": ["not_reported"]
+          },
+          "externalCampaignId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confirmedResourceCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "integrationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accountId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "not_bound",
+              "disconnected",
+              "verification_snapshot",
+              "needs_verification"
+            ]
+          },
+          "lastCheckedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latestOperation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LegacyDestinationOperation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "provider",
+          "createdAt",
+          "publication",
+          "configuration",
+          "moderation",
+          "delivery",
+          "externalCampaignId",
+          "confirmedResourceCount",
+          "integrationId",
+          "accountId",
+          "access",
+          "lastCheckedAt",
+          "latestOperation"
+        ]
+      },
+      "CampaignDestinationList": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CampaignDestination"
+            },
+            "maxItems": 2
+          }
+        },
+        "required": ["planId", "planVersion", "items"]
       }
     },
     "securitySchemes": {

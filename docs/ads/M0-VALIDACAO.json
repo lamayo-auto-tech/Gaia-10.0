@@ -1,0 +1,155 @@
+{
+  "recordedAt": "2026-11-07T01:35:16.300141+00:00",
+  "version": "0.6.0",
+  "scope": "M0 Ads foundation, source review; native production build plus Docker foundation composition",
+  "baseCommit": "474ca111be3683d712034f6704c74dbcda1e66be",
+  "reviewBranch": "feature/ads-m0-foundation",
+  "checks": {
+    "unitContract": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    "functional": {
+      "passed": 73,
+      "failed": 0,
+      "skipped": 0
+    },
+    "desktopAndUi": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    "coverage": {
+      "passed": 70,
+      "failed": 0,
+      "skipped": 0
+    },
+    "dockerIntegration": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0
+    },
+    "dockerBrowserE2e": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "distinctPassingCases": 109,
+  "deduplication": "Coverage 70 repeats business cases; desktopAndUi 15 includes two UI cases also in functional 73. Distinct total: 12 + 73 + 13 + 8 + 3.",
+  "coverage": {
+    "scope": "Selected business modules and security, media and provider adapters; not whole-product coverage",
+    "linesPercent": 96.75,
+    "branchesPercent": 81.82,
+    "functionsPercent": 97.66
+  },
+  "integrity": {
+    "oldMigrationsUnchanged": true,
+    "oldInstallerUnchanged": true,
+    "oldInstallerVersion": "0.5.0",
+    "oldInstallerSha256": "68583dee86db16abcbe2b066795200694d6a7dda71a96f12c64a784fc8722c9d",
+    "masterMerged": false,
+    "installerRebuilt": false,
+    "existingFinancialAdaptersAndExecutionUnchanged": true
+  },
+  "externalValidation": {
+    "realProviderAccountsTested": false,
+    "newM0TransportCalls": 0,
+    "awsDeployed": false,
+    "windowsGuiExecuted": false,
+    "dockerImagesBuilt": true,
+    "dockerHttpsVerification": "Valid TLS; isolated temporary NSS stores in a child mount namespace. Existing trust aliases and HOME preserved."
+  },
+  "load": {
+    "scope": "One native localhost installation; fixture workspace, no provider traffic, no AWS capacity claim",
+    "logicalCpus": 5,
+    "node": "v24.22.1",
+    "stages": [
+      {
+        "concurrency": 10,
+        "operations": 1000,
+        "httpRequests": 1100,
+        "seconds": 1.8822954430000005,
+        "operationsPerSecond": 531.2662280083944,
+        "httpRequestsPerSecond": 584.3928508092338,
+        "latencyScope": "Whole mixed operation, including the lookup before an optimistic update",
+        "p50Ms": 15.352598999999827,
+        "p95Ms": 37.91071900000043,
+        "p99Ms": 56.54833600000029,
+        "statuses": {
+          "200": 951,
+          "409": 49
+        }
+      },
+      {
+        "concurrency": 50,
+        "operations": 1000,
+        "httpRequests": 1100,
+        "seconds": 1.7485319409999993,
+        "operationsPerSecond": 571.9083401062105,
+        "httpRequestsPerSecond": 629.0991741168316,
+        "latencyScope": "Whole mixed operation, including the lookup before an optimistic update",
+        "p50Ms": 71.63551600000028,
+        "p95Ms": 169.5069029999995,
+        "p99Ms": 213.63744700000007,
+        "statuses": {
+          "200": 918,
+          "409": 82
+        }
+      },
+      {
+        "concurrency": 100,
+        "operations": 1000,
+        "httpRequests": 1100,
+        "seconds": 1.869922453,
+        "operationsPerSecond": 534.7815351356712,
+        "httpRequestsPerSecond": 588.2596886492383,
+        "latencyScope": "Whole mixed operation, including the lookup before an optimistic update",
+        "p50Ms": 161.94914599999993,
+        "p95Ms": 326.9460799999997,
+        "p99Ms": 395.4021640000001,
+        "statuses": {
+          "200": 911,
+          "409": 89
+        }
+      },
+      {
+        "concurrency": 10,
+        "operations": 20910,
+        "httpRequests": 23001,
+        "seconds": 30.037786788,
+        "operationsPerSecond": 696.1231913515505,
+        "httpRequestsPerSecond": 765.7355104867056,
+        "latencyScope": "Whole mixed operation, including the lookup before an optimistic update",
+        "p50Ms": 11.441521000000648,
+        "p95Ms": 31.394373999999516,
+        "p99Ms": 53.54854200000045,
+        "statuses": {
+          "200": 19847,
+          "409": 1063
+        }
+      }
+    ],
+    "overload": {
+      "requests": 220,
+      "statuses": {
+        "200": 207,
+        "503": 13
+      }
+    },
+    "successfulWrites": 1108,
+    "finalVersion": 1109,
+    "eventLoop": {
+      "p95Ms": 24.330239,
+      "p99Ms": 41.746431,
+      "maxMs": 68.747263
+    }
+  },
+  "limits": [
+    "TikTok and Spotify connectors are unavailable",
+    "Current official portal requirements and real-account validation remain pending",
+    "No new installer or code-signing release",
+    "Local bounded load is not a SaaS capacity certification"
+  ]
+}
