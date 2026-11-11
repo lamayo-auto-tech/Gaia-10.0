@@ -177,3 +177,8 @@
 Consulte docs/retomada/MATRIZ-0.7.md para distinguir implementação, preservação,
 validação, bloqueios externos e requisitos internos ainda não concluídos. A
 missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
+
+- Cobertura mais recente: 74 testes funcionais passaram, 97,22% de linhas e
+  81,94% de branches, mantendo os limites globais de 80%. Sem fixtures no produto.
+- Adicionado cenário Chromium de configuração/persistência de limites por conta,
+  verificando a resposta real da API e os campos após recarregar a aplicação.

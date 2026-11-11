@@ -554,6 +554,46 @@ test(
         page.getByRole("button", { name: "Ver limites do GAIA", exact: true })
       ).toBeVisible();
       assert.equal(openAiCalls, 3);
+      await page
+        .getByRole("button", { name: "Limites e segurança", exact: true })
+        .click();
+      await page
+        .getByRole("button", {
+          name: "Adicionar limite por conta",
+          exact: true,
+        })
+        .click();
+      await page.getByLabel("Conta do limite 1", { exact: true }).fill("123");
+      await page
+        .getByLabel("Limite diário da conta em BRL", { exact: true })
+        .fill("25,00");
+      const saving = page.waitForResponse(
+        r => r.url().endsWith("/policies") && r.request().method() === "PUT"
+      );
+      await page
+        .getByRole("button", { name: "Salvar limites", exact: true })
+        .click();
+      const saved = await saving;
+      assert.equal(saved.status(), 200);
+      assert.deepEqual((await saved.json()).accountDailyCaps, [
+        {
+          provider: "google_ads",
+          accountId: "123",
+          currency: "BRL",
+          dailyCapMinor: "2500",
+        },
+      ]);
+      await page.reload();
+      await nav("Campanhas").click();
+      await page
+        .getByRole("button", { name: "Limites e segurança", exact: true })
+        .click();
+      await expect(
+        page.getByLabel("Conta do limite 1", { exact: true })
+      ).toHaveValue("123");
+      await expect(
+        page.getByLabel("Limite diário da conta em BRL", { exact: true })
+      ).toHaveValue("25,00");
     } finally {
       finish?.();
       if (browser) await browser.close();
