@@ -84,3 +84,17 @@
 - Proprietário pode cancelar trabalho da equipe; editor somente o próprio trabalho;
   isolamento do workspace permanece aplicado. Auditoria preservada.
 - Não há nova migração; usa os estados e a fila persistente existentes.
+
+## Interferência no ensaio sustentado
+
+- Ensaio solicitado de 1800s falhou após cerca de 420s: PostgreSQL encerrou
+  conexões. Não há resultado de 30 minutos aprovado. cgroup não reportou OOM.
+- Coincidiu com build chamando extract-assets.py: o script sobrescrevia binários
+  e bibliotecas PostgreSQL em uso e apagava o diretório de ferramentas.
+  É uma causa plausível de interferência, não prova de bug comercial sob carga.
+- Preparação agora verifica arquivos, reutiliza runtimes íntegros e nunca
+  sobrescreve arquivos existentes. Sem cache anterior, adota somente conteúdo
+  idêntico ao extraído em staging; divergência falha preservando o diretório.
+- Extração direta valida SHA-256 dos arquivos de origem. Lock evita extrações
+  simultâneas. Teste cobre arquivo mapeado, cache, legado e rejeição de alteração.
+- Novo ensaio deve usar runtime preservado e evitar rebuild/extract concorrente.
