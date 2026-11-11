@@ -239,9 +239,9 @@ export function portableRecovery({
           checksum: m.checksum,
         }));
       const legacy =
-        expected.at(-1)?.version === "0009" &&
+        expected.at(-1)?.version === "0010" &&
         Array.isArray(packageData?.ledger) &&
-        [7, 8].includes(packageData.ledger.length) &&
+        [7, 8, 9].includes(packageData.ledger.length) &&
         JSON.stringify(packageData.ledger) ===
           JSON.stringify(expected.slice(0, packageData.ledger.length));
       if (
@@ -298,14 +298,21 @@ export function portableRecovery({
             JSON.stringify(
               names
                 .filter(
-                  n => !legacy || n !== "gaia_business.campaign_destinations"
+                  n =>
+                    !legacy ||
+                    packageData.ledger.length >= 9 ||
+                    n !== "gaia_business.campaign_destinations"
                 )
                 .sort()
             )
           )
             fail();
-          if (legacy)
+          if (legacy && packageData.ledger.length < 9)
             packageData.data["gaia_business.campaign_destinations"] = [];
+          if (legacy)
+            for (const policy of packageData.data["gaia_business.policies"] ??
+              [])
+              policy.account_daily_caps = [];
           await client.query("BEGIN");
           await client.query("SET LOCAL session_replication_role='replica'");
           for (const table of names) {

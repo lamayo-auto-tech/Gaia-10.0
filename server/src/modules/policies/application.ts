@@ -1,3 +1,5 @@
+import { accountExposure } from "../marketing/account-limits.js";
+import { accountId } from "../../adapters/providers/resources.js";
 import { financialExposure } from "../marketing/exposure.js";
 import type { Tenant } from "../../adapters/postgres/transactions.js";
 import type { components } from "../../../../shared/contracts/generated/schema.js";
@@ -18,6 +20,7 @@ export class Policies {
       )
     ).rows[0];
     return {
+      accountDailyCaps: r.account_daily_caps,
       version: r.version,
       killSwitch: r.kill_switch,
       globalKillSwitch: r.global_kill_switch,
@@ -67,6 +70,27 @@ export class Policies {
       const existing = await this.get(t);
       if (existing.version !== body.version)
         throw new ApplicationError("CONFLICT");
+      const caps = body.accountDailyCaps ?? existing.accountDailyCaps ?? [];
+      const seen = new Set<string>();
+      for (const cap of caps) {
+        if (accountId(cap.provider, cap.accountId) !== cap.accountId)
+          throw new ApplicationError("INVALID_INPUT");
+        integerMoney(cap.dailyCapMinor);
+        const key = JSON.stringify([cap.provider, cap.accountId, cap.currency]);
+        if (seen.has(key)) throw new ApplicationError("INVALID_INPUT");
+        seen.add(key);
+      }
+      const exposure = await accountExposure(t);
+      for (const row of exposure) {
+        const cap = caps.find(
+          c =>
+            c.provider === row.provider &&
+            c.accountId === row.account_id &&
+            c.currency === row.currency
+        );
+        if (!cap || BigInt(row.amount) > integerMoney(cap.dailyCapMinor))
+          throw new ApplicationError("POLICY_BLOCKED");
+      }
       const active = await financialExposure(t);
       if (
         active.some(
@@ -99,6 +123,10 @@ export class Policies {
           body.automaticAiIntegrationId,
           body.metricsSyncEnabled,
         ]
+      );
+      await t.client.query(
+        "UPDATE gaia_business.policies SET account_daily_caps=$2 WHERE workspace_id=$1",
+        [t.workspaceId, JSON.stringify(caps)]
       );
       await this.workspaces.audit.append(t, "policy.updated", null, {
         autonomy: body.autonomy,

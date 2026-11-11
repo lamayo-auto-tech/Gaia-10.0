@@ -34,5 +34,9 @@
   {
     "version": "0009",
     "file": "0009_campaign_destinations.sql"
+  },
+  {
+    "version": "0010",
+    "file": "0010_account_budget_limits.sql"
   }
 ]

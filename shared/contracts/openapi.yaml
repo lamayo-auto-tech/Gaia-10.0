@@ -4373,7 +4373,7 @@
           },
           "schema_version": {
             "type": "string",
-            "enum": ["0001", "0005", "0006", "0007", "0008", "0009"]
+            "enum": ["0001", "0005", "0006", "0007", "0008", "0009", "0010"]
           },
           "database": {
             "const": "connected"
@@ -4456,7 +4456,8 @@
               "PROVIDER_QUOTA_EXCEEDED",
               "PROVIDER_RATE_LIMITED",
               "PROVIDER_USAGE_LIMIT",
-              "JOB_ALREADY_STARTED"
+              "JOB_ALREADY_STARTED",
+              "ACCOUNT_LIMIT_REQUIRED"
             ]
           },
           "instance": {
@@ -7303,6 +7304,13 @@
           },
           "metricsSyncEnabled": {
             "type": "boolean"
+          },
+          "accountDailyCaps": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/AccountDailyCap"
+            }
           }
         },
         "required": [
@@ -7415,6 +7423,13 @@
           },
           "metricsSyncEnabled": {
             "type": "boolean"
+          },
+          "accountDailyCaps": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/AccountDailyCap"
+            }
           }
         },
         "required": [
@@ -9265,6 +9280,32 @@
           }
         },
         "required": ["planId", "planVersion", "items"]
+      },
+      "AccountDailyCap": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": ["meta", "google_ads"]
+          },
+          "accountId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "currency": {
+            "type": "string",
+            "enum": ["BRL", "USD", "EUR"]
+          },
+          "dailyCapMinor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12,
+            "pattern": "^[0-9]{1,12}$"
+          }
+        },
+        "required": ["provider", "accountId", "currency", "dailyCapMinor"]
       }
     },
     "securitySchemes": {

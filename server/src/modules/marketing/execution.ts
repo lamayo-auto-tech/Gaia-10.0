@@ -1,3 +1,4 @@
+import { enforceAccountLimits } from "./account-limits.js";
 import { financialExposure } from "./exposure.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { Pool } from "pg";
@@ -421,6 +422,14 @@ export class Execution {
       )
         throw new ApplicationError("CONFLICT");
     }
+    if (!["pause", "sync_metrics", "decision"].includes(payload.action))
+      await enforceAccountLimits(
+        t,
+        id,
+        payload.blueprint,
+        payload.targets,
+        policy.accountDailyCaps ?? []
+      );
     const existing = await this.remoteRows(t, id),
       current = existing.reduce(
         (sum, r) => sum + BigInt(r.daily_budget_minor),

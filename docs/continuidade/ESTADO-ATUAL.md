@@ -113,3 +113,16 @@
 - CA local autorizada pelo usuário foi adicionada com sucesso. Integração Docker:
   oito testes passaram. E2E: um passou e dois falharam com autoridade de certificado
   no Chromium; investigação continua sem desligar validação TLS.
+
+## Limites por conta — checkpoint de implementação incompleta
+
+- Nova migração 0010 adiciona limites explícitos por plataforma/conta/moeda às
+  políticas. Contas legadas permanecem sem limite configurado e novas ações
+  financeiras devem ser recusadas até configuração pelo proprietário.
+- Exposição considera recursos ativos/desconhecidos e jobs persistentes, incluindo
+  publicação. Alteração/remoção de limites não ignora exposição existente.
+- Contratos, UI, compatibilidade de backup e regressões ainda em adaptação.
+  Este checkpoint NÃO é release; suites existentes ainda precisam ser ajustadas
+  à nova exigência de configuração explícita em seus dados artificiais.
+- Ensaio sustentado em andamento se refere ao commit 82c5035, anterior a essa
+  mudança; não atribuir seu resultado à implementação de limites por conta.

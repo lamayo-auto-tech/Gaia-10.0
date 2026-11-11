@@ -1042,7 +1042,7 @@ export interface components {
             /** @constant */
             status: "ready";
             /** @enum {string} */
-            schema_version: "0001" | "0005" | "0006" | "0007" | "0008" | "0009";
+            schema_version: "0001" | "0005" | "0006" | "0007" | "0008" | "0009" | "0010";
             /** @constant */
             database: "connected";
             queue_schema_version: number;
@@ -1054,7 +1054,7 @@ export interface components {
             /** @enum {integer} */
             status: 400 | 401 | 403 | 404 | 405 | 409 | 412 | 413 | 422 | 423 | 429 | 500 | 502 | 503 | 504;
             /** @enum {string} */
-            code: "INVALID_JSON" | "BODY_TOO_LARGE" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "INTERNAL_ERROR" | "DEPENDENCY_UNAVAILABLE" | "INVALID_INPUT" | "UNAUTHENTICATED" | "SESSION_EXPIRED" | "LOGIN_INVALID" | "CSRF_INVALID" | "PERMISSION_MISSING" | "BOOTSTRAP_REQUIRED" | "REGISTRATION_CLOSED" | "INVITATION_INVALID" | "LAST_OWNER_REQUIRED" | "SELF_ROLE_CHANGE" | "WORKSPACE_LIMIT" | "CONFLICT" | "IDEMPOTENCY_CONFLICT" | "RATE_LIMITED" | "INTEGRATION_NOT_CONFIGURED" | "PROVIDER_UNAVAILABLE" | "PROVIDER_CREDENTIAL_INVALID" | "PROVIDER_PERMISSION_MISSING" | "CAPABILITY_NOT_SUPPORTED" | "POLICY_BLOCKED" | "APPROVAL_EXPIRED" | "AI_OUTPUT_INVALID" | "REMOTE_OUTCOME_UNKNOWN" | "RESOURCE_NOT_VERIFIED" | "MEDIA_INVALID" | "QUEUE_FULL" | "ACTION_NOT_ALLOWED" | "PROVIDER_REJECTED" | "RESTART_REQUIRED" | "BACKUP_INVALID" | "AI_WORKSPACE_DAILY_LIMIT" | "AI_USER_DAILY_LIMIT" | "PROVIDER_QUOTA_EXCEEDED" | "PROVIDER_RATE_LIMITED" | "PROVIDER_USAGE_LIMIT" | "JOB_ALREADY_STARTED";
+            code: "INVALID_JSON" | "BODY_TOO_LARGE" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "INTERNAL_ERROR" | "DEPENDENCY_UNAVAILABLE" | "INVALID_INPUT" | "UNAUTHENTICATED" | "SESSION_EXPIRED" | "LOGIN_INVALID" | "CSRF_INVALID" | "PERMISSION_MISSING" | "BOOTSTRAP_REQUIRED" | "REGISTRATION_CLOSED" | "INVITATION_INVALID" | "LAST_OWNER_REQUIRED" | "SELF_ROLE_CHANGE" | "WORKSPACE_LIMIT" | "CONFLICT" | "IDEMPOTENCY_CONFLICT" | "RATE_LIMITED" | "INTEGRATION_NOT_CONFIGURED" | "PROVIDER_UNAVAILABLE" | "PROVIDER_CREDENTIAL_INVALID" | "PROVIDER_PERMISSION_MISSING" | "CAPABILITY_NOT_SUPPORTED" | "POLICY_BLOCKED" | "APPROVAL_EXPIRED" | "AI_OUTPUT_INVALID" | "REMOTE_OUTCOME_UNKNOWN" | "RESOURCE_NOT_VERIFIED" | "MEDIA_INVALID" | "QUEUE_FULL" | "ACTION_NOT_ALLOWED" | "PROVIDER_REJECTED" | "RESTART_REQUIRED" | "BACKUP_INVALID" | "AI_WORKSPACE_DAILY_LIMIT" | "AI_USER_DAILY_LIMIT" | "PROVIDER_QUOTA_EXCEEDED" | "PROVIDER_RATE_LIMITED" | "PROVIDER_USAGE_LIMIT" | "JOB_ALREADY_STARTED" | "ACCOUNT_LIMIT_REQUIRED";
             instance: string;
             /** Format: uuid */
             request_id: string;
@@ -1663,6 +1663,7 @@ export interface components {
             timeZone: string;
             automaticAiIntegrationId: string | null;
             metricsSyncEnabled: boolean;
+            accountDailyCaps?: components["schemas"]["AccountDailyCap"][];
         };
         PolicyUpdate: {
             version: number;
@@ -1683,6 +1684,7 @@ export interface components {
             timeZone: string;
             automaticAiIntegrationId: string | null;
             metricsSyncEnabled: boolean;
+            accountDailyCaps?: components["schemas"]["AccountDailyCap"][];
         };
         GlobalSwitchUpdate: {
             enabled: boolean;
@@ -2057,6 +2059,14 @@ export interface components {
             planId: string;
             planVersion: number;
             items: components["schemas"]["CampaignDestination"][];
+        };
+        AccountDailyCap: {
+            /** @enum {string} */
+            provider: "meta" | "google_ads";
+            accountId: string;
+            /** @enum {string} */
+            currency: "BRL" | "USD" | "EUR";
+            dailyCapMinor: string;
         };
     };
     responses: never;

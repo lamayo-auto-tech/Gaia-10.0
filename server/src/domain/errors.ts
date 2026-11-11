@@ -1,4 +1,8 @@
 export const problemCatalog = {
+  ACCOUNT_LIMIT_REQUIRED: [
+    409,
+    "Configure um limite explícito para a plataforma, conta e moeda em Limites e segurança antes de novas ações financeiras.",
+  ],
   JOB_ALREADY_STARTED: [
     409,
     "A execução já iniciou ou tem resultado incerto. Cancelar não desfaz ações enviadas à plataforma.",
