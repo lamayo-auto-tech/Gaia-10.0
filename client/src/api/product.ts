@@ -5,10 +5,23 @@ export class ApiError extends Error {
     message: string,
     readonly code: string,
     readonly requestId?: string,
-    readonly fields?: Record<string, string>
+    readonly fields?: Record<string, string>,
+    readonly retryAfterSeconds?: number
   ) {
     super(message);
   }
+}
+export function retryAfter(
+  value: string | null,
+  now = Date.now()
+): number | undefined {
+  if (!value) return undefined;
+  const seconds = /^\d+$/.test(value)
+    ? Number(value)
+    : Math.ceil((Date.parse(value) - now) / 1000);
+  return Number.isFinite(seconds) && seconds > 0
+    ? Math.min(seconds, 86400)
+    : undefined;
 }
 let current: Schemas["Session"] | undefined;
 let refreshFlight: Promise<Schemas["Session"]> | undefined;
@@ -63,7 +76,8 @@ export async function raw<Name extends keyof Schemas>(
         : "Não foi possível concluir a solicitação.",
       p.code ?? "REQUEST_FAILED",
       p.request_id,
-      p.field_errors
+      p.field_errors,
+      retryAfter(response.headers.get("Retry-After"))
     );
   }
   return result as Schemas[Name];

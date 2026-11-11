@@ -12,3 +12,13 @@
 - Próximo passo: confirmar push, instalar lockfile, executar baseline e revisar
   comandos, destinos, reservas, OAuth, métricas e empacotamento.
 - Detalhes: docs/retomada/RECONSTRUCAO-0.7.md.
+
+## Checkpoint de correções em validação
+
+- Revisão de comando só aparece para o plano citado na proposta.
+- useAction adquire trava síncrona, além do estado visual de carregamento.
+- API preserva Retry-After seguro; comando aguarda prazo antes de nova tentativa.
+- Build servidor limpa apenas dist, evitando empacotar saídas de branches antigas.
+- Build passou; baseline: contratos, tipos, lint, 12 testes e build passaram;
+  guard no-simulation detectou arquivos compilados antigos da master. Correção de
+  limpeza em validação. UI de regressão ainda executando; não é release.

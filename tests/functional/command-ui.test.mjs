@@ -16,6 +16,7 @@ test(
     let service,
       browser,
       mode = "clarify",
+      controlPlan,
       finish;
     const calls = [];
     let audioCalls = 0,
@@ -159,14 +160,22 @@ test(
                   parts: [
                     {
                       text: JSON.stringify(
-                        mode === "create"
+                        mode === "control"
                           ? {
                               ...intent,
-                              intent: "create_campaign",
+                              intent: "control_campaign",
+                              campaignId: controlPlan,
+                              action: "pause",
                               questions: [],
-                              blueprint,
                             }
-                          : intent
+                          : mode === "create"
+                            ? {
+                                ...intent,
+                                intent: "create_campaign",
+                                questions: [],
+                                blueprint,
+                              }
+                            : intent
                       ),
                     },
                   ],
@@ -415,6 +424,37 @@ test(
           { exact: true }
         )
       ).toBeVisible();
+      const firstName = blueprint.name;
+      blueprint.name = "Outra campanha de teste";
+      await prepare().click();
+      await expect(
+        page.getByRole("heading", { name: blueprint.name, exact: true })
+      ).toBeVisible();
+      // Obtain the existing plan id from its actual API response, never infer a UUID.
+      const plansResponse = page.waitForResponse(
+        r => r.url().endsWith("/plans") && r.request().method() === "GET"
+      );
+      await page.reload();
+      const plans = (await (await plansResponse).json()).items;
+      controlPlan = plans.find(p => p.blueprint.name === firstName).id;
+      mode = "control";
+      await page
+        .getByLabel("Seu pedido", { exact: true })
+        .fill("Pause a primeira campanha, após minha revisão.");
+      await prepare().click();
+      const review = page.getByRole("button", {
+        name: "Revisar ação proposta",
+        exact: true,
+      });
+      await expect(review).toBeVisible();
+      await page
+        .getByRole("button", { name: new RegExp(blueprint.name) })
+        .click();
+      await expect(review).toHaveCount(0);
+      await page
+        .getByRole("button", { name: "Abrir campanha citada", exact: true })
+        .click();
+      await expect(review).toBeVisible();
       await page.reload();
       await page
         .getByRole("button")

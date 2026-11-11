@@ -87,6 +87,23 @@ export default function Studio({
   const base = "/workspaces/" + workspace.id,
     action = useAction(),
     commandAction = useAction();
+  const [retryAt, setRetryAt] = useState(0),
+    [clock, setClock] = useState(Date.now());
+  useEffect(() => {
+    if (
+      commandAction.error instanceof ApiError &&
+      commandAction.error.retryAfterSeconds
+    )
+      setRetryAt(Date.now() + commandAction.error.retryAfterSeconds * 1000);
+  }, [commandAction.error]);
+  useEffect(() => {
+    if (!retryAt) return;
+    const timer = setInterval(() => {
+      setClock(Date.now());
+      if (Date.now() >= retryAt) setRetryAt(0);
+    }, 250);
+    return () => clearInterval(timer);
+  }, [retryAt]);
   const commandFeedback = useRef<HTMLDivElement>(null),
     commandReply = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -218,6 +235,7 @@ export default function Studio({
             aria-busy={commandAction.busy}
             onSubmit={e => {
               e.preventDefault();
+              if (Date.now() < retryAt) return;
               void commandAction.run(async () => {
                 if (!selectedAi)
                   throw new ApiError(
@@ -293,7 +311,10 @@ export default function Studio({
                   ))}
                 </select>
               </Field>
-              <button type="submit" disabled={commandAction.busy || !loaded}>
+              <button
+                type="submit"
+                disabled={commandAction.busy || !loaded || retryAt > clock}
+              >
                 {commandAction.busy
                   ? "Preparando proposta…"
                   : "Preparar proposta →"}
@@ -334,6 +355,13 @@ export default function Studio({
           )}
           <div ref={commandFeedback} tabIndex={-1}>
             <Feedback action={commandAction} />
+            {retryAt > clock && (
+              <p role="status">
+                Nova tentativa disponível em{" "}
+                {Math.ceil((retryAt - clock) / 1000)} segundos. Seu pedido foi
+                preservado.
+              </p>
+            )}
             {commandAction.error instanceof ApiError &&
               [
                 "PROVIDER_QUOTA_EXCEEDED",
@@ -429,6 +457,7 @@ export default function Studio({
               )}
               {result.intent.intent === "control_campaign" &&
                 plan &&
+                plan.id === result.intent.campaignId &&
                 result.intent.action && (
                   <button
                     className="secondary"

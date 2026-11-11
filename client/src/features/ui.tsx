@@ -11,6 +11,7 @@ import {
 } from "react";
 import { ApiError } from "../api/product";
 export function useAction() {
+  const running = useRef(false);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<Error>(),
     [message, setMessage] = useState("");
@@ -23,7 +24,8 @@ export function useAction() {
       setMessage("");
     },
     async run(action: () => Promise<void>, success = "") {
-      if (busy) return;
+      if (running.current) return;
+      running.current = true;
       setBusy(true);
       setError(undefined);
       setMessage("");
@@ -37,6 +39,7 @@ export function useAction() {
             : new Error("Não foi possível concluir a ação.")
         );
       } finally {
+        running.current = false;
         setBusy(false);
       }
     },
