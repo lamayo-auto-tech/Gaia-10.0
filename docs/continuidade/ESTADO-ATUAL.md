@@ -203,3 +203,7 @@ missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
 - Cenário UI agora exige marcar destino antes da revisão e inspeciona a requisição
   enviada para o plano citado, sem executar ação financeira. Cobertura/CI incluem
   as regressões de escopo de destino. Publicação isolada continua pendente.
+
+- Interface permite revisar ativação de destinos pausados mesmo quando o plano
+  tem estados mistos. O campo de orçamento identifica explicitamente os destinos
+  selecionados; arquivados e resultados desconhecidos não ganham autorização.

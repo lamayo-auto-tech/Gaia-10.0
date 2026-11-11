@@ -724,44 +724,49 @@ export default function Studio({
                           Pausar campanha
                         </button>
                       )}
-                    {editable && plan.state === "paused" && (
-                      <button
-                        onClick={() =>
-                          void action.run(() => reviewAction(plan, "resume"))
-                        }
-                      >
-                        Revisar ativação
-                      </button>
-                    )}
+                    {editable &&
+                      selectedDestinations.length > 0 &&
+                      destinationChoices
+                        .filter(d => selectedDestinations.includes(d.id))
+                        .every(d => d.configuration === "paused") && (
+                        <button
+                          onClick={() =>
+                            void action.run(() => reviewAction(plan, "resume"))
+                          }
+                        >
+                          Revisar ativação
+                        </button>
+                      )}
                   </div>
-                  {editable && ["paused", "active"].includes(plan.state) && (
-                    <form
-                      className="inline-form"
-                      onSubmit={e => {
-                        const f = data(e);
-                        void action.run(() =>
-                          reviewAction(
-                            plan,
-                            "change_budget",
-                            minorUnits(value(f, "amount"))
-                          )
-                        );
-                      }}
-                    >
-                      <Field
-                        label="Novo orçamento diário total"
-                        hint="A alteração respeita os limites e o intervalo configurados."
+                  {editable &&
+                    ["paused", "active", "attention"].includes(plan.state) && (
+                      <form
+                        className="inline-form"
+                        onSubmit={e => {
+                          const f = data(e);
+                          void action.run(() =>
+                            reviewAction(
+                              plan,
+                              "change_budget",
+                              minorUnits(value(f, "amount"))
+                            )
+                          );
+                        }}
                       >
-                        <input
-                          name="amount"
-                          required
-                          inputMode="decimal"
-                          placeholder="60,00"
-                        />
-                      </Field>
-                      <button className="secondary">Revisar orçamento</button>
-                    </form>
-                  )}
+                        <Field
+                          label="Novo orçamento diário dos destinos selecionados"
+                          hint="A alteração respeita os limites e o intervalo configurados."
+                        >
+                          <input
+                            name="amount"
+                            required
+                            inputMode="decimal"
+                            placeholder="60,00"
+                          />
+                        </Field>
+                        <button className="secondary">Revisar orçamento</button>
+                      </form>
+                    )}
                   <button
                     className="quiet"
                     disabled={action.busy}
