@@ -134,3 +134,10 @@
   métricas continuam disponíveis sem exigir nova autorização financeira.
 - Fixture de upgrade/backup adaptada para esquema anterior exato e migração 0010;
   restauração 0007/0008/0009 preserva dados e inicia limites por conta vazios.
+
+- Teste de conta aprovou concorrência (somente uma reserva de duas), bloqueio
+  de conta/moeda ausente e recusa de remoção/redução com resultado incerto.
+- Verificação de parada global/local mantém precedência sobre configuração de
+  conta ausente. Ambas são aplicadas antes de qualquer chamada financeira.
+- Asserções da versão de schema atual atualizadas para 0010; migrações históricas
+  0001–0009 não foram modificadas.

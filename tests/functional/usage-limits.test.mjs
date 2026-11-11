@@ -106,7 +106,7 @@ async function http(f, run) {
       readiness: async () => ({
         status: "ready",
         database: "connected",
-        schema_version: "0009",
+        schema_version: "0010",
         queue_schema_version: 46,
       }),
       close: async () => {},

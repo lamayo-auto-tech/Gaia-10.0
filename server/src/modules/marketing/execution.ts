@@ -422,14 +422,6 @@ export class Execution {
       )
         throw new ApplicationError("CONFLICT");
     }
-    if (!["pause", "sync_metrics", "decision"].includes(payload.action))
-      await enforceAccountLimits(
-        t,
-        id,
-        payload.blueprint,
-        payload.targets,
-        policy.accountDailyCaps ?? []
-      );
     const existing = await this.remoteRows(t, id),
       current = existing.reduce(
         (sum, r) => sum + BigInt(r.daily_budget_minor),
@@ -459,6 +451,14 @@ export class Execution {
       ).length
     )
       throw new ApplicationError("POLICY_BLOCKED");
+    if (!["pause", "sync_metrics", "decision"].includes(payload.action))
+      await enforceAccountLimits(
+        t,
+        id,
+        payload.blueprint,
+        payload.targets,
+        policy.accountDailyCaps ?? []
+      );
   }
   async reserved(
     t: Tenant,
