@@ -251,3 +251,9 @@ missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
   afirmar que há download público verificado. Git/LFS autenticado funciona.
 - Distribuição estável gaia-windows-installer permanece 18639219d2a735ecd8a97b7fa37b3caf5cfe5a44.
 - PR não aberto: API GraphQL negou acesso. Use comparação com a branch-base.
+
+- Tentativa adicional de testar o instalador como arquivo com 7za não foi
+  concluída: a lista de formatos desse executável não inclui NSIS. Não foi
+  registrada como validação aprovada. Permanecem confirmados build NSIS/CRC,
+  estrutura PE, recursos de origem e hash do download remoto; execução Windows
+  e extração independente continuam não validadas.

@@ -114,6 +114,8 @@
     "windowsExecutionValidated": false,
     "antivirusScanPerformed": false,
     "stableInstallerBranchChanged": false,
-    "scopeComplete": false
+    "scopeComplete": false,
+    "independentArchiveExtractionValidated": false,
+    "archiveCheckNote": "Bundled 7za does not include NSIS support; its archive-open failure is an unsupported-format result, not a passed integrity check. PE/source-resource checks and remote SHA-256 verification passed."
   }
 }
