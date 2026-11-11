@@ -1,124 +1,87 @@
-# Gaia 10.0 - Esqueleto Frontend
+<p align="center"><img src="https://github.com/keday49c/Gaia-10.0/blob/e93ccebb5a9835813b97e0df063834e3e5c1c56a/desktop/branding/gaia.png?raw=true" alt="GAIA" width="120" /></p>
 
-**Gaia** é uma plataforma pessoal de automação de marketing digital que permite criar campanhas, publicar em tempo real no Google Ads, Instagram, TikTok, gerenciar conversas no WhatsApp por voz e analisar tudo com IA Gemini. Roda no PC ou no celular, sem servidor obrigatório.
+# GAIA
 
-## 📋 Fase 1: Esqueleto
+Seu centro de campanhas, conexões e inteligência para marketing digital.
+Criado por **David Cruner** para Windows 10/11 de 64 bits.
 
-Este é o esqueleto do frontend do projeto Gaia, construído com **React 19** e **TailwindCSS 4**.
+## Download
 
-### ✨ Funcionalidades Implementadas
+**Versão atual: GAIA 1.1.0** · Windows 10/11 x64
 
-- **Layout Responsivo**: Gradiente azul marinho (#001F3F) para verde (#2ECC40)
-- **Barra de Alertas**: Alertas em vermelho (#FF4136)
-- **Logomarca**: Seta pirâmide com degradê azul-roxo-vermelho-preto e efeito glow
-- **Tela de Definição de Senha**: Primeira execução - cria senha forte (20+ caracteres)
-- **Criptografia AES-256**: Senha armazenada criptografada no localStorage
-- **Tela de Login**: Acesso permanente após primeira execução
-- **Painel Principal**: Três campos de API (Google Ads, Instagram, WhatsApp)
-- **Botão Salvar**: Loga as chaves no console (F12)
-- **Modo Admin Oculto**: E-mail: `admin`, Senha: `senha123`
-- **Painel Admin**: Visualizar código, logs, deletar tudo
+[**Baixar GAIA para Windows**](https://github.com/keday49c/Gaia-10.0/blob/e93ccebb5a9835813b97e0df063834e3e5c1c56a/gaia-1.1.0-windows-x64.exe)
 
-## 🚀 Instruções de Inicialização
+[SHA-256](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/gaia-1.1.0-windows-x64.exe.sha256) · [Origem e verificações](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/installer-gaia-1.1.0.json)
 
-### Pré-requisitos
+Abra o arquivo com sua conta GitHub e use **Download**.
 
-- Node.js 18+ instalado
-- npm ou pnpm
+O instalador inclui os componentes necessários. Feche o GAIA antes de atualizar. Seus dados ficam separados da instalação e são preservados.
 
-### Instalação
+## Novidades da atualização 1.1.0
 
-```bash
-# Clone o repositório
-git clone https://github.com/seu-usuario/Gaia-10.0.git
-cd Gaia-10.0
+- **Mais conexões de anúncios:** TikTok, Spotify, Pinterest, Microsoft Advertising, LinkedIn, Snapchat e Amazon Ads, além de Google e Meta.
+- **Credenciais de cada usuário:** formulários próprios para salvar, substituir, verificar e desconectar contas, com armazenamento criptografado.
+- **Consulta real de contas:** o botão de verificação consulta a API do serviço e mostra somente recursos retornados por ela. Não são usadas contas ou resultados de demonstração no produto.
+- **Experiência mais clara:** instalador e interface usam o nome GAIA, mensagens compreensíveis e informações de suporte separadas do uso cotidiano.
 
-# Instale as dependências
-npm install
-# ou
-pnpm install
+As novas conexões da 1.1.0 permitem verificar credenciais e consultar contas autorizadas. A criação, publicação e consulta de métricas de campanhas pelo GAIA continuam disponíveis somente nos fluxos implementados para Google e Meta. Consultar uma conta não publica anúncios.
+
+## Serviços
+
+| Serviço                    | Configuração pelo usuário                   | Recursos no GAIA                                                                       |
+| -------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Google Ads                 | OAuth e token de desenvolvedor próprios     | Contas, pesquisa, revisão/publicação pausada, controle e métricas                      |
+| Meta Ads                   | Token autorizado da própria conta           | Contas, campanhas de imagem para site, revisão/publicação pausada, controle e métricas |
+| TikTok Ads                 | Token autorizado e ID do anunciante         | Conexão e consulta da conta                                                            |
+| Spotify Ads                | Token autorizado e ID da conta              | Conexão e consulta da conta                                                            |
+| Pinterest Ads              | Token autorizado                            | Conexão e consulta de contas                                                           |
+| Microsoft Advertising      | Token autorizado e token de desenvolvedor   | Conexão e consulta de contas                                                           |
+| LinkedIn Ads               | Token autorizado para Marketing API         | Conexão e consulta de contas                                                           |
+| Snapchat Ads               | Token autorizado e ID da conta              | Conexão e consulta da conta                                                            |
+| Amazon Ads                 | Token autorizado, ID do aplicativo e região | Conexão e consulta de perfis                                                           |
+| Gemini, OpenAI e Anthropic | Chave e modelo do próprio usuário           | Assistente, propostas e análises conforme o serviço                                    |
+| WhatsApp Business          | Credenciais da própria conta Cloud API      | Contatos, templates, fila e atualizações por webhook configurado                       |
+
+Cada serviço exige que o usuário tenha acesso à API e às contas escolhidas. Tokens temporários precisam ser substituídos quando expiram. Conexões manuais não incluem um novo assistente OAuth automático. O acesso e os custos seguem as condições de cada plataforma.
+
+## Começar
+
+1. Instale e abra o GAIA. Crie sua conta e seu espaço na primeira abertura.
+2. Em **Conexões**, escolha o serviço, informe suas credenciais e selecione **Verificar conexão**.
+3. Para usar IA, conecte um provedor e selecione um modelo disponível para sua chave.
+4. Em **Campanhas**, prepare e revise seus rascunhos. As ações disponíveis dependem da plataforma.
+5. Configure seus limites e aprove cada ação que possa publicar ou alterar anúncios.
+
+## Dados e recuperação
+
+Contas locais, equipe, permissões, cofre criptografado, auditoria, cópias automáticas e exportação protegida por senha fazem parte do produto. Os dados ficam em `%APPDATA%\GAIA`. Preserve suas cópias em outro dispositivo e feche o aplicativo antes de atualizar.
+
+[Operação e recuperação](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/commercial/operations.md) · [Privacidade das credenciais](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/ads/adr/005-credenciais.md)
+
+## Próximos upgrades
+
+- Ampliar os novos conectores com campanhas, criativos, métricas e controles específicos de cada plataforma.
+- Acrescentar autorização guiada onde o provedor oferecer um fluxo seguro para aplicativos desktop.
+- Avaliar outras redes, como Reddit, X e serviços de mídia programática, conforme os contratos oficiais disponíveis.
+- Concluir os requisitos de reconciliação e coordenação por destino registrados na [matriz de evolução](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/retomada/MATRIZ-0.7.md).
+
+Este roadmap descreve trabalho futuro e não funções já entregues.
+
+## Desenvolvimento e registros
+
+> Esta página acompanha as entregas do GAIA. O código atual está na [branch de desenvolvimento](https://github.com/keday49c/Gaia-10.0/tree/feature/gaia-0.7-reconstrucao); a atualização deste README não altera o código histórico da master.
+
+React, TypeScript, Express, PostgreSQL e Electron. Node 24 e npm 11; dependências fixadas no lockfile. Use o checkout isolado existente, sem criar worktrees automaticamente. O desenvolvimento atual está na [branch `feature/gaia-0.7-reconstrucao`](https://github.com/keday49c/Gaia-10.0/tree/feature/gaia-0.7-reconstrucao); selecione essa branch antes dos comandos abaixo.
+
+```sh
+npm ci
+npm run check
+npm run format:check
+npm run functional:prepare
+npm run test:functional
+npm run desktop:test
 ```
 
-### Execução
+[Ambiente na nuvem](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/cloud-environment.md) · [Continuidade e validações](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/continuidade/ESTADO-ATUAL.md) · [Histórico da entrega anterior](https://github.com/keday49c/Gaia-10.0/blob/057c6c5f2ec2c1bf627ce703141e44ddb13a49ff/README.md)
 
-```bash
-# Inicie o servidor de desenvolvimento
-npm start
-# ou
-pnpm start
-```
-
-O aplicativo abrirá automaticamente em `http://localhost:3000`
-
-## 🔐 Segurança
-
-- **Armazenamento Local**: Todas as chaves são armazenadas apenas no localStorage do navegador
-- **Criptografia AES-256**: Senhas e chaves são criptografadas antes do armazenamento
-- **Sem Servidor**: Nenhum dado é enviado para servidores externos
-- **Acesso Exclusivo**: Apenas você tem acesso às suas chaves
-
-## 📁 Estrutura do Projeto
-
-```
-gaia-skeleton/
-├── client/
-│   ├── public/
-│   │   └── logo.png          # Logomarca Gaia
-│   ├── src/
-│   │   ├── pages/
-│   │   │   ├── Login.tsx      # Tela de login e definição de senha
-│   │   │   ├── Dashboard.tsx  # Painel principal com campos de API
-│   │   │   └── AdminPanel.tsx # Painel admin oculto
-│   │   ├── lib/
-│   │   │   └── crypto.ts      # Funções de criptografia AES-256
-│   │   ├── App.tsx            # Roteamento principal
-│   │   └── main.tsx           # Entry point
-│   └── package.json
-├── README.md
-└── todo.md
-```
-
-## 🔑 Credenciais de Teste
-
-### Modo Admin
-
-- **E-mail**: `admin`
-- **Senha**: `senha123`
-
-> ⚠️ **Importante**: Altere a senha de admin em produção!
-
-## 📝 Próximas Fases
-
-1. **Fase 2**: Integração com APIs (Google Ads, Instagram, TikTok, WhatsApp)
-2. **Fase 3**: Mobile (React Native)
-3. **Fase 4**: Interações por Voz
-4. **Fase 5**: Segurança Avançada
-5. **Fase 6**: Backup e Sincronização
-6. **Fase 7**: Entrega Final
-
-## 🛠️ Tecnologias
-
-- **React 19**: Framework UI
-- **TailwindCSS 4**: Estilização
-- **Wouter**: Roteamento
-- **crypto-js**: Criptografia AES-256
-- **shadcn/ui**: Componentes UI
-- **Vite**: Build tool
-
-## 📝 Notas de Desenvolvimento
-
-- Código limpo e comentado
-- Sem backend ainda (apenas esqueleto frontend)
-- Pronto para expansão nas próximas fases
-- Console.log para debugging (F12)
-
-## 📞 Suporte
-
-Para dúvidas ou problemas, consulte a documentação ou abra uma issue no repositório.
-
----
-
-**Versão**: 1.0.0  
-**Data**: Outubro 2025  
-**Autor**: Gaia Team
-
+Build e testes automáticos não constituem homologação com contas reais. Instalação e execução no Windows serão verificadas pelo usuário. Assinatura digital e operação pública na AWS permanecem etapas separadas.
