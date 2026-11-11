@@ -109,7 +109,7 @@ test(
         page.getByRole("heading", { name: "Entrar no GAIA", exact: true })
       ).toBeVisible();
       await expect(page.getByRole("alert")).toContainText(
-        "Falha temporária de teste"
+        "Não foi possível acessar seus dados locais. Tente novamente."
       );
       await page.getByRole("button", { name: "Entrar", exact: true }).click();
       await expect(

@@ -1,3 +1,4 @@
+import { userMessage } from "../api/messages";
 import { useEffect, useRef, useState } from "react";
 import { currentAccess, ApiError, type Schemas } from "../api/product";
 import { Field, Feedback, useAction } from "./ui";
@@ -219,10 +220,7 @@ export default function Voice({
                 );
                 const output = await r.json();
                 if (!r.ok)
-                  throw new ApiError(
-                    output.title ?? "Não foi possível transcrever.",
-                    output.code
-                  );
+                  throw new ApiError(userMessage(output.code), output.code);
                 const transcript = output as Schemas["VoiceTranscript"];
                 if (
                   typeof transcript.text !== "string" ||

@@ -41,7 +41,7 @@ const navigation: Record<Page, string> = {
   assistant: "Assistente de IA",
   settings: "Configurações",
   help: "Ajuda",
-  diagnostics: "Diagnóstico avançado",
+  diagnostics: "Estado do aplicativo",
 };
 export default function App() {
   useEffect(() => {
@@ -520,8 +520,7 @@ export default function App() {
         </main>
       </div>
       <footer className="app-footer">
-        GAIA Versão Final 1 (1.0.0-final.1) · Criado por David Cruner ·
-        Aplicativo local para Windows
+        GAIA · Criado por David Cruner · Aplicativo local para Windows
       </footer>
     </div>
   );

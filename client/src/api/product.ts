@@ -1,3 +1,4 @@
+import { userMessage } from "./messages";
 import type { components } from "./generated/schema";
 export type Schemas = components["schemas"];
 export class ApiError extends Error {
@@ -71,9 +72,7 @@ export async function raw<Name extends keyof Schemas>(
   if (!response.ok) {
     const p = result as Partial<Schemas["Problem"]>;
     throw new ApiError(
-      typeof p.title === "string"
-        ? p.title
-        : "Não foi possível concluir a solicitação.",
+      userMessage(p.code),
       p.code ?? "REQUEST_FAILED",
       p.request_id,
       p.field_errors,

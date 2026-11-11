@@ -5,7 +5,7 @@
 - Escopo das novas conexões: salvar/substituir/desconectar credenciais e consultar contas reais autorizadas. Publicação e automação só serão anunciadas por provedor quando implementadas; esta etapa não inventará resultados.
 - Produto: retirar rótulos de teste/Versão Final do instalador e interface; mensagens compreensíveis com detalhes técnicos apenas em diagnóstico de suporte.
 - README será reorganizado com versão/download atuais, recursos entregues e roadmap separados, preservando o histórico em documentação.
-- Checkpoint em andamento, ainda sem nova entrega validada.
+- Checkpoint de implementação: contratos gerados, cofre e migração aditiva 0011 para as sete novas conexões; leitura de contas por endpoints oficiais; publicação das novas redes segue indisponível. Versão interna 1.1.0 e instalador GAIA sem rótulo experimental na interface. Testes e novo pacote ainda em validação.
 
 # Estado atual — GAIA Versão Final 1 (1.0.0-final.1)
 

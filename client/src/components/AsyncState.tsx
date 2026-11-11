@@ -20,7 +20,10 @@ export function AsyncState<T>({
         <div role="alert">
           <p className="error">{result.message}</p>
           {result.requestId && (
-            <p className="request-id">Referência: {result.requestId}</p>
+            <details>
+              <summary>Informações para suporte</summary>
+              <p className="request-id">Referência: {result.requestId}</p>
+            </details>
           )}
         </div>
       )}

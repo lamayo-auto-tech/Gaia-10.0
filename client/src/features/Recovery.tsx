@@ -1,3 +1,4 @@
+import { userMessage } from "../api/messages";
 import { useEffect, useState } from "react";
 import { api, currentAccess, ApiError, type Schemas } from "../api/product";
 import { Field, Feedback, useAction, data, value } from "./ui";
@@ -34,10 +35,7 @@ export default function Recovery({
   async function check(response: Response) {
     if (response.ok) return;
     const body = await response.json().catch(() => ({}));
-    throw new ApiError(
-      body.title ?? "Não foi possível concluir a recuperação.",
-      body.code ?? "BACKUP_INVALID"
-    );
+    throw new ApiError(userMessage(body.code), body.code ?? "BACKUP_INVALID");
   }
   if (restart)
     return (

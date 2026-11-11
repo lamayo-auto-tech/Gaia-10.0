@@ -19,13 +19,13 @@ const compose = [
 test("frontend displays only live operational state", async ({ page }) => {
   await page.goto("/?view=diagnostics");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Diagnóstico avançado"
+    "Estado do aplicativo"
   );
   await expect(
-    page.getByText("API em execução", { exact: true })
+    page.getByText("Aplicativo em execução", { exact: true })
   ).toBeVisible();
   await expect(
-    page.getByText("Dependências verificadas", { exact: true })
+    page.getByText("Seus dados estão disponíveis", { exact: true })
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Verificar novamente" })
@@ -40,19 +40,19 @@ test("database interruption shows explicit error and recovery preserves schema",
 }) => {
   await page.goto("/?view=diagnostics");
   await expect(
-    page.getByText("Dependências verificadas", { exact: true })
+    page.getByText("Seus dados estão disponíveis", { exact: true })
   ).toBeVisible();
   try {
     execFileSync("docker", [...compose, "stop", "postgres"], { stdio: "pipe" });
     await page.getByRole("button", { name: "Verificar novamente" }).click();
     await expect(page.getByRole("alert")).toContainText(
-      "Dependência indisponível"
+      "Não foi possível acessar seus dados locais. Tente novamente."
     );
     const r = await request.get("/api/v1/health/ready");
     expect(r.status()).toBe(503);
     expect((await r.json()).code).toBe("DEPENDENCY_UNAVAILABLE");
     await expect(
-      page.getByText("API em execução", { exact: true })
+      page.getByText("Aplicativo em execução", { exact: true })
     ).toBeVisible();
   } finally {
     execFileSync("docker", [...compose, "start", "postgres"], {
@@ -66,7 +66,7 @@ test("database interruption shows explicit error and recovery preserves schema",
     .toBe(200);
   await page.getByRole("button", { name: "Verificar novamente" }).click();
   await expect(
-    page.getByText("Dependências verificadas", { exact: true })
+    page.getByText("Seus dados estão disponíveis", { exact: true })
   ).toBeVisible();
 });
 test("versioned absent business endpoints and malformed JSON expose typed errors", async ({

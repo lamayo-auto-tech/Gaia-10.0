@@ -1,3 +1,8 @@
+import {
+  adConnectionNames,
+  adConnectionHelp,
+  isAdConnection,
+} from "../api/ad-connections";
 import AdPlatforms from "./AdPlatforms";
 import { isAiProvider, aiProviderNames } from "../api/ai";
 import { useEffect, useState } from "react";
@@ -14,6 +19,7 @@ import {
   date,
 } from "./ui";
 export const providerNames = {
+  ...adConnectionNames,
   meta: "Meta Ads",
   google_ads: "Google Ads",
   gemini: "Gemini (IA)",
@@ -78,6 +84,15 @@ export default function Connections({
         key={workspace.id}
         workspaceId={workspace.id}
         revision={items}
+        onConnect={
+          canEdit
+            ? p => {
+                formAction.clear();
+                setProvider(p);
+                setEditing("new");
+              }
+            : undefined
+        }
       />
       {loaded && items.length === 0 ? (
         <Empty title="Nenhuma conexão configurada">
@@ -237,27 +252,52 @@ export default function Connections({
                 const body = {
                   provider,
                   label: value(f, "label"),
-                  ...(provider === "meta"
-                    ? { accessToken: value(f, "accessToken") }
-                    : provider === "whatsapp"
-                      ? {
-                          accessToken: value(f, "accessToken"),
-                          phoneNumberId: value(f, "phoneNumberId"),
-                          businessAccountId: value(f, "businessAccountId"),
-                          appSecret: value(f, "appSecret"),
-                          webhookVerifyToken: value(f, "webhookVerifyToken"),
-                        }
-                      : provider === "google_ads"
+                  ...(isAdConnection(provider)
+                    ? {
+                        accessToken: value(f, "accessToken"),
+                        ...([
+                          "tiktok_ads",
+                          "spotify_ads",
+                          "snapchat_ads",
+                        ].includes(provider)
+                          ? { accountId: value(f, "accountId") }
+                          : {}),
+                        ...(provider === "amazon_ads"
+                          ? {
+                              clientId: value(f, "clientId"),
+                              region: value(f, "region"),
+                            }
+                          : {}),
+                        ...(provider === "microsoft_ads"
+                          ? { developerToken: value(f, "developerToken") }
+                          : {}),
+                      }
+                    : provider === "meta"
+                      ? { accessToken: value(f, "accessToken") }
+                      : provider === "whatsapp"
                         ? {
-                            clientId: value(f, "clientId"),
-                            clientSecret: value(f, "clientSecret"),
-                            refreshToken: value(f, "refreshToken"),
-                            developerToken: value(f, "developerToken"),
-                            ...(value(f, "loginCustomerId")
-                              ? { loginCustomerId: value(f, "loginCustomerId") }
-                              : {}),
+                            accessToken: value(f, "accessToken"),
+                            phoneNumberId: value(f, "phoneNumberId"),
+                            businessAccountId: value(f, "businessAccountId"),
+                            appSecret: value(f, "appSecret"),
+                            webhookVerifyToken: value(f, "webhookVerifyToken"),
                           }
-                        : { apiKey: value(f, "apiKey") }),
+                        : provider === "google_ads"
+                          ? {
+                              clientId: value(f, "clientId"),
+                              clientSecret: value(f, "clientSecret"),
+                              refreshToken: value(f, "refreshToken"),
+                              developerToken: value(f, "developerToken"),
+                              ...(value(f, "loginCustomerId")
+                                ? {
+                                    loginCustomerId: value(
+                                      f,
+                                      "loginCustomerId"
+                                    ),
+                                  }
+                                : {}),
+                            }
+                          : { apiKey: value(f, "apiKey") }),
                   ...(selected ? { version: selected.version } : {}),
                 };
                 await api<"Integration">(
@@ -300,6 +340,78 @@ export default function Connections({
                 />
               </Field>
               <div key={provider}>
+                {isAdConnection(provider) && (
+                  <>
+                    <p className="notice">{adConnectionHelp[provider].text}</p>
+                    <Secret
+                      name="accessToken"
+                      label={"Token de acesso — " + adConnectionNames[provider]}
+                      hint="Informe o token completo, sem o prefixo Bearer. Quando expirar, substitua-o pelas credenciais renovadas no serviço."
+                    />
+                    {"account" in adConnectionHelp[provider] && (
+                      <Field
+                        label={
+                          (adConnectionHelp[provider] as { account: string })
+                            .account
+                        }
+                        hint="Disponível no gerenciador de anúncios do serviço."
+                      >
+                        <input
+                          name="accountId"
+                          required
+                          maxLength={100}
+                          defaultValue={selected?.settings.accountId}
+                          spellCheck={false}
+                        />
+                      </Field>
+                    )}
+                    {provider === "microsoft_ads" && (
+                      <Secret
+                        name="developerToken"
+                        label="Token de desenvolvedor Microsoft Advertising"
+                      />
+                    )}
+                    {provider === "amazon_ads" && (
+                      <>
+                        <Field label="ID do aplicativo Amazon">
+                          <input
+                            name="clientId"
+                            required
+                            maxLength={1000}
+                            defaultValue={selected?.settings.clientId}
+                            spellCheck={false}
+                          />
+                        </Field>
+                        <Field label="Região da conta">
+                          <select
+                            name="region"
+                            defaultValue={selected?.settings.region ?? "na"}
+                          >
+                            <option value="na">Américas (inclui Brasil)</option>
+                            <option value="eu">
+                              Europa, Oriente Médio e África
+                            </option>
+                            <option value="fe">Ásia e Pacífico</option>
+                          </select>
+                        </Field>
+                      </>
+                    )}
+                    <p>
+                      <a
+                        href={adConnectionHelp[provider].url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Como obter acesso no serviço ↗
+                      </a>
+                    </p>
+                    <p className="muted">
+                      Esta conexão consulta suas contas autorizadas. A criação e
+                      publicação de campanhas deste serviço ainda não estão
+                      disponíveis no GAIA.
+                    </p>
+                  </>
+                )}
                 {provider === "meta" && (
                   <>
                     <p className="notice">

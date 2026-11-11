@@ -1,3 +1,4 @@
+import { userMessage } from "../api/messages";
 import DestinationStatus from "./DestinationStatus";
 import { isAiProvider, aiProviderNames } from "../api/ai";
 import Voice from "./Voice";
@@ -850,7 +851,7 @@ export default function Studio({
                       <p className="notice danger">
                         {j.code === "REMOTE_OUTCOME_UNKNOWN"
                           ? "A plataforma não confirmou o resultado. Evite repetir a publicação; confira a conta do provedor."
-                          : j.code}
+                          : userMessage(j.code)}
                       </p>
                     )}
                     {editable && j.state === "queued" && j.attempts === 0 && (
@@ -1554,10 +1555,7 @@ function PlanEditor({
                     });
                     const body = await r.json();
                     if (!r.ok)
-                      throw new ApiError(
-                        body.title ?? "Não foi possível enviar a imagem.",
-                        body.code
-                      );
+                      throw new ApiError(userMessage(body.code), body.code);
                     setAssets((await api<"MediaList">(base + "/media")).items);
                   });
                 }}

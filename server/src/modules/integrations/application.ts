@@ -1,3 +1,4 @@
+import { isAdConnection } from "../../adapters/providers/ad-connections.js";
 import { isAiProvider, validAiModel } from "../../adapters/providers/ai.js";
 import { randomUUID } from "node:crypto";
 import type { Actor, Tenant } from "../../adapters/postgres/transactions.js";
@@ -103,8 +104,18 @@ export class Integrations {
     id?: string
   ) {
     const label = normalizedName(body.label);
-    const secret: ProviderSecret =
-      body.provider === "whatsapp"
+    const secret: ProviderSecret = isAdConnection(body.provider)
+      ? {
+          provider: body.provider,
+          accessToken: body.accessToken!,
+          ...(body.accountId ? { accountId: body.accountId } : {}),
+          ...(body.clientId ? { clientId: body.clientId } : {}),
+          ...(body.developerToken
+            ? { developerToken: body.developerToken }
+            : {}),
+          ...(body.region ? { region: body.region } : {}),
+        }
+      : body.provider === "whatsapp"
         ? {
             provider: "whatsapp",
             accessToken: body.accessToken!,
@@ -139,8 +150,13 @@ export class Integrations {
         [0, 10, 13].some(code => value.includes(String.fromCharCode(code)))
       )
         throw new ApplicationError("INVALID_INPUT");
-    const settings =
-      body.provider === "whatsapp"
+    const settings = isAdConnection(body.provider)
+      ? {
+          ...(body.accountId ? { accountId: body.accountId } : {}),
+          ...(body.clientId ? { clientId: body.clientId } : {}),
+          ...(body.region ? { region: body.region } : {}),
+        }
+      : body.provider === "whatsapp"
         ? {
             phoneNumberId: body.phoneNumberId!,
             businessAccountId: body.businessAccountId!,

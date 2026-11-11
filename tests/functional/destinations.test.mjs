@@ -122,9 +122,13 @@ test("M0: catalog uses cached connection facts, preserves provider restrictions 
   assert.equal(meta.access, "verification_snapshot");
   for (const id of ["tiktok_ads", "spotify_ads"]) {
     const item = registry.items.find(x => x.id === id);
-    assert.equal(item.access, "unavailable");
+    assert.equal(item.access, "not_configured");
     assert(
-      item.capabilities.every(c => c.implementation === "not_implemented")
+      item.capabilities.some(
+        c =>
+          c.operation === "account_discovery" &&
+          c.implementation === "implemented"
+      )
     );
     assert(
       !conforms("ConnectionCreate", {
@@ -266,7 +270,7 @@ test(
     // Only this disposable test database is reduced to the exact previous schema.
     const plan = await makePlan();
     await f.admin.query(
-      "DROP TRIGGER sync_campaign_destinations ON gaia_business.campaign_plans; DROP FUNCTION gaia_business.sync_campaign_destinations(); DROP TABLE gaia_business.campaign_destinations; ALTER TABLE gaia_business.policies DROP COLUMN account_daily_caps; DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0009','0010')"
+      "DROP TRIGGER sync_campaign_destinations ON gaia_business.campaign_plans; DROP FUNCTION gaia_business.sync_campaign_destinations(); DROP TABLE gaia_business.campaign_destinations; ALTER TABLE gaia_business.policies DROP COLUMN account_daily_caps; DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0009','0010','0011')"
     );
     const oldTables = (
       await f.admin.query(
@@ -318,7 +322,7 @@ test(
       f.security.authPassword,
       async ({ from, to }) => {
         assert.equal(from, "0008");
-        assert.equal(to, "0010");
+        assert.equal(to, "0011");
         backup = await backupBeforeUpgrade({
           connectionString: f.native.adminUrl,
           binaryRoot: resolve(
@@ -333,7 +337,7 @@ test(
         });
       }
     );
-    assert.equal(result.version, "0010");
+    assert.equal(result.version, "0011");
     assert.equal(backup.restoreVerified, true);
     const manifest = JSON.parse(
       await readFile(backup.file + ".manifest.json", "utf8")
@@ -370,7 +374,7 @@ test(
       pass = "M0-isolated-recovery-password-2026!";
     const bytes = await recovery.export(pass),
       current = await decryptPortable(bytes, pass);
-    assert.equal(current.ledger.at(-1).version, "0010");
+    assert.equal(current.ledger.at(-1).version, "0011");
     const original = current.data["gaia_business.campaign_destinations"];
     assert(original.length > 0);
     const restoreInto = async (content, label) => {

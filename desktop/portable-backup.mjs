@@ -239,9 +239,9 @@ export function portableRecovery({
           checksum: m.checksum,
         }));
       const legacy =
-        expected.at(-1)?.version === "0010" &&
+        expected.at(-1)?.version === "0011" &&
         Array.isArray(packageData?.ledger) &&
-        [7, 8, 9].includes(packageData.ledger.length) &&
+        [7, 8, 9, 10].includes(packageData.ledger.length) &&
         JSON.stringify(packageData.ledger) ===
           JSON.stringify(expected.slice(0, packageData.ledger.length));
       if (

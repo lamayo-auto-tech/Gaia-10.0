@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "GAIA local application API",
-    "version": "1.0.0-final.1",
+    "version": "1.1.0",
     "description": "Contas, espaços, campanhas locais, conexões verificadas e assistente Gemini."
   },
   "servers": [
@@ -4354,7 +4354,7 @@
           },
           "version": {
             "type": "string",
-            "const": "1.0.0-final.1"
+            "const": "1.1.0"
           }
         }
       },
@@ -4373,7 +4373,16 @@
           },
           "schema_version": {
             "type": "string",
-            "enum": ["0001", "0005", "0006", "0007", "0008", "0009", "0010"]
+            "enum": [
+              "0001",
+              "0005",
+              "0006",
+              "0007",
+              "0008",
+              "0009",
+              "0010",
+              "0011"
+            ]
           },
           "database": {
             "const": "connected"
@@ -4963,7 +4972,14 @@
               "gemini",
               "whatsapp",
               "openai",
-              "anthropic"
+              "anthropic",
+              "tiktok_ads",
+              "spotify_ads",
+              "pinterest_ads",
+              "microsoft_ads",
+              "linkedin_ads",
+              "snapchat_ads",
+              "amazon_ads"
             ]
           },
           "label": {
@@ -5040,6 +5056,14 @@
               "businessAccountId": {
                 "type": "string",
                 "maxLength": 30
+              },
+              "accountId": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "region": {
+                "type": "string",
+                "maxLength": 100
               }
             },
             "required": []
@@ -5350,6 +5374,27 @@
           },
           {
             "$ref": "#/components/schemas/AnthropicConnection"
+          },
+          {
+            "$ref": "#/components/schemas/TiktokAdsConnection"
+          },
+          {
+            "$ref": "#/components/schemas/SpotifyAdsConnection"
+          },
+          {
+            "$ref": "#/components/schemas/PinterestAdsConnection"
+          },
+          {
+            "$ref": "#/components/schemas/MicrosoftAdsConnection"
+          },
+          {
+            "$ref": "#/components/schemas/LinkedinAdsConnection"
+          },
+          {
+            "$ref": "#/components/schemas/SnapchatAdsConnection"
+          },
+          {
+            "$ref": "#/components/schemas/AmazonAdsConnection"
           }
         ]
       },
@@ -5372,6 +5417,27 @@
           },
           {
             "$ref": "#/components/schemas/AnthropicConnectionUpdate"
+          },
+          {
+            "$ref": "#/components/schemas/TiktokAdsConnectionUpdate"
+          },
+          {
+            "$ref": "#/components/schemas/SpotifyAdsConnectionUpdate"
+          },
+          {
+            "$ref": "#/components/schemas/PinterestAdsConnectionUpdate"
+          },
+          {
+            "$ref": "#/components/schemas/MicrosoftAdsConnectionUpdate"
+          },
+          {
+            "$ref": "#/components/schemas/LinkedinAdsConnectionUpdate"
+          },
+          {
+            "$ref": "#/components/schemas/SnapchatAdsConnectionUpdate"
+          },
+          {
+            "$ref": "#/components/schemas/AmazonAdsConnectionUpdate"
           }
         ]
       },
@@ -8984,7 +9050,17 @@
         "properties": {
           "id": {
             "type": "string",
-            "enum": ["meta", "google_ads", "tiktok_ads", "spotify_ads"]
+            "enum": [
+              "meta",
+              "google_ads",
+              "tiktok_ads",
+              "spotify_ads",
+              "pinterest_ads",
+              "microsoft_ads",
+              "linkedin_ads",
+              "snapchat_ads",
+              "amazon_ads"
+            ]
           },
           "name": {
             "type": "string",
@@ -9317,6 +9393,428 @@
           }
         },
         "required": ["provider", "accountId", "currency", "dailyCapMinor"]
+      },
+      "TiktokAdsConnection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "tiktok_ads"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "accessToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          },
+          "accountId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[0-9]{1,30}$"
+          }
+        },
+        "required": ["provider", "label", "accessToken", "accountId"]
+      },
+      "TiktokAdsConnectionUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "tiktok_ads"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "accessToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          },
+          "accountId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[0-9]{1,30}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": ["provider", "label", "accessToken", "accountId", "version"]
+      },
+      "SpotifyAdsConnection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "spotify_ads"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "accessToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          },
+          "accountId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+          }
+        },
+        "required": ["provider", "label", "accessToken", "accountId"]
+      },
+      "SpotifyAdsConnectionUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "spotify_ads"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "accessToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          },
+          "accountId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": ["provider", "label", "accessToken", "accountId", "version"]
+      },
+      "PinterestAdsConnection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "pinterest_ads"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "accessToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          }
+        },
+        "required": ["provider", "label", "accessToken"]
+      },
+      "PinterestAdsConnectionUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "pinterest_ads"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "accessToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": ["provider", "label", "accessToken", "version"]
+      },
+      "MicrosoftAdsConnection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "microsoft_ads"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "accessToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          },
+          "developerToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          }
+        },
+        "required": ["provider", "label", "accessToken", "developerToken"]
+      },
+      "MicrosoftAdsConnectionUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "microsoft_ads"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "accessToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          },
+          "developerToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "provider",
+          "label",
+          "accessToken",
+          "developerToken",
+          "version"
+        ]
+      },
+      "LinkedinAdsConnection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "linkedin_ads"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "accessToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          }
+        },
+        "required": ["provider", "label", "accessToken"]
+      },
+      "LinkedinAdsConnectionUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "linkedin_ads"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "accessToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": ["provider", "label", "accessToken", "version"]
+      },
+      "SnapchatAdsConnection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "snapchat_ads"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "accessToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          },
+          "accountId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+          }
+        },
+        "required": ["provider", "label", "accessToken", "accountId"]
+      },
+      "SnapchatAdsConnectionUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "snapchat_ads"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "accessToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          },
+          "accountId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": ["provider", "label", "accessToken", "accountId", "version"]
+      },
+      "AmazonAdsConnection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "amazon_ads"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "accessToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          },
+          "clientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "region": {
+            "type": "string",
+            "enum": ["na", "eu", "fe"]
+          }
+        },
+        "required": ["provider", "label", "accessToken", "clientId", "region"]
+      },
+      "AmazonAdsConnectionUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "const": "amazon_ads"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "accessToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "writeOnly": true
+          },
+          "clientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "region": {
+            "type": "string",
+            "enum": ["na", "eu", "fe"]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "provider",
+          "label",
+          "accessToken",
+          "clientId",
+          "region",
+          "version"
+        ]
       }
     },
     "securitySchemes": {

@@ -25,37 +25,43 @@ export default function Diagnostics() {
         <div className="brand">
           GAIA <span>LOCAL</span>
         </div>
-        <span className="milestone">Diagnóstico</span>
+        <span className="milestone">Suporte</span>
       </header>
       <div className="intro">
-        <p className="eyebrow">SUPORTE E DIAGNÓSTICO</p>
-        <h1>Diagnóstico avançado</h1>
-        <p>Confira a disponibilidade da API e de suas dependências locais.</p>
+        <p className="eyebrow">AJUDA E SUPORTE</p>
+        <h1>Estado do aplicativo</h1>
+        <p>Confira se o aplicativo e seus dados estão disponíveis.</p>
       </div>
       <div className="status-grid">
-        <AsyncState title="API" result={health?.live}>
+        <AsyncState title="Aplicativo" result={health?.live}>
           {live => (
             <>
-              <p className="success">API em execução</p>
-              <dl>
-                <dt>Versão</dt>
-                <dd>{live.version}</dd>
-                <dt>Marco</dt>
-                <dd>{live.milestone}</dd>
-              </dl>
+              <p className="success">Aplicativo em execução</p>
+              <details>
+                <summary>Informações para suporte</summary>
+                <dl>
+                  <dt>Versão</dt>
+                  <dd>{live.version}</dd>
+                  <dt>Marco</dt>
+                  <dd>{live.milestone}</dd>
+                </dl>
+              </details>
             </>
           )}
         </AsyncState>
-        <AsyncState title="Banco e fila" result={health?.ready}>
+        <AsyncState title="Seus dados" result={health?.ready}>
           {ready => (
             <>
-              <p className="success">Dependências verificadas</p>
-              <dl>
-                <dt>Schema GAIA</dt>
-                <dd>{ready.schema_version}</dd>
-                <dt>Schema da fila</dt>
-                <dd>{ready.queue_schema_version}</dd>
-              </dl>
+              <p className="success">Seus dados estão disponíveis</p>
+              <details>
+                <summary>Informações para suporte</summary>
+                <dl>
+                  <dt>Schema GAIA</dt>
+                  <dd>{ready.schema_version}</dd>
+                  <dt>Schema da fila</dt>
+                  <dd>{ready.queue_schema_version}</dd>
+                </dl>
+              </details>
             </>
           )}
         </AsyncState>
@@ -64,18 +70,17 @@ export default function Diagnostics() {
         {loading ? "Verificando…" : "Verificar novamente"}
       </button>
       <aside>
-        <h2>Sobre este diagnóstico</h2>
+        <h2>Precisa de ajuda?</h2>
         <p>
-          Esta tela consulta somente o estado da API, do banco e da fila. Ela
-          não verifica suas credenciais nos provedores. Use Conexões para
-          verificar cada serviço.
+          Se uma verificação falhar, aguarde e tente novamente. Feche e abra o
+          GAIA se o problema continuar. Preserve suas cópias de segurança.
         </p>
         <p>
-          Este painel não publica anúncios, não apresenta métricas de campanhas
-          e não oferece acesso de demonstração.
+          Para conferir o acesso às suas contas de anúncios ou IA, use a tela
+          Conexões.
         </p>
       </aside>
-      <footer>GAIA · Execução local com PostgreSQL</footer>
+      <footer>GAIA · Seus dados neste computador</footer>
     </section>
   );
 }

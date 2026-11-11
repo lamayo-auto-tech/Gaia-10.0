@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { api, type Schemas } from "../api/product";
 import { date } from "./ui";
-// Read-only observations. Loading this panel never verifies or publishes remotely.
 export default function AdPlatforms({
   workspaceId,
   revision,
+  onConnect,
 }: {
   workspaceId: string;
   revision: unknown;
+  onConnect?: (provider: Schemas["AdPlatform"]["id"]) => void;
 }) {
   const [items, setItems] = useState<Schemas["AdPlatform"][]>(),
     [failed, setFailed] = useState(false),
@@ -29,64 +30,61 @@ export default function AdPlatforms({
   }, [workspaceId, revision, retry]);
   return (
     <section className="ad-foundation" aria-label="Plataformas de anúncios">
-      <h2>Plataformas de anúncios</h2>
+      <h2>Suas plataformas de anúncios</h2>
       <p className="muted">
-        Acesso consultado anteriormente não autoriza publicação. Cada ação
-        mantém sua própria revisão.
+        Escolha um serviço e conecte a conta que você usa. Conectar não publica
+        anúncios.
       </p>
       {failed ? (
         <div role="alert">
-          Não foi possível consultar as plataformas.{" "}
+          Não foi possível carregar os serviços.{" "}
           <button className="quiet" onClick={() => setRetry(r => r + 1)}>
-            Tentar consultar novamente
+            Tentar novamente
           </button>
         </div>
       ) : !items ? (
-        <p role="status">Consultando plataformas…</p>
+        <p role="status">Carregando serviços…</p>
       ) : (
         <div className="ad-platform-grid">
-          {items.map(p => (
-            <article className="card" key={p.id}>
-              <h3>{p.name}</h3>
-              <p className="pill">
-                {p.implementation === "not_implemented"
-                  ? "Conector indisponível"
-                  : "Implementação parcial"}
-              </p>
-              <p>
-                {p.access === "verification_snapshot"
-                  ? `${p.verifiedConnections} conexão(ões) com verificação anterior · ${p.discoveredAccounts} conta(s)`
-                  : p.access === "needs_verification"
-                    ? "Conexão precisa de verificação"
-                    : p.access === "not_configured"
-                      ? "Nenhuma credencial configurada"
-                      : "Conexão e publicação não disponíveis"}
-              </p>
-              <small>Última consulta: {date(p.lastCheckedAt)}</small>
-              <details>
-                <summary>Capacidades e limites</summary>
-                <p>
-                  Referência {p.apiVersion}. Evidência em SDK; requisitos do
-                  portal oficial ainda pendentes.
+          {items.map(p => {
+            const campaigns = p.capabilities.some(
+              c =>
+                c.operation === "create_paused" &&
+                c.implementation === "implemented"
+            );
+            return (
+              <article className="card" key={p.id}>
+                <h3>{p.name}</h3>
+                <p
+                  className={"pill " + (p.verifiedConnections ? "success" : "")}
+                >
+                  {p.verifiedConnections
+                    ? "Conta conectada"
+                    : p.configuredConnections
+                      ? "Verifique suas credenciais"
+                      : "Pronto para conectar"}
                 </p>
-                <ul>
-                  {p.limitations.map(l => (
-                    <li key={l}>{l}</li>
-                  ))}
-                </ul>
                 <p>
-                  {
-                    p.capabilities.filter(
-                      c => c.implementation === "implemented"
-                    ).length
-                  }{" "}
-                  capacidades implementadas; elegibilidade para uso requer
-                  revisão separada.
+                  {p.discoveredAccounts
+                    ? `${p.discoveredAccounts} conta(s) disponível(is)`
+                    : "Conecte suas credenciais para consultar as contas disponíveis."}
                 </p>
-                <p className="muted">Fonte da referência: {p.evidenceUrl}</p>
-              </details>
-            </article>
-          ))}
+                <p className="muted">
+                  {campaigns
+                    ? "Campanhas e consultas pelo GAIA, conforme as permissões da conta."
+                    : "Conexão e consulta de contas. Gestão de campanhas pelo GAIA ainda não disponível para este serviço."}
+                </p>
+                {p.lastCheckedAt && (
+                  <small>Última verificação: {date(p.lastCheckedAt)}</small>
+                )}
+                {onConnect && (
+                  <button className="secondary" onClick={() => onConnect(p.id)}>
+                    Conectar {p.name}
+                  </button>
+                )}
+              </article>
+            );
+          })}
         </div>
       )}
     </section>

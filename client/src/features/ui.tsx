@@ -50,9 +50,16 @@ export function Feedback({ action }: { action: ReturnType<typeof useAction> }) {
     <>
       {action.error && (
         <div className="notice danger" role="alert">
-          <p>{action.error.message}</p>
+          <p>
+            {action.error instanceof ApiError
+              ? action.error.message
+              : "Não foi possível concluir a ação. Tente novamente."}
+          </p>
           {action.error instanceof ApiError && action.error.requestId && (
-            <small>Referência para suporte: {action.error.requestId}</small>
+            <details>
+              <summary>Informações para suporte</summary>
+              <small>Referência: {action.error.requestId}</small>
+            </details>
           )}
         </div>
       )}

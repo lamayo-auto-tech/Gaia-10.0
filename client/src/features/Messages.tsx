@@ -1,3 +1,4 @@
+import { userMessage } from "../api/messages";
 import { useEffect, useState } from "react";
 import { api, type Schemas } from "../api/product";
 import {
@@ -363,7 +364,12 @@ export default function Messages({
                     </td>
                     <td>
                       {statuses[n.state]}
-                      {n.code && <small className="block"> · {n.code}</small>}
+                      {n.code && (
+                        <small className="block">
+                          {" "}
+                          · {userMessage(n.code)}
+                        </small>
+                      )}
                     </td>
                     <td>{new Date(n.updatedAt).toLocaleString("pt-BR")}</td>
                     <td>{n.id.slice(0, 8)}</td>

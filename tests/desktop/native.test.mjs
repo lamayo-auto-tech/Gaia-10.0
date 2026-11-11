@@ -59,7 +59,7 @@ test("native desktop runs PostgreSQL without Docker, rejects foreign origins, an
     assert(new URL(service.origin).hostname === "127.0.0.1");
     const ready = await fetch(`${service.origin}/api/v1/health/ready`);
     assert.equal(ready.status, 200);
-    assert.equal((await ready.json()).schema_version, "0010");
+    assert.equal((await ready.json()).schema_version, "0011");
     const home = await fetch(service.origin);
     assert.equal(home.status, 200);
     assert((await home.text()).includes('<div id="root">'));

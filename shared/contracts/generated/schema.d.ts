@@ -1036,13 +1036,13 @@ export interface components {
             /** @enum {string} */
             milestone: "M0" | "M1";
             /** @constant */
-            version: "1.0.0-final.1";
+            version: "1.1.0";
         };
         Ready: {
             /** @constant */
             status: "ready";
             /** @enum {string} */
-            schema_version: "0001" | "0005" | "0006" | "0007" | "0008" | "0009" | "0010";
+            schema_version: "0001" | "0005" | "0006" | "0007" | "0008" | "0009" | "0010" | "0011";
             /** @constant */
             database: "connected";
             queue_schema_version: number;
@@ -1201,7 +1201,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            provider: "meta" | "google_ads" | "gemini" | "whatsapp" | "openai" | "anthropic";
+            provider: "meta" | "google_ads" | "gemini" | "whatsapp" | "openai" | "anthropic" | "tiktok_ads" | "spotify_ads" | "pinterest_ads" | "microsoft_ads" | "linkedin_ads" | "snapchat_ads" | "amazon_ads";
             label: string;
             /** @enum {string} */
             status: "not_verified" | "disconnected" | "connected" | "attention" | "error";
@@ -1216,6 +1216,8 @@ export interface components {
                 hasMore?: boolean;
                 phoneNumberId?: string;
                 businessAccountId?: string;
+                accountId?: string;
+                region?: string;
             };
             /** Format: date-time */
             createdAt: string;
@@ -1277,8 +1279,8 @@ export interface components {
             model?: string;
             version: number;
         };
-        ConnectionCreate: components["schemas"]["MetaConnection"] | components["schemas"]["GoogleAdsConnection"] | components["schemas"]["GeminiConnection"] | components["schemas"]["WhatsAppConnection"] | components["schemas"]["OpenAiConnection"] | components["schemas"]["AnthropicConnection"];
-        ConnectionUpdate: components["schemas"]["MetaConnectionUpdate"] | components["schemas"]["GoogleAdsConnectionUpdate"] | components["schemas"]["GeminiConnectionUpdate"] | components["schemas"]["WhatsAppConnectionUpdate"] | components["schemas"]["OpenAiConnectionUpdate"] | components["schemas"]["AnthropicConnectionUpdate"];
+        ConnectionCreate: components["schemas"]["MetaConnection"] | components["schemas"]["GoogleAdsConnection"] | components["schemas"]["GeminiConnection"] | components["schemas"]["WhatsAppConnection"] | components["schemas"]["OpenAiConnection"] | components["schemas"]["AnthropicConnection"] | components["schemas"]["TiktokAdsConnection"] | components["schemas"]["SpotifyAdsConnection"] | components["schemas"]["PinterestAdsConnection"] | components["schemas"]["MicrosoftAdsConnection"] | components["schemas"]["LinkedinAdsConnection"] | components["schemas"]["SnapchatAdsConnection"] | components["schemas"]["AmazonAdsConnection"];
+        ConnectionUpdate: components["schemas"]["MetaConnectionUpdate"] | components["schemas"]["GoogleAdsConnectionUpdate"] | components["schemas"]["GeminiConnectionUpdate"] | components["schemas"]["WhatsAppConnectionUpdate"] | components["schemas"]["OpenAiConnectionUpdate"] | components["schemas"]["AnthropicConnectionUpdate"] | components["schemas"]["TiktokAdsConnectionUpdate"] | components["schemas"]["SpotifyAdsConnectionUpdate"] | components["schemas"]["PinterestAdsConnectionUpdate"] | components["schemas"]["MicrosoftAdsConnectionUpdate"] | components["schemas"]["LinkedinAdsConnectionUpdate"] | components["schemas"]["SnapchatAdsConnectionUpdate"] | components["schemas"]["AmazonAdsConnectionUpdate"];
         VersionRequest: {
             version: number;
         };
@@ -1995,7 +1997,7 @@ export interface components {
         };
         AdPlatform: {
             /** @enum {string} */
-            id: "meta" | "google_ads" | "tiktok_ads" | "spotify_ads";
+            id: "meta" | "google_ads" | "tiktok_ads" | "spotify_ads" | "pinterest_ads" | "microsoft_ads" | "linkedin_ads" | "snapchat_ads" | "amazon_ads";
             name: string;
             apiVersion: string;
             /** @enum {string} */
@@ -2068,6 +2070,111 @@ export interface components {
             /** @enum {string} */
             currency: "BRL" | "USD" | "EUR";
             dailyCapMinor: string;
+        };
+        TiktokAdsConnection: {
+            /** @constant */
+            provider: "tiktok_ads";
+            label: string;
+            accessToken: string;
+            accountId: string;
+        };
+        TiktokAdsConnectionUpdate: {
+            /** @constant */
+            provider: "tiktok_ads";
+            label: string;
+            accessToken: string;
+            accountId: string;
+            version: number;
+        };
+        SpotifyAdsConnection: {
+            /** @constant */
+            provider: "spotify_ads";
+            label: string;
+            accessToken: string;
+            accountId: string;
+        };
+        SpotifyAdsConnectionUpdate: {
+            /** @constant */
+            provider: "spotify_ads";
+            label: string;
+            accessToken: string;
+            accountId: string;
+            version: number;
+        };
+        PinterestAdsConnection: {
+            /** @constant */
+            provider: "pinterest_ads";
+            label: string;
+            accessToken: string;
+        };
+        PinterestAdsConnectionUpdate: {
+            /** @constant */
+            provider: "pinterest_ads";
+            label: string;
+            accessToken: string;
+            version: number;
+        };
+        MicrosoftAdsConnection: {
+            /** @constant */
+            provider: "microsoft_ads";
+            label: string;
+            accessToken: string;
+            developerToken: string;
+        };
+        MicrosoftAdsConnectionUpdate: {
+            /** @constant */
+            provider: "microsoft_ads";
+            label: string;
+            accessToken: string;
+            developerToken: string;
+            version: number;
+        };
+        LinkedinAdsConnection: {
+            /** @constant */
+            provider: "linkedin_ads";
+            label: string;
+            accessToken: string;
+        };
+        LinkedinAdsConnectionUpdate: {
+            /** @constant */
+            provider: "linkedin_ads";
+            label: string;
+            accessToken: string;
+            version: number;
+        };
+        SnapchatAdsConnection: {
+            /** @constant */
+            provider: "snapchat_ads";
+            label: string;
+            accessToken: string;
+            accountId: string;
+        };
+        SnapchatAdsConnectionUpdate: {
+            /** @constant */
+            provider: "snapchat_ads";
+            label: string;
+            accessToken: string;
+            accountId: string;
+            version: number;
+        };
+        AmazonAdsConnection: {
+            /** @constant */
+            provider: "amazon_ads";
+            label: string;
+            accessToken: string;
+            clientId: string;
+            /** @enum {string} */
+            region: "na" | "eu" | "fe";
+        };
+        AmazonAdsConnectionUpdate: {
+            /** @constant */
+            provider: "amazon_ads";
+            label: string;
+            accessToken: string;
+            clientId: string;
+            /** @enum {string} */
+            region: "na" | "eu" | "fe";
+            version: number;
         };
     };
     responses: never;

@@ -38,5 +38,9 @@
   {
     "version": "0010",
     "file": "0010_account_budget_limits.sql"
+  },
+  {
+    "version": "0011",
+    "file": "0011_ad_connections.sql"
   }
 ]

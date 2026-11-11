@@ -1,3 +1,4 @@
+import { userMessage } from "./messages";
 import createClient from "openapi-fetch";
 import type { paths, components } from "./generated/schema";
 
@@ -20,8 +21,7 @@ export async function checkHealth(
         ? { ok: true, data }
         : {
             ok: false,
-            message:
-              error?.title ?? "A API não respondeu ao contrato esperado.",
+            message: userMessage(error?.code),
             requestId: error?.request_id,
           };
     } catch {
@@ -41,8 +41,7 @@ export async function checkHealth(
         ? { ok: true, data }
         : {
             ok: false,
-            message:
-              error?.title ?? "Não foi possível verificar as dependências.",
+            message: userMessage(error?.code),
             requestId: error?.request_id,
           };
     } catch {

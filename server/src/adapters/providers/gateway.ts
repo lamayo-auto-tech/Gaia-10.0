@@ -1,3 +1,7 @@
+import {
+  verifyAdConnection,
+  type AdConnectionProvider,
+} from "./ad-connections.js";
 import { externalAi, verifyExternalAi } from "./ai.js";
 import { ApplicationError, type ApplicationCode } from "../../domain/errors.js";
 export class ProviderFailure extends ApplicationError {
@@ -12,7 +16,15 @@ export class ProviderFailure extends ApplicationError {
 export type Transport = (url: string, init: RequestInit) => Promise<Response>;
 export interface ProviderSecret {
   provider:
-    "meta" | "google_ads" | "gemini" | "openai" | "anthropic" | "whatsapp";
+    | "meta"
+    | "google_ads"
+    | "gemini"
+    | "openai"
+    | "anthropic"
+    | "whatsapp"
+    | AdConnectionProvider;
+  accountId?: string;
+  region?: "na" | "eu" | "fe";
   phoneNumberId?: string;
   businessAccountId?: string;
   appSecret?: string;
@@ -45,7 +57,7 @@ const text = (v: unknown, max = 200) =>
   typeof v === "string" ? v.slice(0, max) : "";
 export class ProviderGateway {
   constructor(private readonly transport: Transport = fetch) {}
-  async request(
+  async requestValue(
     url: string,
     init: RequestInit,
     timeoutMs: 20000 | 55000 = 20000
@@ -60,6 +72,15 @@ export class ProviderGateway {
         "generativelanguage.googleapis.com",
         "api.openai.com",
         "api.anthropic.com",
+        "business-api.tiktok.com",
+        "api-partner.spotify.com",
+        "api.pinterest.com",
+        "api.linkedin.com",
+        "adsapi.snapchat.com",
+        "clientcenter.api.bingads.microsoft.com",
+        "advertising-api.amazon.com",
+        "advertising-api-eu.amazon.com",
+        "advertising-api-fe.amazon.com",
       ].includes(parsed.hostname) ||
       (parsed.port && parsed.port !== "443") ||
       parsed.username ||
@@ -86,9 +107,11 @@ export class ProviderGateway {
           }
           chunks.push(part.value);
         }
+      let decoded: unknown;
       let payload: Record<string, unknown> = {};
       try {
-        payload = object(JSON.parse(Buffer.concat(chunks).toString("utf8")));
+        decoded = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+        payload = object(decoded);
       } catch {
         if (response.ok)
           throw new ProviderFailure("PROVIDER_UNAVAILABLE", "unknown");
@@ -154,11 +177,18 @@ export class ProviderGateway {
         );
       }
       if (!reader) throw new ProviderFailure("PROVIDER_UNAVAILABLE", "unknown");
-      return payload;
+      return decoded;
     } catch (error) {
       if (error instanceof ApplicationError) throw error;
       throw new ProviderFailure("PROVIDER_UNAVAILABLE", "unknown");
     }
+  }
+  async request(
+    url: string,
+    init: RequestInit,
+    timeoutMs: 20000 | 55000 = 20000
+  ) {
+    return object(await this.requestValue(url, init, timeoutMs));
   }
   async googleHeaders(s: ProviderSecret) {
     const token = await this.request("https://oauth2.googleapis.com/token", {
@@ -185,6 +215,11 @@ export class ProviderGateway {
     };
   }
   async verify(s: ProviderSecret): Promise<Verification> {
+    const ads = await verifyAdConnection(
+      (url, init) => this.requestValue(url, init),
+      s
+    );
+    if (ads) return ads;
     if (s.provider === "openai" || s.provider === "anthropic")
       return verifyExternalAi((url, init) => this.request(url, init), s);
     if (s.provider === "whatsapp") {
