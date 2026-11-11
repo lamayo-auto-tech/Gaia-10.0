@@ -4,10 +4,11 @@
 - Branch de trabalho: `feature/gaia-0.7-reconstrucao`; baseline confirmado no remoto: `bb0a21f71710b7c8247d5fa23b50b4221b116b32`.
 - Configuração reproduzível registrada em `scripts/cloud-install.sh`, `scripts/cloud-start.sh` e [guia da nuvem](../cloud-environment.md). Dados privados, certificados e relatórios brutos permanecem fora do Git.
 - No baseline Linux, passaram o check completo (12 testes), formatação, 78 testes funcionais, 14 testes desktop, 8 testes de integração da imagem Docker e 3 E2E HTTPS. Nenhum teste dessas suítes foi pulado. O teste de carga desta configuração usou a duração padrão curta de 30 segundos.
+- O check completo também passou após a atualização dos identificadores para `1.0.0-final.1`; o empacotamento NSIS concluiu com sucesso e o payload x64 foi inspecionado.
 - O usuário autorizou a CA local de teste `GAIA M0 test`. O E2E passou com acesso normal de leitura/escrita à loja NSS fora do sandbox de arquivos somente leitura, sem desativar TLS. Containers de teste foram parados, preservando volumes.
 - O salvamento do rascunho da plataforma continua sem confirmação por `INVALID_ARGUMENT`. Os scripts versionados preservam as instruções independentemente da plataforma; publicação e restauração do ambiente em nova tarefa não foram confirmadas.
-- Empacotamento e publicação de `1.0.0-final.1` em preparação. Registrar commit de origem, tamanho, SHA-256 e referência remota após confirmação; ainda não declarar o novo executável publicado.
-- Execução/instalação/atualização e assinatura no Windows continuam pendentes de validação própria. Provedores reais e requisitos internos da matriz também seguem pendentes. O nome solicitado não conclui os requisitos funcionais da reconstrução.
+- Instalador **Versão Final 1** publicado: [`executavel-versao-final-1.exe`](https://github.com/keday49c/Gaia-10.0/blob/5968f91f4e14804ced7ae9c8525194d6546445c9/executavel-versao-final-1.exe), versão interna `1.0.0-final.1`, commit de distribuição `5968f91f4e14804ced7ae9c8525194d6546445c9`; origem `8569e4fa460d49cb9360b84d3a684e2deb7cc15f`. Upload LFS, referência Git remota e download em cache vazio confirmados. Arquivo de 154.416.944 bytes; SHA-256 `f1b60f1c9b8bb63576ca1982637e86e74bafdd82565dd8e35bc43ed5b4d00a00`. [Metadados e verificação](../installer-versao-final-1.json).
+- O usuário fará os testes no Windows. Execução/instalação/atualização e assinatura no Windows continuam pendentes de validação própria. Provedores reais e requisitos internos da matriz também seguem pendentes. O nome solicitado não conclui os requisitos funcionais da reconstrução.
 
 ## Base histórica — reconstrução GAIA 0.7.0-dev.1
 

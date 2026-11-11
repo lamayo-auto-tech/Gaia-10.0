@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0-final.1",
+  "sourceCommit": "8569e4fa460d49cb9360b84d3a684e2deb7cc15f",
+  "sha256": "f1b60f1c9b8bb63576ca1982637e86e74bafdd82565dd8e35bc43ed5b4d00a00",
+  "builtAt": "2026-11-11T15:52:28.396Z",
+  "buildPlatform": "linux",
+  "signed": false,
+  "windowsExecutionValidated": false,
+  "artifact": "executavel-versao-final-1.exe",
+  "distributionCommit": "5968f91f4e14804ced7ae9c8525194d6546445c9",
+  "freshRemoteLfsDownloadHashVerified": true,
+  "sizeBytes": 154416944,
+  "displayName": "GAIA — Versão Final 1",
+  "distributionBranch": "feature/gaia-0.7-reconstrucao",
+  "remoteLfsUploadConfirmed": true,
+  "payloadVersionAndArchitectureVerified": true,
+  "localCredentialsExcludedFromPayload": true,
+  "sourceCheck": "passed (contracts, types, lint, 12 tests, build, no-simulation)",
+  "windowsValidationOwner": "user",
+  "publicHttpDownloadConfirmed": false,
+  "downloadUrl": "https://github.com/keday49c/Gaia-10.0/blob/5968f91f4e14804ced7ae9c8525194d6546445c9/executavel-versao-final-1.exe",
+  "downloadNote": "Git/LFS autenticado foi verificado. Abra o link com sua conta GitHub e use Download."
+}
