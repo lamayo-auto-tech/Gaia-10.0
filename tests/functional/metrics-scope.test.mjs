@@ -12,7 +12,7 @@ test("cross-platform conversions are not consolidated and filtered CSV preserves
     f.product.store.run(f.actor, f.workspace, "editor", operation);
   try {
     const blueprint = reconstructionBlueprint();
-    const meta = structuredClone(blueprint.platforms[0]);
+    const meta = globalThis.structuredClone(blueprint.platforms[0]);
     meta.provider = "meta";
     meta.groups[0].keywords = [];
     blueprint.platforms.push(meta);
@@ -75,7 +75,7 @@ test("cross-platform conversions are not consolidated and filtered CSV preserves
     assert(csv.includes(blueprint.startsOn));
     assert(csv.includes("Origem histórica"));
     // Spreadsheet formula payload, including leading whitespace, stays inert.
-    const malicious = structuredClone(filtered);
+    const malicious = globalThis.structuredClone(filtered);
     malicious.days[0].date = "  =1+1";
     assert(f.product.metrics.csv(malicious).includes('"\'  =1+1"'));
     await assert.rejects(

@@ -177,7 +177,7 @@ export class Metrics {
     const cell = (v: unknown) =>
       '"' +
       String(v ?? "")
-        .replace(/^(\s*[=+@\-]|[\t\r\n])/, "'$&")
+        .replace(/^(\s*[=+@-]|[\t\r\n])/, "'$&")
         .replaceAll('"', '""') +
       '"';
     return (

@@ -71,3 +71,6 @@
   18639219d2a735ecd8a97b7fa37b3caf5cfe5a44; objeto SHA-256
   68583dee86db16abcbe2b066795200694d6a7dda71a96f12c64a784fc8722c9d,
   154242639 bytes. Nenhum binário existente no checkout de implementação.
+
+- Corrigidos avisos de lint novos (escape redundante e referência explícita a
+  globalThis no teste). Não houve relaxamento de regra, asserção ou cobertura.
