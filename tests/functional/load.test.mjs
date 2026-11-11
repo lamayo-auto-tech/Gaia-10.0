@@ -20,10 +20,35 @@ test(
       records = [];
     let service,
       session,
-      cookie = "";
+      cookie = "",
+      refreshFlight;
+    let refreshes = 0;
     let writeCount = 0;
     let httpCount = 0;
     async function request(path, method = "GET", body, extra = {}) {
+      if (
+        session &&
+        !path.startsWith("/auth/") &&
+        Date.parse(session.accessExpiresAt) < Date.now() + 60000
+      ) {
+        if (!refreshFlight)
+          refreshFlight = (async () => {
+            const proof = await request("/auth/session");
+            assert.equal(proof.status, 200, "Session proof failed");
+            const refreshed = await request(
+              "/auth/refresh",
+              "POST",
+              {},
+              { "X-CSRF-Token": proof.body.csrfToken }
+            );
+            assert.equal(refreshed.status, 200, "Session refresh failed");
+            session = refreshed.body;
+            refreshes++;
+          })().finally(() => {
+            refreshFlight = undefined;
+          });
+        await refreshFlight;
+      }
       httpCount++;
       const begin = performance.now(),
         r = await fetch(service.origin + "/api/v1" + path, {
@@ -277,6 +302,7 @@ test(
             {}
           ),
         },
+        sessionRefreshes: refreshes,
         successfulWrites: writeCount,
         finalVersion: final.body.version,
         memory: { before, peak, after: process.memoryUsage() },

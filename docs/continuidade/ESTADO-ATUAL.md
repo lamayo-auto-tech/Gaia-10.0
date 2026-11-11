@@ -158,3 +158,12 @@
   vários planos, para testar segurança de credenciais sem esbarrar antes no novo
   teto agregado de publicação. Teste concorrente de limite permanece separado.
 - CI Windows e comando de cobertura incluem os novos testes de contas/cancelamento.
+
+## Segundo ensaio sustentado
+
+- Runtime preservado permaneceu estável; ensaio parou aos ~608s por
+  SESSION_EXPIRED: o cliente do teste mantinha um access token fixo de dez minutos.
+  É falha do harness para ensaio prolongado, não evidência de indisponibilidade.
+- Teste agora usa o fluxo real de renovação (cookie + prova CSRF), com single-flight
+  entre workers e contador de renovações. Tempo de sessão e segurança não foram
+  ampliados ou desativados. Repetição completa ainda necessária.
