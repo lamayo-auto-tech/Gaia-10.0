@@ -194,10 +194,7 @@ export function policyReasons(
   const daily = budgetOf(plan);
   if (daily > integerMoney(policy.campaignDailyCapMinor))
     reasons.push("O orçamento diário supera o limite por campanha.");
-  if (
-    operation !== "publish" &&
-    reservedDaily > integerMoney(policy.workspaceDailyCapMinor)
-  )
+  if (reservedDaily > integerMoney(policy.workspaceDailyCapMinor))
     reasons.push(
       "A soma dos orçamentos ativos e reservados supera o limite do espaço."
     );

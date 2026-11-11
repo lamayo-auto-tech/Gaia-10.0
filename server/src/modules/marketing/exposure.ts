@@ -18,7 +18,7 @@ export async function financialExposure(t: Tenant) {
           FROM jsonb_array_elements(payload->'blueprint'->'platforms') x) AS amount
       FROM gaia_business.marketing_jobs
       WHERE workspace_id=$1 AND state IN ('queued','running','uncertain')
-        AND operation IN ('resume','change_budget')
+        AND operation IN ('publish','resume','change_budget')
     )
     SELECT plan_id,currency,max(amount)::text AS amount
     FROM (SELECT * FROM observed UNION ALL SELECT * FROM pending) exposure

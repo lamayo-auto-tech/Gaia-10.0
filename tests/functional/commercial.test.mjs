@@ -360,7 +360,18 @@ test("approval binds policy version; publication creates only paused entities an
   const { canManageGlobal, globalKillSwitch, ...update } = p;
   assert(canManageGlobal);
   assert(globalKillSwitch);
-  await ok(path() + "/policies", "PUT", { ...update, killSwitch: false });
+  await ok(path() + "/policies", "PUT", {
+    ...update,
+    killSwitch: false,
+    accountDailyCaps: [
+      {
+        provider: "meta",
+        accountId: "act_123",
+        currency: update.currency,
+        dailyCapMinor: update.workspaceDailyCapMinor,
+      },
+    ],
+  });
   p = await ok(path() + "/policies/global-switch", "POST", {
     enabled: false,
     password,

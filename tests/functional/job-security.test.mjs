@@ -227,7 +227,22 @@ test.before(async () => {
   void canManageGlobal;
   void globalKillSwitch;
   await run("owner", t =>
-    f.product.policies.update(t, { ...update, killSwitch: false }, randomUUID())
+    f.product.policies.update(
+      t,
+      {
+        ...update,
+        killSwitch: false,
+        accountDailyCaps: [
+          {
+            provider: "google_ads",
+            accountId: "123",
+            currency: update.currency,
+            dailyCapMinor: update.workspaceDailyCapMinor,
+          },
+        ],
+      },
+      randomUUID()
+    )
   );
   await run("owner", t =>
     f.product.policies.globalSwitch(t, false, randomUUID())

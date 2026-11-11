@@ -126,3 +126,11 @@
   à nova exigência de configuração explícita em seus dados artificiais.
 - Ensaio sustentado em andamento se refere ao commit 82c5035, anterior a essa
   mudança; não atribuir seu resultado à implementação de limites por conta.
+
+- UI de limites por conta adicionada; valores só surgem por configuração explícita
+  do proprietário. Fixture de testes financeiros passa a definir seus limites
+  artificiais, sem adicionar defaults de produção.
+- Publicação pendente também participa da reserva global. Pausa e leitura de
+  métricas continuam disponíveis sem exigir nova autorização financeira.
+- Fixture de upgrade/backup adaptada para esquema anterior exato e migração 0010;
+  restauração 0007/0008/0009 preserva dados e inicia limites por conta vazios.

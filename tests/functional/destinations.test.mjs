@@ -266,7 +266,7 @@ test(
     // Only this disposable test database is reduced to the exact previous schema.
     const plan = await makePlan();
     await f.admin.query(
-      "DROP TRIGGER sync_campaign_destinations ON gaia_business.campaign_plans; DROP FUNCTION gaia_business.sync_campaign_destinations(); DROP TABLE gaia_business.campaign_destinations; DELETE FROM gaia_m0.schema_migrations WHERE version='0009'"
+      "DROP TRIGGER sync_campaign_destinations ON gaia_business.campaign_plans; DROP FUNCTION gaia_business.sync_campaign_destinations(); DROP TABLE gaia_business.campaign_destinations; ALTER TABLE gaia_business.policies DROP COLUMN account_daily_caps; DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0009','0010')"
     );
     const oldTables = (
       await f.admin.query(
@@ -318,7 +318,7 @@ test(
       f.security.authPassword,
       async ({ from, to }) => {
         assert.equal(from, "0008");
-        assert.equal(to, "0009");
+        assert.equal(to, "0010");
         backup = await backupBeforeUpgrade({
           connectionString: f.native.adminUrl,
           binaryRoot: resolve(
@@ -333,7 +333,7 @@ test(
         });
       }
     );
-    assert.equal(result.version, "0009");
+    assert.equal(result.version, "0010");
     assert.equal(backup.restoreVerified, true);
     const manifest = JSON.parse(
       await readFile(backup.file + ".manifest.json", "utf8")
@@ -370,7 +370,7 @@ test(
       pass = "M0-isolated-recovery-password-2026!";
     const bytes = await recovery.export(pass),
       current = await decryptPortable(bytes, pass);
-    assert.equal(current.ledger.at(-1).version, "0009");
+    assert.equal(current.ledger.at(-1).version, "0010");
     const original = current.data["gaia_business.campaign_destinations"];
     assert(original.length > 0);
     const restoreInto = async (content, label) => {
@@ -422,7 +422,7 @@ test(
       await pool.end();
     }
     const old = globalThis.structuredClone(current);
-    old.ledger.pop();
+    old.ledger = old.ledger.slice(0, 8);
     delete old.data["gaia_business.campaign_destinations"];
     const restoredOld = await restoreInto(
       await encryptPortable(old, pass),

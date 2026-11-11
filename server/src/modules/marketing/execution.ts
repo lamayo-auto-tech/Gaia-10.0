@@ -443,7 +443,8 @@ export class Execution {
       t,
       id,
       budgetOf(payload.blueprint),
-      payload.action === "resume" ||
+      payload.action === "publish" ||
+        payload.action === "resume" ||
         (payload.action === "change_budget" &&
           existing.some(r => r.state === "active"))
     );

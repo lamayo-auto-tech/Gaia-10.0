@@ -2375,6 +2375,100 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
               ))}
             </>
           )}
+          <h3>Limites por conta de anúncios</h3>
+          <p>
+            Sem limite explícito para plataforma, conta e moeda, novas
+            publicações, ativações e alterações de orçamento são bloqueadas.
+            Reservas pendentes e resultados incertos continuam consumindo o
+            limite.
+          </p>
+          {(policy.accountDailyCaps ?? []).map((cap, index) => {
+            const updateCap = (values: Partial<Schemas["AccountDailyCap"]>) =>
+              patch(
+                "accountDailyCaps",
+                (policy.accountDailyCaps ?? []).map((c, i) =>
+                  i === index ? { ...c, ...values } : c
+                )
+              );
+            return (
+              <div className="panel" key={index}>
+                <Field label={"Plataforma do limite " + (index + 1)}>
+                  <select
+                    value={cap.provider}
+                    onChange={e =>
+                      updateCap({
+                        provider: e.target
+                          .value as Schemas["AccountDailyCap"]["provider"],
+                      })
+                    }
+                  >
+                    <option value="google_ads">Google Ads</option>
+                    <option value="meta">Meta Ads</option>
+                  </select>
+                </Field>
+                <Field
+                  label={"Conta do limite " + (index + 1)}
+                  hint="Use o ID verificado em Conexões. Google: somente dígitos; Meta: act_ seguido de dígitos."
+                >
+                  <input
+                    value={cap.accountId}
+                    onChange={e => updateCap({ accountId: e.target.value })}
+                  />
+                </Field>
+                <Field label={"Moeda do limite " + (index + 1)}>
+                  <select
+                    value={cap.currency}
+                    onChange={e =>
+                      updateCap({
+                        currency: e.target
+                          .value as Schemas["AccountDailyCap"]["currency"],
+                      })
+                    }
+                  >
+                    {["BRL", "USD", "EUR"].map(c => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                </Field>
+                <BudgetField
+                  label={"Limite diário da conta em " + cap.currency}
+                  amount={cap.dailyCapMinor}
+                  onChange={v => updateCap({ dailyCapMinor: v })}
+                />
+                <button
+                  type="button"
+                  className="quiet"
+                  onClick={() =>
+                    patch(
+                      "accountDailyCaps",
+                      (policy.accountDailyCaps ?? []).filter(
+                        (_, i) => i !== index
+                      )
+                    )
+                  }
+                >
+                  Remover limite da conta
+                </button>
+              </div>
+            );
+          })}
+          <button
+            type="button"
+            className="secondary"
+            onClick={() =>
+              patch("accountDailyCaps", [
+                ...(policy.accountDailyCaps ?? []),
+                {
+                  provider: "google_ads",
+                  accountId: "",
+                  currency: policy.currency,
+                  dailyCapMinor: "0",
+                },
+              ])
+            }
+          >
+            Adicionar limite por conta
+          </button>
           <div className="two">
             <BudgetField
               label={"Limite diário do espaço em " + policy.currency}
