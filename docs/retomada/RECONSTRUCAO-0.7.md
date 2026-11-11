@@ -31,3 +31,11 @@ ou recurso financeiro será enviado aos provedores nesta tarefa.
 
 Instalador Windows, assinatura, antivírus, execução Windows e carga de 30 minutos.
 O executável histórico não foi substituído.
+
+## Atualização da reconstrução experimental
+
+O registro acima descreve o checkpoint inicial. As correções já implementadas,
+a migração 0010, evidências atuais e o escopo ainda incompleto estão em
+[MATRIZ-0.7.md](MATRIZ-0.7.md) e em
+[ESTADO-ATUAL.md](../continuidade/ESTADO-ATUAL.md). A versão continua experimental;
+não houve recuperação dos arquivos 0.7 não publicados do ambiente anterior.

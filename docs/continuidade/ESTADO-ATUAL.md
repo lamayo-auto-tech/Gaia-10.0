@@ -171,3 +171,9 @@
 - Adicionado caso explícito de backup portátil 0009 (sem a nova coluna): a
   restauração preserva os IDs de destinos e deixa limites de conta vazios. Os
   casos 0008/0007, schema atual e corrupção permanecem na suíte.
+
+## Documento consolidado de entrega incremental
+
+Consulte docs/retomada/MATRIZ-0.7.md para distinguir implementação, preservação,
+validação, bloqueios externos e requisitos internos ainda não concluídos. A
+missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
