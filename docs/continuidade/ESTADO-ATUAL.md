@@ -4,10 +4,11 @@
 - Implementado registro compartilhado de capacidades de Ads usado pelo catálogo e pelos adaptadores existentes. Plataformas sem publicador são recusadas antes de normalizar contas, executar etapas ou chamar rede. Credenciais e entidades de outra plataforma são recusadas antes de qualquer efeito.
 - Teste das sete novas conexões preparado para PostgreSQL/Chromium em Linux e Windows, incluído na cobertura e workflow Windows, junto das regressões de roteamento.
 - Validação Linux: check completo/formatação, 13 testes de unidade/contrato, 93 funcionais (90 na seleção de cobertura e três adicionais) e 14 desktop passaram, nenhum pulado. Cobertura da seleção: 97,42% linhas e 82,57% ramos. Carga curta padrão passou. Docker M0/HTTPS não reexecutados nesta fatia. [Evidência sanitizada](../ads/VALIDACAO-1.1.1.json). Pacote 1.1.1 publicado após essa validação.
-- Instalador atual: [GAIA 1.1.1 Windows x64](https://github.com/keday49c/Gaia-10.0/blob/5a96fb20b897d4f57f93416b08f8b56ce23934a3/gaia-1.1.1-windows-x64.exe), distribuição `5a96fb20b897d4f57f93416b08f8b56ce23934a3`, fonte `681bd8a94af96ae8463a16812ff3b25db7d05f17`. Upload LFS e download em armazenamento vazio confirmados: 154426563 bytes, SHA-256 `b947707b700d920ebc075d4989846ca5e95c61ea9bb62d915595c06c9e9e14d0`. Conteúdo do arquivo inspecionado: versão, x64, migrações e guardas; sem dados privados verificados. [Manifesto](../installer-gaia-1.1.1.json). Pacote sem assinatura, execução Windows não validada.
+- Instalador atual: [GAIA 1.1.1 Windows x64](https://github.com/keday49c/Gaia-10.0/blob/5a96fb20b897d4f57f93416b08f8b56ce23934a3/gaia-1.1.1-windows-x64.exe), distribuição `5a96fb20b897d4f57f93416b08f8b56ce23934a3`, fonte `681bd8a94af96ae8463a16812ff3b25db7d05f17`. Upload LFS e download em armazenamento vazio confirmados: 154426563 bytes, SHA-256 `b947707b700d920ebc075d4989846ca5e95c61ea9bb62d915595c06c9e9e14d0`. Conteúdo do arquivo inspecionado: versão, x64, migrações e guardas; nenhum dos arquivos privados procurados encontrado. [Manifesto](../installer-gaia-1.1.1.json). Pacote sem assinatura, execução Windows não validada.
+- README principal atualizado na master em `80d0bbd0c9b1beb1b14bda971fa14329497c7d5f`, alterando somente README.md; referência remota confirmada. A branch de código continua `feature/gaia-0.7-reconstrucao`; código histórico da master preservado. Links/âncoras locais da entrega conferidos, formatação válida e nenhum segredo/dado local incluído nos commits selecionados.
 - [Progresso por item e próximos passos](../planejamento/PROGRESSO-OPERACAO-ADS.md). Não foram implementados o dashboard unificado, a nova identidade de contas ou publicadores das sete redes adicionais. Não houve homologação com conta real nem execução Windows.
 
-# Plano de evolução — campanhas e dashboard unificado (11/11/2026)
+# Histórico — planejamento de campanhas e dashboard unificado (11/11/2026)
 
 - Solicitação: criar e operar campanhas reais em todas as integrações suportadas, com dashboard dedicado que unifique contas, campanhas, ações, métricas e controles de gastos. Nenhuma conexão, estatística ou confirmação simulada no produto.
 - Entrega desta etapa: [plano técnico detalhado](../planejamento/PLANO-OPERACAO-UNIFICADA-ADS.md), com inventário do código, lacunas por plataforma, arquitetura proposta, contratos, migrações, execução/reconciliação por destino, métricas com proveniência, dashboard/eventos, controles financeiros, backlog, fases e 39 cenários obrigatórios de teste.
@@ -16,7 +17,7 @@
 - Verificações documentais: 32 links/âncoras locais válidos, sequência dos 39 cenários conferida e origem do instalador comparada ao manifesto e pointer LFS. Formatação e ausência de erros de whitespace verificadas; nenhuma suíte da aplicação reexecutada para esta alteração documental.
 - Esta etapa altera somente documentação. Nenhuma alteração de código, banco ou binário; os publicadores novos e o dashboard proposto continuam pendentes. Os 127 testes da entrega 1.1.0 são evidência histórica, não uma nova execução nesta etapa.
 - Plano completo e README da branch de código publicados no commit `b087a48e716e6755b3860851a29be3832d1b2156`. Página principal atualizada no commit `7353c98796fa5c7bc705f437e602b7f21038e621`, alterando somente README.md na master; ambos os SHAs conferidos no remoto. Recursos entregues e futuros continuam separados. O código histórico da master foi preservado; usar a branch de desenvolvimento para continuar.
-- O instalador atual permanece [GAIA 1.1.0 para Windows x64](https://github.com/keday49c/Gaia-10.0/blob/e93ccebb5a9835813b97e0df063834e3e5c1c56a/gaia-1.1.0-windows-x64.exe). Origem, hash e limites estão no registro abaixo; não contém as funcionalidades futuras apenas por estarem documentadas.
+- Naquela etapa, o instalador disponível era [GAIA 1.1.0 para Windows x64](https://github.com/keday49c/Gaia-10.0/blob/e93ccebb5a9835813b97e0df063834e3e5c1c56a/gaia-1.1.0-windows-x64.exe). Origem, hash e limites estão no registro abaixo; não contém as funcionalidades futuras apenas por estarem documentadas.
 
 # Histórico — entrega GAIA 1.1.0
 
@@ -40,7 +41,7 @@
 - Checkpoint de implementação: contratos gerados, cofre e migração aditiva 0011 para as sete novas conexões; leitura de contas por endpoints oficiais; publicação das novas redes segue indisponível. Versão interna 1.1.0 e instalador GAIA sem rótulo experimental na interface. Testes e novo pacote ainda em validação.
 - Validação incremental: 10 testes dos novos conectores passaram, incluindo os sete formulários no Chromium, HTTP/PostgreSQL, isolamento entre espaços e desconexão. Sete regressões de catálogo, atualização/restore e interface passaram. Check completo e formatação passaram; repetição da suíte completa e novo instalador ainda pendentes.
 
-# Estado atual — GAIA Versão Final 1 (1.0.0-final.1)
+# Histórico — GAIA Versão Final 1 (1.0.0-final.1)
 
 - Solicitação atual: salvar no GitHub a configuração e os resultados da nuvem e gerar `executavel-versao-final-1.exe`, com o nome **Versão Final 1**.
 - Branch de trabalho: `feature/gaia-0.7-reconstrucao`; baseline confirmado no remoto: `bb0a21f71710b7c8247d5fa23b50b4221b116b32`.

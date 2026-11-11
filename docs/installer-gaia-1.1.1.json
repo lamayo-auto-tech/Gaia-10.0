@@ -21,5 +21,6 @@
   "validationRecord": "docs/ads/VALIDACAO-1.1.1.json",
   "testedCodeCommit": "de0277536c6c6f3bb3174ce5947a54ec527326ef",
   "onlyDocumentationAndLfsRulesChangedSinceCodeValidation": true,
-  "scope": "Runtime guards for existing campaign adapters and portable tests. Seven additional platforms remain read-only account connections; unified dashboard not implemented."
+  "scope": "Runtime guards for existing campaign adapters and portable tests. Seven additional platforms remain read-only account connections; unified dashboard not implemented.",
+  "mainReadmeCommit": "80d0bbd0c9b1beb1b14bda971fa14329497c7d5f"
 }
