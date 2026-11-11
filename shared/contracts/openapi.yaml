@@ -8697,6 +8697,21 @@
           },
           "complete": {
             "type": "boolean"
+          },
+          "conversionComparability": {
+            "type": "string",
+            "enum": ["unknown", "not_comparable"]
+          },
+          "providerFilter": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["meta", "google_ads"]
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [

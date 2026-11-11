@@ -1935,6 +1935,9 @@ export interface components {
             roas: number | null;
             lastCollectedAt: string | null;
             complete: boolean;
+            /** @enum {string} */
+            conversionComparability?: "unknown" | "not_comparable";
+            providerFilter?: ("meta" | "google_ads") | null;
         };
         WebhookReceived: {
             /** @constant */

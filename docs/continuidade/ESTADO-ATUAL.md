@@ -105,3 +105,11 @@
 - Aprovação automática recusou a inclusão persistente da CA local de teste no
   NSS do Chromium. Autorização explícita foi solicitada; não foi contornada.
   E2E HTTPS depende dessa decisão; testes nativos continuam independentes.
+
+- Suíte funcional detectou regressão real do contrato: resumo de relatório por
+  comando herdava os novos campos de comparabilidade/filtro, mas o schema do
+  resumo ainda os recusava. Contrato do resumo atualizado, mantendo os dados
+  explícitos. O cenário existente será repetido; não foi removida a asserção.
+- CA local autorizada pelo usuário foi adicionada com sucesso. Integração Docker:
+  oito testes passaram. E2E: um passou e dois falharam com autoridade de certificado
+  no Chromium; investigação continua sem desligar validação TLS.
