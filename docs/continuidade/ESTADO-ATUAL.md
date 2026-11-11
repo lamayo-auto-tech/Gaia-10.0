@@ -167,3 +167,7 @@
 - Teste agora usa o fluxo real de renovação (cookie + prova CSRF), com single-flight
   entre workers e contador de renovações. Tempo de sessão e segurança não foram
   ampliados ou desativados. Repetição completa ainda necessária.
+
+- Adicionado caso explícito de backup portátil 0009 (sem a nova coluna): a
+  restauração preserva os IDs de destinos e deixa limites de conta vazios. Os
+  casos 0008/0007, schema atual e corrupção permanecem na suíte.

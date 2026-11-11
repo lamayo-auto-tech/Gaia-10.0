@@ -356,7 +356,7 @@ test(
   }
 );
 test(
-  "M0: portable 0009 preserves destination IDs; 0008 copies derive mappings; drift and foreign tables are rejected",
+  "portable 0010 and legacy 0009 preserve destination IDs; 0008 derives mappings; drift is rejected",
   { timeout: 120000 },
   async () => {
     const recovery = portableRecovery({
@@ -388,6 +388,38 @@ test(
         await readFile(join(root, "active-profile.json"), "utf8")
       ).database;
     };
+    const legacy9 = globalThis.structuredClone(current);
+    legacy9.ledger = legacy9.ledger.slice(0, 9);
+    for (const policy of legacy9.data["gaia_business.policies"])
+      delete policy.account_daily_caps;
+    const restored9 = await restoreInto(
+      await encryptPortable(legacy9, pass),
+      "version9-restored"
+    );
+    const version9Url = new URL(f.native.adminUrl);
+    version9Url.pathname = "/" + restored9;
+    const version9Pool = new pg.Pool({ connectionString: version9Url.href });
+    try {
+      const ids = (
+        await version9Pool.query(
+          "SELECT id FROM gaia_business.campaign_destinations ORDER BY id"
+        )
+      ).rows.map(r => r.id);
+      assert.deepEqual(ids, original.map(r => r.id).sort());
+      assert(
+        (
+          await version9Pool.query(
+            "SELECT account_daily_caps FROM gaia_business.policies"
+          )
+        ).rows.every(
+          r =>
+            Array.isArray(r.account_daily_caps) &&
+            r.account_daily_caps.length === 0
+        )
+      );
+    } finally {
+      await version9Pool.end();
+    }
     const restored = await restoreInto(bytes, "current-restored");
     const db = new URL(f.native.adminUrl);
     db.pathname = "/" + restored;
