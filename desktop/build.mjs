@@ -178,7 +178,8 @@ function signWindows(file) {
   execFileSync(tool, ["verify", "/pa", file], { stdio: "inherit" });
 }
 signWindows(join(distribution, "GAIA.exe"));
-const output = join(root, "executavelgaia2.exe");
+const outputName = "executavel-versao-final-1.exe";
+const output = join(root, outputName);
 const args = [
   `${process.platform === "win32" ? "/" : "-"}DAPP_DIRECTORY=${distribution}`,
   `${process.platform === "win32" ? "/" : "-"}DOUTPUT_EXE=${output}`,
@@ -194,7 +195,7 @@ signWindows(output);
 const checksum = createHash("sha256")
   .update(await readFile(output))
   .digest("hex");
-await writeFile(`${output}.sha256`, `${checksum}  executavelgaia2.exe\n`);
+await writeFile(`${output}.sha256`, `${checksum}  ${outputName}\n`);
 await writeFile(
   `${output}.build.json`,
   JSON.stringify(

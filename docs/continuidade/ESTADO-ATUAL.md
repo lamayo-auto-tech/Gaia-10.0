@@ -1,4 +1,15 @@
-# Estado atual — reconstrução GAIA 0.7.0-dev.1
+# Estado atual — GAIA Versão Final 1 (1.0.0-final.1)
+
+- Solicitação atual: salvar no GitHub a configuração e os resultados da nuvem e gerar `executavel-versao-final-1.exe`, com o nome **Versão Final 1**.
+- Branch de trabalho: `feature/gaia-0.7-reconstrucao`; baseline confirmado no remoto: `bb0a21f71710b7c8247d5fa23b50b4221b116b32`.
+- Configuração reproduzível registrada em `scripts/cloud-install.sh`, `scripts/cloud-start.sh` e [guia da nuvem](../cloud-environment.md). Dados privados, certificados e relatórios brutos permanecem fora do Git.
+- No baseline Linux, passaram o check completo (12 testes), formatação, 78 testes funcionais, 14 testes desktop, 8 testes de integração da imagem Docker e 3 E2E HTTPS. Nenhum teste dessas suítes foi pulado. O teste de carga desta configuração usou a duração padrão curta de 30 segundos.
+- O usuário autorizou a CA local de teste `GAIA M0 test`. O E2E passou com acesso normal de leitura/escrita à loja NSS fora do sandbox de arquivos somente leitura, sem desativar TLS. Containers de teste foram parados, preservando volumes.
+- O salvamento do rascunho da plataforma continua sem confirmação por `INVALID_ARGUMENT`. Os scripts versionados preservam as instruções independentemente da plataforma; publicação e restauração do ambiente em nova tarefa não foram confirmadas.
+- Empacotamento e publicação de `1.0.0-final.1` em preparação. Registrar commit de origem, tamanho, SHA-256 e referência remota após confirmação; ainda não declarar o novo executável publicado.
+- Execução/instalação/atualização e assinatura no Windows continuam pendentes de validação própria. Provedores reais e requisitos internos da matriz também seguem pendentes. O nome solicitado não conclui os requisitos funcionais da reconstrução.
+
+## Base histórica — reconstrução GAIA 0.7.0-dev.1
 
 - Branch: feature/gaia-0.7-reconstrucao; base remota 0.6.0:
   fdae461b1de1bf205c0ecc133eac3d276c176667.

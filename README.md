@@ -1,4 +1,20 @@
-# GAIA — reconstrução 0.7.0-dev.1 (incompleta)
+# GAIA — Versão Final 1
+
+Versão interna: **1.0.0-final.1**. Instalador atualizado solicitado para teste no Windows:
+
+[**executavel-versao-final-1.exe**](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/executavel-versao-final-1.exe)
+· [SHA-256](executavel-versao-final-1.exe.sha256)
+· [Origem do pacote](executavel-versao-final-1.exe.build.json)
+
+Windows 10/11 x64; componentes incluídos. Feche o GAIA antes de atualizar e
+preserve seu perfil. Este pacote será validado pelo usuário no Windows e ainda
+não tem assinatura digital. O nome solicitado não altera as pendências funcionais
+registradas na [matriz de continuidade](docs/retomada/MATRIZ-0.7.md).
+
+[Ambiente de desenvolvimento e testes](docs/cloud-environment.md) ·
+[Registro de continuidade](docs/continuidade/ESTADO-ATUAL.md)
+
+# Histórico — reconstrução 0.7.0-dev.1 (incompleta)
 
 Checkpoint de desenvolvimento, não release estável. Consulte
 [continuidade](docs/continuidade/ESTADO-ATUAL.md) e

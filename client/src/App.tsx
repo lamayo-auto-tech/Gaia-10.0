@@ -520,8 +520,8 @@ export default function App() {
         </main>
       </div>
       <footer className="app-footer">
-        GAIA 0.7.0-dev.1 · Criado por David Cruner · Aplicativo local para
-        Windows
+        GAIA Versão Final 1 (1.0.0-final.1) · Criado por David Cruner ·
+        Aplicativo local para Windows
       </footer>
     </div>
   );

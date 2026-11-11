@@ -38,7 +38,7 @@ jobs:
       - name: Install the actual package silently
         shell: pwsh
         run: |
-          $installer = Join-Path $PWD 'executavelgaia2.exe'
+          $installer = Join-Path $PWD 'executavel-versao-final-1.exe'
           $process = Start-Process -FilePath $installer -ArgumentList "/S /D=$env:GAIA_WINDOWS_INSTALL_DIR" -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw 'Installer failed' }
           if (-not (Test-Path "$env:GAIA_WINDOWS_INSTALL_DIR\GAIA.exe")) { throw 'Installed application missing' }
@@ -52,8 +52,8 @@ jobs:
           if (-not (Test-Path "$env:GAIA_WINDOWS_PROFILE\postgres\PG_VERSION")) { throw 'Database was removed' }
       - uses: actions/upload-artifact@v4
         with:
-          name: executavelgaia2
-          path: executavelgaia2.exe
+          name: executavel-versao-final-1
+          path: executavel-versao-final-1.exe
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

@@ -1,0 +1,62 @@
+# Ambiente de desenvolvimento na nuvem
+
+Use o checkout isolado existente em `/workspace/Gaia-10.0`, na branch de trabalho. Preserve alterações locais e não crie worktrees. Leia `AGENTS.md` e, antes de migrações ou recuperação, `docs/operations.md`. Os scripts abaixo registram no GitHub os passos de instalação e inicialização; os dados privados continuam locais.
+
+## Instalar e iniciar
+
+O ambiente validado oferece Node 24.22.1, npm 11.9.0, Python 3, Docker Compose e Chromium em `/usr/bin/chromium`. Na raiz do checkout:
+
+```sh
+bash scripts/cloud-install.sh
+bash scripts/cloud-start.sh
+```
+
+O instalador usa `npm ci` com o lockfile congelado e cache gravável em `/workspace/.npm-cache`. A preparação verifica os checksums fixados do PostgreSQL 15.19, ferramentas de backup, Electron e NSIS, compila a aplicação e as imagens Docker. Os componentes baixados e os builds ficam em caminhos ignorados. Os serviços precisam ser iniciados novamente após a restauração de uma máquina.
+
+`cloud-start.sh` inicia o laboratório M0 e verifica, por HTTPS, a interface compilada e a prontidão real do PostgreSQL. Usa a CA local somente no processo de verificação, sem alterar a confiança global. A configuração privada já existente é preservada. Para parar esse laboratório, execute `npm run local:down`, mantendo seus volumes.
+
+O laboratório M0 usa schema `0001`; o produto desktop usa sua composição nativa e schema `0010`. Use os testes nativos para desenvolver os fluxos completos do produto. Não execute o migrador M0 em um banco do produto.
+
+## Validar
+
+```sh
+export npm_config_cache=/workspace/.npm-cache
+npm run check
+npm run format:check
+CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:functional
+npm run desktop:test
+CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:stack
+```
+
+Os testes funcionais iniciam PostgreSQL 15 e a aplicação compilada em diretórios temporários próprios. Não execute instalação, build ou extração de runtimes enquanto esses testes estiverem ativos. O produto exige armazenamento seguro de segredos; o `secretStore` das fixtures pertence somente aos testes. Nenhuma credencial de provedor externo é necessária para essas suítes.
+
+`test:stack` inicia a composição isolada `gaia-m0-test` e importa a CA `GAIA M0 test` nas lojas NSS do Chromium. Nesta sessão, o usuário autorizou explicitamente essa CA. A execução E2E precisou de um executor com acesso normal de leitura e escrita à loja NSS, usando `sandbox_permissions="require_escalated"`: no sandbox de arquivos somente leitura, o Chromium não conseguia inicializar a loja de confiança. A validação TLS permaneceu ativa. Preserve o alias e o certificado existentes; o script recusa substituir um alias por outra CA. Uma máquina com outra CA precisa de avaliação própria dessa confiança.
+
+Após os testes, pare somente a composição de teste, preservando os volumes:
+
+```sh
+docker compose --project-name gaia-m0-test --env-file .local/test.env \
+  -f compose.yaml -f tests/compose.override.yaml stop
+```
+
+## Evidência registrada
+
+No baseline `bb0a21f71710b7c8247d5fa23b50b4221b116b32`, em Linux:
+
+| Verificação                           | Resultado                                                                                             |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `npm run check`                       | Contratos, tipos, lint, 12 testes, build e verificação de simulação passaram                          |
+| `npm run format:check`                | Passou                                                                                                |
+| `npm run test:functional`             | 78 testes passaram, incluindo Chromium, persistência, recuperação e carga curta padrão de 30 segundos |
+| `npm run desktop:test`                | 14 testes passaram                                                                                    |
+| Integração da imagem Docker           | 8 testes passaram                                                                                     |
+| E2E HTTPS M0                          | 3 testes passaram: diagnóstico real, interrupção/recuperação do banco e erros HTTP tipados            |
+| Scripts de instalação e inicialização | Executados com sucesso; startup repetido preservou dados                                              |
+
+As suítes concluídas não tiveram falhas ou testes pulados. O ensaio curto desta configuração não substitui o ensaio histórico de 30 minutos. Esses resultados descrevem o baseline; a nova versão deve registrar sua própria validação e proveniência de build.
+
+Não foram commitados certificados, lojas NSS, credenciais, bancos, backups ou relatórios brutos locais. As tentativas de leitura e gravação do rascunho da plataforma retornaram `INVALID_ARGUMENT`; seu salvamento e a publicação do ambiente continuam sem confirmação. Os scripts versionados preservam as instruções no GitHub independentemente desse rascunho. A restauração em uma nova tarefa não foi validada.
+
+## Versão solicitada
+
+Nome solicitado: **Versão Final 1**. Identificador de pacote: `1.0.0-final.1`; arquivo planejado: `executavel-versao-final-1.exe`. O empacotamento e a publicação precisam registrar commit de origem, checksum e confirmação remota. O nome da entrega não representa homologação do produto: execução, instalação e atualização no Windows, assinatura e provedores reais continuam pendentes de evidência própria. As limitações funcionais da reconstrução estão em `docs/retomada/MATRIZ-0.7.md`.

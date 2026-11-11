@@ -1036,7 +1036,7 @@ export interface components {
             /** @enum {string} */
             milestone: "M0" | "M1";
             /** @constant */
-            version: "0.7.0-dev.1";
+            version: "1.0.0-final.1";
         };
         Ready: {
             /** @constant */
