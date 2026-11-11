@@ -63,3 +63,11 @@
 - Desktop Linux: 13 testes passaram. Suíte funcional inicial: 69/71 passaram;
   dois arquivos falharam por rebuild concorrente feito nesta tarefa. A execução
   será repetida sem rebuild durante a suíte; não é defeito atribuído ao produto.
+
+- Metadados NSIS identificam 0.7.0-dev.1 (versão PE 0.7.0.1). Build Windows
+  será ensaio de empacotamento, sem substituir o instalador histórico enquanto
+  validação de execução/atualização Windows não estiver confirmada.
+- Antes de empacotar: histórico LFS do instalador 0.5 preservado no commit
+  18639219d2a735ecd8a97b7fa37b3caf5cfe5a44; objeto SHA-256
+  68583dee86db16abcbe2b066795200694d6a7dda71a96f12c64a784fc8722c9d,
+  154242639 bytes. Nenhum binário existente no checkout de implementação.
