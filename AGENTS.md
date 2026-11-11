@@ -24,3 +24,7 @@ segredos/dados locais e mantenha docs/continuidade/ESTADO-ATUAL.md atualizado.
 Publique antes de testes longos, ao mudar de frente e antes de encerrar; durante
 implementação prolongada, busque intervalo máximo de dez minutos. Se push
 falhar, informe o bloqueio e priorize restabelecer persistência.
+
+## README da página principal
+
+O usuário solicitou manter o README principal do GitHub atualizado junto das novas entregas: download atual, novidades, recursos disponíveis e roadmap separados. A atualização apenas de README.md na master está autorizada para essa finalidade; preserve todos os outros arquivos dessa branch. Use links para a branch de desenvolvimento quando os arquivos citados não existirem na master. Isso não autoriza integrar o código da aplicação à master. Confirme o SHA remoto e preserve o histórico. A interface e o instalador devem mostrar GAIA e uma versão convencional, sem rótulos de teste ou Versão Final; falhas devem ter orientação para o usuário e detalhes técnicos separados para suporte.

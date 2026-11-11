@@ -29,5 +29,6 @@
   },
   "liveProviderAccountValidationPerformed": false,
   "newConnectionScope": "Credentials and read-only account queries; new providers do not publish campaigns.",
-  "publicHttpDownloadConfirmed": false
+  "publicHttpDownloadConfirmed": false,
+  "mainReadmeCommit": "083b7b348caaf9a1bdbe79d7574edf6f5d3c6d80"
 }

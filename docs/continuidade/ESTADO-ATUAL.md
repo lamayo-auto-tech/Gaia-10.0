@@ -7,7 +7,7 @@
 - Validação final passou: check completo, formatação, 13 testes de contrato/unidade, 89 funcionais, 14 desktop Linux, 8 de integração da imagem e 3 E2E HTTPS; nenhum pulado. A execução final ocorreu sem recompilação concorrente do host.
 - Migração aditiva 0011; restauração e atualização dos ledgers antigos testadas. O payload foi inspecionado para versão, arquitetura x64, migração e ausência de dados/credenciais locais.
 - Nenhuma conta pessoal do mantenedor foi solicitada ou usada. Fixtures só nos testes; não houve homologação autenticada de contas reais dos provedores. O usuário fará a verificação do instalador no Windows; pacote sem assinatura digital.
-- README reorganizado com versão, download, novidades, serviços e roadmap separados. A página principal na master recebe atualização somente de README, conforme pedido do usuário; código permanece na branch de desenvolvimento.
+- README reorganizado com versão, download, novidades, serviços e roadmap separados. A página principal da master foi atualizada no commit `083b7b348caaf9a1bdbe79d7574edf6f5d3c6d80`, alterando somente README.md. Código da aplicação permanece na branch de desenvolvimento; não houve merge para master.
 - [Metadados da entrega](../installer-gaia-1.1.0.json) · [Escopo das conexões](../ads/CONEXOES-1.1.0.md).
 
 # Histórico de preparação — conexões e experiência
