@@ -12,13 +12,14 @@
   desktop Linux e 8 integração Docker + 3 UI HTTPS passaram nas revisões registradas.
 - Carga de 1800,52s passou no checkpoint 800d3bf, com integridade final e três
   renovações reais de sessão. Relatório: docs/retomada/CARGA-0.7-dev.1.json.
-- Pacote atual em construção a partir de 82eeae1; unsigned, sem validação Windows.
+- Pacote experimental publicado na preview/gaia-0.7.0-dev.1, commit d0473e4,
+  a partir de 82eeae1; unsigned, sem validação Windows.
   O instalador histórico 0.5 na gaia-windows-installer não foi substituído.
 - Pendências: publicação isolada e coordenação durável por plataforma, reconciliação
   conclusiva, proveniência completa das métricas, OAuth Google e homologação real
   dos provedores, execução Windows/assinatura. TikTok/Spotify seguem indisponíveis.
-- Próximas ações: concluir carga e pacote, verificar hash/conteúdo/LFS e publicar
-  somente candidato experimental; registrar resultados e bloqueios precisamente.
+- Próximas ações: concluir os requisitos pendentes da matriz e homologação externa,
+  mantendo os limites e a prévia separados de uma futura release estável.
 - Estado consolidado: docs/retomada/MATRIZ-0.7.md.
 
 ## Histórico dos checkpoints
@@ -238,3 +239,15 @@ missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
   integridade. Três renovações reais de sessão. Pico RSS do Node ~361MiB.
 - CPU do Node, hardware e contexto de concorrência registrados no relatório;
   não é medição de usuários comerciais ou de implantação AWS.
+
+## Publicação experimental confirmada
+
+- Branch de prévia: preview/gaia-0.7.0-dev.1, d0473e4db13e4baf4dc6d2f75785a9a2e757a10f.
+- Objeto real de 154417573 bytes enviado ao LFS e baixado novamente em cache vazio.
+  SHA-256 dd79f948931fb176c440319bf844f98d0647083a10ea8118bb443f5af0508c47.
+- Inspeção confirmou PE, ausência de assinatura, migração 0010 e módulos esperados;
+  conteúdo compilado do pacote corresponde ao código de origem 82eeae1.
+- HTTP sem autenticação retornou 404 tanto por branch quanto por commit; não
+  afirmar que há download público verificado. Git/LFS autenticado funciona.
+- Distribuição estável gaia-windows-installer permanece 18639219d2a735ecd8a97b7fa37b3caf5cfe5a44.
+- PR não aberto: API GraphQL negou acesso. Use comparação com a branch-base.

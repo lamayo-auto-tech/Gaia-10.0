@@ -1,0 +1,20 @@
+{
+  "version": "0.7.0-dev.1",
+  "artifact": "executavelgaia2.exe",
+  "sourceCommit": "82eeae1cdaa3bb7957b307c410dfe3d3e8bfa659",
+  "distributionBranch": "preview/gaia-0.7.0-dev.1",
+  "distributionCommit": "d0473e4db13e4baf4dc6d2f75785a9a2e757a10f",
+  "sha256": "dd79f948931fb176c440319bf844f98d0647083a10ea8118bb443f5af0508c47",
+  "sizeBytes": 154417573,
+  "buildPlatform": "linux",
+  "remoteLfsUploadConfirmed": true,
+  "freshRemoteLfsDownloadHashVerified": true,
+  "downloadedFileMagic": "MZ",
+  "unauthenticatedHttpDownloadStatus": 404,
+  "publicHttpDownloadConfirmed": false,
+  "signed": false,
+  "windowsExecutionValidated": false,
+  "antivirusScanPerformed": false,
+  "stableInstallerBranchChanged": false,
+  "scopeComplete": false
+}

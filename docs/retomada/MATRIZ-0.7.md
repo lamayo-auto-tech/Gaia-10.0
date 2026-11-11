@@ -6,20 +6,20 @@ listadas abaixo foram reimplementadas sobre a base remota 0.6.0 confirmada.
 
 ## Implementado nesta tarefa
 
-| Área          | Alteração                                                                                                                                                              | Evidência local                                                             |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Comandos      | Revisão vinculada ao plano citado, trava síncrona contra submissão duplicada e espera Retry-After sem perder o pedido                                                  | Teste Chromium de comando, incluindo troca de plano, cota e rate limit      |
-| Limites       | Exposição compartilhada entre execução e alteração de política; reservas pendentes/incertas não desaparecem; deduplicação por plano/moeda                              | Testes de exposição e fila                                                  |
-| Contas        | Limites explícitos por plataforma, conta e moeda; migração 0010; configuração pelo proprietário; instalação legada exige configuração antes de novas ações financeiras | Teste concorrente: somente uma reserva aceita quando duas excederiam o teto |
-| Parada        | Pausa permanece disponível; parada de novas ações pode ser aplicada sem inventar limites ausentes                                                                      | Testes de política e execução                                               |
-| Cancelamento  | Endpoint idempotente e interface para trabalho ainda não iniciado; corrida com claim serializada; não cancela resultado incerto                                        | Testes de cancelamento e ausência de chamadas externas                      |
-| Reconciliação | Atualizar status não cancela mais jobs incertos a partir de um único snapshot                                                                                          | Revisão do código; sem homologação externa                                  |
-| Métricas      | Filtro por plataforma em relatório, comparação e CSV; conversões/receita/CPA/ROAS entre plataformas não são somados sem equivalência                                   | Teste funcional de banco e CSV                                              |
-| CSV           | Intervalo, moeda do plano, filtro e comparabilidade; proteção contra fórmulas com espaços iniciais                                                                     | Teste de exportação                                                         |
-| Build         | Limpeza somente de saída compilada para evitar arquivos antigos de outra branch                                                                                        | Build e guard de simulação                                                  |
-| Runtime       | Cache de extração verificado; bibliotecas existentes não são sobrescritas; origem validada por SHA-256                                                                 | Teste de arquivo mapeado, legado, alteração e reutilização real             |
-| Distribuição  | Metadados experimentais consistentes, build exige checkpoint e gera manifesto com commit/hash/plataforma/assinatura                                                    | Empacotamento Linux em execução; Windows ainda não confirmado               |
-| Persistência  | AGENTS.md e documento de continuidade, commits/pushes frequentes confirmados                                                                                           | Histórico da branch de reconstrução                                         |
+| Área          | Alteração                                                                                                                                                              | Evidência local                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Comandos      | Revisão vinculada ao plano citado, trava síncrona contra submissão duplicada e espera Retry-After sem perder o pedido                                                  | Teste Chromium de comando, incluindo troca de plano, cota e rate limit           |
+| Limites       | Exposição compartilhada entre execução e alteração de política; reservas pendentes/incertas não desaparecem; deduplicação por plano/moeda                              | Testes de exposição e fila                                                       |
+| Contas        | Limites explícitos por plataforma, conta e moeda; migração 0010; configuração pelo proprietário; instalação legada exige configuração antes de novas ações financeiras | Teste concorrente: somente uma reserva aceita quando duas excederiam o teto      |
+| Parada        | Pausa permanece disponível; parada de novas ações pode ser aplicada sem inventar limites ausentes                                                                      | Testes de política e execução                                                    |
+| Cancelamento  | Endpoint idempotente e interface para trabalho ainda não iniciado; corrida com claim serializada; não cancela resultado incerto                                        | Testes de cancelamento e ausência de chamadas externas                           |
+| Reconciliação | Atualizar status não cancela mais jobs incertos a partir de um único snapshot                                                                                          | Revisão do código; sem homologação externa                                       |
+| Métricas      | Filtro por plataforma em relatório, comparação e CSV; conversões/receita/CPA/ROAS entre plataformas não são somados sem equivalência                                   | Teste funcional de banco e CSV                                                   |
+| CSV           | Intervalo, moeda do plano, filtro e comparabilidade; proteção contra fórmulas com espaços iniciais                                                                     | Teste de exportação                                                              |
+| Build         | Limpeza somente de saída compilada para evitar arquivos antigos de outra branch                                                                                        | Build e guard de simulação                                                       |
+| Runtime       | Cache de extração verificado; bibliotecas existentes não são sobrescritas; origem validada por SHA-256                                                                 | Teste de arquivo mapeado, legado, alteração e reutilização real                  |
+| Distribuição  | Metadados experimentais consistentes, build exige checkpoint e gera manifesto com commit/hash/plataforma/assinatura                                                    | Gerado em Linux e publicado como prévia no Git LFS; Windows ainda não confirmado |
+| Persistência  | AGENTS.md e documento de continuidade, commits/pushes frequentes confirmados                                                                                           | Histórico da branch de reconstrução                                              |
 
 ## Encontrado e preservado
 
@@ -83,3 +83,11 @@ ativado ou teve orçamento alterado. AWS não foi usada nem implantada.
 Não confundir conflitos otimistas 409 ou sobrecarga controlada 503 com sucesso
 HTTP 200. Contagens, latências, memória e CPU devem ser lidas com esses estados
 separados. A carga local não mede capacidade comercial na AWS.
+
+## Candidato publicado
+
+Prévia experimental: `preview/gaia-0.7.0-dev.1`, commit `d0473e4`. O binário real
+foi verificado novamente no remoto via Git LFS; tamanho/hash/origem e limitações
+estão em `docs/installer-0.7.0-dev.1.json`. HTTP público sem autenticação retornou
+404; não foi confirmado download público pelo navegador. O instalador estável
+0.5 e sua branch histórica permanecem intactos.

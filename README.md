@@ -6,6 +6,11 @@ Checkpoint de desenvolvimento, não release estável. Consulte
 A versão 0.7 ainda não foi concluída nem homologada com provedores reais.
 O instalador histórico indicado abaixo continua 0.5.0 e não contém as correções.
 
+A [prévia experimental 0.7.0-dev.1](https://github.com/keday49c/Gaia-10.0/blob/preview/gaia-0.7.0-dev.1/PREVIEW-0.7.md)
+foi publicada separadamente. Consulte suas limitações de Windows/assinatura e
+[hash/origem](docs/installer-0.7.0-dev.1.json). O objeto remoto foi validado pelo
+Git LFS; download HTTP público sem autenticação não foi confirmado (404).
+
 # Base histórica 0.6.0 / M0 Ads
 
 Este ramo contém a fundação M0 de Ads: catálogo de capacidades e estado por
@@ -13,7 +18,7 @@ plataforma, sem novos conectores ou ações financeiras. Consulte o
 [escopo, validação e limites](docs/ads/M0-IMPLEMENTACAO.md).
 
 O instalador disponível abaixo continua na **0.5.0** e não contém este M0.
-Não abra um banco migrado para 0009 com o executável antigo. Não há novo
+Não abra um banco migrado para 0009/0010 com o executável antigo. Não há novo
 instalador publicado por esta etapa.
 
 Crie campanhas por comandos em português, revise grupos e anúncios, publique
