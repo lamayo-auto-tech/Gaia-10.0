@@ -13,3 +13,14 @@ OpenAPI in shared/contracts/openapi.yaml is the HTTP contract source. Generate t
 client and validate actual responses. Exercise the compiled production image.
 Fixtures and artificial business data belong only in tests. Never log credentials,
 connection strings, request bodies or unfiltered errors. The user now authorized building the functional flows in sequence: campaign management, advertising account connections, then the AI assistant. Continue through these flows without milestone confirmation prompts. External publication/spend and provider validation require real configured credentials and user-defined resource limits; never simulate success.
+
+## Checkpoints e publicação contínua
+
+Na tarefa de reconstrução, registre alterações coerentes por commit e push na
+branch de trabalho, inclusive checkpoints incompletos. Confirme cada SHA com
+`git ls-remote` antes de declarar publicação. Não use force push nem integre à
+master sem autorização específica. Revise arquivos selecionados, não publique
+segredos/dados locais e mantenha docs/continuidade/ESTADO-ATUAL.md atualizado.
+Publique antes de testes longos, ao mudar de frente e antes de encerrar; durante
+implementação prolongada, busque intervalo máximo de dez minutos. Se push
+falhar, informe o bloqueio e priorize restabelecer persistência.
