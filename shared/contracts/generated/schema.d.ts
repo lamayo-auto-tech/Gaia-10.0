@@ -1020,7 +1020,7 @@ export interface components {
             /** @enum {string} */
             milestone: "M0" | "M1";
             /** @constant */
-            version: "0.6.0";
+            version: "0.7.0-dev.1";
         };
         Ready: {
             /** @constant */
@@ -1707,6 +1707,9 @@ export interface components {
             roas: number | null;
             lastCollectedAt: string | null;
             complete: boolean;
+            /** @enum {string} */
+            conversionComparability?: "unknown" | "not_comparable";
+            providerFilter?: ("meta" | "google_ads") | null;
         };
         Decision: {
             /** Format: uuid */
@@ -3703,6 +3706,7 @@ export interface operations {
             query: {
                 from: string;
                 to: string;
+                provider?: "meta" | "google_ads";
             };
             header?: never;
             path: {
@@ -4443,6 +4447,7 @@ export interface operations {
             query: {
                 from: string;
                 to: string;
+                provider?: "meta" | "google_ads";
             };
             header?: never;
             path: {
@@ -4552,6 +4557,7 @@ export interface operations {
             query: {
                 from: string;
                 to: string;
+                provider?: "meta" | "google_ads";
             };
             header?: never;
             path: {

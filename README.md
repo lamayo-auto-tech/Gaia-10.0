@@ -1,4 +1,12 @@
-# GAIA — fontes 0.6.0 / M0 Ads (em revisão)
+# GAIA — reconstrução 0.7.0-dev.1 (incompleta)
+
+Checkpoint de desenvolvimento, não release estável. Consulte
+[continuidade](docs/continuidade/ESTADO-ATUAL.md) e
+[reconstrução](docs/retomada/RECONSTRUCAO-0.7.md) para resultados desta tarefa.
+A versão 0.7 ainda não foi concluída nem homologada com provedores reais.
+O instalador histórico indicado abaixo continua 0.5.0 e não contém as correções.
+
+# Base histórica 0.6.0 / M0 Ads
 
 Este ramo contém a fundação M0 de Ads: catálogo de capacidades e estado por
 plataforma, sem novos conectores ou ações financeiras. Consulte o

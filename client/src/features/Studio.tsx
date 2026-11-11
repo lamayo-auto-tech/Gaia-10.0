@@ -1913,6 +1913,7 @@ function Reports({
 }) {
   const [from, setFrom] = useState(plan.blueprint.startsOn),
     [to, setTo] = useState(new Date().toISOString().slice(0, 10)),
+    [provider, setProvider] = useState(""),
     [report, setReport] = useState<Schemas["MetricsReport"]>(),
     [comparison, setComparison] = useState<Schemas["MetricsComparison"]>();
   const action = useAction();
@@ -1923,14 +1924,14 @@ function Reports({
           "/plans/" +
           plan.id +
           "/metrics?" +
-          new URLSearchParams({ from, to })
+          new URLSearchParams({ from, to, ...(provider ? { provider } : {}) })
       )
     );
   }
   useEffect(() => {
     setReport(undefined);
     setComparison(undefined);
-  }, [plan.id, from, to]);
+  }, [plan.id, from, to, provider]);
   const microMoney = (v: string | null) =>
     v === null
       ? "Não informado"
@@ -1942,6 +1943,16 @@ function Reports({
     <section className="reports">
       <h3>Resultados da plataforma</h3>
       <div className="inline-form">
+        <Field label="Plataforma do relatório">
+          <select value={provider} onChange={e => setProvider(e.target.value)}>
+            <option value="">Todas as plataformas</option>
+            {plan.blueprint.platforms.map(p => (
+              <option key={p.provider} value={p.provider}>
+                {providerName(p.provider)}
+              </option>
+            ))}
+          </select>
+        </Field>
         <Field label="De">
           <input
             type="date"
@@ -1985,7 +1996,11 @@ function Reports({
                   "/plans/" +
                   plan.id +
                   "/comparison?" +
-                  new URLSearchParams({ from, to })
+                  new URLSearchParams({
+                    from,
+                    to,
+                    ...(provider ? { provider } : {}),
+                  })
               )
             )
           )
@@ -2026,6 +2041,13 @@ function Reports({
             </p>
           )}
         </div>
+      )}
+      {report?.conversionComparability === "not_comparable" && (
+        <p className="notice">
+          Conversões, receita, CPA e ROAS entre plataformas não são comparáveis
+          sem definições equivalentes. Consulte cada plataforma separadamente. O
+          contexto histórico de conta, fuso e atribuição não foi registrado.
+        </p>
       )}
       {report && (
         <>
@@ -2126,7 +2148,11 @@ function Reports({
                         "/plans/" +
                         plan.id +
                         "/metrics.csv?" +
-                        new URLSearchParams({ from, to }),
+                        new URLSearchParams({
+                          from,
+                          to,
+                          ...(provider ? { provider } : {}),
+                        }),
                       {
                         headers: {
                           Authorization: "Bearer " + (await currentAccess()),

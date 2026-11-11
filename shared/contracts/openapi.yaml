@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "GAIA local application API",
-    "version": "0.6.0",
-    "description": "Contas, espa\u00e7os, campanhas locais, conex\u00f5es verificadas e assistente Gemini."
+    "version": "0.7.0-dev.1",
+    "description": "Contas, espaços, campanhas locais, conexões verificadas e assistente Gemini."
   },
   "servers": [
     {
@@ -70,7 +70,7 @@
         "operationId": "get_auth_bootstrap",
         "responses": {
           "200": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -80,7 +80,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -97,7 +97,7 @@
         "operationId": "post_auth_register",
         "responses": {
           "201": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -107,7 +107,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -155,7 +155,7 @@
         "operationId": "post_auth_login",
         "responses": {
           "200": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -165,7 +165,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -204,7 +204,7 @@
         "operationId": "get_auth_session",
         "responses": {
           "200": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -214,7 +214,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -231,7 +231,7 @@
         "operationId": "post_auth_refresh",
         "responses": {
           "200": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -241,7 +241,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -280,10 +280,10 @@
         "operationId": "post_auth_logout",
         "responses": {
           "204": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o."
+            "description": "Resultado confirmado pela aplicação."
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -322,7 +322,7 @@
         "operationId": "get_auth_sessions",
         "responses": {
           "200": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -332,7 +332,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -354,7 +354,7 @@
         "operationId": "delete_auth_sessions_sessionId",
         "responses": {
           "200": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -364,7 +364,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -407,7 +407,7 @@
         "operationId": "post_auth_password",
         "responses": {
           "200": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -417,7 +417,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -461,7 +461,7 @@
         "operationId": "get_workspaces",
         "responses": {
           "200": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -471,7 +471,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -491,7 +491,7 @@
         "operationId": "post_workspaces",
         "responses": {
           "201": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -501,7 +501,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -544,7 +544,7 @@
         "operationId": "get_workspaces_workspaceId_members",
         "responses": {
           "200": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -554,7 +554,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -587,7 +587,7 @@
         "operationId": "post_workspaces_workspaceId_invitations",
         "responses": {
           "201": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -597,7 +597,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -649,7 +649,7 @@
         "operationId": "post_invitations_accept",
         "responses": {
           "200": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -659,7 +659,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -691,7 +691,7 @@
         "operationId": "patch_workspaces_workspaceId_members_userId",
         "responses": {
           "200": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -701,7 +701,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -760,7 +760,7 @@
         "operationId": "delete_workspaces_workspaceId_members_userId",
         "responses": {
           "200": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -770,7 +770,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -821,7 +821,7 @@
         "operationId": "get_workspaces_workspaceId_integrations",
         "responses": {
           "200": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -831,7 +831,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -862,7 +862,7 @@
         "operationId": "post_workspaces_workspaceId_integrations",
         "responses": {
           "201": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -872,7 +872,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -924,7 +924,7 @@
         "operationId": "put_workspaces_workspaceId_integrations_integrationId",
         "responses": {
           "200": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -934,7 +934,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -993,7 +993,7 @@
         "operationId": "delete_workspaces_workspaceId_integrations_integrationId",
         "responses": {
           "200": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1003,7 +1003,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1064,7 +1064,7 @@
         "operationId": "get_workspaces_workspaceId_audit",
         "responses": {
           "200": {
-            "description": "Resultado confirmado pela aplica\u00e7\u00e3o.",
+            "description": "Resultado confirmado pela aplicação.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1074,7 +1074,7 @@
             }
           },
           "default": {
-            "description": "Falha com mensagem segura e refer\u00eancia.",
+            "description": "Falha com mensagem segura e referência.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2650,6 +2650,15 @@
               "type": "string",
               "format": "date"
             }
+          },
+          {
+            "name": "provider",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["meta", "google_ads"]
+            }
           }
         ],
         "responses": {
@@ -3913,6 +3922,15 @@
               "type": "string",
               "format": "date"
             }
+          },
+          {
+            "name": "provider",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["meta", "google_ads"]
+            }
           }
         ],
         "responses": {
@@ -4125,11 +4143,20 @@
               "type": "string",
               "format": "date"
             }
+          },
+          {
+            "name": "provider",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["meta", "google_ads"]
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Compara\u00e7\u00e3o de per\u00edodos e varia\u00e7\u00f5es observadas",
+            "description": "Comparação de períodos e variações observadas",
             "content": {
               "application/json": {
                 "schema": {
@@ -4266,7 +4293,7 @@
           },
           "version": {
             "type": "string",
-            "const": "0.6.0"
+            "const": "0.7.0-dev.1"
           }
         }
       },
@@ -7592,6 +7619,21 @@
           },
           "complete": {
             "type": "boolean"
+          },
+          "conversionComparability": {
+            "type": "string",
+            "enum": ["unknown", "not_comparable"]
+          },
+          "providerFilter": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["meta", "google_ads"]
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [

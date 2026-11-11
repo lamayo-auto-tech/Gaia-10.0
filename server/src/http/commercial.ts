@@ -382,7 +382,10 @@ export function commercialRouter(p: Product) {
             t,
             uuid(String(req.params.id)),
             String(req.query.from ?? ""),
-            String(req.query.to ?? "")
+            String(req.query.to ?? ""),
+            req.query.provider === undefined
+              ? undefined
+              : String(req.query.provider)
           )
         )
       )
@@ -398,7 +401,10 @@ export function commercialRouter(p: Product) {
           t,
           uuid(String(req.params.id)),
           String(req.query.from ?? ""),
-          String(req.query.to ?? "")
+          String(req.query.to ?? ""),
+          req.query.provider === undefined
+            ? undefined
+            : String(req.query.provider)
         )
       );
       return res
@@ -742,7 +748,10 @@ export function commercialRouter(p: Product) {
             t,
             uuid(String(req.params.id)),
             String(req.query.from ?? ""),
-            String(req.query.to ?? "")
+            String(req.query.to ?? ""),
+            req.query.provider === undefined
+              ? undefined
+              : String(req.query.provider)
           )
         )
       )

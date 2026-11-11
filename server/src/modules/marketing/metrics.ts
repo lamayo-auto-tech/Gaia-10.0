@@ -1,3 +1,4 @@
+import { ApplicationError } from "../../domain/errors.js";
 import type { Tenant } from "../../adapters/postgres/transactions.js";
 import type { components } from "../../../../shared/contracts/generated/schema.js";
 import { Plans } from "./plans.js";
@@ -8,9 +9,16 @@ export class Metrics {
     t: Tenant,
     id: string,
     from: string,
-    to: string
+    to: string,
+    provider?: string
   ): Promise<components["schemas"]["MetricsReport"]> {
     dateRange(from, to, 90);
+    if (
+      provider !== undefined &&
+      provider !== "meta" &&
+      provider !== "google_ads"
+    )
+      throw new ApplicationError("INVALID_INPUT");
     const plan = await this.plans.row(t, id);
     const days = (
       await t.client.query<{
@@ -25,8 +33,8 @@ export class Metrics {
         frequency: string | null;
         collected_at: Date;
       }>(
-        "SELECT to_char(day,'YYYY-MM-DD') AS day,provider,impressions,clicks,cost_micros,conversions,revenue_micros,reach,frequency,collected_at FROM gaia_business.metrics_daily WHERE workspace_id=$1 AND plan_id=$2 AND day BETWEEN $3 AND $4 ORDER BY day,provider",
-        [t.workspaceId, id, from, to]
+        "SELECT to_char(day,'YYYY-MM-DD') AS day,provider,impressions,clicks,cost_micros,conversions,revenue_micros,reach,frequency,collected_at FROM gaia_business.metrics_daily WHERE workspace_id=$1 AND plan_id=$2 AND day BETWEEN $3 AND $4 AND ($5::text IS NULL OR provider=$5) ORDER BY day,provider",
+        [t.workspaceId, id, from, to, provider ?? null]
       )
     ).rows.map(r => ({
       date: r.day,
@@ -46,21 +54,29 @@ export class Metrics {
         [t.workspaceId, id, from, to]
       )
     ).rows;
-    const complete = plan.blueprint.platforms.every(p =>
-      coverage.some(c => c.provider === p.provider)
+    const platforms = plan.blueprint.platforms.filter(
+      p => !provider || p.provider === provider
     );
+    const complete =
+      platforms.length > 0 &&
+      platforms.every(p => coverage.some(c => c.provider === p.provider));
     const impressions = days.reduce((n, r) => n + BigInt(r.impressions), 0n),
       clicks = days.reduce((n, r) => n + BigInt(r.clicks), 0n),
       cost = days.reduce((n, r) => n + BigInt(r.costMicros), 0n);
+    const comparable =
+      platforms.length === 1 && new Set(days.map(r => r.provider)).size === 1;
     const conversions =
-      days.length && days.every(r => r.conversions !== null)
+      comparable && days.length && days.every(r => r.conversions !== null)
         ? days.reduce((n, r) => n + BigInt(decimalUnits(r.conversions)), 0n)
         : null;
     const revenue =
-      days.length && days.every(r => r.revenueMicros !== null)
+      comparable && days.length && days.every(r => r.revenueMicros !== null)
         ? days.reduce((n, r) => n + BigInt(r.revenueMicros!), 0n)
         : null;
     return {
+      conversionComparability:
+        platforms.length > 1 ? "not_comparable" : "unknown",
+      providerFilter: (provider as "meta" | "google_ads" | undefined) ?? null,
       campaignId: plan.campaign_id,
       currency: plan.blueprint.currency,
       from,
@@ -98,7 +114,8 @@ export class Metrics {
     t: Tenant,
     id: string,
     from: string,
-    to: string
+    to: string,
+    provider?: string
   ): Promise<components["schemas"]["MetricsComparison"]> {
     const length = dateRange(from, to, 90),
       previousTo = new Date(Date.parse(from) - 86400000)
@@ -107,8 +124,8 @@ export class Metrics {
       previousFrom = new Date(Date.parse(from) - length * 86400000)
         .toISOString()
         .slice(0, 10),
-      current = await this.report(t, id, from, to),
-      previous = await this.report(t, id, previousFrom, previousTo),
+      current = await this.report(t, id, from, to, provider),
+      previous = await this.report(t, id, previousFrom, previousTo, provider),
       complete = current.complete && previous.complete;
     const percentage = (a: string, b: string) =>
       complete && BigInt(b) > 0n
@@ -160,7 +177,7 @@ export class Metrics {
     const cell = (v: unknown) =>
       '"' +
       String(v ?? "")
-        .replace(/^[=+@\-\t\r]/, "'$&")
+        .replace(/^(\s*[=+@\-]|[\t\r\n])/, "'$&")
         .replaceAll('"', '""') +
       '"';
     return (
@@ -176,6 +193,12 @@ export class Metrics {
           "Valor de conversão (micros)",
           "Alcance",
           "Frequência",
+          "Moeda",
+          "De",
+          "Até",
+          "Filtro de plataforma",
+          "Comparabilidade de conversões",
+          "Contexto histórico",
         ],
         ...report.days.map(r => [
           r.date,
@@ -187,6 +210,12 @@ export class Metrics {
           r.revenueMicros,
           r.reach,
           r.frequency,
+          report.currency,
+          report.from,
+          report.to,
+          report.providerFilter ?? "Todas",
+          report.conversionComparability ?? "unknown",
+          "Origem histórica de conta, fuso e atribuição não registrada",
         ]),
       ]
         .map(r => r.map(cell).join(";"))

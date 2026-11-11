@@ -44,3 +44,22 @@
   confirmação inválida, leases/claims). Nenhuma chamada real a anúncios.
 - Ainda faltam limites por conta e seleção de execução por destino; esta correção
   não conclui os requisitos financeiros completos da versão 0.7.
+
+## Métricas e validações
+
+- Filtro de plataforma em relatório, comparação e CSV. Conversões/receita/CPA/ROAS
+  não são somados entre plataformas sem equivalência comprovada. Dados legados
+  continuam com contexto histórico desconhecido, sem reconstrução pela conta atual.
+- CSV mantém moeda, intervalo, filtro e comparabilidade; fórmulas com espaços
+  iniciais também são neutralizadas. Teste funcional de banco passou.
+- Proveniência completa persistente por coleta/destino ainda pendente; nenhuma
+  migração nova adicionada neste checkpoint.
+- Versão de desenvolvimento 0.7.0-dev.1; não é a 0.7 concluída nem release estável.
+- CI Windows inclui a branch de reconstrução e novas regressões. Consulta à API
+  GitHub Actions foi negada (Forbidden); não há resultado Windows confirmado.
+- Documentação oficial Google/Meta/TikTok/Spotify bloqueada por proxy 403.
+  Tentativa de salvar domínios no rascunho falhou; persistência não confirmada.
+- Audit de dependências de produção: zero vulnerabilidades reportadas.
+- Desktop Linux: 13 testes passaram. Suíte funcional inicial: 69/71 passaram;
+  dois arquivos falharam por rebuild concorrente feito nesta tarefa. A execução
+  será repetida sem rebuild durante a suíte; não é defeito atribuído ao produto.
