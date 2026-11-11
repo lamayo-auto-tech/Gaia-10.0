@@ -1,3 +1,12 @@
+# Próxima atualização — conexões de anúncios e experiência do usuário
+
+- Solicitação: credenciais configuradas por cada usuário; sem exigir conta pessoal do mantenedor.
+- Em implementação: conexões verificáveis TikTok, Spotify, Pinterest, Microsoft Advertising, LinkedIn, Snapchat e Amazon Ads, preservando Google/Meta e o cofre existente.
+- Escopo das novas conexões: salvar/substituir/desconectar credenciais e consultar contas reais autorizadas. Publicação e automação só serão anunciadas por provedor quando implementadas; esta etapa não inventará resultados.
+- Produto: retirar rótulos de teste/Versão Final do instalador e interface; mensagens compreensíveis com detalhes técnicos apenas em diagnóstico de suporte.
+- README será reorganizado com versão/download atuais, recursos entregues e roadmap separados, preservando o histórico em documentação.
+- Checkpoint em andamento, ainda sem nova entrega validada.
+
 # Estado atual — GAIA Versão Final 1 (1.0.0-final.1)
 
 - Solicitação atual: salvar no GitHub a configuração e os resultados da nuvem e gerar `executavel-versao-final-1.exe`, com o nome **Versão Final 1**.
