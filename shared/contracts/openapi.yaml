@@ -4272,6 +4272,67 @@
           }
         }
       }
+    },
+    "/api/v1/workspaces/{workspaceId}/jobs/{id}/cancel": {
+      "post": {
+        "operationId": "cancel_job_before_send",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado validado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketingJob"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4394,7 +4455,8 @@
               "AI_USER_DAILY_LIMIT",
               "PROVIDER_QUOTA_EXCEEDED",
               "PROVIDER_RATE_LIMITED",
-              "PROVIDER_USAGE_LIMIT"
+              "PROVIDER_USAGE_LIMIT",
+              "JOB_ALREADY_STARTED"
             ]
           },
           "instance": {

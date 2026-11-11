@@ -787,6 +787,29 @@ export default function Studio({
                           : j.code}
                       </p>
                     )}
+                    {editable && j.state === "queued" && j.attempts === 0 && (
+                      <button
+                        className="secondary"
+                        disabled={action.busy}
+                        onClick={() =>
+                          void action.run(async () => {
+                            await api<"MarketingJob">(
+                              base + "/jobs/" + j.id + "/cancel",
+                              "POST"
+                            );
+                            await load();
+                          })
+                        }
+                      >
+                        Cancelar antes do envio
+                      </button>
+                    )}
+                    {j.state === "uncertain" && (
+                      <p>
+                        Cancelar não desfaz uma ação enviada. A reserva é
+                        mantida até confirmação suficiente.
+                      </p>
+                    )}
                     <ol>
                       {j.steps.map(step => (
                         <li key={step.key}>

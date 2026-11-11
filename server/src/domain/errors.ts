@@ -1,4 +1,8 @@
 export const problemCatalog = {
+  JOB_ALREADY_STARTED: [
+    409,
+    "A execução já iniciou ou tem resultado incerto. Cancelar não desfaz ações enviadas à plataforma.",
+  ],
   RESTART_REQUIRED: [
     503,
     "Os dados foram restaurados. Feche e abra o GAIA para continuar.",

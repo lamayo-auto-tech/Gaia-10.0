@@ -74,3 +74,13 @@
 
 - Corrigidos avisos de lint novos (escape redundante e referência explícita a
   globalThis no teste). Não houve relaxamento de regra, asserção ou cobertura.
+
+## Cancelamento antes de envio — em validação
+
+- Endpoint idempotente POST /workspaces/{workspaceId}/jobs/{id}/cancel e botão
+  para trabalho queued sem tentativas. Trava da linha serializa com claim.
+- Running, uncertain, tentativas anteriores e etapas enviadas não são canceláveis.
+  Nenhuma promessa de desfazer ação externa. A aprovação consumida não é reutilizada.
+- Proprietário pode cancelar trabalho da equipe; editor somente o próprio trabalho;
+  isolamento do workspace permanece aplicado. Auditoria preservada.
+- Não há nova migração; usa os estados e a fila persistente existentes.

@@ -160,6 +160,59 @@ export class Execution {
       })),
     };
   }
+  async cancel(
+    t: Tenant,
+    id: string,
+    key: string
+  ): Promise<Schema["MarketingJob"]> {
+    return this.plans.workspaces.mutation(
+      t,
+      "marketing.cancel",
+      key,
+      { id },
+      async () => {
+        const job = (
+          await t.client.query<JobRow>(
+            "SELECT * FROM gaia_business.marketing_jobs WHERE workspace_id=$1 AND id=$2 FOR UPDATE",
+            [t.workspaceId, id]
+          )
+        ).rows[0];
+        if (!job) throw new ApplicationError("NOT_FOUND");
+        if (t.role !== "owner" && job.actor_id !== t.actor.userId)
+          throw new ApplicationError("PERMISSION_MISSING");
+        if (job.state === "cancelled") return this.job(t, id);
+        // Claim and cancellation serialize on this row. Never claim to undo a
+        // remote request, a reclaimed lease, or even a completed earlier step.
+        if (
+          job.state !== "queued" ||
+          job.attempts !== 0 ||
+          (
+            await t.client.query(
+              "SELECT 1 FROM gaia_business.marketing_steps WHERE workspace_id=$1 AND job_id=$2 AND state<>'pending' LIMIT 1",
+              [t.workspaceId, id]
+            )
+          ).rowCount
+        )
+          throw new ApplicationError("JOB_ALREADY_STARTED");
+        await t.client.query(
+          "UPDATE gaia_business.marketing_jobs SET state='cancelled',code='CANCELLED_BEFORE_SEND',updated_at=now() WHERE workspace_id=$1 AND id=$2",
+          [t.workspaceId, id]
+        );
+        if (job.operation === "publish")
+          await t.client.query(
+            "UPDATE gaia_business.campaign_plans SET state='review',version=version+1,updated_at=now() WHERE workspace_id=$1 AND id=$2 AND state='publishing'",
+            [t.workspaceId, job.plan_id]
+          );
+        await this.plans.workspaces.audit.append(
+          t,
+          "marketing.cancelled",
+          job.plan_id,
+          { jobId: id, operation: job.operation }
+        );
+        return this.job(t, id);
+      }
+    );
+  }
   async jobs(t: Tenant) {
     const ids = (
       await t.client.query<{ id: string }>(

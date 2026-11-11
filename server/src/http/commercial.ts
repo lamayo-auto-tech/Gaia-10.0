@@ -359,6 +359,18 @@ export function commercialRouter(p: Product) {
       )
     )
   );
+  router.post(
+    "/workspaces/:workspaceId/jobs/:id/cancel",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "MarketingJob",
+        await tenant(req, res, "editor", t =>
+          p.execution.cancel(t, uuid(String(req.params.id)), key(req))
+        )
+      )
+    )
+  );
   router.get(
     "/workspaces/:workspaceId/jobs/:id",
     wrap(async (req, res) =>
