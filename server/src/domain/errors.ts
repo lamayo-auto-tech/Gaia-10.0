@@ -1,4 +1,8 @@
 export const problemCatalog = {
+  DESTINATION_SELECTION_REQUIRED: [
+    409,
+    "Selecione explicitamente os destinos desta ação. A seleção não altera outras plataformas.",
+  ],
   ACCOUNT_LIMIT_REQUIRED: [
     409,
     "Configure um limite explícito para a plataforma, conta e moeda em Limites e segurança antes de novas ações financeiras.",

@@ -117,6 +117,10 @@ export default function Studio({
     [integrations, setIntegrations] = useState<Schemas["Integration"][]>([]),
     [jobs, setJobs] = useState<Schemas["MarketingJob"][]>([]),
     [selected, setSelected] = useState<string>(),
+    [destinationChoices, setDestinationChoices] = useState<
+      Schemas["CampaignDestination"][]
+    >([]),
+    [selectedDestinations, setSelectedDestinations] = useState<string[]>([]),
     [editing, setEditing] = useState<Plan | "new">(),
     [command, setCommand] = useState(""),
     [ai, setAi] = useState(""),
@@ -163,6 +167,27 @@ export default function Studio({
     }, 1800);
     return () => clearTimeout(timer);
   }, [jobs]);
+  useEffect(() => {
+    setDestinationChoices([]);
+    setSelectedDestinations([]);
+    if (!selected) return;
+    let current = true;
+    void api<"CampaignDestinationList">(
+      base + "/plans/" + selected + "/destinations"
+    )
+      .then(result => {
+        if (current) setDestinationChoices(result.items);
+      })
+      .catch(error => {
+        if (current)
+          void action.run(async () => {
+            throw error;
+          });
+      });
+    return () => {
+      current = false;
+    };
+  }, [selected, plan?.version]);
   async function reviewAction(
     target: Plan,
     operation: Schemas["ActionRequest"]["action"],
@@ -170,11 +195,17 @@ export default function Studio({
     from: string | null = null,
     to: string | null = null
   ) {
+    if (!selectedDestinations.length)
+      throw new ApiError(
+        "Selecione os destinos antes de revisar esta ação.",
+        "DESTINATION_SELECTION_REQUIRED"
+      );
     const review = await api<"ActionReview">(
       base + "/plans/" + target.id + "/action-review",
       "POST",
       {
         action: operation,
+        destinationIds: selectedDestinations,
         dailyBudgetMinor: amount,
         version: target.version,
         from,
@@ -558,6 +589,36 @@ export default function Studio({
                 version={plan.version}
                 revision={jobs}
               />
+              {editable && (
+                <fieldset>
+                  <legend>
+                    Destinos para ativar, pausar, alterar orçamento ou coletar
+                    métricas
+                  </legend>
+                  <p>
+                    Marque o escopo de cada ação. O valor informado para
+                    alteração será distribuído somente entre os destinos
+                    marcados.
+                  </p>
+                  {destinationChoices.map(d => (
+                    <label className="check" key={d.id}>
+                      <input
+                        type="checkbox"
+                        checked={selectedDestinations.includes(d.id)}
+                        onChange={e =>
+                          setSelectedDestinations(old =>
+                            e.target.checked
+                              ? [...old, d.id]
+                              : old.filter(id => id !== d.id)
+                          )
+                        }
+                      />
+                      {providerName(d.provider)} ·{" "}
+                      {d.accountId ?? "Conta ainda não vinculada"}
+                    </label>
+                  ))}
+                </fieldset>
+              )}
               <div className="metric-strip">
                 <div>
                   <small>Orçamento diário total</small>

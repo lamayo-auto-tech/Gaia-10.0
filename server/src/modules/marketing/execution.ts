@@ -44,6 +44,7 @@ export interface BoundTarget extends DeliveryTarget {
 export interface ExecutionPayload {
   blueprint: Blueprint;
   targets: BoundTarget[];
+  destinationIds?: string[];
   planVersion: number;
   policyVersion: number;
   expiresAt: string;
@@ -428,9 +429,27 @@ export class Execution {
         0n
       ),
       changed = existing
+        .filter(r => payload.targets.some(t => t.provider === r.provider))
         .map(r => r.last_budget_changed_at)
         .filter((d): d is Date => !!d)
         .sort((a, b) => b.getTime() - a.getTime())[0];
+    if (payload.action === "change_budget")
+      for (const target of payload.targets) {
+        const remote = existing.find(r => r.provider === target.provider);
+        const platform = payload.blueprint.platforms.find(
+          p => p.provider === target.provider
+        );
+        if (!remote || !platform)
+          throw new ApplicationError("RESOURCE_NOT_VERIFIED");
+        const before = BigInt(remote.daily_budget_minor),
+          after = BigInt(platform.dailyBudgetMinor),
+          delta = after > before ? after - before : before - after;
+        if (
+          before === 0n ||
+          delta * 100n > before * BigInt(policy.maxBudgetChangePercent)
+        )
+          throw new ApplicationError("POLICY_BLOCKED");
+      }
     const reserved = await this.reserved(
       t,
       id,
@@ -692,10 +711,36 @@ export class Execution {
   ): Promise<ExecutionPayload> {
     const plan = await this.plans.row(t, id);
     if (plan.version !== body.version) throw new ApplicationError("CONFLICT");
-    requireState(plan.state, body.action);
-    const remotes = await this.remoteRows(t, id);
-    if (remotes.length !== plan.blueprint.platforms.length)
-      throw new ApplicationError("RESOURCE_NOT_VERIFIED");
+    if (["draft", "review", "publishing", "archived"].includes(plan.state))
+      throw new ApplicationError("ACTION_NOT_ALLOWED");
+    const allRemotes = await this.remoteRows(t, id);
+    let remotes = allRemotes;
+    if (body.destinationIds) {
+      const destinations = (
+        await t.client.query<{ id: string; provider: string }>(
+          "SELECT id,provider FROM gaia_business.campaign_destinations WHERE workspace_id=$1 AND plan_id=$2 AND selected AND id=ANY($3::uuid[])",
+          [t.workspaceId, id, body.destinationIds]
+        )
+      ).rows;
+      if (destinations.length !== body.destinationIds.length)
+        throw new ApplicationError("INVALID_INPUT");
+      remotes = allRemotes.filter(r =>
+        destinations.some(d => d.provider === r.provider)
+      );
+      if (remotes.length !== destinations.length)
+        throw new ApplicationError("RESOURCE_NOT_VERIFIED");
+      for (const remote of remotes)
+        requireState(
+          remote.state === "unknown" ? "attention" : remote.state,
+          body.action
+        );
+    } else {
+      if (plan.blueprint.platforms.length > 1)
+        throw new ApplicationError("DESTINATION_SELECTION_REQUIRED");
+      requireState(plan.state, body.action);
+      if (remotes.length !== plan.blueprint.platforms.length)
+        throw new ApplicationError("RESOURCE_NOT_VERIFIED");
+    }
     if (
       body.action === "change_budget"
         ? body.dailyBudgetMinor === null ||
@@ -708,15 +753,21 @@ export class Execution {
       dateRange(body.from, body.to, 90);
     } else if (body.from || body.to)
       throw new ApplicationError("INVALID_INPUT");
-    // A combined plan uses one total daily budget; allocate integer minor units proportionally.
+    // Allocate only among the explicitly selected destinations; other budgets remain intact.
     const blueprint = structuredClone(plan.blueprint);
+    const selectedPlatforms = blueprint.platforms.filter(p =>
+      remotes.some(r => r.provider === p.provider)
+    );
     if (body.dailyBudgetMinor) {
       const total = integerMoney(body.dailyBudgetMinor),
-        old = budgetOf(blueprint);
+        old = selectedPlatforms.reduce(
+          (n, p) => n + integerMoney(p.dailyBudgetMinor),
+          0n
+        );
       let left = total;
-      for (const [i, p] of blueprint.platforms.entries()) {
+      for (const [i, p] of selectedPlatforms.entries()) {
         const part =
-          i === blueprint.platforms.length - 1
+          i === selectedPlatforms.length - 1
             ? left
             : (total * integerMoney(p.dailyBudgetMinor)) / old;
         if (part <= 0n) throw new ApplicationError("INVALID_INPUT");
@@ -751,6 +802,7 @@ export class Execution {
     const payload: ExecutionPayload = {
       blueprint,
       targets,
+      ...(body.destinationIds ? { destinationIds: body.destinationIds } : {}),
       planVersion: plan.version,
       policyVersion: policy.version,
       expiresAt: new Date(Date.now() + 15 * 60000).toISOString(),
@@ -775,7 +827,23 @@ export class Execution {
       expiresAt: approval.expiresAt,
       action: body.action,
       summary:
-        body.action === "change_budget"
+        "Destinos: " +
+        payload.targets
+          .map(
+            target =>
+              target.provider +
+              " / conta " +
+              target.accountId +
+              " / " +
+              blueprint.currency +
+              " / orçamento diário " +
+              blueprint.platforms.find(p => p.provider === target.provider)!
+                .dailyBudgetMinor +
+              " centavos"
+          )
+          .join("; ") +
+        ". " +
+        (body.action === "change_budget"
           ? "Alterar o orçamento diário total para " +
             new Intl.NumberFormat("pt-BR", {
               style: "currency",
@@ -789,7 +857,7 @@ export class Execution {
                 body.from +
                 " até " +
                 body.to +
-                ".",
+                "."),
     };
   }
   async enqueue(
@@ -1290,8 +1358,12 @@ export class Execution {
         await this.check(t, job.plan_id, job.payload);
         if (job.operation === "change_budget")
           await t.client.query(
-            "UPDATE gaia_business.remote_campaigns SET last_budget_changed_at=now() WHERE workspace_id=$1 AND plan_id=$2",
-            [job.workspace_id, job.plan_id]
+            "UPDATE gaia_business.remote_campaigns SET last_budget_changed_at=now() WHERE workspace_id=$1 AND plan_id=$2 AND provider=ANY($3::text[])",
+            [
+              job.workspace_id,
+              job.plan_id,
+              job.payload.targets.map(t => t.provider),
+            ]
           );
         if (job.operation !== "sync_metrics") {
           const remotes = await this.remoteRows(t, job.plan_id),

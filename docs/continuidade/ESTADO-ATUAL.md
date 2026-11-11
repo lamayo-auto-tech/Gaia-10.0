@@ -182,3 +182,16 @@ missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
   81,94% de branches, mantendo os limites globais de 80%. Sem fixtures no produto.
 - Adicionado cenário Chromium de configuração/persistência de limites por conta,
   verificando a resposta real da API e os campos após recarregar a aplicação.
+
+## Escopo de controle por destino — em validação
+
+- ActionRequest aceita IDs estáveis de destinos, resolvidos no workspace/plano.
+  Pausa, ativação, alteração de orçamento e coleta usam somente os destinos
+  selecionados. Orçamentos e cooldown de outros destinos não são alterados.
+- Planos com várias plataformas exigem seleção explícita; chamada antiga sem
+  escopo não executa silenciosamente todas. Automação legada multicanal também
+  falha fechada até receber escopo explícito.
+- A revisão enumera plataforma, conta, moeda e orçamento. O payload aprovado
+  persiste a seleção. A trava por versão/ator/sessão permanece aplicada.
+- Publicação parcial e orquestração durável independente ainda não foram alteradas.
+  Não apresentar esse checkpoint como conclusão de toda a camada de destinos.
