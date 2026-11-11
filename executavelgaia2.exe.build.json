@@ -1,0 +1,9 @@
+{
+  "version": "0.7.0-dev.1",
+  "sourceCommit": "82eeae1cdaa3bb7957b307c410dfe3d3e8bfa659",
+  "sha256": "dd79f948931fb176c440319bf844f98d0647083a10ea8118bb443f5af0508c47",
+  "builtAt": "2026-11-11T05:40:51.662Z",
+  "buildPlatform": "linux",
+  "signed": false,
+  "windowsExecutionValidated": false
+}
