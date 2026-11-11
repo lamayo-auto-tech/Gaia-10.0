@@ -232,12 +232,13 @@ test.before(async () => {
       {
         ...update,
         killSwitch: false,
+        workspaceDailyCapMinor: "100000",
         accountDailyCaps: [
           {
             provider: "google_ads",
             accountId: "123",
             currency: update.currency,
-            dailyCapMinor: update.workspaceDailyCapMinor,
+            dailyCapMinor: "100000",
           },
         ],
       },

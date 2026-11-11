@@ -150,3 +150,11 @@
 - Parada de segurança pode ser aplicada mesmo em instalação legada sem limites
   por conta, desde que não altere limites financeiros. Remover limites com
   exposição continua bloqueado. Teste inclui o caso.
+
+- Fixtures de recuperação agora recortam explicitamente o ledger 0008/0007, em
+  vez de presumir que remover uma entrada sempre produza 0008. Mantidas validações
+  de checksum, autenticação, preservação de IDs e referências.
+- Fixture de rotação/revogação usa teto artificial explícito que comporta seus
+  vários planos, para testar segurança de credenciais sem esbarrar antes no novo
+  teto agregado de publicação. Teste concorrente de limite permanece separado.
+- CI Windows e comando de cobertura incluem os novos testes de contas/cancelamento.
