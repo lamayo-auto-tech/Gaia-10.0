@@ -1,9 +1,10 @@
-# Implementação do plano — etapa inicial 1.1.1 validada, pacote em preparação
+# GAIA 1.1.1 — primeira etapa do plano entregue
 
 - Retomada autorizada a partir de `8f908ea980db735acf70344f6718e23f832913c7`; repositório limpo e referência remota conferidos.
 - Implementado registro compartilhado de capacidades de Ads usado pelo catálogo e pelos adaptadores existentes. Plataformas sem publicador são recusadas antes de normalizar contas, executar etapas ou chamar rede. Credenciais e entidades de outra plataforma são recusadas antes de qualquer efeito.
 - Teste das sete novas conexões preparado para PostgreSQL/Chromium em Linux e Windows, incluído na cobertura e workflow Windows, junto das regressões de roteamento.
-- Validação Linux: check completo/formatação, 13 testes de unidade/contrato, 93 funcionais (90 na seleção de cobertura e três adicionais) e 14 desktop passaram, nenhum pulado. Cobertura da seleção: 97,42% linhas e 82,57% ramos. Carga curta padrão passou. Docker M0/HTTPS não reexecutados nesta fatia. [Evidência sanitizada](../ads/VALIDACAO-1.1.1.json). Pacote 1.1.1 e distribuição ainda em preparação.
+- Validação Linux: check completo/formatação, 13 testes de unidade/contrato, 93 funcionais (90 na seleção de cobertura e três adicionais) e 14 desktop passaram, nenhum pulado. Cobertura da seleção: 97,42% linhas e 82,57% ramos. Carga curta padrão passou. Docker M0/HTTPS não reexecutados nesta fatia. [Evidência sanitizada](../ads/VALIDACAO-1.1.1.json). Pacote 1.1.1 publicado após essa validação.
+- Instalador atual: [GAIA 1.1.1 Windows x64](https://github.com/keday49c/Gaia-10.0/blob/5a96fb20b897d4f57f93416b08f8b56ce23934a3/gaia-1.1.1-windows-x64.exe), distribuição `5a96fb20b897d4f57f93416b08f8b56ce23934a3`, fonte `681bd8a94af96ae8463a16812ff3b25db7d05f17`. Upload LFS e download em armazenamento vazio confirmados: 154426563 bytes, SHA-256 `b947707b700d920ebc075d4989846ca5e95c61ea9bb62d915595c06c9e9e14d0`. Conteúdo do arquivo inspecionado: versão, x64, migrações e guardas; sem dados privados verificados. [Manifesto](../installer-gaia-1.1.1.json). Pacote sem assinatura, execução Windows não validada.
 - [Progresso por item e próximos passos](../planejamento/PROGRESSO-OPERACAO-ADS.md). Não foram implementados o dashboard unificado, a nova identidade de contas ou publicadores das sete redes adicionais. Não houve homologação com conta real nem execução Windows.
 
 # Plano de evolução — campanhas e dashboard unificado (11/11/2026)
@@ -17,7 +18,7 @@
 - Plano completo e README da branch de código publicados no commit `b087a48e716e6755b3860851a29be3832d1b2156`. Página principal atualizada no commit `7353c98796fa5c7bc705f437e602b7f21038e621`, alterando somente README.md na master; ambos os SHAs conferidos no remoto. Recursos entregues e futuros continuam separados. O código histórico da master foi preservado; usar a branch de desenvolvimento para continuar.
 - O instalador atual permanece [GAIA 1.1.0 para Windows x64](https://github.com/keday49c/Gaia-10.0/blob/e93ccebb5a9835813b97e0df063834e3e5c1c56a/gaia-1.1.0-windows-x64.exe). Origem, hash e limites estão no registro abaixo; não contém as funcionalidades futuras apenas por estarem documentadas.
 
-# GAIA 1.1.0 — entrega atual do aplicativo
+# Histórico — entrega GAIA 1.1.0
 
 - Instalador publicado: [gaia-1.1.0-windows-x64.exe](https://github.com/keday49c/Gaia-10.0/blob/e93ccebb5a9835813b97e0df063834e3e5c1c56a/gaia-1.1.0-windows-x64.exe), commit de distribuição `e93ccebb5a9835813b97e0df063834e3e5c1c56a`; código de origem `429d4aba6803f1d71a9b74d4572ef9a4b5ceb85b`.
 - Git/LFS confirmou upload e download com armazenamento novo/vazio: 154.425.109 bytes, SHA-256 `36a3f3333a3a7f0ecce8c896de55a34b5e4b186139e8043ccf97dc933a02f7c0`.

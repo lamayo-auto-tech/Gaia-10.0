@@ -7,17 +7,25 @@ Criado por **David Cruner** para Windows 10/11 de 64 bits.
 
 ## Download
 
-**Versão atual: GAIA 1.1.0** · Windows 10/11 x64
+**Versão atual: GAIA 1.1.1** · Windows 10/11 x64
 
-[**Baixar GAIA para Windows**](https://github.com/keday49c/Gaia-10.0/blob/e93ccebb5a9835813b97e0df063834e3e5c1c56a/gaia-1.1.0-windows-x64.exe)
+[**Baixar GAIA para Windows**](https://github.com/keday49c/Gaia-10.0/blob/5a96fb20b897d4f57f93416b08f8b56ce23934a3/gaia-1.1.1-windows-x64.exe)
 
-[SHA-256](gaia-1.1.0-windows-x64.exe.sha256) · [Origem e verificações](docs/installer-gaia-1.1.0.json)
+[SHA-256](gaia-1.1.1-windows-x64.exe.sha256) · [Origem e verificações](docs/installer-gaia-1.1.1.json)
 
 Abra o arquivo com sua conta GitHub e use **Download**.
 
 O instalador inclui os componentes necessários. Feche o GAIA antes de atualizar. Seus dados ficam separados da instalação e são preservados.
 
-## Novidades da atualização 1.1.0
+## Novidades da atualização 1.1.1
+
+- Operações de campanha recusam plataformas sem suporte antes de qualquer chamada externa.
+- Credenciais e recursos de uma plataforma não podem ser usados por outra.
+- Catálogo e adaptadores compartilham as regras de suporte; as sete conexões adicionais continuam disponíveis para consulta de contas.
+
+[Validação técnica desta atualização](docs/ads/VALIDACAO-1.1.1.json) · [Progresso do plano de campanhas e dashboard](docs/planejamento/PROGRESSO-OPERACAO-ADS.md)
+
+## Conexões disponíveis desde a 1.1.0
 
 - **Mais conexões de anúncios:** TikTok, Spotify, Pinterest, Microsoft Advertising, LinkedIn, Snapchat e Amazon Ads, além de Google e Meta.
 - **Credenciais de cada usuário:** formulários próprios para salvar, substituir, verificar e desconectar contas, com armazenamento criptografado.
@@ -70,7 +78,7 @@ Este roadmap descreve trabalho futuro e não funções já entregues.
 
 [**Plano técnico de campanhas e dashboard unificado**](docs/planejamento/PLANO-OPERACAO-UNIFICADA-ADS.md) · [**Roteiro para continuar em outro chat**](docs/continuidade/RETOMAR-OPERACAO-ADS.md)
 
-O plano registra a implementação existente, as lacunas, a arquitetura proposta, as fases, o backlog e os critérios de aceite. Exige APIs e dados reais, com origem e atualização explícitas; a latência das plataformas limita o acompanhamento e o controle de gastos. O dashboard e os publicadores adicionais planejados ainda não fazem parte do GAIA 1.1.0.
+O plano registra a implementação existente, as lacunas, a arquitetura proposta, as fases, o backlog e os critérios de aceite. Exige APIs e dados reais, com origem e atualização explícitas; a latência das plataformas limita o acompanhamento e o controle de gastos. O dashboard e os publicadores adicionais planejados ainda não fazem parte do GAIA 1.1.1.
 
 ## Desenvolvimento e registros
 

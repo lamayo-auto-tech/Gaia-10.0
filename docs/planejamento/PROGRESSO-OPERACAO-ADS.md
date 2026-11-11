@@ -4,7 +4,7 @@ Registro de execução do [plano técnico](PLANO-OPERACAO-UNIFICADA-ADS.md). Atu
 
 ## Primeira fatia — roteamento seguro e testes portáveis
 
-Base: `8f908ea980db735acf70344f6718e23f832913c7`, branch `feature/gaia-0.7-reconstrucao`; schema 0011 preservado. Versão de trabalho 1.1.1, distribuição ainda em preparação neste checkpoint.
+Base: `8f908ea980db735acf70344f6718e23f832913c7`, branch `feature/gaia-0.7-reconstrucao`; schema 0011 preservado. Versão 1.1.1 publicada; [origem, arquivo e verificações](../installer-gaia-1.1.1.json).
 
 | Item                                             | Situação nesta fatia                           | Evidência / restante                                                                                                                                                                                                                                                       |
 | ------------------------------------------------ | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -15,7 +15,7 @@ Base: `8f908ea980db735acf70344f6718e23f832913c7`, branch `feature/gaia-0.7-recon
 | REG-01                                           | Fundação implementada; item completo pendente  | `capabilities.ts` compartilha operações com o catálogo e aplica guardas a publicação, validação, status, orçamento, insights e recursos. Contexto por grant/conta/formato/revisão depende de DB/AUTH/SPEC e permanece pendente.                                            |
 | DB-01..04, AUTH/SPEC/EXEC/MET/MEDIA/INV/UI/MONEY | Pendentes                                      | Nenhuma migration nova, operação-pai, inventário externo, fato de métrica novo, SSE ou dashboard entregue nesta fatia.                                                                                                                                                     |
 | ADS-TT/SP/MS/PI/LI/SNAP/AMZ                      | Pendentes                                      | Conexão/consulta de contas existentes preservadas; nenhuma nova escrita de campanha anunciada.                                                                                                                                                                             |
-| REL-01                                           | Preparação de 1.1.1                            | Pacote deve ser gerado de checkpoint limpo e publicado com origem/hash. Windows, assinatura e homologação real continuam sem confirmação.                                                                                                                                  |
+| REL-01                                           | Pacote 1.1.1 publicado                         | Pacote gerado de checkpoint limpo; upload LFS e download com cache vazio confirmados por tamanho/hash. Windows, assinatura e homologação real continuam sem confirmação.                                                                                                   |
 
 ### Invariantes implementadas
 
@@ -40,7 +40,7 @@ Base: `8f908ea980db735acf70344f6718e23f832913c7`, branch `feature/gaia-0.7-recon
 
 ## Próxima fatia
 
-1. Finalizar a evidência desta entrega e conservar os resultados efetivamente obtidos.
+1. Revalidar o HEAD e consultar a evidência desta entrega antes da próxima mudança.
 2. Completar BASE-02 e o ADR de DB-01/DB-02 antes do primeiro SQL. Separar conta canônica de credenciais e recursos externos; preservar UUIDs e incertezas legadas.
 3. Implementar identidade/grants e compatibilidade com backfill comprovado, RLS e testes de upgrade/restore. Confirmar o próximo número de migration, sem sobrescrever 0011.
 4. Evoluir operação-pai/filhos e fatos com proveniência antes do painel financeiro e dos novos publicadores.

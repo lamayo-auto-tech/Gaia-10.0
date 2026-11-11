@@ -1,14 +1,14 @@
 # Retomar campanhas e dashboard unificado do GAIA
 
-Documento de entrada para outro chat. O objetivo está em planejamento: a versão 1.1.0 não contém o dashboard ou os sete publicadores novos descritos no plano.
+Documento de entrada para outro chat. O objetivo completo ainda está em implementação: a versão 1.1.1 contém as guardas iniciais de roteamento, mas não o dashboard ou os sete publicadores novos descritos no plano.
 
 - Repositório: `keday49c/Gaia-10.0`.
 - Branch de código: `feature/gaia-0.7-reconstrucao`.
-- Baseline examinado: `bd17bafb7273c82aff2c39fe41f6a4d108640277`.
+- Baseline examinado pelo plano original: `bd17bafb7273c82aff2c39fe41f6a4d108640277`.
 - A master tem README atualizado e código histórico; não partir de seu código por engano.
 - Plano completo: [PLANO-OPERACAO-UNIFICADA-ADS.md](../planejamento/PLANO-OPERACAO-UNIFICADA-ADS.md).
 - Estado e histórico: [ESTADO-ATUAL.md](ESTADO-ATUAL.md).
-- Executável disponível: [GAIA 1.1.0](https://github.com/keday49c/Gaia-10.0/blob/e93ccebb5a9835813b97e0df063834e3e5c1c56a/gaia-1.1.0-windows-x64.exe). Ele representa o baseline, não a implementação futura do plano.
+- Executável disponível: [GAIA 1.1.1](https://github.com/keday49c/Gaia-10.0/blob/5a96fb20b897d4f57f93416b08f8b56ce23934a3/gaia-1.1.1-windows-x64.exe). Ele entrega a primeira fatia do núcleo, não a implementação completa do plano.
 
 ## Prompt copiável para o novo chat
 
@@ -26,7 +26,7 @@ ou segredos do mantenedor e não bloqueie desenvolvimento offline por sua ausên
 Nenhuma conexão, campanha, métrica, gasto ou confirmação pode ser simulada no produto.
 Fixtures só nos testes; informe a falta de evidência real sem prometer homologação.
 
-A 1.1.0 tem sete novos conectores de consulta de contas. Isso ainda não implementa
+Desde a 1.1.0 há sete conectores de consulta de contas; a 1.1.1 acrescenta guardas de roteamento. Isso ainda não implementa
 publicação/métricas nessas redes. Google/Meta têm caminhos existentes que devem
 ser preservados e auditados. Não habilite capacidades apenas trocando enums/botões.
 
