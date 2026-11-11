@@ -7,9 +7,13 @@ Criado por **David Cruner** para Windows 10/11 de 64 bits.
 
 ## Download
 
-**GAIA 1.1.0 está em preparação.** O link abaixo é o pacote anterior; será atualizado após a publicação do novo instalador.
+**Versão atual: GAIA 1.1.0** · Windows 10/11 x64
 
-[Baixar a última entrega disponível](https://github.com/keday49c/Gaia-10.0/blob/5968f91f4e14804ced7ae9c8525194d6546445c9/executavel-versao-final-1.exe)
+[**Baixar GAIA para Windows**](https://github.com/keday49c/Gaia-10.0/blob/e93ccebb5a9835813b97e0df063834e3e5c1c56a/gaia-1.1.0-windows-x64.exe)
+
+[SHA-256](gaia-1.1.0-windows-x64.exe.sha256) · [Origem e verificações](docs/installer-gaia-1.1.0.json)
+
+Abra o arquivo com sua conta GitHub e use **Download**.
 
 O instalador inclui os componentes necessários. Feche o GAIA antes de atualizar. Seus dados ficam separados da instalação e são preservados.
 
@@ -65,7 +69,7 @@ Este roadmap descreve trabalho futuro e não funções já entregues.
 
 ## Desenvolvimento e registros
 
-React, TypeScript, Express, PostgreSQL e Electron. Node 24 e npm 11; dependências fixadas no lockfile. Use o checkout isolado existente, sem criar worktrees automaticamente.
+React, TypeScript, Express, PostgreSQL e Electron. Node 24 e npm 11; dependências fixadas no lockfile. Use o checkout isolado existente, sem criar worktrees automaticamente. O desenvolvimento atual está na [branch `feature/gaia-0.7-reconstrucao`](https://github.com/keday49c/Gaia-10.0/tree/feature/gaia-0.7-reconstrucao); selecione essa branch antes dos comandos abaixo.
 
 ```sh
 npm ci

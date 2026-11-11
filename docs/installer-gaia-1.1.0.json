@@ -1,0 +1,33 @@
+{
+  "version": "1.1.0",
+  "sourceCommit": "429d4aba6803f1d71a9b74d4572ef9a4b5ceb85b",
+  "sha256": "36a3f3333a3a7f0ecce8c896de55a34b5e4b186139e8043ccf97dc933a02f7c0",
+  "builtAt": "2026-11-11T17:04:04.432Z",
+  "buildPlatform": "linux",
+  "signed": false,
+  "windowsExecutionValidated": false,
+  "distributionCommit": "e93ccebb5a9835813b97e0df063834e3e5c1c56a",
+  "freshRemoteLfsDownloadHashVerified": true,
+  "sizeBytes": 154425109,
+  "artifact": "gaia-1.1.0-windows-x64.exe",
+  "productName": "GAIA",
+  "downloadUrl": "https://github.com/keday49c/Gaia-10.0/blob/e93ccebb5a9835813b97e0df063834e3e5c1c56a/gaia-1.1.0-windows-x64.exe",
+  "distributionBranch": "feature/gaia-0.7-reconstrucao",
+  "remoteLfsUploadConfirmed": true,
+  "payloadVersionArchitectureAndPrivacyVerified": true,
+  "schemaVersion": "0011",
+  "checks": {
+    "contractsTypesLintBuildAndNoSimulation": "passed",
+    "format": "passed",
+    "unitAndContractTests": 13,
+    "functionalTests": 89,
+    "desktopTestsLinux": 14,
+    "productionImageIntegrationTests": 8,
+    "httpsE2ETests": 3,
+    "skipped": 0,
+    "failed": 0
+  },
+  "liveProviderAccountValidationPerformed": false,
+  "newConnectionScope": "Credentials and read-only account queries; new providers do not publish campaigns.",
+  "publicHttpDownloadConfirmed": false
+}

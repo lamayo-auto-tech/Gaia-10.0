@@ -1,4 +1,16 @@
-# Próxima atualização — conexões de anúncios e experiência do usuário
+# GAIA 1.1.0 — entrega atual
+
+- Instalador publicado: [gaia-1.1.0-windows-x64.exe](https://github.com/keday49c/Gaia-10.0/blob/e93ccebb5a9835813b97e0df063834e3e5c1c56a/gaia-1.1.0-windows-x64.exe), commit de distribuição `e93ccebb5a9835813b97e0df063834e3e5c1c56a`; código de origem `429d4aba6803f1d71a9b74d4572ef9a4b5ceb85b`.
+- Git/LFS confirmou upload e download com armazenamento novo/vazio: 154.425.109 bytes, SHA-256 `36a3f3333a3a7f0ecce8c896de55a34b5e4b186139e8043ccf97dc933a02f7c0`.
+- Sete novas conexões por usuário: TikTok, Spotify, Pinterest, Microsoft Advertising, LinkedIn, Snapchat e Amazon. Escopo: cofre, substituição, desconexão e consulta autenticada de contas; publicação/controle/métricas dessas redes ainda futuros. Google/Meta preservados.
+- Instalador e interface usam GAIA, sem o rótulo Versão Final. Mensagens técnicas recebidas não são reproduzidas; falhas de página exibem HTML de orientação. Detalhes ficam no suporte.
+- Validação final passou: check completo, formatação, 13 testes de contrato/unidade, 89 funcionais, 14 desktop Linux, 8 de integração da imagem e 3 E2E HTTPS; nenhum pulado. A execução final ocorreu sem recompilação concorrente do host.
+- Migração aditiva 0011; restauração e atualização dos ledgers antigos testadas. O payload foi inspecionado para versão, arquitetura x64, migração e ausência de dados/credenciais locais.
+- Nenhuma conta pessoal do mantenedor foi solicitada ou usada. Fixtures só nos testes; não houve homologação autenticada de contas reais dos provedores. O usuário fará a verificação do instalador no Windows; pacote sem assinatura digital.
+- README reorganizado com versão, download, novidades, serviços e roadmap separados. A página principal na master recebe atualização somente de README, conforme pedido do usuário; código permanece na branch de desenvolvimento.
+- [Metadados da entrega](../installer-gaia-1.1.0.json) · [Escopo das conexões](../ads/CONEXOES-1.1.0.md).
+
+# Histórico de preparação — conexões e experiência
 
 - Solicitação: credenciais configuradas por cada usuário; sem exigir conta pessoal do mantenedor.
 - Em implementação: conexões verificáveis TikTok, Spotify, Pinterest, Microsoft Advertising, LinkedIn, Snapchat e Amazon Ads, preservando Google/Meta e o cofre existente.
