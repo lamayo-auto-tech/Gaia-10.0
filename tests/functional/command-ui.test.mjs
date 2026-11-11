@@ -463,7 +463,7 @@ test(
       await expect(
         page.getByRole("heading", { name: blueprint.name, exact: true })
       ).toBeVisible();
-      assert.equal(calls.length, 3);
+      assert.equal(calls.length, 5);
       await nav("Conexões").click();
       await page
         .getByRole("button", { name: "Adicionar conexão", exact: true })
@@ -520,6 +520,19 @@ test(
       openAiCode = "rate_limit_exceeded";
       await prepare().click();
       await expect(page.getByRole("alert")).toContainText("limite temporário");
+      assert.equal(openAiCalls, 2);
+      await expect(prepare()).toBeDisabled();
+      await expect(
+        page
+          .getByRole("status")
+          .filter({ hasText: "Nova tentativa disponível" })
+      ).toBeVisible();
+      await expect(page.getByLabel("Seu pedido", { exact: true })).toHaveValue(
+        "Planeje uma campanha teste."
+      );
+      await page.clock.install();
+      await page.clock.fastForward(32000);
+      await expect(prepare()).toBeEnabled();
       assert.equal(openAiCalls, 2);
       openAiCode = "unknown-limit";
       await prepare().click();

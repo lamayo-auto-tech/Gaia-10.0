@@ -7,9 +7,12 @@ import { randomUUID } from "node:crypto";
 import { performance, monitorEventLoopDelay } from "node:perf_hooks";
 import { startDesktop } from "../../desktop/service.mjs";
 import { testSecretStore } from "./native-fixture.mjs";
+const soakSeconds = Number(process.env.GAIA_SOAK_SECONDS ?? 30);
+if (!Number.isInteger(soakSeconds) || soakSeconds < 1 || soakSeconds > 7200)
+  throw new Error("INVALID_SOAK_DURATION");
 test(
   "authenticated mixed load has bounded latency, coherent versions, controlled overload and stable local recovery",
-  { timeout: 180000 },
+  { timeout: (soakSeconds + 180) * 1000 },
   async () => {
     const root = await mkdtemp(join(tmpdir(), "gaia-load-")),
       password = "A-local-load-password-2026!",
@@ -205,7 +208,7 @@ test(
         return records.at(-1);
       }
       for (const concurrency of [10, 50, 100]) await stage(concurrency, 1000);
-      await stage(10, 0, Number(process.env.GAIA_SOAK_SECONDS ?? 30));
+      await stage(10, 0, soakSeconds);
       const bursts = await Promise.all(
         Array.from({ length: 220 }, () => request(base + "/campaigns"))
       );
@@ -226,6 +229,9 @@ test(
       );
       const report = {
         generatedAt: new Date().toISOString(),
+        sourceCommit: process.env.GAIA_TEST_COMMIT ?? null,
+        requestedSoakSeconds: soakSeconds,
+        cpuUsageMicroseconds: process.cpuUsage(),
         scope:
           "One native localhost installation; fixture workspace, no provider traffic, no AWS capacity claim",
         machine: {

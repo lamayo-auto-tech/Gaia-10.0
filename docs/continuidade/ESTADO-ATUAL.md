@@ -22,3 +22,11 @@
 - Build passou; baseline: contratos, tipos, lint, 12 testes e build passaram;
   guard no-simulation detectou arquivos compilados antigos da master. Correção de
   limpeza em validação. UI de regressão ainda executando; não é release.
+
+- Teste UI novo expôs contagem esperada desatualizada após duas solicitações
+  adicionadas ao cenário; ajustada para cinco chamadas reais. Incluído ensaio de
+  espera Retry-After com relógio controlado e preservação do pedido.
+- Teste de carga agora dimensiona timeout pela duração solicitada (antes 180s
+  impediam executar GAIA_SOAK_SECONDS=1800) e registra commit e CPU.
+- Reprodução de carga: GAIA_SOAK_SECONDS=1800 GAIA_TEST_COMMIT=$(git rev-parse HEAD)
+  node --test tests/functional/load.test.mjs; somente dados locais artificiais.
