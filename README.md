@@ -61,11 +61,16 @@ Contas locais, equipe, permissões, cofre criptografado, auditoria, cópias auto
 ## Próximos upgrades
 
 - Ampliar os novos conectores com campanhas, criativos, métricas e controles específicos de cada plataforma.
+- Criar um dashboard unificado com ações por campanha/conta, métricas reais, cobertura e horário de atualização, além de gastos observados e controles financeiros.
 - Acrescentar autorização guiada onde o provedor oferecer um fluxo seguro para aplicativos desktop.
 - Avaliar outras redes, como Reddit, X e serviços de mídia programática, conforme os contratos oficiais disponíveis.
 - Concluir os requisitos de reconciliação e coordenação por destino registrados na [matriz de evolução](docs/retomada/MATRIZ-0.7.md).
 
 Este roadmap descreve trabalho futuro e não funções já entregues.
+
+[**Plano técnico de campanhas e dashboard unificado**](docs/planejamento/PLANO-OPERACAO-UNIFICADA-ADS.md) · [**Roteiro para continuar em outro chat**](docs/continuidade/RETOMAR-OPERACAO-ADS.md)
+
+O plano registra a implementação existente, as lacunas, a arquitetura proposta, as fases, o backlog e os critérios de aceite. Exige APIs e dados reais, com origem e atualização explícitas; a latência das plataformas limita o acompanhamento e o controle de gastos. O dashboard e os publicadores adicionais planejados ainda não fazem parte do GAIA 1.1.0.
 
 ## Desenvolvimento e registros
 

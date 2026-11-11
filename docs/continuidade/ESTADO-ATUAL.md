@@ -1,4 +1,15 @@
-# GAIA 1.1.0 — entrega atual
+# Plano de evolução — campanhas e dashboard unificado (11/11/2026)
+
+- Solicitação: criar e operar campanhas reais em todas as integrações suportadas, com dashboard dedicado que unifique contas, campanhas, ações, métricas e controles de gastos. Nenhuma conexão, estatística ou confirmação simulada no produto.
+- Entrega desta etapa: [plano técnico detalhado](../planejamento/PLANO-OPERACAO-UNIFICADA-ADS.md), com inventário do código, lacunas por plataforma, arquitetura proposta, contratos, migrações, execução/reconciliação por destino, métricas com proveniência, dashboard/eventos, controles financeiros, backlog, fases e 39 cenários obrigatórios de teste.
+- [Roteiro e prompt para outro chat](RETOMAR-OPERACAO-ADS.md). Continuar na branch `feature/gaia-0.7-reconstrucao`; baseline examinado `bd17bafb7273c82aff2c39fe41f6a4d108640277`. Revalidar o HEAD antes de implementar.
+- Revisão técnica confrontou as propostas com execução, chaves do banco, conexões, métricas, worker, Studio e workflows existentes. Consulta de conta não equivale a publicação; orçamento configurado não é gasto observado. Atualização local rápida não elimina atraso do provedor nem garante ausência de excedentes.
+- Verificações documentais: 32 links/âncoras locais válidos, sequência dos 39 cenários conferida e origem do instalador comparada ao manifesto e pointer LFS. Formatação e ausência de erros de whitespace verificadas; nenhuma suíte da aplicação reexecutada para esta alteração documental.
+- Esta etapa altera somente documentação. Nenhuma alteração de código, banco ou binário; os publicadores novos e o dashboard proposto continuam pendentes. Os 127 testes da entrega 1.1.0 são evidência histórica, não uma nova execução nesta etapa.
+- README da branch de código e página principal devem apontar para este plano e conservar a distinção entre recursos entregues e futuros. Na master, somente README.md está autorizado; preservar o código histórico e usar a branch de desenvolvimento para continuar.
+- O instalador atual permanece [GAIA 1.1.0 para Windows x64](https://github.com/keday49c/Gaia-10.0/blob/e93ccebb5a9835813b97e0df063834e3e5c1c56a/gaia-1.1.0-windows-x64.exe). Origem, hash e limites estão no registro abaixo; não contém as funcionalidades futuras apenas por estarem documentadas.
+
+# GAIA 1.1.0 — entrega atual do aplicativo
 
 - Instalador publicado: [gaia-1.1.0-windows-x64.exe](https://github.com/keday49c/Gaia-10.0/blob/e93ccebb5a9835813b97e0df063834e3e5c1c56a/gaia-1.1.0-windows-x64.exe), commit de distribuição `e93ccebb5a9835813b97e0df063834e3e5c1c56a`; código de origem `429d4aba6803f1d71a9b74d4572ef9a4b5ceb85b`.
 - Git/LFS confirmou upload e download com armazenamento novo/vazio: 154.425.109 bytes, SHA-256 `36a3f3333a3a7f0ecce8c896de55a34b5e4b186139e8043ccf97dc933a02f7c0`.

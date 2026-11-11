@@ -19,7 +19,8 @@ Leia AGENTS.md, docs/continuidade/ESTADO-ATUAL.md e
 Confira o HEAD remoto, preserve alterações e use o checkout isolado existente.
 
 Objetivo: criar/publicar/operar campanhas reais nas redes suportadas e oferecer
-um dashboard unificado de campanhas, ações, métricas e gastos observados.
+um dashboard unificado de campanhas, ações, métricas e gastos observados,
+incluindo campanhas externas das contas autorizadas. Leitura não autoriza adoção/escrita.
 Cada usuário configura as próprias credenciais. Não solicite a conta pessoal
 ou segredos do mantenedor e não bloqueie desenvolvimento offline por sua ausência.
 Nenhuma conexão, campanha, métrica, gasto ou confirmação pode ser simulada no produto.
