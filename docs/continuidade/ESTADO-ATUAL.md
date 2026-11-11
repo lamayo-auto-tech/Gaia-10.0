@@ -195,3 +195,7 @@ missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
   persiste a seleção. A trava por versão/ator/sessão permanece aplicada.
 - Publicação parcial e orquestração durável independente ainda não foram alteradas.
   Não apresentar esse checkpoint como conclusão de toda a camada de destinos.
+
+- Teste de escopo cobre seleção de Google em plano Google/Meta, orçamento Meta
+  intacto, rejeição de destino inválido, exigência de escopo em API antiga,
+  variação por destino, revisão explícita e rejeição de plano arquivado.
