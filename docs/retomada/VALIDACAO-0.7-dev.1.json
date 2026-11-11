@@ -1,0 +1,86 @@
+{
+  "recordedAt": "2026-11-11T05:27:54.784113+00:00",
+  "applicationSourceCommit": "678c15df1a7809a551e723741d126f9a1de5d00d",
+  "version": "0.7.0-dev.1",
+  "checks": {
+    "contractsTypesLintUnitBuildSimulationGuard": "passed",
+    "unitAndContractTests": {
+      "passed": 12,
+      "failed": 0
+    },
+    "functionalBeforeDestinationControl": {
+      "passed": 77,
+      "failed": 0,
+      "sourceCommit": "800d3bf69cc57e4fea790f457dd8b6518a71e7ad"
+    },
+    "destinationControlRegressions": {
+      "passed": 15,
+      "failed": 0
+    },
+    "coverageTests": {
+      "passed": 75,
+      "failed": 0
+    },
+    "coverage": {
+      "lines": {
+        "total": 8828,
+        "covered": 8585,
+        "skipped": 0,
+        "pct": 97.24
+      },
+      "statements": {
+        "total": 8828,
+        "covered": 8585,
+        "skipped": 0,
+        "pct": 97.24
+      },
+      "functions": {
+        "total": 262,
+        "covered": 257,
+        "skipped": 0,
+        "pct": 98.09
+      },
+      "branches": {
+        "total": 2047,
+        "covered": 1681,
+        "skipped": 0,
+        "pct": 82.12
+      },
+      "branchesTrue": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "nativeDesktopLinux": {
+      "passed": 14,
+      "failed": 0
+    },
+    "dockerIntegration": {
+      "passed": 8,
+      "failed": 0
+    },
+    "dockerBrowserHttps": {
+      "passed": 3,
+      "failed": 0
+    },
+    "dependencyAudit": {
+      "productionVulnerabilities": 0,
+      "allVulnerabilities": 0
+    }
+  },
+  "sustainedLoad": {
+    "state": "running",
+    "requestedSeconds": 1800,
+    "sourceCommit": "800d3bf69cc57e4fea790f457dd8b6518a71e7ad",
+    "noRealProviderCalls": true
+  },
+  "windows": {
+    "executionValidated": false,
+    "antivirusScanPerformed": false,
+    "digitalSignatureConfigured": false,
+    "actionsResultConfirmed": false
+  },
+  "scopeComplete": false
+}

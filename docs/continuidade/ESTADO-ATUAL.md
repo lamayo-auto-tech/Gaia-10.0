@@ -207,3 +207,14 @@ missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
 - Interface permite revisar ativação de destinos pausados mesmo quando o plano
   tem estados mistos. O campo de orçamento identifica explicitamente os destinos
   selecionados; arquivados e resultados desconhecidos não ganham autorização.
+
+## Validação mais recente antes do pacote final experimental
+
+- Código de aplicação: 678c15df1a7809a551e723741d126f9a1de5d00d.
+- Check completo passou; 15 regressões focadas de controle passaram.
+- Cobertura: 75 testes passaram, 97,24% linhas e 82,12% branches (teto mínimo 80%).
+- Evidência consolidada: docs/retomada/VALIDACAO-0.7-dev.1.json.
+- Instalador histórico 0.5 baixado pelo Git LFS e SHA-256 verificado; objeto real
+  de 154242639 bytes preservado. Não foi substituído.
+- A retomada transitória do ambiente não interrompeu os logs/processos do terceiro
+  ensaio: verificados novamente após status ready, sem presumir continuidade.
