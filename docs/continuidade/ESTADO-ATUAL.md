@@ -10,8 +10,8 @@
 - Validações atuais: 75 testes de cobertura passaram (97,24% linhas / 82,12%
   branches), 15 regressões focadas passaram, check completo passou, 14 testes
   desktop Linux e 8 integração Docker + 3 UI HTTPS passaram nas revisões registradas.
-- Carga de 1800s em andamento no checkpoint 800d3bf; não considerar concluída
-  antes da integridade final. Ver evidências em docs/retomada/VALIDACAO-0.7-dev.1.json.
+- Carga de 1800,52s passou no checkpoint 800d3bf, com integridade final e três
+  renovações reais de sessão. Relatório: docs/retomada/CARGA-0.7-dev.1.json.
 - Pacote atual em construção a partir de 82eeae1; unsigned, sem validação Windows.
   O instalador histórico 0.5 na gaia-windows-installer não foi substituído.
 - Pendências: publicação isolada e coordenação durável por plataforma, reconciliação
@@ -228,3 +228,13 @@ missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
   de 154242639 bytes preservado. Não foi substituído.
 - A retomada transitória do ambiente não interrompeu os logs/processos do terceiro
   ensaio: verificados novamente após status ready, sem presumir continuidade.
+
+## Ensaio sustentado concluído
+
+- 745.403 operações em 1800,52s; 708.165 respostas 200 e 37.238 conflitos
+  otimistas 409 no trecho sustentado. P95 56,03ms / P99 105,70ms.
+- Pico: 220 solicitações, 194 respostas 200 e 26 rejeições controladas 503.
+- 37.383 gravações confirmadas no total; versão final 37.384, sem perda de
+  integridade. Três renovações reais de sessão. Pico RSS do Node ~361MiB.
+- CPU do Node, hardware e contexto de concorrência registrados no relatório;
+  não é medição de usuários comerciais ou de implantação AWS.

@@ -74,9 +74,11 @@ ativado ou teve orçamento alterado. AWS não foi usada nem implantada.
    reextração de bibliotecas em uso. Cache corrigido; cgroup não indicou OOM.
 2. Segundo interrompido em ~608s por expiração do access token fixo do harness.
    Renovação real com CSRF/single-flight adicionada, sem alterar segurança da sessão.
-3. Terceiro ensaio de 1800s em andamento no checkpoint 800d3bf. O resultado final
-   e o hardware serão registrados separadamente. Não há aprovação de 30 minutos
-   antes da conclusão e da verificação de integridade final.
+3. Terceiro ensaio passou no checkpoint 800d3bf: 1800,52s sustentados, 745.403
+   operações, três renovações reais de sessão e integridade final confirmada.
+   Hardware, latências, estados HTTP, CPU e memória estão em CARGA-0.7-dev.1.json.
+   As alterações posteriores de controle por destino têm regressões separadas;
+   não foram incluídas artificialmente no commit atribuído a esse ensaio.
 
 Não confundir conflitos otimistas 409 ou sobrecarga controlada 503 com sucesso
 HTTP 200. Contagens, latências, memória e CPU devem ser lidas com esses estados

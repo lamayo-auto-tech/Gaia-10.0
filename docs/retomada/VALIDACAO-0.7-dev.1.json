@@ -75,10 +75,19 @@
     "formatCheck": "passed"
   },
   "sustainedLoad": {
-    "state": "running",
+    "state": "passed",
     "requestedSeconds": 1800,
+    "actualSustainedSeconds": 1800.521566765,
     "sourceCommit": "800d3bf69cc57e4fea790f457dd8b6518a71e7ad",
-    "noRealProviderCalls": true
+    "operations": 745403,
+    "p95Ms": 56.0262469999725,
+    "p99Ms": 105.70109500002582,
+    "sessionRefreshes": 3,
+    "successfulWrites": 37383,
+    "finalVersion": 37384,
+    "report": "CARGA-0.7-dev.1.json",
+    "noRealProviderCalls": true,
+    "destinationControlChangesCoveredSeparately": true
   },
   "windows": {
     "executionValidated": false,
