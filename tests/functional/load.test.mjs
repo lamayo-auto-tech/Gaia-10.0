@@ -154,33 +154,59 @@ test(
           initialHttpCount = httpCount,
           latencies = [],
           statuses = {};
-        let index = 0;
-        await Promise.all(
-          Array.from({ length: concurrency }, async () => {
-            for (;;) {
-              const n = index++;
-              if (
-                durationSeconds
-                  ? performance.now() - start >= durationSeconds * 1000
-                  : n >= count
-              )
-                break;
-              const operationBegin = performance.now();
-              const result = await mixed(n);
-              assert(
-                [200, 409, 503].includes(result.status),
-                JSON.stringify(result)
-              );
-              if (result.status === 503)
-                assert(result.body.code === "QUEUE_FULL" && result.retryAfter);
-              statuses[result.status] = (statuses[result.status] ?? 0) + 1;
-              latencies.push(performance.now() - operationBegin);
-              const m = process.memoryUsage();
-              peak.rss = Math.max(peak.rss, m.rss);
-              peak.heapUsed = Math.max(peak.heapUsed, m.heapUsed);
-            }
-          })
-        );
+        let index = 0,
+          failure;
+        const monitor = setInterval(() => {
+          const sample = {
+            sourceCommit: process.env.GAIA_TEST_COMMIT ?? null,
+            at: new Date().toISOString(),
+            elapsedSeconds: (performance.now() - start) / 1000,
+            concurrency,
+            operations: latencies.length,
+            statuses: { ...statuses },
+            memory: process.memoryUsage(),
+            cpuUsageMicroseconds: process.cpuUsage(),
+          };
+          console.log("SOAK_PROGRESS " + JSON.stringify(sample));
+        }, 60000);
+        try {
+          await Promise.all(
+            Array.from({ length: concurrency }, async () => {
+              try {
+                for (;;) {
+                  if (failure) break;
+                  const n = index++;
+                  if (
+                    durationSeconds
+                      ? performance.now() - start >= durationSeconds * 1000
+                      : n >= count
+                  )
+                    break;
+                  const operationBegin = performance.now();
+                  const result = await mixed(n);
+                  assert(
+                    [200, 409, 503].includes(result.status),
+                    JSON.stringify(result)
+                  );
+                  if (result.status === 503)
+                    assert(
+                      result.body.code === "QUEUE_FULL" && result.retryAfter
+                    );
+                  statuses[result.status] = (statuses[result.status] ?? 0) + 1;
+                  latencies.push(performance.now() - operationBegin);
+                  const m = process.memoryUsage();
+                  peak.rss = Math.max(peak.rss, m.rss);
+                  peak.heapUsed = Math.max(peak.heapUsed, m.heapUsed);
+                }
+              } catch (error) {
+                failure ??= error;
+              }
+            })
+          );
+          if (failure) throw failure;
+        } finally {
+          clearInterval(monitor);
+        }
         latencies.sort((a, b) => a - b);
         const seconds = (performance.now() - start) / 1000,
           p = q =>

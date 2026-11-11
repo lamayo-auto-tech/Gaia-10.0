@@ -98,3 +98,10 @@
 - Extração direta valida SHA-256 dos arquivos de origem. Lock evita extrações
   simultâneas. Teste cobre arquivo mapeado, cache, legado e rejeição de alteração.
 - Novo ensaio deve usar runtime preservado e evitar rebuild/extract concorrente.
+
+- Teste sustentado passa a drenar workers antes do cleanup em caso de falha e
+  emitir amostra de progresso a cada minuto (operações/status, CPU e memória),
+  evitando atividade assíncrona após o fim do teste.
+- Aprovação automática recusou a inclusão persistente da CA local de teste no
+  NSS do Chromium. Autorização explícita foi solicitada; não foi contornada.
+  E2E HTTPS depende dessa decisão; testes nativos continuam independentes.

@@ -6,6 +6,7 @@ test("runtime preparation reuses verified files without replacing loaded librari
   const result = spawnSync(
     process.platform === "win32" ? "python" : "python3",
     [
+      "-B",
       "-c",
       String.raw`
 import importlib.util, tempfile, pathlib, mmap
