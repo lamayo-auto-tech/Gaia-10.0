@@ -1,17 +1,27 @@
-# Estado atual — reconstrução GAIA
+# Estado atual — reconstrução GAIA 0.7.0-dev.1
 
-- Objetivo: executar os requisitos de retomada e reconstrução 0.7 autorizados.
-- Branch: feature/gaia-0.7-reconstrucao.
-- Base: fdae461b1de1bf205c0ecc133eac3d276c176667 (0.6.0).
-- Implementado: registro inicial e política de checkpoints no AGENTS.md.
-- Incompleto: diagnóstico detalhado, reconstrução, novas validações, distribuição.
-- Testes: apenas inspeção/fetch Git nesta base até este checkpoint.
-- Migrações: nenhuma adicionada; manifesto existente termina em 0009.
-- Executável: histórico 0.5.0 na branch gaia-windows-installer; não atualizado.
-- Bloqueios externos: credenciais/aprovações dos provedores e validação Windows.
-- Próximo passo: confirmar push, instalar lockfile, executar baseline e revisar
-  comandos, destinos, reservas, OAuth, métricas e empacotamento.
-- Detalhes: docs/retomada/RECONSTRUCAO-0.7.md.
+- Branch: feature/gaia-0.7-reconstrucao; base remota 0.6.0:
+  fdae461b1de1bf205c0ecc133eac3d276c176667.
+- **Entrega experimental incompleta.** Nenhum arquivo perdido da 0.7 foi recuperado.
+- Implementados nesta tarefa: controle de tentativas/propostas vinculadas ao plano,
+  limites e reservas por workspace/conta/moeda, migração 0010, seleção de destinos
+  para controle, cancelamento antes do envio, métricas separadas por plataforma,
+  preservação de resultado incerto e preparação/empacotamento seguro do runtime.
+- Validações atuais: 75 testes de cobertura passaram (97,24% linhas / 82,12%
+  branches), 15 regressões focadas passaram, check completo passou, 14 testes
+  desktop Linux e 8 integração Docker + 3 UI HTTPS passaram nas revisões registradas.
+- Carga de 1800s em andamento no checkpoint 800d3bf; não considerar concluída
+  antes da integridade final. Ver evidências em docs/retomada/VALIDACAO-0.7-dev.1.json.
+- Pacote atual em construção a partir de 82eeae1; unsigned, sem validação Windows.
+  O instalador histórico 0.5 na gaia-windows-installer não foi substituído.
+- Pendências: publicação isolada e coordenação durável por plataforma, reconciliação
+  conclusiva, proveniência completa das métricas, OAuth Google e homologação real
+  dos provedores, execução Windows/assinatura. TikTok/Spotify seguem indisponíveis.
+- Próximas ações: concluir carga e pacote, verificar hash/conteúdo/LFS e publicar
+  somente candidato experimental; registrar resultados e bloqueios precisamente.
+- Estado consolidado: docs/retomada/MATRIZ-0.7.md.
+
+## Histórico dos checkpoints
 
 ## Checkpoint de correções em validação
 

@@ -59,16 +59,20 @@
     },
     "dockerIntegration": {
       "passed": 8,
-      "failed": 0
+      "failed": 0,
+      "sourceCommit": "82eeae1cdaa3bb7957b307c410dfe3d3e8bfa659",
+      "imageId": "sha256:d0a937c88ddfa7fc84b638aab23c8b2d6dfa30611212b20beb66554cfc8853a1"
     },
     "dockerBrowserHttps": {
       "passed": 3,
-      "failed": 0
+      "failed": 0,
+      "sourceCommit": "82eeae1cdaa3bb7957b307c410dfe3d3e8bfa659"
     },
     "dependencyAudit": {
       "productionVulnerabilities": 0,
       "allVulnerabilities": 0
-    }
+    },
+    "formatCheck": "passed"
   },
   "sustainedLoad": {
     "state": "running",
