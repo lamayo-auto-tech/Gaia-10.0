@@ -1,0 +1,44 @@
+# Progresso da operação unificada de Ads
+
+Registro de execução do [plano técnico](PLANO-OPERACAO-UNIFICADA-ADS.md). Atualizado em 11/11/2026. Não transformar uma entrega do núcleo em suporte a campanhas de novas redes.
+
+## Primeira fatia — roteamento seguro e testes portáveis
+
+Base: `8f908ea980db735acf70344f6718e23f832913c7`, branch `feature/gaia-0.7-reconstrucao`; schema 0011 preservado. Versão de trabalho 1.1.1, distribuição ainda em preparação neste checkpoint.
+
+| Item                                             | Situação nesta fatia                           | Evidência / restante                                                                                                                                                                                                                                                       |
+| ------------------------------------------------ | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| BASE-01                                          | Revalidado para roteamento e seleção de testes | Publicação/controle/recursos tinham bifurcações Meta/Google sem guarda comum de runtime. Os tipos TypeScript não impedem valores incorretos vindos de payloads legados ou futuras ampliações. Restante do inventário continua sujeito à revalidação por fatia.             |
+| BASE-02                                          | Pendente                                       | Dossiês por operação/formato e referências oficiais versionadas precisam ser completados antes dos novos publicadores.                                                                                                                                                     |
+| BASE-03                                          | Caracterização preservada                      | Regressões existentes verificam Google Search pausado, validateOnly, IDs por conta, status/orçamento, hierarquia Meta e reutilização de imagem. Novas regressões cobrem os caminhos que devem falhar antes de qualquer request/etapa. Não equivalem a homologação externa. |
+| CI-01                                            | Implementado; validação em andamento           | Teste de conexões usa runtimes conforme o sistema, Chromium configurado/sistema/bundled e seleção explícita em cobertura e Windows. Workflow instala Chromium; resultado Windows não foi observado.                                                                        |
+| REG-01                                           | Fundação implementada; item completo pendente  | `capabilities.ts` compartilha operações com o catálogo e aplica guardas a publicação, validação, status, orçamento, insights e recursos. Contexto por grant/conta/formato/revisão depende de DB/AUTH/SPEC e permanece pendente.                                            |
+| DB-01..04, AUTH/SPEC/EXEC/MET/MEDIA/INV/UI/MONEY | Pendentes                                      | Nenhuma migration nova, operação-pai, inventário externo, fato de métrica novo, SSE ou dashboard entregue nesta fatia.                                                                                                                                                     |
+| ADS-TT/SP/MS/PI/LI/SNAP/AMZ                      | Pendentes                                      | Conexão/consulta de contas existentes preservadas; nenhuma nova escrita de campanha anunciada.                                                                                                                                                                             |
+| REL-01                                           | Preparação de 1.1.1                            | Pacote deve ser gerado de checkpoint limpo e publicado com origem/hash. Windows, assinatura e homologação real continuam sem confirmação.                                                                                                                                  |
+
+### Invariantes implementadas
+
+- Nenhum provedor desconhecido ou somente de conexão cai no publicador/normalizador Google.
+- Uma credencial Meta não pode ser enviada pelo adaptador Google ou vice-versa.
+- Entidades de outra plataforma invalidam o lote antes da primeira etapa, inclusive na pausa.
+- O catálogo informa fatos de implementação, sem conferir permissão, grant, aprovação ou capacidade financeira a uma conta.
+- `validate()` conserva a compatibilidade Meta: não alega validação remota; Google preserva validateOnly. O catálogo mantém `provider_validation` indisponível para Meta.
+- A normalização de `act_` e hífens conserva os contratos existentes de Meta/Google; as demais redes exigirão seus próprios normalizadores.
+
+### Arquivos
+
+- `server/src/adapters/providers/capabilities.ts`: operações, suporte e guardas de runtime.
+- `advertising.ts` / `resources.ts` na mesma pasta: guardas antes de efeitos, validação ou normalização.
+- `server/src/modules/marketing/platform-registry.ts`: catálogo usa a mesma decisão de suporte.
+- `tests/functional/provider-routing.test.mjs`: rejeição sem transporte/etapa, incompatibilidade de credenciais e entidades, capacidades e normalização.
+- `tests/functional/ad-connections.test.mjs`, `package.json`, `.github/workflows/windows-desktop.yml`: portabilidade e seleção em CI/cobertura.
+
+## Próxima fatia
+
+1. Finalizar a evidência desta entrega e conservar os resultados efetivamente obtidos.
+2. Completar BASE-02 e o ADR de DB-01/DB-02 antes do primeiro SQL. Separar conta canônica de credenciais e recursos externos; preservar UUIDs e incertezas legadas.
+3. Implementar identidade/grants e compatibilidade com backfill comprovado, RLS e testes de upgrade/restore. Confirmar o próximo número de migration, sem sobrescrever 0011.
+4. Evoluir operação-pai/filhos e fatos com proveniência antes do painel financeiro e dos novos publicadores.
+
+Não há conta pessoal do mantenedor necessária para desenvolvimento. Credenciais de testes reais devem ser configuradas fora do chat; nenhuma falta de acesso autoriza simular sucesso no produto.

@@ -1,6 +1,10 @@
 import { ProviderGateway, type ProviderSecret } from "./gateway.js";
 import type { Resource } from "../../modules/marketing/domain.js";
 import { ApplicationError } from "../../domain/errors.js";
+import {
+  requireCampaignAccess,
+  requireCampaignProvider,
+} from "./capabilities.js";
 export const record = (v: unknown): Record<string, unknown> =>
   v !== null && typeof v === "object" && !Array.isArray(v)
     ? (v as Record<string, unknown>)
@@ -8,6 +12,7 @@ export const record = (v: unknown): Record<string, unknown> =>
 export const string = (v: unknown, max = 300) =>
   typeof v === "string" ? v.slice(0, max) : "";
 export function accountId(provider: string, value: string) {
+  requireCampaignProvider(provider);
   const clean =
     provider === "meta"
       ? value.replace(/^act_/, "")
@@ -22,6 +27,7 @@ export class PlatformResources {
     path: string,
     params: Record<string, string> = {}
   ) {
+    requireCampaignAccess(s, "meta", "resources");
     const url = new URL("https://graph.facebook.com/v26.0/" + path);
     for (const [key, value] of Object.entries(params))
       url.searchParams.set(key, value);
@@ -35,6 +41,7 @@ export class PlatformResources {
     query: string,
     pageToken?: string
   ) {
+    requireCampaignAccess(s, "google_ads", "resources");
     return this.gateway.request(
       "https://googleads.googleapis.com/v26/customers/" +
         accountId("google_ads", id) +
@@ -56,6 +63,7 @@ export class PlatformResources {
     query: string,
     countryCode: string
   ): Promise<{ items: Resource[]; hasMore: boolean }> {
+    requireCampaignAccess(s, s.provider, "resources");
     const id = accountId(s.provider, account);
     if (s.provider === "meta") {
       if (kind === "account") {

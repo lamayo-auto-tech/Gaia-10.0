@@ -33,12 +33,13 @@ jobs:
         with:
           name: windows-package-trust
           path: artifacts/windows-trust/
+      - run: npx playwright install chromium
       - run: npm run desktop:test
-      - run: node --test --test-concurrency=1 tests/functional/ai-providers.test.mjs tests/functional/identity.test.mjs tests/functional/security.test.mjs tests/functional/product.test.mjs tests/functional/providers.test.mjs tests/functional/advertising.test.mjs tests/functional/commercial.test.mjs tests/functional/job-security.test.mjs tests/functional/messaging.test.mjs tests/functional/recovery.test.mjs tests/functional/edges.test.mjs tests/functional/destinations.test.mjs tests/functional/usage-limits.test.mjs tests/functional/exposure.test.mjs tests/functional/metrics-scope.test.mjs tests/functional/account-limits.test.mjs tests/functional/cancellation.test.mjs tests/functional/destination-actions.test.mjs
+      - run: node --test --test-concurrency=1 tests/functional/ai-providers.test.mjs tests/functional/identity.test.mjs tests/functional/security.test.mjs tests/functional/product.test.mjs tests/functional/providers.test.mjs tests/functional/advertising.test.mjs tests/functional/commercial.test.mjs tests/functional/job-security.test.mjs tests/functional/messaging.test.mjs tests/functional/recovery.test.mjs tests/functional/edges.test.mjs tests/functional/destinations.test.mjs tests/functional/usage-limits.test.mjs tests/functional/exposure.test.mjs tests/functional/metrics-scope.test.mjs tests/functional/account-limits.test.mjs tests/functional/cancellation.test.mjs tests/functional/destination-actions.test.mjs tests/functional/ad-connections.test.mjs tests/functional/provider-routing.test.mjs
       - name: Install the actual package silently
         shell: pwsh
         run: |
-          $installer = Join-Path $PWD 'gaia-1.1.0-windows-x64.exe'
+          $installer = Join-Path $PWD 'gaia-1.1.1-windows-x64.exe'
           $process = Start-Process -FilePath $installer -ArgumentList "/S /D=$env:GAIA_WINDOWS_INSTALL_DIR" -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw 'Installer failed' }
           if (-not (Test-Path "$env:GAIA_WINDOWS_INSTALL_DIR\GAIA.exe")) { throw 'Installed application missing' }
@@ -52,8 +53,8 @@ jobs:
           if (-not (Test-Path "$env:GAIA_WINDOWS_PROFILE\postgres\PG_VERSION")) { throw 'Database was removed' }
       - uses: actions/upload-artifact@v4
         with:
-          name: gaia-1.1.0-windows-x64
-          path: gaia-1.1.0-windows-x64.exe
+          name: gaia-1.1.1-windows-x64
+          path: gaia-1.1.1-windows-x64.exe
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

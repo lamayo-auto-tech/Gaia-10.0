@@ -6,6 +6,8 @@
 
 > Baseline examinado: `bd17bafb7273c82aff2c39fe41f6a4d108640277`, branch `feature/gaia-0.7-reconstrucao`, produto 1.1.0, schema 0011. Este plano acrescenta documentação, não essas funcionalidades ao executável. A continuação deve verificar o HEAD remoto e tratar os desenhos marcados como PROPOSTA como trabalho pendente.
 
+A implementação posterior ao baseline está registrada em [PROGRESSO-OPERACAO-ADS.md](PROGRESSO-OPERACAO-ADS.md). Consultar esse registro antes de retomar a tabela de planejamento original.
+
 ## Navegação rápida
 
 [Retomar em outro chat](#retomada) · [Implementação existente](#estado-atual) · [Arquitetura-alvo](#arquitetura) · [Dados e migrations](#dados) · [Execução, idempotência e reconciliação](#execucao) · [Métricas e proveniência](#metricas) · [Dashboard e eventos](#dashboard) · [Gastos, reservas e emergência](#gastos) · [Escopo de cada plataforma](#plataformas) · [Backlog e ordem de execução](#backlog) · [Testes e evidência](#testes) · [GitHub e instalador](#publicacao)

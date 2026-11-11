@@ -4,6 +4,10 @@ import {
 } from "../../adapters/providers/ad-connections.js";
 import type { Tenant } from "../../adapters/postgres/transactions.js";
 import type { components } from "../../../../shared/contracts/generated/schema.js";
+import {
+  adOperations,
+  supportsAdOperation,
+} from "../../adapters/providers/capabilities.js";
 type S = components["schemas"];
 const evidence = {
   meta: "https://github.com/facebook/facebook-python-business-sdk/tree/b08e5c1d36a2adad3c4ede6578654c8eaca5f225",
@@ -43,16 +47,6 @@ const catalog = [
     }[id as keyof typeof adConnectionNames],
     implemented: true,
   })),
-] as const;
-const operations = [
-  "account_discovery",
-  "local_validation",
-  "provider_validation",
-  "create_paused",
-  "activate",
-  "pause",
-  "change_budget",
-  "insights",
 ] as const;
 export class PlatformRegistry {
   async list(t: Tenant): Promise<S["AdPlatformList"]> {
@@ -101,15 +95,10 @@ export class PlatformRegistry {
             verified.flatMap(r => r.accounts.map(a => a.id))
           ).size,
           lastCheckedAt: dates.at(-1) ?? null,
-          capabilities: operations.map(operation => ({
+          capabilities: adOperations.map(operation => ({
             operation,
             implementation:
-              p.implemented &&
-              (!isAdConnection(p.id) ||
-                ["account_discovery", "local_validation"].includes(
-                  operation
-                )) &&
-              !(p.id === "meta" && operation === "provider_validation")
+              p.implemented && supportsAdOperation(p.id, operation)
                 ? "implemented"
                 : "not_implemented",
             eligibility: "requires_separate_review",

@@ -2,6 +2,7 @@ import { chromium, expect } from "@playwright/test";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
@@ -262,9 +263,13 @@ test(
       let current;
       service = await startDesktop({
         dataRoot: root,
-        postgresRoot: resolve(".local/desktop-downloads/postgres-linux"),
+        postgresRoot: resolve(
+          ".local/desktop-downloads/postgres-" +
+            (process.platform === "win32" ? "windows" : "linux")
+        ),
         postgresToolsRoot: resolve(
-          ".local/desktop-downloads/postgres-tools-linux"
+          ".local/desktop-downloads/postgres-tools-" +
+            (process.platform === "win32" ? "windows" : "linux")
         ),
         staticRoot: resolve("dist/public"),
         secretStore: testSecretStore(),
@@ -387,8 +392,12 @@ test(
         );
       }
       browser = await chromium.launch({
-        executablePath:
-          process.env.CHROMIUM_EXECUTABLE_PATH || "/usr/bin/chromium",
+        ...(process.env.CHROMIUM_EXECUTABLE_PATH
+          ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH }
+          : existsSync("/usr/bin/chromium")
+            ? { executablePath: "/usr/bin/chromium" }
+            : {}),
+        args: process.platform === "linux" ? ["--no-sandbox"] : [],
       });
       const page = await browser.newPage();
       await page.goto(service.origin);

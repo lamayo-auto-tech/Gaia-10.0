@@ -178,7 +178,7 @@ function signWindows(file) {
   execFileSync(tool, ["verify", "/pa", file], { stdio: "inherit" });
 }
 signWindows(join(distribution, "GAIA.exe"));
-const outputName = "gaia-1.1.0-windows-x64.exe";
+const outputName = "gaia-1.1.1-windows-x64.exe";
 const output = join(root, outputName);
 const args = [
   `${process.platform === "win32" ? "/" : "-"}DAPP_DIRECTORY=${distribution}`,

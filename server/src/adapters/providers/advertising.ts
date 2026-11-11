@@ -1,4 +1,5 @@
 import { ApplicationError } from "../../domain/errors.js";
+import { requireCampaignAccess } from "./capabilities.js";
 import {
   ProviderFailure,
   ProviderGateway,
@@ -164,6 +165,11 @@ export class Advertising {
     context: AdvertisingContext,
     steps: StepExecutor
   ): Promise<string> {
+    requireCampaignAccess(
+      context.secret,
+      context.target.provider,
+      "create_paused"
+    );
     return context.target.provider === "meta"
       ? this.publishMeta(context, steps)
       : this.publishGoogle(context, steps);
@@ -439,6 +445,7 @@ export class Advertising {
     return { operations, keys };
   }
   async validate(c: AdvertisingContext) {
+    requireCampaignAccess(c.secret, c.target.provider, "local_validation");
     if (c.target.provider === "google_ads")
       await this.googleMutate(
         c.secret,
@@ -493,6 +500,7 @@ export class Advertising {
     account: string,
     id: string
   ): Promise<RemoteStatus> {
+    requireCampaignAccess(secret, provider, "status");
     if (provider === "meta") {
       digits(id);
       const r = await this.resources.meta(secret, id, {
@@ -538,6 +546,9 @@ export class Advertising {
     entities: Entity[],
     steps: StepExecutor
   ) {
+    requireCampaignAccess(secret, provider, active ? "activate" : "pause");
+    if (entities.some(entity => entity.provider !== provider))
+      throw new ApplicationError("RESOURCE_NOT_VERIFIED");
     const status = active
       ? provider === "meta"
         ? "ACTIVE"
@@ -598,6 +609,9 @@ export class Advertising {
     entities: Entity[],
     steps: StepExecutor
   ) {
+    requireCampaignAccess(secret, provider, "change_budget");
+    if (entities.some(entity => entity.provider !== provider))
+      throw new ApplicationError("RESOURCE_NOT_VERIFIED");
     await steps.execute(
       provider + ":budget",
       "Atualizando orçamento diário",
@@ -637,6 +651,7 @@ export class Advertising {
     to: string,
     goal: Blueprint["goal"] = "sales"
   ): Promise<InsightRow[]> {
+    requireCampaignAccess(secret, provider, "insights");
     dateRange(from, to, 90);
     const rows: InsightRow[] = [];
     let cursor: string | undefined;

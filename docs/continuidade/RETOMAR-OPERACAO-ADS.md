@@ -30,7 +30,8 @@ A 1.1.0 tem sete novos conectores de consulta de contas. Isso ainda não impleme
 publicação/métricas nessas redes. Google/Meta têm caminhos existentes que devem
 ser preservados e auditados. Não habilite capacidades apenas trocando enums/botões.
 
-Revalide o inventário do plano e execute o backlog a partir de BASE-01.
+Leia também docs/planejamento/PROGRESSO-OPERACAO-ADS.md.
+Revalide o inventário e execute o próximo item pendente, sem repetir os já concluídos.
 Mantenha os IDs das tarefas, critérios de aceite e evidências por checkpoint.
 Preserve dados/migrations antigas, RLS/RBAC, cofre, limites e reservas incertas.
 Não repita uma escrita remota incerta. Não confunda orçamento com gasto reportado.
