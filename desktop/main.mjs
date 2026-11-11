@@ -204,13 +204,7 @@ if (!app.requestSingleInstanceLock()) {
           type: "error",
           title: "GAIA",
           message: "Não foi possível abrir o GAIA",
-          detail:
-            startupGuidance(report) +
-            "\n\nCódigo: " +
-            report.code +
-            (report.command?.windowsStatus
-              ? "\nWindows: " + report.command.windowsStatus
-              : ""),
+          detail: startupGuidance(report),
           buttons: ["Copiar diagnóstico", "Fechar"],
           defaultId: 1,
           cancelId: 1,

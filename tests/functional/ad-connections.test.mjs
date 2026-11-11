@@ -1,3 +1,4 @@
+import { chromium, expect } from "@playwright/test";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -239,7 +240,8 @@ test(
   { timeout: 120000 },
   async () => {
     const root = await mkdtemp(join(tmpdir(), "gaia-ad-connections-"));
-    let service, session;
+    let service, session, browser;
+    let cookies = "";
     try {
       let current;
       service = await startDesktop({
@@ -257,6 +259,7 @@ test(
           method,
           headers: {
             Origin: service.origin,
+            Cookie: cookies,
             ...(session
               ? { Authorization: "Bearer " + session.accessToken }
               : {}),
@@ -270,6 +273,15 @@ test(
           },
           body: body === undefined ? undefined : JSON.stringify(body),
         });
+        for (const entry of r.headers.getSetCookie()) {
+          const name = entry.split("=")[0];
+          cookies = cookies
+            .split("; ")
+            .filter(c => !c.startsWith(name + "="))
+            .concat(entry.split(";")[0])
+            .filter(Boolean)
+            .join("; ");
+        }
         return {
           status: r.status,
           body: r.status === 204 ? undefined : await r.json(),
@@ -332,8 +344,8 @@ test(
         );
         assert.equal(foreign.status, 404);
         const disconnected = await request(
-          base + "/integrations/" + created.body.id + "/disconnect",
-          "POST",
+          base + "/integrations/" + created.body.id,
+          "DELETE",
           { version: checked.body.version }
         );
         assert.equal(disconnected.status, 200);
@@ -358,7 +370,74 @@ test(
             .every(cap => cap.implementation === "not_implemented")
         );
       }
+      browser = await chromium.launch({
+        executablePath:
+          process.env.CHROMIUM_EXECUTABLE_PATH || "/usr/bin/chromium",
+      });
+      const page = await browser.newPage();
+      await page.goto(service.origin);
+      await page.getByLabel("E-mail", { exact: true }).fill(credentials.email);
+      await page
+        .getByLabel("Senha", { exact: true })
+        .fill(credentials.password);
+      await page.getByRole("button", { name: "Entrar", exact: true }).click();
+      await page
+        .getByRole("navigation")
+        .getByRole("button", { name: "Conexões", exact: true })
+        .click();
+      const names = {
+        tiktok_ads: "TikTok Ads",
+        spotify_ads: "Spotify Ads",
+        pinterest_ads: "Pinterest Ads",
+        microsoft_ads: "Microsoft Advertising",
+        linkedin_ads: "LinkedIn Ads",
+        snapchat_ads: "Snapchat Ads",
+        amazon_ads: "Amazon Ads",
+      };
+      for (const c of cases) {
+        current = c;
+        await page
+          .getByRole("button", {
+            name: "Conectar " + names[c.provider],
+            exact: true,
+          })
+          .click();
+        const modal = page.getByRole("dialog");
+        await expect(modal.getByLabel("Serviço", { exact: true })).toHaveValue(
+          c.provider
+        );
+        const label = "UI " + names[c.provider];
+        await modal
+          .getByLabel("Nome para identificar a conexão", { exact: true })
+          .fill(label);
+        await modal.locator('input[name="accessToken"]').fill(token);
+        for (const [name, value] of Object.entries(c.extra)) {
+          if (name === "region")
+            await modal.locator('select[name="region"]').selectOption(value);
+          else await modal.locator('input[name="' + name + '"]').fill(value);
+        }
+        await modal
+          .getByRole("button", { name: "Salvar credenciais", exact: true })
+          .click();
+        await expect(modal).toHaveCount(0);
+        const card = page
+          .getByRole("heading", { name: label, exact: true })
+          .locator("..");
+        await card
+          .getByRole("button", { name: "Verificar conexão", exact: true })
+          .click();
+        await expect(
+          card.getByText("Conectada", { exact: true })
+        ).toBeVisible();
+        await expect(card.getByText(new RegExp(c.id))).toBeVisible();
+      }
+      await expect(
+        page.getByText(
+          /SDK|0 capacidades implementadas|Versão Final|sdk_evidence_live_pending/
+        )
+      ).toHaveCount(0);
     } finally {
+      if (browser) await browser.close();
       if (service) await service.stop();
       await rm(root, { recursive: true, force: true });
     }

@@ -360,7 +360,7 @@ test(
   }
 );
 test(
-  "portable 0010 and legacy 0009 preserve destination IDs; 0008 derives mappings; drift is rejected",
+  "portable 0011 and legacy 0010/0009 preserve destination IDs; 0008 derives mappings; drift is rejected",
   { timeout: 120000 },
   async () => {
     const recovery = portableRecovery({
@@ -392,6 +392,35 @@ test(
         await readFile(join(root, "active-profile.json"), "utf8")
       ).database;
     };
+    const legacy10 = globalThis.structuredClone(current);
+    legacy10.ledger = legacy10.ledger.slice(0, 10);
+    const restored10 = await restoreInto(
+      await encryptPortable(legacy10, pass),
+      "version10-restored"
+    );
+    const version10Url = new URL(f.native.adminUrl);
+    version10Url.pathname = "/" + restored10;
+    const version10Pool = new pg.Pool({ connectionString: version10Url.href });
+    try {
+      assert.equal(
+        (
+          await version10Pool.query(
+            "SELECT max(version) AS version FROM gaia_m0.schema_migrations"
+          )
+        ).rows[0].version,
+        "0011"
+      );
+      assert.deepEqual(
+        (
+          await version10Pool.query(
+            "SELECT id FROM gaia_business.campaign_destinations ORDER BY id"
+          )
+        ).rows.map(row => row.id),
+        original.map(row => row.id).sort()
+      );
+    } finally {
+      await version10Pool.end();
+    }
     const legacy9 = globalThis.structuredClone(current);
     legacy9.ledger = legacy9.ledger.slice(0, 9);
     for (const policy of legacy9.data["gaia_business.policies"])

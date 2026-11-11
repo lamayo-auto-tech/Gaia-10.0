@@ -6,6 +6,8 @@
 - Produto: retirar rótulos de teste/Versão Final do instalador e interface; mensagens compreensíveis com detalhes técnicos apenas em diagnóstico de suporte.
 - README será reorganizado com versão/download atuais, recursos entregues e roadmap separados, preservando o histórico em documentação.
 - Checkpoint de implementação: contratos gerados, cofre e migração aditiva 0011 para as sete novas conexões; leitura de contas por endpoints oficiais; publicação das novas redes segue indisponível. Versão interna 1.1.0 e instalador GAIA sem rótulo experimental na interface. Testes e novo pacote ainda em validação.
+- Validação incremental: 10 testes dos novos conectores passaram, incluindo os sete formulários no Chromium, HTTP/PostgreSQL, isolamento entre espaços e desconexão. Sete regressões de catálogo, atualização/restore e interface passaram. Check completo e formatação passaram; repetição da suíte completa e novo instalador ainda pendentes.
+
 
 # Estado atual — GAIA Versão Final 1 (1.0.0-final.1)
 

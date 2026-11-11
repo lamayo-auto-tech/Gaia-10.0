@@ -57,7 +57,7 @@ test(
             status: 503,
             contentType: "application/problem+json",
             body: JSON.stringify({
-              title: "Falha temporária de teste",
+              title: "SQLSTATE private-backend-fixture-only",
               code: "DEPENDENCY_UNAVAILABLE",
             }),
           });
@@ -111,6 +111,9 @@ test(
       await expect(page.getByRole("alert")).toContainText(
         "Não foi possível acessar seus dados locais. Tente novamente."
       );
+      await expect(
+        page.getByText(/SQLSTATE|private-backend-fixture-only/)
+      ).toHaveCount(0);
       await page.getByRole("button", { name: "Entrar", exact: true }).click();
       await expect(
         page.getByRole("heading", { name: "Da ideia à campanha." })
@@ -270,14 +273,23 @@ test(
       await expect(
         catalog.getByRole("heading", { name: "Spotify Ads", exact: true })
       ).toBeVisible();
+      await expect(catalog.locator("article")).toHaveCount(9);
+      for (const name of [
+        "TikTok Ads",
+        "Spotify Ads",
+        "Pinterest Ads",
+        "Microsoft Advertising",
+        "LinkedIn Ads",
+        "Snapchat Ads",
+        "Amazon Ads",
+      ]) {
+        await expect(
+          catalog.getByRole("button", { name: "Conectar " + name, exact: true })
+        ).toBeVisible();
+      }
       await expect(
-        catalog.getByText("Conector indisponível", { exact: true })
-      ).toHaveCount(2);
-      await catalog
-        .locator("article")
-        .filter({ hasText: "TikTok Ads" })
-        .getByText("Capacidades e limites", { exact: true })
-        .click();
+        catalog.getByText(/SDK|Conector indisponível|capacidades implementadas/)
+      ).toHaveCount(0);
       await accessible();
       await page.setViewportSize({ width: 390, height: 844 });
       await accessible();
