@@ -1,9 +1,9 @@
-# Implementação do plano — etapa inicial 1.1.1 em validação
+# Implementação do plano — etapa inicial 1.1.1 validada, pacote em preparação
 
 - Retomada autorizada a partir de `8f908ea980db735acf70344f6718e23f832913c7`; repositório limpo e referência remota conferidos.
 - Implementado registro compartilhado de capacidades de Ads usado pelo catálogo e pelos adaptadores existentes. Plataformas sem publicador são recusadas antes de normalizar contas, executar etapas ou chamar rede. Credenciais e entidades de outra plataforma são recusadas antes de qualquer efeito.
 - Teste das sete novas conexões preparado para PostgreSQL/Chromium em Linux e Windows, incluído na cobertura e workflow Windows, junto das regressões de roteamento.
-- Check de contratos/tipos/lint/unidade/build/scanner passou; 12 regressões focadas passaram. A suíte funcional ampliada, a cobertura, o pacote 1.1.1 e sua distribuição ainda estão em validação neste checkpoint.
+- Validação Linux: check completo/formatação, 13 testes de unidade/contrato, 93 funcionais (90 na seleção de cobertura e três adicionais) e 14 desktop passaram, nenhum pulado. Cobertura da seleção: 97,42% linhas e 82,57% ramos. Carga curta padrão passou. Docker M0/HTTPS não reexecutados nesta fatia. [Evidência sanitizada](../ads/VALIDACAO-1.1.1.json). Pacote 1.1.1 e distribuição ainda em preparação.
 - [Progresso por item e próximos passos](../planejamento/PROGRESSO-OPERACAO-ADS.md). Não foram implementados o dashboard unificado, a nova identidade de contas ou publicadores das sete redes adicionais. Não houve homologação com conta real nem execução Windows.
 
 # Plano de evolução — campanhas e dashboard unificado (11/11/2026)

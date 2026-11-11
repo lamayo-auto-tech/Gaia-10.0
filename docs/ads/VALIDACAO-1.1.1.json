@@ -1,0 +1,26 @@
+{
+  "version": "1.1.1",
+  "testedSourceCommit": "de0277536c6c6f3bb3174ce5947a54ec527326ef",
+  "platform": "linux",
+  "contractsTypesLintBuildAndSimulationGuard": "passed",
+  "format": "passed",
+  "unitAndContractTests": 13,
+  "functionalTests": 93,
+  "desktopTests": 14,
+  "coverageSelectionTests": 90,
+  "additionalFunctionalTests": 3,
+  "failed": 0,
+  "skipped": 0,
+  "coverage": {
+    "scope": "Explicit test:coverage selection; server modules, security, providers and media adapters. Not whole-product coverage.",
+    "linesPct": 97.42,
+    "branchesPct": 82.57,
+    "functionsPct": 98.55
+  },
+  "loadTest": "Default 30-second local mixed load passed; does not establish sustained production capacity.",
+  "providerTransport": "Controlled fixtures; PostgreSQL, HTTP and Chromium dependencies real.",
+  "m0DockerAndHttpsRerun": false,
+  "windowsExecutionValidated": false,
+  "liveProviderAccountValidationPerformed": false,
+  "scope": "Campaign provider guards, shared implementation capabilities and portable connection tests. No new campaign publishers or unified dashboard."
+}
