@@ -80,6 +80,13 @@ export class Policies {
         if (seen.has(key)) throw new ApplicationError("INVALID_INPUT");
         seen.add(key);
       }
+      const safetyStopOnly =
+        body.killSwitch &&
+        body.currency === existing.currency &&
+        body.workspaceDailyCapMinor === existing.workspaceDailyCapMinor &&
+        body.campaignDailyCapMinor === existing.campaignDailyCapMinor &&
+        JSON.stringify(caps) ===
+          JSON.stringify(existing.accountDailyCaps ?? []);
       const exposure = await accountExposure(t);
       for (const row of exposure) {
         const cap = caps.find(
@@ -88,18 +95,22 @@ export class Policies {
             c.accountId === row.account_id &&
             c.currency === row.currency
         );
-        if (!cap || BigInt(row.amount) > integerMoney(cap.dailyCapMinor))
+        if (
+          !safetyStopOnly &&
+          (!cap || BigInt(row.amount) > integerMoney(cap.dailyCapMinor))
+        )
           throw new ApplicationError("POLICY_BLOCKED");
       }
       const active = await financialExposure(t);
       if (
-        active.some(
+        !safetyStopOnly &&
+        (active.some(
           row =>
             row.currency !== body.currency ||
             BigInt(row.amount) > integerMoney(body.campaignDailyCapMinor)
         ) ||
-        active.reduce((sum, row) => sum + BigInt(row.amount), 0n) >
-          integerMoney(body.workspaceDailyCapMinor)
+          active.reduce((sum, row) => sum + BigInt(row.amount), 0n) >
+            integerMoney(body.workspaceDailyCapMinor))
       )
         throw new ApplicationError("POLICY_BLOCKED");
       await t.client.query(

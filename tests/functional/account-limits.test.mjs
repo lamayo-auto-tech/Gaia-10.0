@@ -70,10 +70,18 @@ test("explicit account caps serialize concurrent reservations, preserve uncertai
     );
     void canManageGlobal;
     void globalKillSwitch;
+    const stopped = await run(t =>
+      f.product.policies.update(
+        t,
+        { ...update, killSwitch: true },
+        randomUUID()
+      )
+    );
+    assert.equal(stopped.killSwitch, true);
     await run(t =>
       f.product.policies.update(
         t,
-        { ...update, accountDailyCaps: caps },
+        { ...update, version: stopped.version, accountDailyCaps: caps },
         randomUUID()
       )
     );

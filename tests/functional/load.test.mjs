@@ -156,7 +156,7 @@ test(
           statuses = {};
         let index = 0,
           failure;
-        const monitor = setInterval(() => {
+        const monitor = globalThis.setInterval(() => {
           const sample = {
             sourceCommit: process.env.GAIA_TEST_COMMIT ?? null,
             at: new Date().toISOString(),
@@ -205,7 +205,7 @@ test(
           );
           if (failure) throw failure;
         } finally {
-          clearInterval(monitor);
+          globalThis.clearInterval(monitor);
         }
         latencies.sort((a, b) => a - b);
         const seconds = (performance.now() - start) / 1000,

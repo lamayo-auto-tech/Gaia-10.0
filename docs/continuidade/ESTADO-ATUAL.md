@@ -141,3 +141,12 @@
   conta ausente. Ambas são aplicadas antes de qualquer chamada financeira.
 - Asserções da versão de schema atual atualizadas para 0010; migrações históricas
   0001–0009 não foram modificadas.
+
+- Gerado instalador intermediário 0.7.0-dev.1 em Linux, 154253459 bytes; não foi
+  publicado nem substituiu o 0.5 histórico, pois não inclui os checkpoints mais
+  recentes. Preservado fora do checkout antes de novo build.
+- Build passa a exigir checkpoint limpo e gera .build.json com commit de origem,
+  versão, hash, plataforma e situação real de assinatura/Windows.
+- Parada de segurança pode ser aplicada mesmo em instalação legada sem limites
+  por conta, desde que não altere limites financeiros. Remover limites com
+  exposição continua bloqueado. Teste inclui o caso.

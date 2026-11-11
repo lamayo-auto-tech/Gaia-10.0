@@ -14,6 +14,22 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 process.chdir(root);
+// A binary must identify an exact, reviewable source checkpoint. Build outputs
+// live in ignored locations; uncommitted source cannot silently enter a package.
+const sourceCommit = execFileSync("git", ["rev-parse", "HEAD"], {
+  encoding: "utf8",
+}).trim();
+function requireCheckpoint() {
+  if (
+    execFileSync("git", ["status", "--porcelain", "--untracked-files=normal"], {
+      encoding: "utf8",
+    }).trim() ||
+    execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim() !==
+      sourceCommit
+  )
+    throw new Error("DESKTOP_SOURCE_CHECKPOINT_REQUIRED");
+}
+requireCheckpoint();
 const downloads = join(root, ".local/desktop-downloads");
 const stage = join(root, ".local/desktop-stage");
 const python = process.platform === "win32" ? "python" : "python3";
@@ -169,6 +185,7 @@ const args = [
   `${process.platform === "win32" ? "/" : "-"}DBRAND_DIRECTORY=${join(root, "desktop/branding")}`,
   join(root, "desktop/installer.nsi"),
 ];
+requireCheckpoint();
 execFileSync(compiler, args, {
   env: { ...process.env, NSISDIR: join(downloads, "nsis") },
   stdio: "inherit",
@@ -178,4 +195,20 @@ const checksum = createHash("sha256")
   .update(await readFile(output))
   .digest("hex");
 await writeFile(`${output}.sha256`, `${checksum}  executavelgaia2.exe\n`);
+await writeFile(
+  `${output}.build.json`,
+  JSON.stringify(
+    {
+      version: pkg.version,
+      sourceCommit,
+      sha256: checksum,
+      builtAt: new Date().toISOString(),
+      buildPlatform: process.platform,
+      signed: Boolean(process.env.GAIA_SIGN_CERT_SHA1),
+      windowsExecutionValidated: false,
+    },
+    null,
+    2
+  ) + "\n"
+);
 console.log(`Instalador gerado: ${output}`);
