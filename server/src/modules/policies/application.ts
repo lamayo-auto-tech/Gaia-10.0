@@ -1,3 +1,4 @@
+import { financialExposure } from "../marketing/exposure.js";
 import type { Tenant } from "../../adapters/postgres/transactions.js";
 import type { components } from "../../../../shared/contracts/generated/schema.js";
 import { ApplicationError } from "../../domain/errors.js";
@@ -66,12 +67,7 @@ export class Policies {
       const existing = await this.get(t);
       if (existing.version !== body.version)
         throw new ApplicationError("CONFLICT");
-      const active = (
-        await t.client.query<{ amount: string; currency: string }>(
-          "SELECT plan_id,sum(daily_budget_minor)::text AS amount,currency FROM gaia_business.remote_campaigns WHERE workspace_id=$1 AND state='active' GROUP BY plan_id,currency",
-          [t.workspaceId]
-        )
-      ).rows;
+      const active = await financialExposure(t);
       if (
         active.some(
           row =>

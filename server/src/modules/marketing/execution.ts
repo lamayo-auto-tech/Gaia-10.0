@@ -1,3 +1,4 @@
+import { financialExposure } from "./exposure.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import type { components } from "../../../../shared/contracts/generated/schema.js";
@@ -402,39 +403,22 @@ export class Execution {
     desired: bigint,
     include: boolean
   ) {
-    const rows = (
-      await t.client.query<{
-        plan_id: string;
-        amount: string;
-        currency: string;
-      }>(
-        "SELECT plan_id,sum(daily_budget_minor)::text AS amount,currency FROM gaia_business.remote_campaigns WHERE workspace_id=$1 AND state IN ('active','unknown') GROUP BY plan_id,currency",
-        [t.workspaceId]
-      )
-    ).rows;
-    const pending = (
-      await t.client.query<{ plan_id: string; payload: ExecutionPayload }>(
-        "SELECT plan_id,payload FROM gaia_business.marketing_jobs WHERE workspace_id=$1 AND state IN ('queued','running','uncertain') AND operation IN ('resume','change_budget')",
-        [t.workspaceId]
-      )
-    ).rows;
-    const amounts = new Map<string, bigint>();
-    for (const row of rows)
-      amounts.set(
-        row.plan_id,
-        (amounts.get(row.plan_id) ?? 0n) + BigInt(row.amount)
+    const rows = await financialExposure(t);
+    const policy = await this.policies.get(t);
+    // Currency cannot be summed without an explicit conversion contract.
+    if (rows.some(row => row.currency !== policy.currency))
+      throw new ApplicationError("POLICY_BLOCKED");
+    const own = rows
+      .filter(row => row.plan_id === exclude)
+      .reduce((n, row) => n + BigInt(row.amount), 0n);
+    return rows
+      .filter(row => row.plan_id !== exclude)
+      .reduce(
+        (n, row) => n + BigInt(row.amount),
+        own > (include ? desired : 0n) ? own : include ? desired : 0n
       );
-    for (const row of pending) {
-      const amount = budgetOf(row.payload.blueprint);
-      if (amount > (amounts.get(row.plan_id) ?? 0n))
-        amounts.set(row.plan_id, amount);
-    }
-    amounts.delete(exclude);
-    return [...amounts.values()].reduce(
-      (a, b) => a + b,
-      include ? desired : 0n
-    );
   }
+
   async context(
     actor: Actor,
     workspace: string,
@@ -920,10 +904,9 @@ export class Execution {
         "UPDATE gaia_business.campaign_plans SET state=$1,blueprint=$2,version=version+CASE WHEN $3 THEN 1 ELSE 0 END,updated_at=now() WHERE workspace_id=$4 AND id=$5",
         [state, blueprint, changed, workspace, id]
       );
-      await t.client.query(
-        "UPDATE gaia_business.marketing_jobs SET state='cancelled',code='REMOTE_STATE_RECONCILED',updated_at=now() WHERE workspace_id=$1 AND plan_id=$2 AND state='uncertain' AND operation IN ('pause','resume','change_budget')",
-        [workspace, id]
-      );
+      // A status snapshot is observation, not proof that a prior write failed.
+      // Keep uncertain jobs and reservations until operation-specific evidence
+      // is available; a refresh must never unlock an automatic duplicate write.
       await this.plans.workspaces.audit.append(t, "marketing.reconciled", id, {
         providers: statuses.length,
         state,

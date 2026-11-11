@@ -30,3 +30,17 @@
   impediam executar GAIA_SOAK_SECONDS=1800) e registra commit e CPU.
 - Reprodução de carga: GAIA_SOAK_SECONDS=1800 GAIA_TEST_COMMIT=$(git rev-parse HEAD)
   node --test tests/functional/load.test.mjs; somente dados locais artificiais.
+
+## Controles financeiros — correção incremental
+
+- Exposição por plano/moeda inclui recursos ativos/desconhecidos e jobs
+  queued/running/uncertain de ativação e orçamento; máximo entre recursos e jobs
+  evita dupla contagem. Redução de limites e alteração de moeda usam essa mesma
+  exposição sob lock do workspace. A própria reserva não desaparece na revisão.
+- Refresh de status não cancela mais jobs incertos por um único snapshot.
+  Reconciliação conclusiva ainda requer evidência por operação; a interface pode
+  continuar mostrando atenção mesmo com configuração remota observada.
+- Quatro testes funcionais passaram (exposição, revogação em voo, rotação e
+  confirmação inválida, leases/claims). Nenhuma chamada real a anúncios.
+- Ainda faltam limites por conta e seleção de execução por destino; esta correção
+  não conclui os requisitos financeiros completos da versão 0.7.
