@@ -110,7 +110,15 @@ export class ProviderGateway {
       let decoded: unknown;
       let payload: Record<string, unknown> = {};
       try {
-        decoded = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+        decoded = JSON.parse(
+          Buffer.concat(chunks).toString("utf8"),
+          (_key: string, value: unknown, context?: { source?: string }) =>
+            typeof value === "number" &&
+            !Number.isSafeInteger(value) &&
+            /^-?\d+$/.test(context?.source ?? "")
+              ? context!.source
+              : value
+        );
         payload = object(decoded);
       } catch {
         if (response.ok)

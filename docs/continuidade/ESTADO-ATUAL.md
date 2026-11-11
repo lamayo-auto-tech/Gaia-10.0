@@ -8,7 +8,6 @@
 - Checkpoint de implementação: contratos gerados, cofre e migração aditiva 0011 para as sete novas conexões; leitura de contas por endpoints oficiais; publicação das novas redes segue indisponível. Versão interna 1.1.0 e instalador GAIA sem rótulo experimental na interface. Testes e novo pacote ainda em validação.
 - Validação incremental: 10 testes dos novos conectores passaram, incluindo os sete formulários no Chromium, HTTP/PostgreSQL, isolamento entre espaços e desconexão. Sete regressões de catálogo, atualização/restore e interface passaram. Check completo e formatação passaram; repetição da suíte completa e novo instalador ainda pendentes.
 
-
 # Estado atual — GAIA Versão Final 1 (1.0.0-final.1)
 
 - Solicitação atual: salvar no GitHub a configuração e os resultados da nuvem e gerar `executavel-versao-final-1.exe`, com o nome **Versão Final 1**.

@@ -1,3 +1,5 @@
+> Atualização 1.1.0: o produto nativo agora usa schema `0011`; as verificações históricas abaixo descrevem o baseline indicado. As novas conexões e os limites estão em [CONEXOES-1.1.0.md](ads/CONEXOES-1.1.0.md).
+
 # Ambiente de desenvolvimento na nuvem
 
 Use o checkout isolado existente em `/workspace/Gaia-10.0`, na branch de trabalho. Preserve alterações locais e não crie worktrees. Leia `AGENTS.md` e, antes de migrações ou recuperação, `docs/operations.md`. Os scripts abaixo registram no GitHub os passos de instalação e inicialização; os dados privados continuam locais.

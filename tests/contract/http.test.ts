@@ -1,3 +1,6 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
@@ -16,10 +19,11 @@ const ready: Readiness = {
 };
 async function withServer(
   run: (url: string) => Promise<void>,
-  readiness: () => Promise<Readiness> = async () => ready
+  readiness: () => Promise<Readiness> = async () => ready,
+  desktop?: { staticDirectory: string }
 ) {
   const db: DatabasePort = { readiness, close: async () => {} };
-  const server = createApp(db).listen(0, "127.0.0.1");
+  const server = createApp(db, desktop).listen(0, "127.0.0.1");
   await once(server, "listening");
   const address = server.address();
   assert(address && typeof address !== "string");
@@ -159,3 +163,33 @@ test(
     );
   }
 );
+
+test("a missing desktop page shows a friendly HTML screen while API errors retain their machine contract", async () => {
+  const root = await mkdtemp(join(tmpdir(), "gaia-page-failure-"));
+  try {
+    await withServer(
+      async url => {
+        const response = await fetch(url);
+        assert.equal(response.status, 503);
+        assert.match(response.headers.get("content-type") ?? "", /text\/html/);
+        const html = await response.text();
+        assert(html.includes("Tentar novamente"));
+        for (const value of [
+          "ENOENT",
+          "INTERNAL_ERROR",
+          "request_id",
+          root,
+          "SQLSTATE",
+        ])
+          assert(!html.includes(value));
+        const api = await fetch(url + "/api/v1/absent");
+        assert.equal(api.status, 404);
+        assert(conforms("Problem", await api.json()));
+      },
+      undefined,
+      { staticDirectory: root }
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

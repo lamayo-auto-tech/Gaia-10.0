@@ -235,6 +235,22 @@ test("Amazon region selection uses only fixed official origins", async () => {
   );
   assert.equal(called, false);
 });
+test("64-bit account identifiers are preserved without rounding", async () => {
+  const gateway = new ProviderGateway(
+    async () =>
+      new Response(
+        '[{"profileId":9223372036854775807,"accountInfo":{"name":"Large ID account"},"currencyCode":"BRL"}]',
+        { headers: { "Content-Type": "application/json" } }
+      )
+  );
+  const result = await gateway.verify({
+    provider: "amazon_ads",
+    accessToken: token,
+    clientId: "app",
+    region: "na",
+  });
+  assert.equal(result.accounts[0].id, "9223372036854775807");
+});
 test(
   "all new connections persist through real HTTP/PostgreSQL, keep credentials private and enforce workspace isolation",
   { timeout: 120000 },

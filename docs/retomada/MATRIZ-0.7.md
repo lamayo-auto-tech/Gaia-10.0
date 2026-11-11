@@ -1,3 +1,5 @@
+> Registro histórico da 0.7. A atualização 1.1.0 acrescenta conexão e consulta de contas TikTok/Spotify e outras redes; publicação nessas redes continua futura. Consulte [conexões 1.1.0](../ads/CONEXOES-1.1.0.md) para o estado atual.
+
 # Situação da reconstrução 0.7.0-dev.1
 
 Esta é uma versão **experimental e incompleta**, não a entrega integral 0.7.

@@ -48,10 +48,24 @@ export function createApp(
       next();
     });
   }
+  const unavailablePage = (res: express.Response, restored = false) =>
+    res
+      .status(503)
+      .type("html")
+      .send(
+        '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAIA</title><main><h1>GAIA</h1><p>' +
+          (restored
+            ? "Seus dados foram restaurados. Feche e abra o GAIA para continuar."
+            : "Não foi possível abrir esta tela agora. Aguarde e tente novamente. Se o problema continuar, feche e abra o GAIA.") +
+          '</p><p>Seus dados permanecem neste computador. Preserve suas cópias de segurança.</p><a href="/">Tentar novamente</a></main></html>'
+      );
+  const isPage = (req: express.Request) =>
+    Boolean(desktop && req.path === "/" && req.method === "GET");
   let pendingRequests = 0;
   app.use((req, res, next) => {
     if (pendingRequests >= 128) {
       res.set("Retry-After", "1");
+      if (isPage(req)) return unavailablePage(res);
       return problem(req, res, 503, "QUEUE_FULL");
     }
     pendingRequests++;
@@ -68,8 +82,10 @@ export function createApp(
   });
   if (product)
     app.use((req, res, next) => {
-      if (product.recovery.needsRestart)
+      if (product.recovery.needsRestart) {
+        if (isPage(req)) return unavailablePage(res, true);
         return problem(req, res, 503, "RESTART_REQUIRED");
+      }
       next();
     });
   if (product) {
@@ -148,6 +164,14 @@ export function createApp(
   });
   const onError: ErrorRequestHandler = (error: unknown, req, res, _next) => {
     if (res.headersSent) return res.end();
+    if (isPage(req)) {
+      log(
+        "http_error",
+        { request_id: res.locals.requestId, code: "VIEW_UNAVAILABLE" },
+        "error"
+      );
+      return unavailablePage(res);
+    }
     if (error instanceof ApplicationError) {
       if (
         Number.isSafeInteger(error.retryAfterSeconds) &&
