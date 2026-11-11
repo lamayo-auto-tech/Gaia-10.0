@@ -199,3 +199,7 @@ missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
 - Teste de escopo cobre seleção de Google em plano Google/Meta, orçamento Meta
   intacto, rejeição de destino inválido, exigência de escopo em API antiga,
   variação por destino, revisão explícita e rejeição de plano arquivado.
+
+- Cenário UI agora exige marcar destino antes da revisão e inspeciona a requisição
+  enviada para o plano citado, sem executar ação financeira. Cobertura/CI incluem
+  as regressões de escopo de destino. Publicação isolada continua pendente.

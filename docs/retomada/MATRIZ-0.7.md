@@ -35,8 +35,9 @@ reduzidos para fazer os testes passarem.
 
 ## Ainda não concluído
 
-- Execução isolada por destino nas APIs de publicação/ativação/pausa/orçamento e
-  resultados duráveis independentes em uma execução coordenada. A projeção M0 de
+- Publicação isolada por destino e resultados duráveis independentes em uma
+  execução coordenada. Controle de pausa/ativação/orçamento/coleta já aceita
+  seleção explícita, ainda em validação incremental. A projeção M0 de
   destinos ainda identifica operações antigas como compartilhadas pelo plano.
 - OAuth desktop Google com loopback/PKCE/state, cancelamento, reconexão e
   descoberta paginada completa. A configuração manual anterior foi preservada;

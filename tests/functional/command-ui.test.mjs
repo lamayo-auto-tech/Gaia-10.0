@@ -447,6 +447,26 @@ test(
         exact: true,
       });
       await expect(review).toBeVisible();
+      await review.click();
+      await expect(page.getByRole("alert")).toContainText(
+        "Selecione os destinos"
+      );
+      await page
+        .getByRole("checkbox", {
+          name: /Google Ads · Conta ainda não vinculada/,
+        })
+        .check();
+      const scopedRequest = page.waitForRequest(
+        r =>
+          r.url().includes("/plans/" + controlPlan + "/action-review") &&
+          r.method() === "POST"
+      );
+      await review.click();
+      assert.equal(
+        (await scopedRequest).postDataJSON().destinationIds.length,
+        1
+      );
+      await expect(page.getByRole("alert")).toContainText("ação");
       await page
         .getByRole("button", { name: new RegExp(blueprint.name) })
         .click();
