@@ -1,10 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  compileTikTokSmartPlusPausedCampaign,
-  type TikTokSmartPlusPausedCampaign,
-} from "../../server/src/adapters/providers/tiktok-smartplus.js";
-const spec: TikTokSmartPlusPausedCampaign = {
+import { compileTikTokSmartPlusPausedCampaign } from "../../server/dist/adapters/providers/tiktok-smartplus.js";
+const spec = {
   advertiserId: "9223372036854775807",
   campaignName: 'Native campaign "website"',
   requestId: "9223372036854775806",
@@ -16,7 +13,7 @@ const spec: TikTokSmartPlusPausedCampaign = {
   specialIndustries: [],
 };
 test("TikTok native campaign compiler preserves int64 IDs, JSON escaping and decimal bytes, always paused", () => {
-  const original = structuredClone(spec);
+  const original = globalThis.structuredClone(spec);
   const result = compileTikTokSmartPlusPausedCampaign(spec);
   assert.match(result.body, /"budget":123456789012\.123456}/);
   const body = JSON.parse(result.body);
@@ -53,7 +50,7 @@ test("TikTok native compiler rejects incompatible objectives, activation, ambigu
       () => compileTikTokSmartPlusPausedCampaign({ ...spec, ...override }),
       { code: "INVALID_INPUT" }
     );
-  const missing = { ...spec } as Partial<TikTokSmartPlusPausedCampaign>;
+  const missing = { ...spec };
   delete missing.requestId;
   assert.throws(() => compileTikTokSmartPlusPausedCampaign(missing), {
     code: "INVALID_INPUT",

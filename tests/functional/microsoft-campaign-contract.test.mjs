@@ -3,8 +3,7 @@ import assert from "node:assert/strict";
 import {
   microsoftAccountBinding,
   microsoftCampaignReceipts,
-} from "../../server/src/adapters/providers/microsoft-campaign-contract.js";
-
+} from "../../server/dist/adapters/providers/microsoft-campaign-contract.js";
 test("Microsoft account binding keeps account and actual parent customer separate and exact", () => {
   assert.deepEqual(
     microsoftAccountBinding({
@@ -52,7 +51,7 @@ test("Microsoft missing, contradictory and duplicate IDs stay uncertain", () => 
     microsoftCampaignReceipts(
       { CampaignIds: ["42"], PartialErrors: [{ Index: 0 }] },
       1
-    )[0]!.outcome,
+    )[0].outcome,
     "unknown"
   );
   assert(

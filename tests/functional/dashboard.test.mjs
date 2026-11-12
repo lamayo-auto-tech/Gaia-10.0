@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { resolve } from "node:path";
 import { existsSync } from "node:fs";
+import { mkdir } from "node:fs/promises";
 import { chromium, expect } from "@playwright/test";
 import { commercialFixture } from "./commercial-fixture.mjs";
 import { createApp } from "../../server/dist/http/app.js";
@@ -164,6 +165,11 @@ test(
       await expect(
         page.getByRole("heading", { name: blueprint.name, exact: true })
       ).toBeVisible();
+      await mkdir("artifacts/functional", { recursive: true });
+      await page.screenshot({
+        path: "artifacts/functional/dashboard-1.2.0.png",
+        fullPage: true,
+      });
       await page
         .getByRole("button", {
           name: "Abrir campanha e revisar ações",

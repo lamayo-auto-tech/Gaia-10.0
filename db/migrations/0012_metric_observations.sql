@@ -14,7 +14,7 @@ CREATE TABLE gaia_business.metric_observations (
  complete boolean NOT NULL CHECK(complete),rows jsonb NOT NULL CHECK(jsonb_typeof(rows)='array' AND jsonb_array_length(rows)<=90),
  PRIMARY KEY(workspace_id,id),
  FOREIGN KEY(workspace_id,plan_id) REFERENCES gaia_business.campaign_plans(workspace_id,id),
- FOREIGN KEY(workspace_id,integration_id) REFERENCES gaia_business.integrations(workspace_id,id)
+ FOREIGN KEY(workspace_id,integration_id,provider) REFERENCES gaia_business.integrations(workspace_id,id,provider)
 );
 CREATE INDEX metric_observation_identity ON gaia_business.metric_observations(workspace_id,provider,account_id,external_campaign_id,collection_started_at DESC,collection_sequence DESC);
 ALTER TABLE gaia_business.metric_observations ENABLE ROW LEVEL SECURITY;

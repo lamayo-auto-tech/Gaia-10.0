@@ -7,7 +7,9 @@
 - Checkpoint funcional em validação: journal completo 0012, coleta revalida contexto de conta, projeção separa moeda/fuso/janela e invalida snapshots antigos sobrepostos por coletas mais recentes. Backup/restore/readiness atualizados sem alterar migrations antigas. Build servidor/interface passou; check inicial identificou inconsistência da versão de liveness e regras de lint nos testes, corrigidas antes da reexecução.
 - Contratos locais limitados Pinterest/TikTok/Microsoft têm 9 testes de contrato aprovados; são preparadores/parsers sem transporte e não publicadores integrados. Dossiês dos sete provedores registram fontes e bloqueios, sem ativar capacidades inexistentes. Campo time_zone do Pinterest corrigido segundo OpenAPI oficial.
 - Aparência de cockpit aplicada com tokens de contraste, teclado, responsividade e movimento reduzido; validação UI/Axe ainda pendente neste checkpoint.
-- Não considerar o novo trabalho finalizado até registrar os testes e a origem do pacote abaixo. Nenhuma build/extração ocorre em paralelo com suites nativas.
+- Check completo e formatação passaram após as correções. Seleção funcional de dashboard/comercial/destinos/restore: 22 aprovados; journal/contexto/concorrência/upgrade/restore: 3 aprovados. A primeira UI detectou expectativa antiga após reload (o Início agora é dashboard); runner corrigido para navegar ao Studio explicitamente, sem reduzir asserções de acessibilidade.
+- Testes dos três contratos nativos movidos para runners funcionais sobre o JavaScript compilado, incluídos na seleção de cobertura e CI Windows; não duplicam os testes unitários anteriores. Painel ganhou resumos operacionais reais e detalhes de proveniência expansíveis.
+- Suite funcional completa em execução no checkpoint atual. Não considerar o novo trabalho finalizado até registrar resultados e a origem do pacote abaixo. Nenhuma build/extração ocorre em paralelo com suites nativas.
 
 # Dashboard local inicial — fatia validada (12/11/2026)
 

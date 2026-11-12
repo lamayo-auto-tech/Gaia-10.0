@@ -110,6 +110,72 @@ export default function Dashboard({
             Atualização a cada 15 segundos; não indica atualização dos dados do
             provedor.
           </p>
+          <dl
+            className="dashboard-summary"
+            aria-label="Resumo do snapshot local"
+          >
+            <div className="card">
+              <dt>Planos incluídos</dt>
+              <dd>
+                <strong>{snapshot.coverage.includedPlans}</strong>
+                <span>
+                  Visualização limitada a {snapshot.coverage.planLimit} planos
+                </span>
+              </dd>
+            </div>
+            <div className="card">
+              <dt>Cobertura de métricas</dt>
+              <dd>
+                <strong>
+                  {snapshot.coverage.observedCampaigns}
+                  <small> / {snapshot.coverage.expectedCampaigns}</small>
+                </strong>
+                <span>
+                  {snapshot.coverage.metricsComplete
+                    ? "Completa neste período"
+                    : "Incompleta neste período"}
+                </span>
+              </dd>
+            </div>
+            <div className="card">
+              <dt>Na fila</dt>
+              <dd>
+                <strong>
+                  {snapshot.jobs.items.filter(j => j.state === "queued").length}
+                </strong>
+                <span>Nas operações recentes</span>
+              </dd>
+            </div>
+            <div className="card">
+              <dt>Em execução</dt>
+              <dd>
+                <strong>
+                  {
+                    snapshot.jobs.items.filter(j => j.state === "running")
+                      .length
+                  }
+                </strong>
+                <span>Nas operações recentes</span>
+              </dd>
+            </div>
+            <div className="card">
+              <dt>Resultado incerto</dt>
+              <dd>
+                <strong>
+                  {
+                    snapshot.jobs.items.filter(j => j.state === "uncertain")
+                      .length
+                  }
+                </strong>
+                <span>Exige conferência antes de repetir</span>
+              </dd>
+            </div>
+          </dl>
+          <p className="muted dashboard-scope">
+            Somente campanhas vinculadas ao GAIA. Dados dos provedores podem
+            estar atrasados. Contagens de operações consideram as últimas 100
+            solicitações locais.
+          </p>
           <article className="card">
             <h2>Cobertura e gastos</h2>
             <p>
@@ -153,9 +219,14 @@ export default function Dashboard({
                 </section>
               ))}
             </div>
-            {snapshot.warnings.map(w => (
-              <p key={w}>{w}</p>
-            ))}
+            <details className="dashboard-data-notes">
+              <summary>Cobertura e origem dos dados</summary>
+              <ul>
+                {snapshot.warnings.map(w => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
+            </details>
           </article>
           <h2>Campanhas</h2>
           {!snapshot.campaigns.length && (
@@ -290,9 +361,14 @@ export default function Dashboard({
                     ? new Date(p.lastCheckedAt).toLocaleString()
                     : "Não realizada"}
                 </p>
-                {p.limitations.map(l => (
-                  <p key={l}>{l}</p>
-                ))}
+                <details className="dashboard-capabilities">
+                  <summary>Capacidades e limitações</summary>
+                  <ul>
+                    {p.limitations.map(l => (
+                      <li key={l}>{l}</li>
+                    ))}
+                  </ul>
+                </details>
               </article>
             ))}
           </div>

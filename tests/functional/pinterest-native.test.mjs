@@ -5,9 +5,8 @@ import {
   pinterestGroupRequest,
   pinterestAdRequest,
   pinterestPausedReceipt,
-  type PinterestConsiderationSpec,
-} from "../../server/src/adapters/providers/pinterest-native.js";
-const spec: PinterestConsiderationSpec = {
+} from "../../server/dist/adapters/providers/pinterest-native.js";
+const spec = {
   accountId: "9223372036854775807",
   campaignName: "Native consideration",
   groupName: "Selected locations",
@@ -24,15 +23,15 @@ test("Pinterest native hierarchy is paused, uses explicit micros, preserves IDs 
     group = pinterestGroupRequest(spec, "444"),
     ad = pinterestAdRequest(spec, "555");
   assert(campaign.path.includes(spec.accountId));
-  assert.equal(campaign.body[0]!.status, "PAUSED");
-  assert.equal(campaign.body[0]!.is_campaign_budget_optimization, false);
-  assert.equal(campaign.body[0]!.objective_type, "CONSIDERATION");
-  assert.equal(group.body[0]!.budget_in_micro_currency, 30000000);
-  assert.equal(group.body[0]!.campaign_id, "444");
-  assert.equal(group.body[0]!.status, "PAUSED");
-  assert.equal(ad.body[0]!.ad_group_id, "555");
-  assert.equal(ad.body[0]!.pin_id, spec.pinId);
-  assert.equal(ad.body[0]!.status, "PAUSED");
+  assert.equal(campaign.body[0].status, "PAUSED");
+  assert.equal(campaign.body[0].is_campaign_budget_optimization, false);
+  assert.equal(campaign.body[0].objective_type, "CONSIDERATION");
+  assert.equal(group.body[0].budget_in_micro_currency, 30000000);
+  assert.equal(group.body[0].campaign_id, "444");
+  assert.equal(group.body[0].status, "PAUSED");
+  assert.equal(ad.body[0].ad_group_id, "555");
+  assert.equal(ad.body[0].pin_id, spec.pinId);
+  assert.equal(ad.body[0].status, "PAUSED");
   assert.equal(ad.path, `/v5/ad_accounts/${spec.accountId}/ads`);
 });
 test("Pinterest rejects lossy or unbounded money, bad IDs, missing locations and inverted schedules before transport", () => {
@@ -89,7 +88,7 @@ test("Pinterest batch receipt requires exact ownership, parent, Pin and paused c
     assert.throws(
       () =>
         pinterestPausedReceipt(
-          { items: [{ data: { ...receipt.items[0]!.data, ...update } }] },
+          { items: [{ data: { ...receipt.items[0].data, ...update } }] },
           expected
         ),
       { code: "REMOTE_OUTCOME_UNKNOWN" }
@@ -98,7 +97,7 @@ test("Pinterest batch receipt requires exact ownership, parent, Pin and paused c
   for (const value of [
     { items: [] },
     { items: [receipt.items[0], receipt.items[0]] },
-    { items: [{ data: receipt.items[0]!.data, exceptions: [{ code: 1 }] }] },
+    { items: [{ data: receipt.items[0].data, exceptions: [{ code: 1 }] }] },
     { items: [{ data: { id: "666" } }] },
   ]) {
     assert.throws(() => pinterestPausedReceipt(value, expected), {

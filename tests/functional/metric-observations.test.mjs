@@ -120,6 +120,53 @@ test("metric observations preserve full provenance, logical collection order, ze
       ).rows[0].n,
       2
     );
+    // Real concurrent transactions: an older collection waits behind a newer commit.
+    const txNew = await f.app.connect(),
+      txOld = await f.app.connect();
+    try {
+      for (const client of [txNew, txOld]) {
+        await client.query("BEGIN");
+        await client.query(
+          "SELECT set_config('gaia.user_id',$1,true),set_config('gaia.workspace_id',$2,true)",
+          [f.actor.userId, f.workspace]
+        );
+      }
+      const tenant = client => ({
+        actor: f.actor,
+        workspaceId: f.workspace,
+        role: "owner",
+        client,
+      });
+      const newestStart = await observations.begin(tenant(txNew));
+      const newest = await observations.record(tenant(txNew), {
+        ...input,
+        start: newestStart,
+        rows: [],
+      });
+      const delayed = observations.record(tenant(txOld), {
+        ...input,
+        start: earlier,
+        rows: [],
+      });
+      await txNew.query("COMMIT");
+      assert.equal((await delayed).latest, false);
+      await txOld.query("COMMIT");
+      assert.equal(
+        (
+          await run(t =>
+            t.client.query(
+              "SELECT id FROM gaia_business.metric_observations ORDER BY collection_started_at DESC,collection_sequence DESC LIMIT 1"
+            )
+          )
+        ).rows[0].id,
+        newest.id
+      );
+    } finally {
+      await txNew.query("ROLLBACK");
+      await txOld.query("ROLLBACK");
+      txNew.release();
+      txOld.release();
+    }
     await assert.rejects(
       run(t =>
         t.client.query(
@@ -296,6 +343,7 @@ test("execution sync checks fresh account context, preserves legacy currency, re
   let mode = "success",
     accountReads = 0,
     insightReads = 0,
+    currentCurrency = "USD",
     day;
   const f = await commercialFixture(async url => {
     const endpoint = new URL(url);
@@ -304,7 +352,7 @@ test("execution sync checks fresh account context, preserves legacy currency, re
       return Response.json({
         id: mode === "mismatch" ? "act_999" : "act_123",
         name: "Current account",
-        currency: "USD",
+        currency: currentCurrency,
         timezone_name: "America/New_York",
         account_status: 1,
       });
@@ -447,11 +495,32 @@ test("execution sync checks fresh account context, preserves legacy currency, re
       ).rows[0].cost_micros,
       "123"
     );
+    // A timezone-only change must also avoid relabeling/replacing legacy rows.
+    currentCurrency = "BRL";
+    await f.product.execution.sync(job, context, remote);
+    assert.equal(
+      (
+        await run(t =>
+          t.client.query(
+            "SELECT currency,time_zone FROM gaia_business.metric_observations ORDER BY collection_started_at DESC,collection_sequence DESC LIMIT 1"
+          )
+        )
+      ).rows[0].currency,
+      "BRL"
+    );
+    assert.equal(
+      (
+        await run(t =>
+          t.client.query("SELECT cost_micros FROM gaia_business.metrics_daily")
+        )
+      ).rows[0].cost_micros,
+      "123"
+    );
     mode = "mismatch";
     await assert.rejects(f.product.execution.sync(job, context, remote), {
       code: "RESOURCE_NOT_VERIFIED",
     });
-    assert.equal(insightReads, 1);
+    assert.equal(insightReads, 2);
     for (const outcome of ["partial", "failure"]) {
       mode = outcome;
       await assert.rejects(f.product.execution.sync(job, context, remote));
@@ -464,7 +533,7 @@ test("execution sync checks fresh account context, preserves legacy currency, re
           )
         )
       ).rows[0].n,
-      1
+      2
     );
     assert.equal(
       (

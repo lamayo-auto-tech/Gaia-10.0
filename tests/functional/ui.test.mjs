@@ -232,6 +232,10 @@ test(
         })
       );
       await page.reload();
+      await expect(
+        page.getByRole("heading", { name: "Visão geral", exact: true })
+      ).toBeVisible();
+      await nav("Campanhas").click();
       await page
         .getByRole("button")
         .filter({ hasText: "Campanha completa do estúdio" })
