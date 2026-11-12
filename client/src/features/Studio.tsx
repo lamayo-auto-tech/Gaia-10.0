@@ -79,9 +79,11 @@ function initialBlueprint(): Blueprint {
   };
 }
 export default function Studio({
+  initialPlanId,
   workspace,
   onConnections,
 }: {
+  initialPlanId?: string;
   workspace: Schemas["Workspace"];
   onConnections: () => void;
 }) {
@@ -117,7 +119,7 @@ export default function Studio({
     [plans, setPlans] = useState<Plan[]>([]),
     [integrations, setIntegrations] = useState<Schemas["Integration"][]>([]),
     [jobs, setJobs] = useState<Schemas["MarketingJob"][]>([]),
-    [selected, setSelected] = useState<string>(),
+    [selected, setSelected] = useState<string | undefined>(initialPlanId),
     [destinationChoices, setDestinationChoices] = useState<
       Schemas["CampaignDestination"][]
     >([]),

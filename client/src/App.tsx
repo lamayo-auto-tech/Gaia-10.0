@@ -1,3 +1,4 @@
+import Dashboard from "./features/Dashboard";
 import NavIcon from "./features/NavIcon";
 import Appearance, {
   applyAppearance,
@@ -58,7 +59,8 @@ export default function App() {
     [register, setRegister] = useState(false),
     [spaces, setSpaces] = useState<Schemas["Workspace"][]>([]),
     [workspaceId, setWorkspaceId] = useState(""),
-    [page, setPage] = useState<Page>("home");
+    [page, setPage] = useState<Page>("home"),
+    [openPlanId, setOpenPlanId] = useState<string>();
   const action = useAction();
   const updateSession = (s: Schemas["Session"] | undefined) => {
     setSession(s);
@@ -416,8 +418,19 @@ export default function App() {
             </section>
           ) : (
             <div key={workspace.id + page}>
-              {(page === "home" || page === "campaigns") && (
+              {page === "home" && (
+                <Dashboard
+                  workspace={workspace}
+                  onConnections={() => setPage("connections")}
+                  onOpen={id => {
+                    setOpenPlanId(id);
+                    setPage("campaigns");
+                  }}
+                />
+              )}
+              {page === "campaigns" && (
                 <Studio
+                  initialPlanId={openPlanId}
                   workspace={workspace}
                   onConnections={() => setPage("connections")}
                 />

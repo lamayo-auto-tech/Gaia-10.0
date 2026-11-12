@@ -4333,6 +4333,49 @@
           }
         }
       }
+    },
+    "/api/v1/workspaces/{workspaceId}/dashboard": {
+      "get": {
+        "operationId": "get_DashboardSnapshot",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado validado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardSnapshot"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -9815,6 +9858,158 @@
           "region",
           "version"
         ]
+      },
+      "DashboardMetrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "availability",
+          "impressions",
+          "clicks",
+          "costMicros",
+          "currency",
+          "timeZone",
+          "lastCollectedAt",
+          "complete"
+        ],
+        "properties": {
+          "availability": {
+            "type": "string",
+            "enum": ["not_collected"]
+          },
+          "impressions": {
+            "type": ["string", "null"]
+          },
+          "clicks": {
+            "type": ["string", "null"]
+          },
+          "costMicros": {
+            "type": ["string", "null"]
+          },
+          "currency": {
+            "type": ["string", "null"]
+          },
+          "timeZone": {
+            "type": ["string", "null"]
+          },
+          "lastCollectedAt": {
+            "type": ["string", "null"]
+          },
+          "complete": {
+            "type": "boolean",
+            "const": false
+          }
+        }
+      },
+      "DashboardCampaign": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["planId", "name", "state", "destinations", "metrics"],
+        "properties": {
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "review",
+              "publishing",
+              "paused",
+              "active",
+              "completed",
+              "failed",
+              "attention",
+              "archived"
+            ]
+          },
+          "destinations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CampaignDestination"
+            }
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/DashboardMetrics"
+          }
+        }
+      },
+      "DashboardSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "generatedAt",
+          "scope",
+          "pollAfterSeconds",
+          "platforms",
+          "campaigns",
+          "jobs",
+          "coverage",
+          "warnings"
+        ],
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scope": {
+            "type": "string",
+            "const": "gaia_managed"
+          },
+          "pollAfterSeconds": {
+            "type": "integer",
+            "const": 15
+          },
+          "platforms": {
+            "$ref": "#/components/schemas/AdPlatformList"
+          },
+          "campaigns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardCampaign"
+            }
+          },
+          "jobs": {
+            "$ref": "#/components/schemas/JobList"
+          },
+          "coverage": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "includedPlans",
+              "planLimit",
+              "truncated",
+              "metricsComplete"
+            ],
+            "properties": {
+              "includedPlans": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "planLimit": {
+                "type": "integer",
+                "const": 100
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "metricsComplete": {
+                "type": "boolean",
+                "const": false
+              }
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       }
     },
     "securitySchemes": {

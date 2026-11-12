@@ -73,6 +73,16 @@ export function commercialRouter(p: Product) {
       .catch(next);
   });
   router.get(
+    "/workspaces/:workspaceId/dashboard",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "DashboardSnapshot",
+        await tenant(req, res, "read", t => p.dashboard.snapshot(t))
+      )
+    )
+  );
+  router.get(
     "/workspaces/:workspaceId/ad-platforms",
     wrap(async (req, res) =>
       send(

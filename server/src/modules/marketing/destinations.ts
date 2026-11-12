@@ -6,8 +6,18 @@ export class Destinations {
   constructor(private readonly plans: Plans) {}
   async list(t: Tenant, planId: string): Promise<S["CampaignDestinationList"]> {
     const plan = await this.plans.row(t, planId);
+    return (
+      await this.forPlans(t, [{ id: planId, version: plan.version }])
+    )[0]!;
+  }
+  async forPlans(
+    t: Tenant,
+    plans: { id: string; version: number }[]
+  ): Promise<S["CampaignDestinationList"][]> {
+    if (!plans.length) return [];
     const rows = (
       await t.client.query<{
+        plan_id: string;
         id: string;
         provider: "meta" | "google_ads";
         created_at: Date;
@@ -27,7 +37,7 @@ export class Destinations {
         job_code: string | null;
         job_updated_at: Date | null;
       }>(
-        `SELECT d.id,d.provider,d.created_at,r.external_id,r.state,r.last_checked_at,
+        `SELECT d.plan_id,d.id,d.provider,d.created_at,r.external_id,r.state,r.last_checked_at,
       e.resource_count,coalesce(w.ambiguous_write,false) AS ambiguous_write,
       coalesce(r.integration_id,CASE WHEN e.bindings=1 THEN e.integration_id::uuid END) AS integration_id,
       coalesce(r.account_id,CASE WHEN e.bindings=1 THEN e.account_id END) AS account_id,
@@ -47,50 +57,52 @@ export class Destinations {
         WHERE m.workspace_id=d.workspace_id AND m.plan_id=d.plan_id
         AND EXISTS(SELECT 1 FROM jsonb_array_elements(m.payload->'targets') x WHERE x->>'provider'=d.provider)
         ORDER BY m.updated_at DESC,m.id DESC LIMIT 1) j ON true
-      WHERE d.workspace_id=$1 AND d.plan_id=$2 AND d.selected ORDER BY d.provider`,
-        [t.workspaceId, planId]
+      WHERE d.workspace_id=$1 AND d.plan_id=ANY($2::uuid[]) AND d.selected ORDER BY d.plan_id,d.provider`,
+        [t.workspaceId, plans.map(p => p.id)]
       )
     ).rows;
-    return {
-      planId,
+    return plans.map(plan => ({
+      planId: plan.id,
       planVersion: plan.version,
-      items: rows.map(r => ({
-        id: r.id,
-        provider: r.provider,
-        createdAt: r.created_at.toISOString(),
-        publication: r.external_id
-          ? "confirmed"
-          : r.ambiguous_write
-            ? "unconfirmed"
-            : r.resource_count
-              ? "partial_resources"
-              : "not_confirmed",
-        configuration: r.state ?? "not_observed",
-        moderation: "not_reported",
-        delivery: "not_reported",
-        externalCampaignId: r.external_id,
-        confirmedResourceCount: r.resource_count,
-        integrationId: r.integration_id,
-        accountId: r.account_id,
-        access: !r.account_id
-          ? "not_bound"
-          : r.connection_status === "disconnected" || !r.configured
-            ? "disconnected"
-            : r.connection_status === "connected" && r.account_listed
-              ? "verification_snapshot"
-              : "needs_verification",
-        lastCheckedAt: r.last_checked_at?.toISOString() ?? null,
-        latestOperation: r.job_id
-          ? {
-              id: r.job_id,
-              operation: r.operation!,
-              state: r.job_state!,
-              code: r.job_code,
-              updatedAt: r.job_updated_at!.toISOString(),
-              scope: "legacy_shared",
-            }
-          : null,
-      })),
-    };
+      items: rows
+        .filter(r => r.plan_id === plan.id)
+        .map(r => ({
+          id: r.id,
+          provider: r.provider,
+          createdAt: r.created_at.toISOString(),
+          publication: r.external_id
+            ? "confirmed"
+            : r.ambiguous_write
+              ? "unconfirmed"
+              : r.resource_count
+                ? "partial_resources"
+                : "not_confirmed",
+          configuration: r.state ?? "not_observed",
+          moderation: "not_reported",
+          delivery: "not_reported",
+          externalCampaignId: r.external_id,
+          confirmedResourceCount: r.resource_count,
+          integrationId: r.integration_id,
+          accountId: r.account_id,
+          access: !r.account_id
+            ? "not_bound"
+            : r.connection_status === "disconnected" || !r.configured
+              ? "disconnected"
+              : r.connection_status === "connected" && r.account_listed
+                ? "verification_snapshot"
+                : "needs_verification",
+          lastCheckedAt: r.last_checked_at?.toISOString() ?? null,
+          latestOperation: r.job_id
+            ? {
+                id: r.job_id,
+                operation: r.operation!,
+                state: r.job_state!,
+                code: r.job_code,
+                updatedAt: r.job_updated_at!.toISOString(),
+                scope: "legacy_shared",
+              }
+            : null,
+        })),
+    }));
   }
 }

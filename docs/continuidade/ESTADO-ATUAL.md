@@ -1,3 +1,11 @@
+# Retomada do dashboard — checkpoint em validação (12/11/2026)
+
+- Ambiente novo, checkout inicialmente limpo; base remota `37035c352fe47d493b78df4b60c8299fdad5843d` confirmada. Nenhum workspace anterior foi recuperado; os rascunhos citados pelo usuário não estavam neste checkout.
+- Dashboard inicial de leitura local na página Início, contrato HTTP e abertura do plano no Studio. Destinos consultados em lote; sem consultas aos provedores, publicação ou enqueue no GET.
+- Escopo explícito `gaia_managed`, limite de 100 planos e aviso de truncamento; catálogo das nove redes e operações recentes. Métricas/dinheiro permanecem desconhecidos: proveniência persistente ainda pendente, sem inferir moeda/fuso históricos ou preencher ausência com zero.
+- Não há migration 0012 nesta fatia, agregação financeira, inventário externo, SSE nem novos publicadores. O schema publicado 0011 e o instalador 1.1.1 permanecem preservados.
+- Node 24.22.1/npm 11.9.0; npm ci com cache em `/workspace/.npm-cache` e preparação de runtimes com checksums concluídos. Check completo passou antes do novo teste funcional; validação PostgreSQL/HTTP/Chromium em andamento.
+
 # GAIA 1.1.1 — primeira etapa do plano entregue
 
 - Retomada autorizada a partir de `8f908ea980db735acf70344f6718e23f832913c7`; repositório limpo e referência remota conferidos.

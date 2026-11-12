@@ -1,3 +1,4 @@
+import { Dashboard } from "../modules/marketing/dashboard.js";
 import { PlatformRegistry } from "../modules/marketing/platform-registry.js";
 import { Destinations } from "../modules/marketing/destinations.js";
 import pg from "pg";
@@ -82,9 +83,12 @@ export async function createProduct(
     messaging = new Messaging(execution, vault),
     worker = new MarketingWorker(execution, automation, messaging);
   worker.start();
+  const registry = new PlatformRegistry(),
+    destinations = new Destinations(plans);
   return {
-    registry: new PlatformRegistry(),
-    destinations: new Destinations(plans),
+    dashboard: new Dashboard(plans, destinations, registry, execution),
+    registry,
+    destinations,
     messaging,
     voice: new Voice(workspaces, connections, vault),
     recovery: new Recovery(auth, workspaces, nativeRecovery),
