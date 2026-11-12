@@ -1,3 +1,11 @@
+# GAIA 1.2.0 — implementação em andamento (12/11/2026)
+
+- Continuação autorizada pelo usuário até as pendências e novo executável, seguida de upgrade visual técnico/intuitivo. Base `32da51e9e382b55b714ea028928ddd7fa69ce50e` conferida limpa e no remoto.
+- Preparados identificadores 1.2.0, arquivo LFS próprio e seleções de empacotamento. Ajustadas expectativas dos runners UI/Windows para a página Início atual. Pacote novo ainda não gerado nem validado.
+- Em implementação paralela: migration aditiva 0012 e snapshots de métricas com contexto de coleta; projeção financeira com janela/moeda/fuso/deduplicação; contratos nativos limitados de novos provedores; aparência acessível. Nenhuma capability de publicação nova habilitada por esse trabalho parcial.
+- Documentação oficial bloqueada por CONNECT 403 em developer.spotify.com, advertising.amazon.com, learn.microsoft.com e developers.snap.com. Acréscimos desses domínios salvos no rascunho, preservando presets; aplicação depende das configurações do ambiente. Fontes oficiais GitHub acessíveis; sem tokens pessoais solicitados.
+- Não considerar o novo trabalho validado até registrar os testes e a origem do pacote abaixo. Nenhuma build/extracão ocorre em paralelo com suites nativas.
+
 # Dashboard local inicial — fatia validada (12/11/2026)
 
 - Ambiente novo, checkout inicialmente limpo; base remota `37035c352fe47d493b78df4b60c8299fdad5843d` confirmada. Nenhum workspace anterior foi recuperado; os rascunhos citados pelo usuário não estavam neste checkout.

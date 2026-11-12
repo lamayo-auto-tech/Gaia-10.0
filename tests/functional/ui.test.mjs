@@ -116,7 +116,7 @@ test(
       ).toHaveCount(0);
       await page.getByRole("button", { name: "Entrar", exact: true }).click();
       await expect(
-        page.getByRole("heading", { name: "Da ideia à campanha." })
+        page.getByRole("heading", { name: "Visão geral" })
       ).toBeVisible();
       await accessible();
       const nav = name =>
@@ -149,7 +149,7 @@ test(
       await expect(page.getByText("R$ 250,99", { exact: true })).toBeVisible();
       await page.reload();
       await expect(
-        page.getByRole("heading", { name: "Da ideia à campanha." })
+        page.getByRole("heading", { name: "Visão geral" })
       ).toBeVisible();
       await nav("Rascunhos anteriores").click();
       await expect(

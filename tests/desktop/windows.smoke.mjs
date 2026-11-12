@@ -57,7 +57,7 @@ test(
         .click();
       await expect(
         page.getByRole("heading", {
-          name: "Da ideia à campanha.",
+          name: "Visão geral",
           exact: true,
         })
       ).toBeVisible();
@@ -135,7 +135,7 @@ test(
       page = await application.firstWindow();
       await expect(
         page.getByRole("heading", {
-          name: "Da ideia à campanha.",
+          name: "Visão geral",
           exact: true,
         })
       ).toBeVisible({ timeout: 60000 });
