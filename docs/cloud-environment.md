@@ -1,3 +1,33 @@
+# Ambiente atual — desenvolvimento nativo (12/11/2026)
+
+Checkout: `/workspace/Gaia-10.0`, branch `feature/gaia-0.7-reconstrucao`. Use este checkout isolado, preserve dados e alterações e não crie worktrees. Node 24.22.1/npm 11.9.0 e Chromium `/usr/bin/chromium` já estão disponíveis na imagem desta sessão.
+
+Instalação executada com sucesso, sem alterar o lockfile:
+
+```sh
+cd /workspace/Gaia-10.0
+export npm_config_cache=/workspace/.npm-cache
+npm ci --no-audit --no-fund
+npm run functional:prepare
+npm run build
+```
+
+A preparação confirmou os checksums dos runtimes. O cache gravável evita a falha de acesso ao cache padrão. Não desative TLS nem a integridade do npm. A instalação precisa de `registry.npmjs.org` e dos destinos fixados em `desktop/prepare.mjs`; nenhum segredo Ads é necessário para testes locais.
+
+O workflow desta fatia é a composição nativa por testes: PostgreSQL, API compilada e Chromium são iniciados em diretórios temporários e encerrados pelos próprios runners. Nenhum servidor de produção ou fixture de segurança fica rodando após o teste. Não execute build/extração/instalação em paralelo com estes testes:
+
+```sh
+npm run check
+CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium node --test --test-concurrency=1 tests/functional/dashboard.test.mjs tests/functional/destinations.test.mjs
+npm run format:check
+```
+
+As instruções completas de `install_script` e `start_skill` foram salvas no rascunho da plataforma com confirmação. O usuário deve revisar/salvar as configurações e publicar o ambiente para reutilização. Publicação e restauração em uma tarefa nova não foram verificadas. Processos não sobrevivem ao snapshot; os runners iniciam suas dependências novamente.
+
+O laboratório Docker M0 é opcional para esta fatia e não foi preparado/validado nesta sessão. Os resultados abaixo são históricos, não validação do ambiente atual. Não use o migrador M0 em banco do produto. Métricas unificadas, novos publicadores e homologação externa seguem pendentes.
+
+---
+
 > Atualização 1.1.0: o produto nativo agora usa schema `0011`; as verificações históricas abaixo descrevem o baseline indicado. As novas conexões e os limites estão em [CONEXOES-1.1.0.md](ads/CONEXOES-1.1.0.md).
 
 # Ambiente de desenvolvimento na nuvem

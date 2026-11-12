@@ -155,9 +155,18 @@ test(
         page.getByRole("heading", { name: "Visão geral", exact: true })
       ).toHaveCount(0);
       await expect(
-        page.getByRole("button", { name: "Prévia de publicação", exact: true })
+        page.getByText("Destino: " + blueprint.landingUrl, { exact: true })
       ).toBeVisible();
       assert.equal(calls, 0);
+      const coOwner = randomUUID();
+      await f.admin.query(
+        "INSERT INTO gaia_identity.users(id,email,name,password_hash) SELECT $1,'dashboard-coowner@example.invalid','Co-owner',password_hash FROM gaia_identity.users WHERE id=$2",
+        [coOwner, f.actor.userId]
+      );
+      await f.admin.query(
+        "INSERT INTO gaia_business.memberships(workspace_id,user_id,role) VALUES($1,$2,'owner')",
+        [f.workspace, coOwner]
+      );
       await f.admin.query(
         "DELETE FROM gaia_business.memberships WHERE workspace_id=$1 AND user_id=$2",
         [f.workspace, f.actor.userId]

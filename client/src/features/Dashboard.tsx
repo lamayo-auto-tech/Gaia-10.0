@@ -80,6 +80,21 @@ export default function Dashboard({
               <article className="card" key={c.planId}>
                 <h3>{c.name}</h3>
                 <p>
+                  {
+                    {
+                      draft: "Rascunho",
+                      review: "Em revisão",
+                      publishing: "Publicando",
+                      paused: "Pausada",
+                      active: "Ativa",
+                      completed: "Encerrada",
+                      failed: "Falhou",
+                      attention: "Requer atenção",
+                      archived: "Arquivada",
+                    }[c.state]
+                  }
+                </p>
+                <p>
                   {c.destinations.length} destinos selecionados. Métricas
                   unificadas indisponíveis.
                 </p>
@@ -88,6 +103,28 @@ export default function Dashboard({
                     <strong>
                       {d.provider === "meta" ? "Meta Ads" : "Google Ads"}
                     </strong>
+                    <p>
+                      {
+                        {
+                          confirmed: "Publicação confirmada",
+                          unconfirmed: "Resultado não confirmado",
+                          partial_resources: "Recursos parciais confirmados",
+                          not_confirmed: "Sem publicação confirmada",
+                        }[d.publication]
+                      }
+                    </p>
+                    <p>
+                      Configuração observada:{" "}
+                      {
+                        {
+                          paused: "Pausada",
+                          active: "Ativa",
+                          completed: "Encerrada",
+                          unknown: "Desconhecida",
+                          not_observed: "Não consultada",
+                        }[d.configuration]
+                      }
+                    </p>
                     <p>Conta: {d.accountId ?? "Sem vínculo confirmado"}</p>
                     <p>
                       Campanha externa:{" "}

@@ -1,0 +1,37 @@
+{
+  "date": "2026-11-12",
+  "baseCommit": "37035c352fe47d493b78df4b60c8299fdad5843d",
+  "checkpointCommit": "34cff345f5ce0edfca9da899fe2dbb98f304c7ee",
+  "scope": "Initial local gaia_managed dashboard; no financial aggregation or new publishers.",
+  "node": "24.22.1",
+  "npm": "11.9.0",
+  "check": "passed: contracts, types, lint, 13 unit/contract tests, build, no-simulation scanner",
+  "functionalSelection": {
+    "passed": 29,
+    "failed": 0,
+    "skipped": 0,
+    "files": [
+      "dashboard",
+      "destinations",
+      "commercial",
+      "metrics-scope",
+      "ad-connections"
+    ],
+    "dependencies": "Real local PostgreSQL/HTTP/Chromium; controlled provider fixtures only in tests."
+  },
+  "finalDashboardRerun": "passed after final UI labels; counted once in the 29 distinct tests",
+  "format": "passed",
+  "coverageRerun": false,
+  "fullFunctionalSuiteRerun": false,
+  "desktopSuiteRerun": false,
+  "dockerHttpsRerun": false,
+  "windowsValidated": false,
+  "liveProvidersValidated": false,
+  "schema": "0011 unchanged",
+  "newInstaller": false,
+  "limits": [
+    "Legacy metrics excluded from dashboard aggregation pending provenance.",
+    "At most 100 plans; truncation explicit.",
+    "External inventory, financial totals, SSE and seven new publishers pending."
+  ]
+}

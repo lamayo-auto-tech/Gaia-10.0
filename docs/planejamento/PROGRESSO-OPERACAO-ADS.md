@@ -2,6 +2,15 @@
 
 Registro de execução do [plano técnico](PLANO-OPERACAO-UNIFICADA-ADS.md). Atualizado em 11/11/2026. Não transformar uma entrega do núcleo em suporte a campanhas de novas redes.
 
+## Painel local inicial — UI-01 parcial (12/11/2026)
+
+- Retomada em ambiente novo na base remota `37035c3`; nenhum rascunho local anterior encontrado.
+- Contrato `DashboardSnapshot`, GET autenticado e autorizado por workspace, composição do produto e página Início com abertura do plano no Studio. Polling local a cada 15 segundos, sem enqueue, consulta ou escrita em provedores no GET.
+- Catálogo das nove redes, destinos em lote, operações recentes e cobertura de até 100 planos com truncamento explícito. O escopo inicial é `gaia_managed`.
+- MET-01/MET-03 permanecem pendentes: moeda/fuso/valores financeiros não são inferidos do plano ou da conexão atual. As métricas do painel retornam valores nulos e `complete=false`; esta fatia não agrega fatos legados nem calcula totais. Relatórios anteriores de Google/Meta permanecem no Studio.
+- Sem SQL novo: schema 0011, upgrade/restore e instalador 1.1.1 preservados. DB-01..04, inventário externo, SSE, operação-pai e os sete publicadores seguem pendentes.
+- Checkpoint inicial: `34cff345f5ce0edfca9da899fe2dbb98f304c7ee`, push e SHA remoto conferidos. Validação final registrada na continuidade.
+
 ## Primeira fatia — roteamento seguro e testes portáveis
 
 Base: `8f908ea980db735acf70344f6718e23f832913c7`, branch `feature/gaia-0.7-reconstrucao`; schema 0011 preservado. Versão 1.1.1 publicada; [origem, arquivo e verificações](../installer-gaia-1.1.1.json).

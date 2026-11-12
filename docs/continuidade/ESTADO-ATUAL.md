@@ -1,10 +1,15 @@
-# Retomada do dashboard — checkpoint em validação (12/11/2026)
+# Dashboard local inicial — fatia validada (12/11/2026)
 
 - Ambiente novo, checkout inicialmente limpo; base remota `37035c352fe47d493b78df4b60c8299fdad5843d` confirmada. Nenhum workspace anterior foi recuperado; os rascunhos citados pelo usuário não estavam neste checkout.
 - Dashboard inicial de leitura local na página Início, contrato HTTP e abertura do plano no Studio. Destinos consultados em lote; sem consultas aos provedores, publicação ou enqueue no GET.
 - Escopo explícito `gaia_managed`, limite de 100 planos e aviso de truncamento; catálogo das nove redes e operações recentes. Métricas/dinheiro permanecem desconhecidos: proveniência persistente ainda pendente, sem inferir moeda/fuso históricos ou preencher ausência com zero.
 - Não há migration 0012 nesta fatia, agregação financeira, inventário externo, SSE nem novos publicadores. O schema publicado 0011 e o instalador 1.1.1 permanecem preservados.
-- Node 24.22.1/npm 11.9.0; npm ci com cache em `/workspace/.npm-cache` e preparação de runtimes com checksums concluídos. Check completo passou antes do novo teste funcional; validação PostgreSQL/HTTP/Chromium em andamento.
+- Node 24.22.1/npm 11.9.0; npm ci com cache em `/workspace/.npm-cache` e preparação de runtimes com checksums concluídos. Check final completo passou: contratos/tipos/lint, 13 testes de unidade/contrato, build e scanner. Formatação passou.
+- Seleção funcional: 29 testes aprovados, nenhum pulado/falho, incluindo dashboard com PostgreSQL/HTTP/Chromium, destinos/upgrade/restore, fluxo comercial Google/Meta, métricas e sete conexões. Após acrescentar os rótulos finais do painel, check completo e teste dashboard repetidos com sucesso. A repetição não representa teste adicional distinto. Não houve nova suíte completa, cobertura, desktop, Docker/HTTPS, Windows ou conta real.
+- Teste dashboard incluído nas seleções de cobertura e CI Windows; essas seleções não foram executadas nesta fatia. Nenhuma confirmação de Windows ou homologação externa.
+- Rascunho do ambiente: `install_script` e `start_skill` salvos com confirmação. Preparado workflow nativo por runners com serviços temporários; laboratório M0 opcional não preparado. Revisar/salvar e publicar nas configurações para reutilização; publicação/restauração em nova tarefa não verificadas.
+- README da master atualizado em `0a66f0f834345de8f8693024334e858dbc4dc6a5`, somente README.md, SHA remoto confirmado. O instalador 1.1.1 permanece inalterado; o dashboard existe somente na branch de desenvolvimento.
+- Próxima fatia: projetar e testar observações de métricas com identidade/moeda/fuso/janela, início lógico de coleta e completude, confirmar disponibilidade de 0012 e revisar upgrade/restore/readiness antes de SQL. Depois agregar/deduplicar observações compatíveis e ampliar o contrato (janela, moedas/subtotais/totais), sem atribuir contexto atual a fatos legados. UI-01 é parcial; MET/INV e sete publicadores continuam pendentes.
 
 # GAIA 1.1.1 — primeira etapa do plano entregue
 
