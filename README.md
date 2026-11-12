@@ -25,6 +25,12 @@ O instalador inclui os componentes necessários. Feche o GAIA antes de atualizar
 
 [Validação técnica desta atualização](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/ads/VALIDACAO-1.1.1.json) · [Progresso do plano de campanhas e dashboard](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/planejamento/PROGRESSO-OPERACAO-ADS.md)
 
+## Em desenvolvimento após a 1.1.1
+
+A [branch de desenvolvimento](https://github.com/keday49c/Gaia-10.0/tree/feature/gaia-0.7-reconstrucao) contém um painel inicial na página Início: campanhas vinculadas ao GAIA, conexões, operações recentes e abertura do plano no Studio para revisar ações. A atualização lê registros locais, sem chamadas aos provedores ou publicação implícita. Cobertura e horários são explícitos; métricas e gastos unificados permanecem indisponíveis até a implementação da proveniência persistente. Inventário externo e os sete publicadores adicionais continuam pendentes.
+
+Este painel ainda não integra o instalador 1.1.1 disponível acima. Não foi gerado um novo instalador nesta etapa.
+
 ## Conexões disponíveis desde a 1.1.0
 
 - **Mais conexões de anúncios:** TikTok, Spotify, Pinterest, Microsoft Advertising, LinkedIn, Snapchat e Amazon Ads, além de Google e Meta.
