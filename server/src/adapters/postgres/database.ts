@@ -13,7 +13,15 @@ export const migrationChecksum = () =>
 export interface Readiness {
   status: "ready";
   schema_version:
-    "0001" | "0005" | "0006" | "0007" | "0008" | "0009" | "0010" | "0011";
+    | "0001"
+    | "0005"
+    | "0006"
+    | "0007"
+    | "0008"
+    | "0009"
+    | "0010"
+    | "0011"
+    | "0012";
   database: "connected";
   queue_schema_version: number;
 }
@@ -70,7 +78,7 @@ export function createDatabase(config: Config, current = false) {
         throw new Error("QUEUE_SCHEMA_INCOMPATIBLE");
       return {
         status: "ready",
-        schema_version: current ? "0011" : SCHEMA_VERSION,
+        schema_version: current ? "0012" : SCHEMA_VERSION,
         database: "connected",
         queue_schema_version: version,
       };

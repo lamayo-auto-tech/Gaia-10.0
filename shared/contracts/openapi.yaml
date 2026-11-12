@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "GAIA local application API",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "Contas, espaços, campanhas locais, conexões verificadas e assistente Gemini."
   },
   "servers": [
@@ -4351,6 +4351,26 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Inclusive report date in the account time zone; maximum 90 days."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Inclusive report date in the account time zone; maximum 90 days."
           }
         ],
         "responses": {
@@ -4397,7 +4417,7 @@
           },
           "version": {
             "type": "string",
-            "const": "1.1.0"
+            "const": "1.2.0"
           }
         }
       },
@@ -4424,7 +4444,8 @@
               "0008",
               "0009",
               "0010",
-              "0011"
+              "0011",
+              "0012"
             ]
           },
           "database": {
@@ -9869,22 +9890,27 @@
           "costMicros",
           "currency",
           "timeZone",
+          "collectionStartedAt",
           "lastCollectedAt",
+          "sourceDataAsOf",
           "complete"
         ],
         "properties": {
           "availability": {
             "type": "string",
-            "enum": ["not_collected"]
+            "enum": ["available", "partial", "not_collected", "unsupported"]
           },
           "impressions": {
-            "type": ["string", "null"]
+            "type": ["string", "null"],
+            "pattern": "^[0-9]+$"
           },
           "clicks": {
-            "type": ["string", "null"]
+            "type": ["string", "null"],
+            "pattern": "^[0-9]+$"
           },
           "costMicros": {
-            "type": ["string", "null"]
+            "type": ["string", "null"],
+            "pattern": "^[0-9]+$"
           },
           "currency": {
             "type": ["string", "null"]
@@ -9892,19 +9918,34 @@
           "timeZone": {
             "type": ["string", "null"]
           },
+          "collectionStartedAt": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
           "lastCollectedAt": {
-            "type": ["string", "null"]
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "sourceDataAsOf": {
+            "type": ["string", "null"],
+            "format": "date-time"
           },
           "complete": {
-            "type": "boolean",
-            "const": false
+            "type": "boolean"
           }
         }
       },
       "DashboardCampaign": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["planId", "name", "state", "destinations", "metrics"],
+        "required": [
+          "planId",
+          "name",
+          "state",
+          "destinations",
+          "metrics",
+          "metricSeries"
+        ],
         "properties": {
           "planId": {
             "type": "string",
@@ -9935,6 +9976,12 @@
           },
           "metrics": {
             "$ref": "#/components/schemas/DashboardMetrics"
+          },
+          "metricSeries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardMetricSeries"
+            }
           }
         }
       },
@@ -9949,7 +9996,10 @@
           "campaigns",
           "jobs",
           "coverage",
-          "warnings"
+          "warnings",
+          "from",
+          "to",
+          "spendByCurrency"
         ],
         "properties": {
           "generatedAt": {
@@ -9983,7 +10033,9 @@
               "includedPlans",
               "planLimit",
               "truncated",
-              "metricsComplete"
+              "metricsComplete",
+              "expectedCampaigns",
+              "observedCampaigns"
             ],
             "properties": {
               "includedPlans": {
@@ -9998,8 +10050,15 @@
                 "type": "boolean"
               },
               "metricsComplete": {
-                "type": "boolean",
-                "const": false
+                "type": "boolean"
+              },
+              "expectedCampaigns": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "observedCampaigns": {
+                "type": "integer",
+                "minimum": 0
               }
             }
           },
@@ -10008,6 +10067,110 @@
             "items": {
               "type": "string"
             }
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "spendByCurrency": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardCurrency"
+            }
+          }
+        }
+      },
+      "DashboardMetricSeries": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provider",
+          "accountId",
+          "externalCampaignId",
+          "observationFrom",
+          "observationTo",
+          "metrics"
+        ],
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": ["meta", "google_ads"]
+          },
+          "accountId": {
+            "type": "string"
+          },
+          "externalCampaignId": {
+            "type": "string"
+          },
+          "observationFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "observationTo": {
+            "type": "string",
+            "format": "date"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/DashboardMetrics"
+          }
+        }
+      },
+      "DashboardCurrency": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "currency",
+          "timeZone",
+          "from",
+          "to",
+          "knownSubtotalMicros",
+          "totalMicros",
+          "observedCampaigns",
+          "complete",
+          "lastCollectedAt",
+          "sourceDataAsOf"
+        ],
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "knownSubtotalMicros": {
+            "type": ["string", "null"],
+            "pattern": "^[0-9]+$"
+          },
+          "totalMicros": {
+            "type": ["string", "null"],
+            "pattern": "^[0-9]+$"
+          },
+          "observedCampaigns": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "lastCollectedAt": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "sourceDataAsOf": {
+            "type": ["string", "null"],
+            "format": "date-time"
           }
         }
       }

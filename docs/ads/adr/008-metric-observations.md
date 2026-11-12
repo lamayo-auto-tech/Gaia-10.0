@@ -1,0 +1,11 @@
+# MET-01: observações completas de métricas com contexto histórico
+
+Decisão de 12/11/2026. Escopo: observações das campanhas Meta/Google vinculadas ao GAIA; não conclui DB-01/DB-02, inventário externo ou operação-pai.
+
+Adicionar 0012, sem alterar migrations publicadas. Cada snapshot bem-sucedido guarda identidade externa, plano e integração/versão usados, moeda/fuso verificados na conta antes da consulta, janela inclusiva e todas as linhas da resposta integral. A tabela é append-only para gaia_app, com RLS forçada, referências por workspace e limite de linhas. Não há backfill: o contexto atual não comprova a moeda/fuso de fatos antigos.
+
+O início lógico é obtido no PostgreSQL antes de consultar o provedor, acompanhado por sequência de desempate. O término não decide a precedência. Falha, resposta inválida ou paginação incompleta não gravam snapshot nem confirmam zero. Uma resposta integral vazia pode confirmar zero exclusivamente para sua janela e identidade. source_data_as_of permanece nulo quando o provedor não informa um instante verificável.
+
+A deduplicação de leitura usa workspace/provedor/conta/campanha externa, sem incluir o plano ou token. Moeda, fuso e janela permanecem dimensões explícitas. Nunca somar moedas/fusos incompatíveis nem converter orçamento em gasto. Uma observação antiga que termina tarde pode permanecer no journal, mas não substituir uma coleta logicamente posterior. A persistência e a decisão de precedência compartilham lock de workspace/identidade na mesma transação. As projeções legadas só são atualizadas quando o contexto é compatível e a observação é a mais recente para a janela; o dashboard consome o journal. Uma coleta antiga ampla que cruza uma janela mais nova pode deixar dias legados não sobrepostos sem refresh; essa projeção antiga não serve como total financeiro do painel. A leitura nova precisa resolver precedência por dia ou declarar parcialidade para janelas sobrepostas incompatíveis.
+
+Backup de banco preserva tabelas e sequência. Restore portátil valida o ledger exato e prefixes conhecidos até 0011; esses prefixes iniciam o journal vazio e não inventam fatos. O import atual preserva observações e reposiciona a sequência acima dos valores importados. Testes cobrem integridade, isolamento, zero/ausência, início versus término, upgrade e round-trip.

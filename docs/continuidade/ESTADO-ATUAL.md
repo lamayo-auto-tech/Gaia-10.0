@@ -4,7 +4,10 @@
 - Preparados identificadores 1.2.0, arquivo LFS próprio e seleções de empacotamento. Ajustadas expectativas dos runners UI/Windows para a página Início atual. Pacote novo ainda não gerado nem validado.
 - Em implementação paralela: migration aditiva 0012 e snapshots de métricas com contexto de coleta; projeção financeira com janela/moeda/fuso/deduplicação; contratos nativos limitados de novos provedores; aparência acessível. Nenhuma capability de publicação nova habilitada por esse trabalho parcial.
 - Documentação oficial bloqueada por CONNECT 403 em developer.spotify.com, advertising.amazon.com, learn.microsoft.com e developers.snap.com. Acréscimos desses domínios salvos no rascunho, preservando presets; aplicação depende das configurações do ambiente. Fontes oficiais GitHub acessíveis; sem tokens pessoais solicitados.
-- Não considerar o novo trabalho validado até registrar os testes e a origem do pacote abaixo. Nenhuma build/extracão ocorre em paralelo com suites nativas.
+- Checkpoint funcional em validação: journal completo 0012, coleta revalida contexto de conta, projeção separa moeda/fuso/janela e invalida snapshots antigos sobrepostos por coletas mais recentes. Backup/restore/readiness atualizados sem alterar migrations antigas. Build servidor/interface passou; check inicial identificou inconsistência da versão de liveness e regras de lint nos testes, corrigidas antes da reexecução.
+- Contratos locais limitados Pinterest/TikTok/Microsoft têm 9 testes de contrato aprovados; são preparadores/parsers sem transporte e não publicadores integrados. Dossiês dos sete provedores registram fontes e bloqueios, sem ativar capacidades inexistentes. Campo time_zone do Pinterest corrigido segundo OpenAPI oficial.
+- Aparência de cockpit aplicada com tokens de contraste, teclado, responsividade e movimento reduzido; validação UI/Axe ainda pendente neste checkpoint.
+- Não considerar o novo trabalho finalizado até registrar os testes e a origem do pacote abaixo. Nenhuma build/extração ocorre em paralelo com suites nativas.
 
 # Dashboard local inicial — fatia validada (12/11/2026)
 

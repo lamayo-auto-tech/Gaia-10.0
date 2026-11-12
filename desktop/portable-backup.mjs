@@ -239,9 +239,9 @@ export function portableRecovery({
           checksum: m.checksum,
         }));
       const legacy =
-        expected.at(-1)?.version === "0011" &&
+        expected.at(-1)?.version === "0012" &&
         Array.isArray(packageData?.ledger) &&
-        [7, 8, 9, 10].includes(packageData.ledger.length) &&
+        [7, 8, 9, 10, 11].includes(packageData.ledger.length) &&
         JSON.stringify(packageData.ledger) ===
           JSON.stringify(expected.slice(0, packageData.ledger.length));
       if (
@@ -300,16 +300,19 @@ export function portableRecovery({
                 .filter(
                   n =>
                     !legacy ||
-                    packageData.ledger.length >= 9 ||
-                    n !== "gaia_business.campaign_destinations"
+                    (n !== "gaia_business.metric_observations" &&
+                      (packageData.ledger.length >= 9 ||
+                        n !== "gaia_business.campaign_destinations"))
                 )
                 .sort()
             )
           )
             fail();
+          if (legacy)
+            packageData.data["gaia_business.metric_observations"] = [];
           if (legacy && packageData.ledger.length < 9)
             packageData.data["gaia_business.campaign_destinations"] = [];
-          if (legacy)
+          if (legacy && packageData.ledger.length < 10)
             for (const policy of packageData.data["gaia_business.policies"] ??
               [])
               policy.account_daily_caps = [];
@@ -337,6 +340,9 @@ export function portableRecovery({
                 [JSON.stringify(rows.slice(i, i + 200))]
               );
           }
+          await client.query(
+            "SELECT setval('gaia_business.metric_collection_sequence',greatest(coalesce((SELECT max(collection_sequence) FROM gaia_business.metric_observations),0)+1,1),false)"
+          );
           // Rebuild known foreign keys to validate every restored reference, including cyclic ones.
           const fks = (
             await client.query(

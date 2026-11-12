@@ -1052,13 +1052,13 @@ export interface components {
             /** @enum {string} */
             milestone: "M0" | "M1";
             /** @constant */
-            version: "1.1.0";
+            version: "1.2.0";
         };
         Ready: {
             /** @constant */
             status: "ready";
             /** @enum {string} */
-            schema_version: "0001" | "0005" | "0006" | "0007" | "0008" | "0009" | "0010" | "0011";
+            schema_version: "0001" | "0005" | "0006" | "0007" | "0008" | "0009" | "0010" | "0011" | "0012";
             /** @constant */
             database: "connected";
             queue_schema_version: number;
@@ -2194,15 +2194,19 @@ export interface components {
         };
         DashboardMetrics: {
             /** @enum {string} */
-            availability: "not_collected";
+            availability: "available" | "partial" | "not_collected" | "unsupported";
             impressions: string | null;
             clicks: string | null;
             costMicros: string | null;
             currency: string | null;
             timeZone: string | null;
+            /** Format: date-time */
+            collectionStartedAt: string | null;
+            /** Format: date-time */
             lastCollectedAt: string | null;
-            /** @constant */
-            complete: false;
+            /** Format: date-time */
+            sourceDataAsOf: string | null;
+            complete: boolean;
         };
         DashboardCampaign: {
             /** Format: uuid */
@@ -2212,6 +2216,7 @@ export interface components {
             state: "draft" | "review" | "publishing" | "paused" | "active" | "completed" | "failed" | "attention" | "archived";
             destinations: components["schemas"]["CampaignDestination"][];
             metrics: components["schemas"]["DashboardMetrics"];
+            metricSeries: components["schemas"]["DashboardMetricSeries"][];
         };
         DashboardSnapshot: {
             /** Format: date-time */
@@ -2228,10 +2233,43 @@ export interface components {
                 /** @constant */
                 planLimit: 100;
                 truncated: boolean;
-                /** @constant */
-                metricsComplete: false;
+                metricsComplete: boolean;
+                expectedCampaigns: number;
+                observedCampaigns: number;
             };
             warnings: string[];
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            spendByCurrency: components["schemas"]["DashboardCurrency"][];
+        };
+        DashboardMetricSeries: {
+            /** @enum {string} */
+            provider: "meta" | "google_ads";
+            accountId: string;
+            externalCampaignId: string;
+            /** Format: date */
+            observationFrom: string;
+            /** Format: date */
+            observationTo: string;
+            metrics: components["schemas"]["DashboardMetrics"];
+        };
+        DashboardCurrency: {
+            currency: string;
+            timeZone: string;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            knownSubtotalMicros: string | null;
+            totalMicros: string | null;
+            observedCampaigns: number;
+            complete: boolean;
+            /** Format: date-time */
+            lastCollectedAt: string | null;
+            /** Format: date-time */
+            sourceDataAsOf: string | null;
         };
     };
     responses: never;
@@ -4881,7 +4919,12 @@ export interface operations {
     };
     get_DashboardSnapshot: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Inclusive report date in the account time zone; maximum 90 days. */
+                from?: string;
+                /** @description Inclusive report date in the account time zone; maximum 90 days. */
+                to?: string;
+            };
             header?: never;
             path: {
                 workspaceId: string;

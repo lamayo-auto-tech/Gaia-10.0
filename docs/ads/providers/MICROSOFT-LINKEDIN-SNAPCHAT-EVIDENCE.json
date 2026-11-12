@@ -1,0 +1,71 @@
+{
+  "reviewedAt": "2026-11-12",
+  "sdkCommit": "c465f551530a93601307de7ee196b6befe813d08",
+  "archive": {
+    "url": "https://codeload.github.com/BingAds/BingAds-Python-SDK/tar.gz/c465f551530a93601307de7ee196b6befe813d08",
+    "status": 200,
+    "sha256": "2f965f40c5d5a40ba17718af00e4cb0b9666e0777c9b68d719a163fd69686e59"
+  },
+  "files": [
+    {
+      "path": "openapi_client/models/campaign/add_campaigns_request.py",
+      "sha256": "2c0d7a20ee2a612211af96679daacde7c9f7ed32572621c04789bf8a65e81ac3"
+    },
+    {
+      "path": "openapi_client/models/campaign/add_campaigns_response.py",
+      "sha256": "73a5007a2b6e51d628171f7d184236729b8a4d1ecdf1db1d15119e696bdb24e0"
+    },
+    {
+      "path": "openapi_client/models/campaign/batch_error_base.py",
+      "sha256": "1ffc1af543bc3b3d542970219ebacebb7b3a245d96609d391b86a9f2151abd6d"
+    },
+    {
+      "path": "openapi_client/models/campaign/campaign.py",
+      "sha256": "d8323ba58a1290ec320c3de53d9aa9df12b5d3513cb5214846f8e68097422559"
+    },
+    {
+      "path": "openapi_client/models/campaign/campaign_status.py",
+      "sha256": "e0f732663daee578c59b52ed93785d5096b8a3527df965d6e01b5737d0724175"
+    },
+    {
+      "path": "openapi_client/models/customer/advertiser_account.py",
+      "sha256": "b34c0e048f1278ef88cd334da42c4bf528067dd086ad0a470be6e46495613648"
+    },
+    {
+      "path": "openapi_client/api/campaign_management_service_api.py",
+      "sha256": "49c3c5accc2a1bb30a6c7d66333f79ff67f9a5d7bf0023f5c5635422735eebd1"
+    },
+    {
+      "path": "openapi_client/configuration.py",
+      "sha256": "5e066b50b08912d736ba6b4847d7f0be6d3dc333293d5654f91cf91e3656f4fd"
+    },
+    {
+      "path": "test/test_rest_snapshot_parity.py",
+      "sha256": "afe354cf60c6373558be6938b67947df89b784206a2ba5f060633ca298744f11"
+    }
+  ],
+  "documentationAccess": [
+    {
+      "key": "ms_commit",
+      "url": "https://raw.githubusercontent.com/BingAds/BingAds-Python-SDK/c465f551530a93601307de7ee196b6befe813d08/bingads/v13/proxies/suds/campaignmanagement_service.xml",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "key": "ms_docs",
+      "url": "https://learn.microsoft.com/en-us/advertising/campaign-management-service/addcampaigns?view=bingads-13",
+      "error": "<urlopen error Tunnel connection failed: 403 Forbidden>"
+    },
+    {
+      "key": "li_docs",
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-campaigns?view=li-lms-2026-10",
+      "error": "<urlopen error Tunnel connection failed: 403 Forbidden>"
+    },
+    {
+      "key": "snap_docs",
+      "url": "https://developers.snap.com/api/marketing-api/Ads-API/campaigns",
+      "error": "<urlopen error Tunnel connection failed: 403 Forbidden>"
+    }
+  ],
+  "runtimePublicationEnabled": false,
+  "realAccountValidationPerformed": false
+}

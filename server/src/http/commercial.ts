@@ -78,7 +78,13 @@ export function commercialRouter(p: Product) {
       send(
         res,
         "DashboardSnapshot",
-        await tenant(req, res, "read", t => p.dashboard.snapshot(t))
+        await tenant(req, res, "read", t =>
+          p.dashboard.snapshot(
+            t,
+            req.query.from === undefined ? undefined : String(req.query.from),
+            req.query.to === undefined ? undefined : String(req.query.to)
+          )
+        )
       )
     )
   );

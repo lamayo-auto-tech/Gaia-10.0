@@ -1,3 +1,4 @@
+import { MetricObservations } from "./metric-observations.js";
 import { enforceAccountLimits } from "./account-limits.js";
 import { financialExposure } from "./exposure.js";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -1436,6 +1437,40 @@ export class Execution {
     }
   }
   async sync(job: JobRow, context: AdvertisingContext, remote: RemoteRow) {
+    const observations = new MetricObservations();
+    const started = await this.store.run(
+      { userId: job.actor_id, sessionId: job.session_id },
+      job.workspace_id,
+      "editor",
+      t => observations.begin(t)
+    );
+    if (
+      remote.account_id !== context.target.accountId ||
+      remote.integration_id !== context.target.integrationId
+    )
+      throw new ApplicationError("RESOURCE_NOT_VERIFIED");
+    // Publication-time account metadata can be stale; establish reporting context now.
+    const accounts = await this.advertising.resources.query(
+      context.secret,
+      context.target.accountId,
+      "account",
+      "",
+      "BR"
+    );
+    const account = accounts.items.find(a => a.id === context.target.accountId);
+    if (
+      accounts.hasMore ||
+      !account?.usable ||
+      !account.currency ||
+      !/^[A-Z]{3}$/.test(account.currency) ||
+      !account.timeZone
+    )
+      throw new ApplicationError("RESOURCE_NOT_VERIFIED");
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: account.timeZone }).format();
+    } catch {
+      throw new ApplicationError("RESOURCE_NOT_VERIFIED");
+    }
     const rows = await this.advertising.insights(
       context.secret,
       context.target.provider,
@@ -1445,30 +1480,37 @@ export class Execution {
       job.payload.to!,
       context.blueprint.goal
     );
-    const seen = new Set<string>();
-    for (const r of rows) {
-      dateRange(r.date, r.date, 1);
-      if (
-        r.date < job.payload.from! ||
-        r.date > job.payload.to! ||
-        seen.has(r.date) ||
-        !/^\d{1,20}$/.test(r.impressions) ||
-        !/^\d{1,20}$/.test(r.clicks) ||
-        !/^\d{1,30}$/.test(r.costMicros) ||
-        (r.conversions !== null &&
-          !/^\d{1,24}(?:\.\d{1,6})?$/.test(r.conversions)) ||
-        (r.revenueMicros !== null && !/^\d{1,30}$/.test(r.revenueMicros)) ||
-        (r.frequency !== null && !/^\d{1,24}(?:\.\d{1,6})?$/.test(r.frequency))
-      )
-        throw new ApplicationError("PROVIDER_UNAVAILABLE");
-      seen.add(r.date);
-    }
     await this.store.run(
       { userId: job.actor_id, sessionId: job.session_id },
       job.workspace_id,
       "editor",
       async t => {
         await this.check(t, job.plan_id, job.payload);
+        const observation = await observations.record(t, {
+          planId: job.plan_id,
+          provider: context.target.provider,
+          accountId: context.target.accountId,
+          externalCampaignId: remote.external_id,
+          integrationId: context.target.integrationId,
+          credentialVersion: job.payload.targets.find(
+            target =>
+              target.integrationId === context.target.integrationId &&
+              target.provider === context.target.provider
+          )!.credentialVersion,
+          currency: account.currency!,
+          timeZone: account.timeZone!,
+          from: job.payload.from!,
+          to: job.payload.to!,
+          start: started,
+          rows,
+        });
+        // Preserve the old reports without assigning a changed current currency to them.
+        if (
+          !observation.latest ||
+          account.currency !== context.blueprint.currency ||
+          account.timeZone !== context.account.timeZone
+        )
+          return;
         await t.client.query(
           "DELETE FROM gaia_business.metrics_daily WHERE workspace_id=$1 AND plan_id=$2 AND provider=$3 AND day BETWEEN $4 AND $5 AND NOT(day=ANY($6::date[]))",
           [

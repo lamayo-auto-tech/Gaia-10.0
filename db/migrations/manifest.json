@@ -42,5 +42,9 @@
   {
     "version": "0011",
     "file": "0011_ad_connections.sql"
+  },
+  {
+    "version": "0012",
+    "file": "0012_metric_observations.sql"
   }
 ]

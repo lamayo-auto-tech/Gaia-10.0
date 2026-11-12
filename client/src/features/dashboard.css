@@ -1,12 +1,184 @@
+.dashboard {
+  min-width: 0;
+}
+.dashboard > h1 {
+  margin-bottom: 10px;
+}
+.dashboard > h2 {
+  margin-block: 30px 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.dashboard > .muted {
+  margin-block: 12px 20px;
+  max-width: 100ch;
+  line-height: 1.6;
+}
 .dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 16px;
+  align-items: stretch;
 }
 .dashboard .card {
-  margin-block: 1rem;
+  margin-block: 0;
   overflow-wrap: anywhere;
 }
-.dashboard h2 {
-  margin-top: 1.5rem;
+.dashboard > .card {
+  margin-block: 20px;
+  border-top: 2px solid var(--accent-line);
+}
+.dashboard .card h2 {
+  margin-top: 0;
+}
+.dashboard-grid > .card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: calc(var(--space) + 4px);
+}
+.dashboard-grid > .card > h3 {
+  margin-block: 0 12px;
+  font-size: 1.1rem;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+.dashboard-grid > .card > div {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  margin-top: 4px;
+}
+.dashboard-grid > .card > div > strong {
+  display: block;
+  color: var(--accent);
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+.dashboard-grid > .card > button:last-child {
+  margin-top: auto;
+  width: 100%;
+}
+.dashboard-window {
+  --fg: var(--panel-fg);
+  --muted: var(--panel-muted);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 14px;
+  padding: 12px 14px;
+  margin: 8px 12px 4px 0;
+  color: var(--fg);
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: var(--radius);
+  box-shadow: var(--panel-shadow);
+  vertical-align: bottom;
+}
+.dashboard-window label {
+  display: grid;
+  min-width: 150px;
+  gap: 5px;
+  font-size: 0.85rem;
+  font-weight: 550;
+  color: var(--muted);
+}
+.dashboard-window input {
+  min-height: var(--control-height);
+  font-variant-numeric: tabular-nums;
+}
+.dashboard-window + button {
+  vertical-align: bottom;
+  margin-bottom: 4px;
+  min-height: var(--control-height);
+}
+.dashboard-spend,
+.dashboard-observation {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-block: 12px;
+  overflow-wrap: anywhere;
+}
+.dashboard-spend {
+  border-top: 3px solid var(--accent-line);
+}
+.dashboard-spend h3 {
+  margin: 0 0 18px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.dashboard-spend p strong {
+  display: block;
+  margin-top: 5px;
+  font-size: clamp(1.15rem, 1.6vw, 1.65rem);
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.dashboard-spend p:last-child,
+.dashboard-observation p:nth-last-child(-n + 2) {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.65;
+}
+.dashboard-spend p:last-child,
+.dashboard-observation p:last-child {
+  margin-bottom: 0;
+}
+.dashboard-observation {
+  --fg: var(--alt-fg);
+  --muted: var(--alt-muted);
+  --accent: var(--alt-link);
+  color: var(--fg);
+  background: var(--panel-alt);
+  border-inline-start: 3px solid var(--accent-line);
+  padding: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.dashboard-observation h4 {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  font-weight: 650;
+}
+.dashboard > p:has(> .secondary) {
+  padding-block: 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+@media (max-width: 760px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .dashboard-window {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 10px;
+    padding: 12px;
+    margin-right: 0;
+  }
+  .dashboard-window label {
+    min-width: 0;
+  }
+  .dashboard-window + button {
+    width: 100%;
+    margin-top: 8px;
+  }
+  .dashboard-grid > .card {
+    padding: 16px;
+  }
+  .dashboard-spend,
+  .dashboard-observation {
+    padding: 12px;
+  }
+  .dashboard > h2 {
+    margin-top: 24px;
+  }
 }

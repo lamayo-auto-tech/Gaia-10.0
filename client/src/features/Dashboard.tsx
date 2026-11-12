@@ -2,6 +2,19 @@ import { useEffect, useState } from "react";
 import { api, ApiError, type Schemas } from "../api/product";
 import { userMessage } from "../api/messages";
 import "./dashboard.css";
+const shownDate = (value: string | null) =>
+  value ? new Date(value).toLocaleString() : "Desconhecido";
+const spend = (value: string | null, currency: string) => {
+  if (value === null) return "Indisponível";
+  const amount = BigInt(value);
+  return (
+    currency +
+    " " +
+    (amount / 1000000n).toLocaleString() +
+    "," +
+    (amount % 1000000n).toString().padStart(6, "0")
+  );
+};
 export default function Dashboard({
   workspace,
   onOpen,
@@ -14,13 +27,21 @@ export default function Dashboard({
   const [snapshot, setSnapshot] = useState<Schemas["DashboardSnapshot"]>();
   const [error, setError] = useState<unknown>();
   const [refresh, setRefresh] = useState(0);
+  const today = new Date().toISOString().slice(0, 10);
+  const [from, setFrom] = useState(
+    new Date(Date.parse(today) - 6 * 86400000).toISOString().slice(0, 10)
+  );
+  const [to, setTo] = useState(today);
   useEffect(() => {
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     async function load() {
       try {
         const result = await api<"DashboardSnapshot">(
-          "/workspaces/" + workspace.id + "/dashboard"
+          "/workspaces/" +
+            workspace.id +
+            "/dashboard?" +
+            new URLSearchParams({ from, to })
         );
         if (active) {
           setSnapshot(result);
@@ -37,12 +58,36 @@ export default function Dashboard({
       active = false;
       clearTimeout(timer);
     };
-  }, [workspace.id, refresh]);
+  }, [workspace.id, refresh, from, to]);
   return (
     <section className="dashboard">
       <p className="eyebrow">CAMPANHAS VINCULADAS AO GAIA</p>
       <h1>Visão geral</h1>
       <p>Campanhas, conexões e operações salvas neste espaço.</p>
+      <div
+        className="dashboard-window"
+        role="group"
+        aria-label="Período das métricas"
+      >
+        <label>
+          De
+          <input
+            type="date"
+            value={from}
+            max={to}
+            onChange={e => setFrom(e.target.value)}
+          />
+        </label>
+        <label>
+          Até
+          <input
+            type="date"
+            value={to}
+            min={from}
+            onChange={e => setTo(e.target.value)}
+          />
+        </label>
+      </div>
       <button className="secondary" onClick={() => setRefresh(n => n + 1)}>
         Atualizar painel
       </button>
@@ -53,7 +98,11 @@ export default function Dashboard({
         </p>
       )}
       {!snapshot ? (
-        <p role="status">Carregando painel…</p>
+        <p role="status">
+          {error === undefined
+            ? "Carregando painel…"
+            : "O painel não está disponível. Tente atualizar novamente."}
+        </p>
       ) : (
         <>
           <p className="muted">
@@ -64,9 +113,46 @@ export default function Dashboard({
           <article className="card">
             <h2>Cobertura e gastos</h2>
             <p>
-              {snapshot.coverage.includedPlans} planos nesta visualização. Gasto
-              total: indisponível.
+              {snapshot.coverage.includedPlans} planos nesta visualização.{" "}
+              {snapshot.coverage.observedCampaigns} de{" "}
+              {snapshot.coverage.expectedCampaigns} campanhas/destinos com
+              coleta integral para {snapshot.from} até {snapshot.to}.
+              {!snapshot.spendByCurrency.length &&
+                " Gasto total: indisponível."}
             </p>
+            <div className="dashboard-grid">
+              {snapshot.spendByCurrency.map(group => (
+                <section
+                  key={group.currency + group.timeZone}
+                  className="dashboard-spend"
+                >
+                  <h3>
+                    {group.currency} · {group.timeZone}
+                  </h3>
+                  <p>
+                    Subtotal observado:{" "}
+                    <strong>
+                      {spend(group.knownSubtotalMicros, group.currency)}
+                    </strong>
+                  </p>
+                  <p>
+                    Total:{" "}
+                    <strong>{spend(group.totalMicros, group.currency)}</strong>
+                  </p>
+                  <p>
+                    {group.observedCampaigns} campanhas deduplicadas.{" "}
+                    {group.complete
+                      ? "Cobertura completa para este escopo."
+                      : "Cobertura incompleta; subtotal não representa o gasto total."}
+                  </p>
+                  <p>
+                    Coleta mais antiga incluída:{" "}
+                    {shownDate(group.lastCollectedAt)}. Dados informados até:{" "}
+                    {shownDate(group.sourceDataAsOf)}.
+                  </p>
+                </section>
+              ))}
+            </div>
             {snapshot.warnings.map(w => (
               <p key={w}>{w}</p>
             ))}
@@ -95,8 +181,12 @@ export default function Dashboard({
                   }
                 </p>
                 <p>
-                  {c.destinations.length} destinos selecionados. Métricas
-                  unificadas indisponíveis.
+                  {c.destinations.length} destinos selecionados.{" "}
+                  {c.metrics.availability === "available"
+                    ? "Cobertura de métricas completa."
+                    : c.metrics.availability === "partial"
+                      ? "Métricas com cobertura parcial ou contextos distintos."
+                      : "Métricas unificadas indisponíveis."}
                 </p>
                 {c.destinations.map(d => (
                   <div key={d.id}>
@@ -137,6 +227,44 @@ export default function Dashboard({
                         : "Não observada"}
                     </p>
                   </div>
+                ))}
+                {c.metricSeries.map(series => (
+                  <section
+                    className="dashboard-observation"
+                    key={JSON.stringify([
+                      series.provider,
+                      series.accountId,
+                      series.externalCampaignId,
+                    ])}
+                  >
+                    <h4>
+                      {series.provider === "meta" ? "Meta Ads" : "Google Ads"} ·{" "}
+                      {series.metrics.currency} · {series.metrics.timeZone}
+                    </h4>
+                    <p>
+                      Conta {series.accountId} · Campanha{" "}
+                      {series.externalCampaignId}
+                    </p>
+                    <p>
+                      Gasto reportado:{" "}
+                      {spend(
+                        series.metrics.costMicros,
+                        series.metrics.currency!
+                      )}
+                      . Impressões: {series.metrics.impressions}. Cliques:{" "}
+                      {series.metrics.clicks}.
+                    </p>
+                    <p>
+                      Coleta: {shownDate(series.metrics.lastCollectedAt)}.
+                      Início: {shownDate(series.metrics.collectionStartedAt)}.
+                    </p>
+                    <p>
+                      Dados informados até:{" "}
+                      {shownDate(series.metrics.sourceDataAsOf)}. Relatório
+                      coletado: {series.observationFrom} até{" "}
+                      {series.observationTo}.
+                    </p>
+                  </section>
                 ))}
                 <button onClick={() => onOpen(c.planId)}>
                   Abrir campanha e revisar ações

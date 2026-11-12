@@ -1,0 +1,32 @@
+# Microsoft Advertising — contrato parcial revisto em 12/11/2026
+
+Estado: consulta de contas existente; publicador integrado pendente. Nenhuma chamada autenticada ou escrita real foi executada nesta revisão. Não há capacidade de publicação nova habilitada.
+
+## Evidência oficial recuperada
+
+[Microsoft BingAds Python SDK, commit c465f551530a93601307de7ee196b6befe813d08](https://github.com/BingAds/BingAds-Python-SDK/tree/c465f551530a93601307de7ee196b6befe813d08) foi baixado por HTTPS com TLS verificado. O arquivo e os arquivos examinados têm SHA-256 no [registro de evidência](MICROSOFT-LINKEDIN-SNAPCHAT-EVIDENCE.json). A versão do documento OpenAPI indicada nos modelos gerados é 1.0.0; o serviço é v13. Isso é evidência de contrato do SDK, não de elegibilidade de uma conta nem de contrato remoto atual homologado.
+
+- `AddCampaignsRequest`: `AccountId` e lista `Campaigns`.
+- `Campaign`: `Status`, `DailyBudget`, `BudgetType`, `TimeZone`, `CampaignType`, `BiddingScheme` e outros campos próprios. Enum de estado inclui `Paused`; o SDK não prova sozinho os campos obrigatórios nem a semântica de cada modalidade.
+- Serializador REST: `POST /CampaignManagement/v13/Campaigns`; autenticação envolve `Authorization`, `CustomerAccountId`, `CustomerId`, `DeveloperToken` (além dos campos legados indicados pelo gerador).
+- `AddCampaignsResponse`: lista posicional `CampaignIds` com elementos nulos e `PartialErrors` com `Index`; o próprio teste oficial `test_rest_snapshot_parity.py` conserva os nulos. Um 200 com erro parcial não confirma o lote inteiro.
+- `AdvertiserAccount`: `Id` e `ParentCustomerId` separados. O ID do cliente gerenciador não pode ser substituído pelo ID da conta. A leitura atual do GAIA ainda projeta somente o ID de conta; falta persistir a relação observada e autorizada com o cliente antes da escrita.
+- O `configuration.py` gerado contém host de desenvolvimento `https://[::]:10098`; esse valor não é um endpoint de produção. Não foi usado para construir uma chamada.
+
+## Código preparado
+
+`server/src/adapters/providers/microsoft-campaign-contract.ts` oferece dois helpers sem rede: preservação exata de `Id`/`ParentCustomerId` e interpretação conservadora de receipts posicionais. IDs são strings, sem arredondamento de 64 bits. ID nulo sem erro, ID duplicado ou ID simultâneo a erro ficam desconhecidos. Mensagens/detalhes nativos não são devolvidos. `confirmed_id` confirma somente o identificador recebido; não comprova pausa, moderação, entrega ou cobrança. `reported_error` não autoriza repetição automática da escrita.
+
+Os cenários úteis estão em `tests/unit/microsoft-campaign-contract.test.ts`; sua execução é registrada pelo agente integrador. Não há compilador de anúncio nem transporte de publicação conectado: campos sem documentação completa não foram inventados.
+
+## Bloqueios e próximo passo concreto
+
+[AddCampaigns oficial](https://learn.microsoft.com/en-us/advertising/campaign-management-service/addcampaigns?view=bingads-13) foi consultado nesta máquina e negado pelo proxy (`CONNECT 403`), antes de uma resposta da Microsoft. Liberar `learn.microsoft.com` nas configurações de rede permite revalidar requisitos, host e semântica de criação/pausa/erros/reconciliação; isso não fornece credenciais ou aprovação da API.
+
+Ainda é necessário:
+
+1. Completar o dossiê de pesquisa/RSA: campos obrigatórios, orçamento/lance decimal exatos, fuso, calendário, localidades, recursos e permissões de cada chamada. O campo `DailyBudget` é decimal no contrato; não reutilizar micros Google nem converter dinheiro por `Number` sem codec exato.
+2. Persistir `ParentCustomerId` junto da identidade/grant da conta; passar `CustomerId`, `CustomerAccountId` e `AccountId` pelos lugares corretos e revalidar a relação antes do envio.
+3. Suportar explicitamente os hosts reais de CampaignManagement/Reporting no gateway e no ambiente. A allowlist atual só contém CustomerManagement. Acrescentar domínios não implementa os serviços.
+4. Integrar revisão/aprovação, reservas, etapas duráveis, receipts por item e reconciliação sem repetir escrita incerta. Implementar campanha/grupo/RSA/palavras-chave e observação de pausa com testes de contrato.
+5. Implementar relatórios assíncronos/paginação e proveniência; só então habilitar a capability correspondente. Homologação real é separada e depende da conta autorizada do usuário final e de limites explícitos.

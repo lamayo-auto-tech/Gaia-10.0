@@ -42,7 +42,14 @@ const cases = [
     host: "api.pinterest.com",
     path: "/v5/ad_accounts",
     response: {
-      items: [{ id: "234", name: "Pinterest account", currency: "BRL" }],
+      items: [
+        {
+          id: "234",
+          name: "Pinterest account",
+          currency: "BRL",
+          time_zone: "AMERICA_SAO_PAULO",
+        },
+      ],
       bookmark: "opaque-next-page",
     },
     id: "234",
@@ -151,6 +158,8 @@ for (const c of cases)
       });
       assert.equal(result.accounts[0].id, c.id);
       assert.equal(result.accounts[0].currency, "BRL");
+      if (c.provider === "pinterest_ads")
+        assert.equal(result.accounts[0].timeZone, "AMERICA_SAO_PAULO");
       assert.deepEqual(result.models, []);
       assert.equal(result.hasMore, c.provider === "pinterest_ads");
       assert.equal(seen.length, c.provider === "microsoft_ads" ? 2 : 1);

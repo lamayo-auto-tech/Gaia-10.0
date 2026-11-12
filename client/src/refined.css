@@ -1137,3 +1137,495 @@ dialog {
 .destination-facts dd {
   margin: 0;
 }
+
+/* Application cockpit. Surfaces keep their contrast-aware appearance tokens. */
+:root {
+  --shell-shadow: 0 12px 30px #00000016;
+  --panel-shadow: 0 4px 16px #00000014;
+  --floating-shadow: 0 22px 70px #00000042;
+}
+:root[data-theme="light"] {
+  --shell-shadow: 0 8px 30px #18243c0b;
+  --panel-shadow: 0 4px 14px #18243c08;
+  --floating-shadow: 0 22px 70px #18243c24;
+}
+body {
+  text-rendering: optimizeLegibility;
+}
+.application {
+  min-height: 100vh;
+  isolation: isolate;
+}
+.application .app-header {
+  position: relative;
+  z-index: 20;
+  min-height: 76px;
+  height: auto;
+  padding: 12px clamp(18px, 2.2vw, 34px);
+  gap: clamp(20px, 3vw, 48px);
+  box-shadow: var(--shell-shadow);
+}
+.application .app-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--primary),
+    var(--accent-line) 35%,
+    transparent 82%
+  );
+  pointer-events: none;
+}
+.application .brand {
+  flex-shrink: 0;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  gap: 10px;
+}
+.application .brand-mark {
+  width: 35px;
+  height: 35px;
+  filter: drop-shadow(0 2px 4px #00000018);
+}
+.application .brand span {
+  color: var(--chrome-muted);
+  padding-left: 10px;
+  border-left: 1px solid var(--border);
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+}
+.application .app-header .field > label {
+  color: var(--chrome-muted);
+  font-size: 0.75rem;
+  font-weight: 550;
+  letter-spacing: 0.04em;
+}
+.application .app-header .field {
+  width: min(25vw, 300px);
+  max-width: 300px;
+  min-width: 210px;
+  gap: 4px;
+}
+.application .app-header select {
+  min-height: 32px;
+  padding: 5px 9px;
+}
+.application .account {
+  padding-left: 18px;
+  border-left: 1px solid var(--border);
+  gap: 12px;
+}
+.application .account > span {
+  max-width: 20ch;
+  overflow-wrap: anywhere;
+  font-weight: 550;
+}
+.application .account .quiet {
+  border-color: var(--border);
+  border-radius: var(--radius);
+  padding: 5px 11px;
+}
+.application .app-body {
+  min-height: calc(100vh - 108px);
+}
+.application .sidebar {
+  width: 208px;
+  padding: 26px 14px 18px;
+  border-right-style: solid;
+}
+.application .sidebar nav {
+  gap: 6px;
+}
+.application .nav-item {
+  position: relative;
+  min-height: max(40px, var(--control-height));
+  padding: 10px 12px;
+  gap: 12px;
+  font-size: 0.96rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.application .nav-icon {
+  width: 18px;
+  height: 18px;
+  opacity: 1;
+}
+.application .nav-item.active {
+  font-weight: 650;
+  box-shadow:
+    inset 3px 0 var(--primary),
+    var(--glow);
+}
+.application .sidebar-foot {
+  padding: 16px 10px 0;
+  margin-inline: 2px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  line-height: 1.8;
+}
+.application .content {
+  max-width: 1920px;
+  padding: clamp(22px, 2.6vw, 40px) clamp(18px, 2.6vw, 42px);
+}
+.application h1,
+.welcome h1 {
+  font-size: clamp(1.8rem, 2.2vw, 2.35rem);
+  line-height: 1.18;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+}
+.application h2 {
+  letter-spacing: -0.02em;
+}
+.eyebrow {
+  font-size: 0.77rem;
+  letter-spacing: 0.14em;
+  font-weight: 650;
+}
+.page-heading {
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+.page-heading p:last-child {
+  max-width: 76ch;
+  line-height: 1.65;
+}
+:is(.card, .hero, .command-card, .studio-layout, .status-card) {
+  box-shadow: var(--panel-shadow);
+}
+.card {
+  padding: calc(var(--space) + 4px);
+}
+.card > :is(h2, h3):first-child {
+  margin-top: 0;
+}
+.card > p:last-child {
+  margin-bottom: 0;
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(22px, 2.4vw, 34px);
+  border-inline-start: 3px solid var(--accent-line);
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 12px 12px auto auto;
+  width: 36px;
+  height: 36px;
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-top-right-radius: var(--radius);
+  pointer-events: none;
+}
+.overview-stat {
+  border-top: 2px solid var(--accent-line);
+  padding: 16px;
+  box-shadow: var(--panel-shadow);
+}
+.overview-stat strong,
+.metric-strip strong {
+  font-variant-numeric: tabular-nums;
+}
+.overview-stat strong {
+  font-size: 2rem;
+  line-height: 1.25;
+  margin: 7px 0;
+}
+.studio-overview {
+  gap: 14px;
+  margin-bottom: 6px;
+}
+.command-card {
+  padding: calc(var(--space) + 4px);
+  border-top: 2px solid var(--accent-line);
+  box-shadow: var(--panel-shadow), var(--glow);
+}
+.studio-layout {
+  border-top: 2px solid var(--panel-line);
+}
+.campaign-list {
+  padding: 16px 10px;
+}
+.campaign-item {
+  padding: 12px 10px;
+  margin-block: 6px;
+}
+.campaign-item.selected {
+  box-shadow: inset 2px 0 var(--primary);
+}
+.campaign-detail {
+  padding: clamp(18px, 1.8vw, 28px);
+}
+.campaign-detail > .section-line {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.metric-strip {
+  padding: 16px;
+  gap: 16px;
+}
+.metric-strip > div + div {
+  border-inline-start: 1px solid var(--panel-line);
+  padding-inline-start: 14px;
+}
+:is(input, select, textarea) {
+  box-shadow: inset 0 1px 2px #00000008;
+}
+:is(input, select, textarea):focus-visible {
+  border-color: var(--field-link);
+  outline: 2px solid var(--field-link);
+  outline-offset: 2px;
+}
+:is(input, textarea)[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+textarea {
+  line-height: 1.6;
+}
+button {
+  min-height: max(36px, var(--control-height));
+  padding-inline: 14px;
+  box-shadow: 0 1px 2px #0000000d;
+}
+button:is(.quiet, .nav-item, .campaign-item) {
+  box-shadow: none;
+}
+button:disabled {
+  box-shadow: none;
+}
+:is(button, a, summary):focus-visible {
+  outline-width: 3px;
+  outline-offset: 3px;
+}
+.pill,
+.badge,
+.count {
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: min(var(--radius), 6px);
+}
+.notice {
+  border-inline-start-width: 3px;
+  padding: 14px 16px;
+}
+.empty {
+  border-style: dashed;
+  padding: 34px 24px;
+}
+.empty p {
+  max-width: 60ch;
+  margin-inline: auto;
+}
+.table-scroll {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+.table-scroll table {
+  margin: 0;
+}
+th {
+  font-size: 0.8rem;
+  letter-spacing: 0.025em;
+  line-height: 1.5;
+}
+:is(th, td) {
+  padding: 12px 14px;
+  vertical-align: top;
+}
+.table-scroll tr:last-child td {
+  border-bottom: 0;
+}
+dialog {
+  padding: clamp(20px, 2.2vw, 30px);
+  box-shadow: var(--floating-shadow);
+  border-top: 2px solid var(--accent-line);
+}
+dialog::backdrop {
+  background: #050811b8;
+}
+.modal-head {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.application .app-footer {
+  padding: 9px 24px;
+  line-height: 1.5;
+  font-size: 0.77rem;
+  letter-spacing: 0.015em;
+}
+.skip-link {
+  z-index: 100;
+}
+.welcome {
+  padding-block: clamp(30px, 6vh, 72px);
+}
+.welcome > .brand {
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+.auth-layout {
+  gap: clamp(32px, 6vw, 80px);
+  margin-top: clamp(30px, 6vh, 68px);
+}
+.auth-layout .card {
+  padding: clamp(24px, 3vw, 36px);
+  border-top: 2px solid var(--accent-line);
+  box-shadow: var(--panel-shadow), var(--glow);
+}
+.benefits li {
+  padding-block: 7px;
+}
+:root[data-sidebar="compact"] .application .sidebar {
+  width: 76px;
+  padding-inline: 10px;
+}
+:root[data-sidebar="compact"] .application .nav-item {
+  justify-content: center;
+  padding-inline: 10px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  button,
+  a,
+  :is(input, select, textarea) {
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      box-shadow 140ms ease;
+  }
+  button:not(:disabled):not(.nav-item):not(.campaign-item):active {
+    transform: translateY(1px);
+  }
+}
+@media (max-width: 1200px) {
+  .application .sidebar {
+    width: 182px;
+    padding-inline: 10px;
+  }
+  .application .content {
+    padding: 24px 20px;
+  }
+  .application .app-header {
+    gap: 24px;
+  }
+}
+@media (max-width: 760px) {
+  .application .app-header {
+    min-height: 0;
+    padding: 14px;
+    gap: 12px;
+  }
+  .application .brand {
+    font-size: 21px;
+    gap: 8px;
+  }
+  .application .brand-mark {
+    width: 31px;
+    height: 31px;
+  }
+  .application .brand span {
+    padding-left: 8px;
+    font-size: 0.65rem;
+  }
+  .application .account {
+    padding-left: 0;
+    border-left: 0;
+    gap: 8px;
+    font-size: 0.88rem;
+  }
+  .application .account > span {
+    max-width: 13ch;
+  }
+  .application .app-header .field {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+  .application .app-header select {
+    min-height: var(--control-height);
+  }
+  .application .sidebar,
+  :root[data-sidebar="compact"] .application .sidebar {
+    width: 100%;
+    padding: 8px;
+  }
+  .application .sidebar nav {
+    gap: 4px;
+    padding: 2px;
+  }
+  .application .nav-item {
+    min-height: 40px;
+    padding: 9px 11px;
+    font-size: 0.94rem;
+    gap: 8px;
+  }
+  .application .nav-item.active {
+    box-shadow:
+      inset 0 -2px var(--primary),
+      var(--glow);
+  }
+  .application .content {
+    padding: 22px 12px;
+  }
+  .application h1,
+  .welcome h1 {
+    font-size: 1.9rem;
+  }
+  .page-heading {
+    gap: 16px;
+  }
+  .card,
+  .command-card,
+  :root[data-density="comfortable"] .card,
+  :root[data-density="comfortable"] .command-card {
+    padding: 16px;
+  }
+  .studio-overview {
+    gap: 8px;
+  }
+  .overview-stat {
+    padding: 12px;
+  }
+  .overview-stat strong {
+    font-size: 1.7rem;
+  }
+  .campaign-detail {
+    padding: 16px 12px;
+  }
+  .metric-strip {
+    gap: 12px;
+    padding: 12px;
+  }
+  .metric-strip > div + div {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+  .application .app-footer {
+    padding: 12px;
+  }
+  .auth-layout .card {
+    padding: 22px;
+  }
+  .welcome {
+    padding: 24px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  button:active {
+    transform: none !important;
+  }
+}

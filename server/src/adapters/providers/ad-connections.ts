@@ -128,7 +128,7 @@ export async function verifyAdConnection(
     );
     return result(
       list(response.items).map(row =>
-        account(row, "id", "name", "currency", "timezone")
+        account(row, "id", "name", "currency", "time_zone")
       ),
       Boolean(response.bookmark)
     );
