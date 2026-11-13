@@ -1,3 +1,8 @@
+# Operação-pai — interface e testes em progresso
+
+- API, revisão cifrada e interface com seleção explícita por destino integradas. Consulta de planos e destinos em lote evita dezenas de requisições concorrentes.
+- Primeira rodada específica: dois de quatro testes passaram; os outros expuseram configurações inválidas das fixtures (limite de campanha acima do workspace e remoção do último owner), corrigidas sem relaxar validações. Restore atual/prefix13 e replay já passaram. Regressão e UI real ainda em andamento; não declarar entrega nem novo executável.
+
 # Operação-pai — integração em andamento
 
 - Inventário0013 validado: 115 funcionais e 14 desktop Linux passaram. Fonte oficial MicrosoftDocs acessível, dossiê atualizado com hashes/URLs reais; o portal continua bloqueado, mas não é mais a única fonte desses contratos.

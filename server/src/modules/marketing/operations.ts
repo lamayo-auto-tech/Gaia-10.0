@@ -6,6 +6,7 @@ import { ApplicationError } from "../../domain/errors.js";
 import type { Authentication } from "../auth/application.js";
 import type { Execution } from "./execution.js";
 import type { Plans } from "./plans.js";
+import type { Destinations } from "./destinations.js";
 import type { components } from "../../../../shared/contracts/generated/schema.js";
 type S = components["schemas"];
 interface SealedReview {
@@ -33,8 +34,20 @@ export class Operations {
     private readonly plans: Plans,
     private readonly execution: Execution,
     private readonly vault: Vault,
-    private readonly auth: Authentication
+    private readonly auth: Authentication,
+    private readonly destinations: Destinations
   ) {}
+  async candidates(t: Tenant): Promise<S["OperationPlanList"]> {
+    const plans = await this.plans.list(t);
+    const destinations = await this.destinations.forPlans(t, plans.items);
+    return {
+      items: plans.items.map((plan, index) => ({
+        plan,
+        destinations: destinations[index]!.items,
+      })),
+      possiblyTruncated: plans.items.length === 100,
+    };
+  }
   private context(t: Tenant, id: string) {
     return {
       workspaceId: t.workspaceId,
@@ -52,9 +65,9 @@ export class Operations {
     if (new Set(body.items.map(i => i.planId)).size !== body.items.length)
       throw new ApplicationError("INVALID_INPUT");
     // Reject foreign IDs before generating any approval or reflecting local details.
-    const plans = await Promise.all(
-      body.items.map(i => this.plans.row(t, i.planId))
-    );
+    const plans = [];
+    for (const item of body.items)
+      plans.push(await this.plans.row(t, item.planId));
     const items: S["OperationReviewItem"][] = [],
       approvals: SealedReview["approvals"] = {};
     let expiresAt: string | null = null;

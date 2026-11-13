@@ -1152,6 +1152,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspaceId}/campaign-operations/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_OperationPlanList_campaign_operation_plans"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2526,6 +2542,13 @@ export interface components {
         };
         OperationList: {
             items: components["schemas"]["UnifiedOperation"][];
+        };
+        OperationPlanList: {
+            items: {
+                plan: components["schemas"]["Plan"];
+                destinations: components["schemas"]["CampaignDestination"][];
+            }[];
+            possiblyTruncated: boolean;
         };
     };
     responses: never;
@@ -5468,6 +5491,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UnifiedOperation"];
+                };
+            };
+            /** @description Erro seguro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_OperationPlanList_campaign_operation_plans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultado validado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperationPlanList"];
                 };
             };
             /** @description Erro seguro */

@@ -4840,6 +4840,49 @@
           }
         }
       }
+    },
+    "/api/v1/workspaces/{workspaceId}/campaign-operations/plans": {
+      "get": {
+        "operationId": "get_OperationPlanList_campaign_operation_plans",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Resultado validado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationPlanList"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -11171,6 +11214,37 @@
             "items": {
               "$ref": "#/components/schemas/UnifiedOperation"
             }
+          }
+        }
+      },
+      "OperationPlanList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items", "possiblyTruncated"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["plan", "destinations"],
+              "properties": {
+                "plan": {
+                  "$ref": "#/components/schemas/Plan"
+                },
+                "destinations": {
+                  "type": "array",
+                  "maxItems": 2,
+                  "items": {
+                    "$ref": "#/components/schemas/CampaignDestination"
+                  }
+                }
+              }
+            }
+          },
+          "possiblyTruncated": {
+            "type": "boolean"
           }
         }
       }

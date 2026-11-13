@@ -83,6 +83,16 @@ export function commercialRouter(p: Product) {
     )
   );
   router.get(
+    "/workspaces/:workspaceId/campaign-operations/plans",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "OperationPlanList",
+        await tenant(req, res, "read", t => p.operations.candidates(t))
+      )
+    )
+  );
+  router.get(
     "/workspaces/:workspaceId/campaign-operations/:id",
     wrap(async (req, res) =>
       send(

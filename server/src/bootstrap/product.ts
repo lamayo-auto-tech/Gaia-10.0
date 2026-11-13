@@ -97,7 +97,7 @@ export async function createProduct(
   const registry = new PlatformRegistry(),
     destinations = new Destinations(plans);
   return {
-    operations: new Operations(plans, execution, vault, auth),
+    operations: new Operations(plans, execution, vault, auth, destinations),
     inventory,
     inventoryWorker,
     dashboard: new Dashboard(plans, destinations, registry, execution),
