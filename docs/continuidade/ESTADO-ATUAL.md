@@ -1,3 +1,7 @@
+# Retomada após publicação do ambiente — contratos acessíveis
+
+O ambiente publicado foi recuperado no checkpoint725dd1c. A política atual é unrestricted/enforced; os seis portais responderam HTTP200. OpenAPI Spotify v3 completo e referências Snapchat/LinkedIn obtidos com hashes em providers/CONTRACTS-ACCESS-2026-11-13.json. Amazon/TikTok exigem leitura dos portais dinâmicos. Nenhuma configuração anterior foi reaplicada e o ambiente não foi publicado novamente. Implementação das quatro redes e normalização Amazon em andamento; não anunciar conclusão nem novo instalador neste checkpoint.
+
 # Relatórios nativos — checkpoint de código validado, 13/11/2026
 
 - Checkpoint documental45052261d8953bc0ba04f026f0cfa3e4b04e18e3 enviado e confirmado. README da master atualizado isoladamente em e88677db6caa54f97b92bd994fb13306493469db; apenas README.md mudou, sem merge de código. Checkout devolvido à branch de trabalho; instalador1.3.1 preservado e SHA-256 c7001be4ed892c2bdd0b02cace771a42b10c57a14d1914cbaceb017457761714 reconferido.

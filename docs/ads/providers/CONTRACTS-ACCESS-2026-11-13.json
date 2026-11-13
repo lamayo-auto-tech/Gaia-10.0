@@ -1,0 +1,151 @@
+{
+  "date": "2026-11-13",
+  "network": "New published environment; observed unrestricted policy enforced. No environment configuration changed by this work.",
+  "retrievals": [
+    {
+      "file": "spotify.yaml",
+      "url": "https://developer.spotify.com/reference/ads-api/v3/api.yaml",
+      "result": "200 https://developer.spotify.com/reference/ads-api/v3/api.yaml",
+      "exitCode": 0,
+      "bytes": 414749,
+      "sha256": "1ea6ac0383f0662debfc8dd544b78b1e23ff4b1a79ead9a84e339f049c5c76ff"
+    },
+    {
+      "file": "snap-campaigns.html",
+      "url": "https://developers.snap.com/api/marketing-api/Ads-API/campaigns",
+      "result": "200 https://developers.snap.com/marketing-api/Ads-API/campaigns",
+      "exitCode": 0,
+      "bytes": 312359,
+      "sha256": "2d67be30c12919c44f5d7c171dd696d0ca7d74b160272132629fc1c358305183"
+    },
+    {
+      "file": "linkedin-campaigns.html",
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-campaigns?view=li-lms-2026-10",
+      "result": "200 https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-campaigns?view=li-lms-2026-10",
+      "exitCode": 0,
+      "bytes": 174473,
+      "sha256": "1410457d474d79e7b9e1d7cd35bb4591655ed9c6b92ae79665ef0a9d89db3a12"
+    },
+    {
+      "file": "amazon-report.html",
+      "url": "https://advertising.amazon.com/API/docs/en-us/guides/reporting/v3/report-types/campaign",
+      "result": "200 https://advertising.amazon.com/API/docs/en-us/guides/reporting/v3/report-types/campaign",
+      "exitCode": 0,
+      "bytes": 14583,
+      "sha256": "8d102c21d19a80ae6b6f8600eab55b999dd4238a561519e8428721168b1268a0"
+    },
+    {
+      "file": "tiktok.html",
+      "url": "https://business-api.tiktok.com/portal/docs",
+      "result": "200 https://business-api.tiktok.com/portal/docs/about-the-guide/v1.3",
+      "exitCode": 0,
+      "bytes": 36885,
+      "sha256": "88872682f78b0293595d1a845081ef99f53dbbd710125ef28e729dd328f5e022"
+    },
+    {
+      "file": "pinterest.html",
+      "url": "https://developers.pinterest.com/docs/api/v5/",
+      "result": "200 https://developers.pinterest.com/docs/api/v5/introduction/",
+      "exitCode": 0,
+      "bytes": 1019890,
+      "sha256": "04ffdb38450b52a7cccb06bdb4149336799fb33562d0c535bf0dfa1f2065763b"
+    },
+    {
+      "file": "snap-squads.html",
+      "url": "https://developers.snap.com/marketing-api/Ads-API/ad-squads",
+      "result": "200 https://developers.snap.com/marketing-api/Ads-API/ad-squads",
+      "exitCode": 0,
+      "bytes": 816678,
+      "sha256": "330aaa5cc7a2dbcc36b92a6d8542a788b8bfe240d7fd9e8501d225f765225435"
+    },
+    {
+      "file": "snap-ads.html",
+      "url": "https://developers.snap.com/marketing-api/Ads-API/ads",
+      "result": "200 https://developers.snap.com/marketing-api/Ads-API/ads",
+      "exitCode": 0,
+      "bytes": 248737,
+      "sha256": "be690e96f191db80b8e1aa4d9afd177c469e14f7580ac21c002d1d2bba80669e"
+    },
+    {
+      "file": "snap-money.html",
+      "url": "https://developers.snap.com/marketing-api/Ads-API/monetary-values",
+      "result": "200 https://developers.snap.com/marketing-api/Ads-API/monetary-values",
+      "exitCode": 0,
+      "bytes": 62217,
+      "sha256": "50e44d0ce5226f52d763f84895f0aac0fc7624349afdeeb39c4d7e570baa818c"
+    },
+    {
+      "file": "snap-stats.html",
+      "url": "https://developers.snap.com/marketing-api/Ads-API/measurement",
+      "result": "200 https://developers.snap.com/marketing-api/Ads-API/measurement",
+      "exitCode": 0,
+      "bytes": 828667,
+      "sha256": "e3aed64348cc464b5d0c328be33d1aecdbc171782c1b52d239e3f0a74a52747b"
+    },
+    {
+      "file": "snap-targeting.html",
+      "url": "https://developers.snap.com/marketing-api/Ads-API/targeting",
+      "result": "200 https://developers.snap.com/marketing-api/Ads-API/targeting",
+      "exitCode": 0,
+      "bytes": 986549,
+      "sha256": "c726f352dfac69c85cf5fcb5245b9f0830c0d06fac1ce301c0e19eee6f73a06d"
+    },
+    {
+      "file": "linkedin-groups.html",
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-campaign-groups?view=li-lms-2026-10",
+      "result": "200 https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-campaign-groups?view=li-lms-2026-10",
+      "exitCode": 0,
+      "bytes": 96458,
+      "sha256": "ac6cae53d0667475648e348770b5bfe50da5f7bdf8951c2ac4cb4a873a37dc3b"
+    },
+    {
+      "file": "linkedin-creatives.html",
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-creatives?view=li-lms-2026-10",
+      "result": "200 https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-creatives?view=li-lms-2026-10",
+      "exitCode": 0,
+      "bytes": 157279,
+      "sha256": "feecafce217df833ab02455b8b90dce6fd23ad0c15435cfc97d45ba006991da6"
+    },
+    {
+      "file": "linkedin-reporting.html",
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads-reporting/ads-reporting?view=li-lms-2026-10",
+      "result": "200 https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads-reporting/ads-reporting?view=li-lms-2026-10",
+      "exitCode": 0,
+      "bytes": 93218,
+      "sha256": "2e3a8e51e965157485368274dfedba1fdceadf197e02fe811d3cc1a9e04e9f91"
+    },
+    {
+      "file": "linkedin-posts.html",
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api?view=li-lms-2026-10",
+      "result": "200 https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api?view=li-lms-2026-10",
+      "exitCode": 0,
+      "bytes": 106729,
+      "sha256": "fca588e25201df1f9047f12a7748a7977b566a10277a8fd1a5c041af5fbade68"
+    },
+    {
+      "file": "spotify-guides.html",
+      "url": "https://developer.spotify.com/documentation/ads-api/guides",
+      "result": "200 https://developer.spotify.com/documentation/ads-api/guides",
+      "exitCode": 0,
+      "bytes": 787792,
+      "sha256": "0c034855c6644d8f29303bb02a60c7199e06cc23d81912dbc9a38a3619218918"
+    },
+    {
+      "file": "amazon-guides-js.js",
+      "url": "https://m.media-amazon.com/images/I/B1cRBfvRghL.js?AUIClients/AdvertisingApiDevPortalAssets-guidesV2",
+      "result": "200 https://m.media-amazon.com/images/I/B1cRBfvRghL.js?AUIClients/AdvertisingApiDevPortalAssets-guidesV2",
+      "exitCode": 0,
+      "bytes": 2848350,
+      "sha256": "0134a7b8acf7cd2c5da35c9b961a6bfc5a7f59016cb250022e8c4934d3fd8bd5"
+    },
+    {
+      "file": "tiktok-docs-js.js",
+      "url": "https://sf16-website-login.neutral.ttwstatic.com/obj/tiktok_web_login_static/ads/marketing_api/_next/static/chunks/pages/docs/%5Bslug%5D/%5Bversion%5D-1bdda067c4281103.js",
+      "result": "200 https://sf16-website-login.neutral.ttwstatic.com/obj/tiktok_web_login_static/ads/marketing_api/_next/static/chunks/pages/docs/%5Bslug%5D/%5Bversion%5D-1bdda067c4281103.js",
+      "exitCode": 0,
+      "bytes": 387,
+      "sha256": "875a1797aa0adec5ef39f6d9aa62c2088822d3589b8ba127009c3e226069a322"
+    }
+  ],
+  "note": "HTTP200 establishes retrieval only; each native operation must be implemented and tested against the actual contract before enabling it."
+}
