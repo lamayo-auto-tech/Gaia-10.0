@@ -10,7 +10,7 @@
   "artifact": "gaia-1.2.0-windows-x64.exe",
   "productName": "GAIA",
   "schemaVersion": "0012",
-  "freshRemoteLfsDownloadHashVerified": false,
+  "freshRemoteLfsDownloadHashVerified": true,
   "remoteLfsUploadConfirmed": true,
   "liveProviderAccountValidationPerformed": false,
   "payloadVersionArchitectureMigrationsAndGuardsVerified": true,
@@ -22,5 +22,8 @@
     "officialAsset": "https://github.com/ip7z/7zip/releases/download/25.01/7z2501-linux-x64.tar.xz",
     "sha256": "4ca3b7c6f2f67866b92622818b58233dc70367be2f36b498eb0bdeaaa44b53f4",
     "digestSource": "https://github.com/ip7z/7zip/releases/expanded_assets/25.01"
-  }
+  },
+  "distributionCommit": "f59dc336a492efa055c1e81cca25b22e4ebad617",
+  "downloadUrl": "https://github.com/keday49c/Gaia-10.0/blob/f59dc336a492efa055c1e81cca25b22e4ebad617/gaia-1.2.0-windows-x64.exe",
+  "publicHttpDownloadConfirmed": false
 }

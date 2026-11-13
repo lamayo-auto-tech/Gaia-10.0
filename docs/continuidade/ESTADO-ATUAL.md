@@ -1,3 +1,11 @@
+# GAIA 1.2.0 — pacote publicado e download verificado
+
+- [Executável Windows x64](https://github.com/keday49c/Gaia-10.0/blob/f59dc336a492efa055c1e81cca25b22e4ebad617/gaia-1.2.0-windows-x64.exe), distribuição `f59dc336a492efa055c1e81cca25b22e4ebad617`, fonte exata `c11994fdfd9a1df80653164908ca34bdd5a4b453`, schema 0012. Arquivo de 154446842 bytes; SHA-256 `6bc28f9cd1735b9c3fa0d405cc742f629abf46343ef4b1e75de7917c885e2e03`. Pointer LFS, upload e download com armazenamento novo/vazio confirmados. [Manifesto](../installer-gaia-1.2.0.json).
+- Check completo/formatação, 13 testes unidade/contrato, 108 funcionais e 14 desktop Linux aprovados, nenhum falho/pulado. Cobertura da seleção de 105 testes: 97,60% linhas e 84,23% ramos. Carga curta padrão incluída na suíte funcional. [Evidência](../ads/VALIDACAO-1.2.0.json).
+- Conteúdo NSIS inspecionado com 7-Zip25.01 baixado da fonte oficial e digest verificado; versão, x64, migrations e módulos compilados conferidos, sem os caminhos privados/projeto de testes procurados. Pacote sem assinatura; execução Windows, Docker M0/HTTPS e provedores reais não validados nesta fatia.
+- [Escopo entregue e pendências](../ads/ENTREGA-1.2.0.md). O objetivo completo ainda não terminou: identidade canônica/operação-pai, inventário externo, SSE, mídia e sete publicadores completos seguem pendentes. Compiladores/parsers nativos limitados não habilitam publicação.
+- Domínios de documentação bloqueados foram salvos no rascunho da nuvem; precisam ser aplicados nas configurações para nova consulta. Não foram solicitados tokens pessoais. Configuração salva não comprova publicação/restauração em outra tarefa.
+
 # GAIA 1.2.0 — validação concluída, pacote em preparação
 
 - Código validado no checkpoint `4b26b203e948ad8a67334b551b94389b3cb3f0c8`: check completo e formatação passaram, 13 testes de unidade/contrato, 108 funcionais e 14 desktop Linux aprovados, nenhum falho/pulado. Repetição integral resolveu as falhas iniciais registradas no histórico. Seleção de cobertura: 105 testes aprovados, 97,60% das linhas e 84,23% dos ramos. Docker M0/HTTPS, Windows e provedores reais não revalidados.

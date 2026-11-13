@@ -1,6 +1,6 @@
 # GAIA 1.2.0 — dashboard, proveniência e interface
 
-Esta entrega evolui o produto local. Não conclui o plano completo de operação unificada dos nove provedores. O instalador 1.1.1 permanece preservado; a distribuição 1.2.0 deve ser consultada no manifesto próprio após seu empacotamento e verificação.
+Esta entrega evolui o produto local. Não conclui o plano completo de operação unificada dos nove provedores. O instalador 1.1.1 permanece preservado; a distribuição 1.2.0 está no [manifesto verificado](../installer-gaia-1.2.0.json), com origem exata, tamanho, SHA-256 e link imutável.
 
 ## Funcionalidades implementadas
 
@@ -26,4 +26,4 @@ Esta entrega evolui o produto local. Não conclui o plano completo de operação
 
 Os portais `developer.spotify.com`, `advertising.amazon.com`, `learn.microsoft.com`, `developers.snap.com` e `developers.pinterest.com` foram bloqueados pelo proxy durante a investigação. Domínios foram acrescentados ao rascunho do ambiente, preservando os presets. A alteração precisa ser aplicada nas configurações antes de revalidar esses acessos. Nenhum token ou conta pessoal do mantenedor foi solicitado.
 
-A validação automática desta entrega usa PostgreSQL, HTTP e Chromium reais, com respostas de provedores controladas exclusivamente nos testes. Execução Windows, assinatura digital e homologação em contas Ads reais permanecem sem evidência. Resultados finais e origem do binário serão registrados no manifesto e no registro de validação da versão.
+A validação automática desta entrega usa PostgreSQL, HTTP e Chromium reais, com respostas de provedores controladas exclusivamente nos testes. Execução Windows, assinatura digital e homologação em contas Ads reais permanecem sem evidência. Resultados finais: 13 testes unidade/contrato, 108 funcionais e 14 desktop passaram, sem falhas/pulos. A seleção de cobertura de 105 testes passou com 97,60% linhas e 84,23% ramos. [Registro de validação](VALIDACAO-1.2.0.json).

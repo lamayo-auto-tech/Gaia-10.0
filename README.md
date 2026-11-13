@@ -7,29 +7,26 @@ Criado por **David Cruner** para Windows 10/11 de 64 bits.
 
 ## Download
 
-**Versão atual: GAIA 1.1.1** · Windows 10/11 x64
+**Versão atual: GAIA 1.2.0** · Windows 10/11 x64
 
-[**Baixar GAIA para Windows**](https://github.com/keday49c/Gaia-10.0/blob/5a96fb20b897d4f57f93416b08f8b56ce23934a3/gaia-1.1.1-windows-x64.exe)
+[**Baixar GAIA 1.2.0 para Windows**](https://github.com/keday49c/Gaia-10.0/blob/f59dc336a492efa055c1e81cca25b22e4ebad617/gaia-1.2.0-windows-x64.exe)
 
-[SHA-256](gaia-1.1.1-windows-x64.exe.sha256) · [Origem e verificações](docs/installer-gaia-1.1.1.json)
+[SHA-256](gaia-1.2.0-windows-x64.exe.sha256) · [Origem e verificações](docs/installer-gaia-1.2.0.json)
 
-Abra o arquivo com sua conta GitHub e use **Download**.
+Abra o arquivo com sua conta GitHub e use **Download**. Upload e download LFS em armazenamento vazio foram conferidos por tamanho e SHA-256. O instalador inclui os componentes necessários. Feche o GAIA antes de atualizar; os dados ficam separados da instalação e são preservados.
 
-O instalador inclui os componentes necessários. Feche o GAIA antes de atualizar. Seus dados ficam separados da instalação e são preservados.
+Pacote sem assinatura digital. A execução do instalador no Windows e a homologação com contas Ads reais ainda não foram validadas nesta entrega.
 
-## Novidades da atualização 1.1.1
+## Novidades da atualização 1.2.0
 
-- Operações de campanha recusam plataformas sem suporte antes de qualquer chamada externa.
-- Credenciais e recursos de uma plataforma não podem ser usados por outra.
-- Catálogo e adaptadores compartilham as regras de suporte; as sete conexões adicionais continuam disponíveis para consulta de contas.
+- Dashboard na página Início com campanhas vinculadas ao GAIA, conexões, operações recentes, período e cobertura explícitos. Ações abrem o Studio e preservam revisões, aprovações e limites.
+- Coletas Meta/Google registram identidade, moeda, fuso e janela históricos. Totais separados por moeda/fuso, deduplicação por campanha externa e distinção entre subtotal observado, ausência e zero confirmado.
+- Migração aditiva 0012 e preservação do journal em backup/restauração, com compatibilidade testada dos prefixes legados.
+- Aparência técnica com resumos operacionais, detalhes expansíveis, foco, profundidade e layout responsivo. Temas, cores personalizadas e movimento reduzido preservados.
 
-[Validação técnica desta atualização](docs/ads/VALIDACAO-1.1.1.json) · [Progresso do plano de campanhas e dashboard](docs/planejamento/PROGRESSO-OPERACAO-ADS.md)
+As sete conexões adicionais continuam disponíveis para consulta de contas; os novos publicadores completos ainda estão pendentes. Inventário externo e SSE não fazem parte desta versão. Atualizar o painel lê dados locais e não publica nem consulta os provedores implicitamente.
 
-## Em desenvolvimento após a 1.1.1
-
-A branch `feature/gaia-0.7-reconstrucao` contém um painel inicial na página Início: campanhas vinculadas ao GAIA, conexões, operações recentes e abertura do plano no Studio para revisar ações. A atualização lê registros locais, sem chamadas aos provedores ou publicação implícita. Cobertura e horários são explícitos; métricas e gastos unificados permanecem indisponíveis até a implementação da proveniência persistente. Inventário externo e os sete publicadores adicionais continuam pendentes.
-
-Este painel ainda não integra o instalador 1.1.1 disponível acima. Não foi gerado um novo instalador nesta etapa.
+[Validação da atualização](docs/ads/VALIDACAO-1.2.0.json) · [Escopo e limites](docs/ads/ENTREGA-1.2.0.md) · [Progresso do plano](docs/planejamento/PROGRESSO-OPERACAO-ADS.md) · [Entrega anterior 1.1.1](docs/installer-gaia-1.1.1.json)
 
 ## Conexões disponíveis desde a 1.1.0
 
@@ -75,7 +72,7 @@ Contas locais, equipe, permissões, cofre criptografado, auditoria, cópias auto
 ## Próximos upgrades
 
 - Ampliar os novos conectores com campanhas, criativos, métricas e controles específicos de cada plataforma.
-- Criar um dashboard unificado com ações por campanha/conta, métricas reais, cobertura e horário de atualização, além de gastos observados e controles financeiros.
+- Ampliar o dashboard com inventário de campanhas externas, SSE, fatos das demais redes e controles financeiros por operação independente.
 - Acrescentar autorização guiada onde o provedor oferecer um fluxo seguro para aplicativos desktop.
 - Avaliar outras redes, como Reddit, X e serviços de mídia programática, conforme os contratos oficiais disponíveis.
 - Concluir os requisitos de reconciliação e coordenação por destino registrados na [matriz de evolução](docs/retomada/MATRIZ-0.7.md).
@@ -84,7 +81,7 @@ Este roadmap descreve trabalho futuro e não funções já entregues.
 
 [**Plano técnico de campanhas e dashboard unificado**](docs/planejamento/PLANO-OPERACAO-UNIFICADA-ADS.md) · [**Roteiro para continuar em outro chat**](docs/continuidade/RETOMAR-OPERACAO-ADS.md)
 
-O plano registra a implementação existente, as lacunas, a arquitetura proposta, as fases, o backlog e os critérios de aceite. Exige APIs e dados reais, com origem e atualização explícitas; a latência das plataformas limita o acompanhamento e o controle de gastos. O dashboard e os publicadores adicionais planejados ainda não fazem parte do GAIA 1.1.1.
+O plano registra a implementação existente, as lacunas, a arquitetura proposta, as fases, o backlog e os critérios de aceite. Exige APIs e dados reais, com origem e atualização explícitas; a latência das plataformas limita o acompanhamento e o controle de gastos. O dashboard local inicial integra a 1.2.0 no escopo descrito acima. Inventário externo, operação unificada completa e os publicadores adicionais continuam pendentes.
 
 ## Desenvolvimento e registros
 

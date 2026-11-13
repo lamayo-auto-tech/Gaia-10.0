@@ -1,3 +1,15 @@
+# Snapshot preparado para GAIA 1.2.0
+
+O workflow nativo desta sessão foi validado com schema0012: 13 testes unidade/contrato, 108 funcionais, 14 desktop e seleção de cobertura105 aprovados. O executável e sua origem estão no [manifesto1.2.0](installer-gaia-1.2.0.json). O laboratório Docker M0/HTTPS e execução Windows não foram revalidados nesta fatia.
+
+Antes de adicionar binários, ative os filtros no checkout com `git lfs install --local --skip-repo`; confira o tamanho do blob no índice antes de lê-lo. O arquivo deve ser pointer LFS pequeno, com OID e tamanho corretos. Faça upload explícito e baixe em armazenamento novo para conferir SHA-256. Esta sessão executou esses passos para1.2.0.
+
+A inspeção NSIS usou o 7-Zip completo25.01 (o7za reduzido do pacote de build não abre NSIS). Fonte oficial e digest verificado constam do manifesto; ferramenta retida em `/workspace/.tools/7zip-25.01/7zz`. Nenhuma verificação TLS, de pacote ou de checksum foi desativada.
+
+As instruções de instalação/startup e commit do checkout devem ser revisadas e publicadas nas configurações do ambiente. Scripts salvos não publicam o snapshot nem comprovam restauração em nova tarefa.
+
+---
+
 # Ambiente atual — desenvolvimento nativo (12/11/2026)
 
 Checkout: `/workspace/Gaia-10.0`, branch `feature/gaia-0.7-reconstrucao`. Use este checkout isolado, preserve dados e alterações e não crie worktrees. Node 24.22.1/npm 11.9.0 e Chromium `/usr/bin/chromium` já estão disponíveis na imagem desta sessão.

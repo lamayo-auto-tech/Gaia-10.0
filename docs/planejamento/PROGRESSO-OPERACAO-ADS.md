@@ -2,7 +2,7 @@
 
 Registro de execução do [plano técnico](PLANO-OPERACAO-UNIFICADA-ADS.md). Atualizado em 11/11/2026. Não transformar uma entrega do núcleo em suporte a campanhas de novas redes.
 
-## Evolução 1.2.0 — validada; pacote em preparação
+## Evolução 1.2.0 — pacote publicado e download verificado
 
 | Item                                     | Situação                                          | Evidência e limite                                                                                                                                                                                                  |
 | ---------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -12,7 +12,7 @@ Registro de execução do [plano técnico](PLANO-OPERACAO-UNIFICADA-ADS.md). Atu
 | UI / REL-01                              | Aparência implementada; pacote em preparação      | Temas/contraste/teclado/mobile sob testes, versão convencional 1.2.0, origem e hash exigidos antes de anunciar distribuição. Windows/assinatura/live não comprovados.                                               |
 | DB-01..03 / INV / UI-02 / ADS adicionais | Pendentes                                         | Esta entrega não conclui identidade canônica, operação-pai/outbox, inventário, SSE, mídia nem os sete publicadores completos.                                                                                       |
 
-Detalhes funcionais e limites: [entrega 1.2.0](../ads/ENTREGA-1.2.0.md). Validação Linux: 13 unidade/contrato, 108 funcionais e 14 desktop aprovados, nenhum falho/pulado. Cobertura da seleção (105 testes): 97,60% linhas e 84,23% ramos. Distribuição será atualizada após a verificação.
+Detalhes funcionais e limites: [entrega 1.2.0](../ads/ENTREGA-1.2.0.md). Validação Linux: 13 unidade/contrato, 108 funcionais e 14 desktop aprovados, nenhum falho/pulado. Cobertura da seleção (105 testes): 97,60% linhas e 84,23% ramos. Distribuição `f59dc336a492efa055c1e81cca25b22e4ebad617`: [manifesto e link](../installer-gaia-1.2.0.json), upload/download LFS com armazenamento vazio e SHA-256 confirmados. Windows, assinatura e conta real sem homologação.
 
 ## Painel local inicial — UI-01 parcial (12/11/2026)
 
