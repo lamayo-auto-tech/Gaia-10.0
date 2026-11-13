@@ -1,3 +1,11 @@
+# Encerramento da atualização1.3.1
+
+README principal atualizado em4ae3deba0e1ee0850ac1331402abc9efd412bab5, alterando somente README.md na master. Não houve merge de código nem force push. Checkout devolvido à branch obrigatória. Fonte ddaf6f8 e distribuição4d09ece conferidas no remoto; manifesto inclui origem, hash e download LFS novo verificado. Todos os arquivos de aplicação/testes/contratos/checksums foram preservados depois do build.
+
+Configuração reutilizável foi corrigida do snapshot histórico master para o workflow nativo com npm ci congelado, preparação verificada e testes sequenciais. Os processos de teste não precisam sobreviver ao snapshot. A ferramenta salva o rascunho, mas não aciona Publicar; publicação/restauração nova continuam sem confirmação. Deploy não executado por ausência de destino/acesso e composição hospedável. Não há segredo Ads ou identidade cloud solicitada no chat.
+
+Próxima implementação: schema/report lifecycle assíncrono, download e parsing seguro para reporting Microsoft/Amazon; completar dossiês e fluxos de assets/recursos TikTok/Spotify/LinkedIn/Snapchat; reconciliação de escrita incerta sem reenvio. Não apresentar essas pendências como concluídas pela1.3.1. Ver ADR011 e dossiês por rede.
+
 # GAIA1.3.1 — pacote salvo e download remoto verificado
 
 - [Executável Windows x64](https://github.com/keday49c/Gaia-10.0/blob/4d09ece3f6435de9ae4ab0d383c8f3f9d8978f07/gaia-1.3.1-windows-x64.exe), distribuição4d09ece3f6435de9ae4ab0d383c8f3f9d8978f07, fonte limpa ddaf6f8f256a504cabcc7b962d55cc5770535b9f, schema0015.154537249 bytes; SHA-256 `c7001be4ed892c2bdd0b02cace771a42b10c57a14d1914cbaceb017457761714`. Upload e download LFS em armazenamento novo/vazio confirmados. [Manifesto](../installer-gaia-1.3.1.json).
