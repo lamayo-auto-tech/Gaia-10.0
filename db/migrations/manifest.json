@@ -46,5 +46,9 @@
   {
     "version": "0012",
     "file": "0012_metric_observations.sql"
+  },
+  {
+    "version": "0013",
+    "file": "0013_ad_inventory.sql"
   }
 ]

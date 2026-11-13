@@ -1,3 +1,4 @@
+import { Inventory, InventoryWorker } from "../modules/marketing/inventory.js";
 import { Dashboard } from "../modules/marketing/dashboard.js";
 import { PlatformRegistry } from "../modules/marketing/platform-registry.js";
 import { Destinations } from "../modules/marketing/destinations.js";
@@ -82,10 +83,21 @@ export async function createProduct(
     automation = new AutomaticCampaigns(execution, decisions),
     messaging = new Messaging(execution, vault),
     worker = new MarketingWorker(execution, automation, messaging);
+  const inventory = new Inventory(
+      workspaces,
+      store,
+      connections,
+      auth,
+      authPool
+    ),
+    inventoryWorker = new InventoryWorker(inventory);
   worker.start();
+  inventoryWorker.start();
   const registry = new PlatformRegistry(),
     destinations = new Destinations(plans);
   return {
+    inventory,
+    inventoryWorker,
     dashboard: new Dashboard(plans, destinations, registry, execution),
     registry,
     destinations,
@@ -110,6 +122,7 @@ export async function createProduct(
     connections,
     assistant: new Assistant(store, connections, campaigns, vault, audit),
     close: async () => {
+      await inventoryWorker.stop();
       await worker.stop();
       await authPool.end();
     },

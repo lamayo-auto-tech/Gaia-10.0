@@ -1040,6 +1040,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspaceId}/ad-inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_InventorySnapshot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/ad-inventory/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["post_InventorySync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/ad-inventory/jobs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_InventoryJob"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1058,7 +1106,7 @@ export interface components {
             /** @constant */
             status: "ready";
             /** @enum {string} */
-            schema_version: "0001" | "0005" | "0006" | "0007" | "0008" | "0009" | "0010" | "0011" | "0012";
+            schema_version: "0001" | "0005" | "0006" | "0007" | "0008" | "0009" | "0010" | "0011" | "0012" | "0013";
             /** @constant */
             database: "connected";
             queue_schema_version: number;
@@ -2005,7 +2053,7 @@ export interface components {
         };
         AdPlatformCapability: {
             /** @enum {string} */
-            operation: "account_discovery" | "local_validation" | "provider_validation" | "create_paused" | "activate" | "pause" | "change_budget" | "insights";
+            operation: "account_discovery" | "local_validation" | "provider_validation" | "create_paused" | "activate" | "pause" | "change_budget" | "insights" | "campaign_discovery";
             /** @enum {string} */
             implementation: "implemented" | "not_implemented";
             /** @enum {string} */
@@ -2270,6 +2318,80 @@ export interface components {
             lastCollectedAt: string | null;
             /** Format: date-time */
             sourceDataAsOf: string | null;
+        };
+        /** @enum {string} */
+        InventoryProvider: "meta" | "google_ads" | "pinterest_ads";
+        InventorySyncRequest: {
+            /** Format: uuid */
+            integrationId: string;
+            accountId: string;
+        };
+        InventoryJob: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            accountId: string;
+            /** Format: uuid */
+            integrationId: string;
+            provider: components["schemas"]["InventoryProvider"];
+            /** @enum {string} */
+            state: "queued" | "running" | "complete" | "failed" | "limited";
+            code: string | null;
+            pages: number;
+            observedCount: number;
+            /** @enum {string} */
+            scope: "not_removed" | "provider_default_listing";
+            complete: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: date-time */
+            completedAt: string | null;
+        };
+        InventoryAccount: {
+            /** Format: uuid */
+            id: string;
+            provider: components["schemas"]["InventoryProvider"];
+            externalId: string;
+            name: string;
+            currency: string | null;
+            timeZone: string | null;
+            /** Format: date-time */
+            lastCheckedAt: string | null;
+            availableGrants: number;
+        };
+        InventoryCampaign: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            accountId: string;
+            externalId: string;
+            name: string;
+            /** @enum {string} */
+            configuration: "active" | "paused" | "completed" | "removed" | "unknown";
+            nativeStatus: string;
+            /** Format: date-time */
+            lastObservedAt: string;
+            /** Format: uuid */
+            sourceJobId: string;
+            sourceComplete: boolean;
+            linkedPlanIds: string[];
+            /** @enum {string} */
+            origin: "external_discovered" | "gaia_linked";
+            /** @constant */
+            control: "read_only";
+        };
+        InventorySnapshot: {
+            /** Format: date-time */
+            generatedAt: string;
+            accounts: components["schemas"]["InventoryAccount"][];
+            accountsTruncated: boolean;
+            campaigns: components["schemas"]["InventoryCampaign"][];
+            /** Format: uuid */
+            nextCursor: string | null;
+            jobs: components["schemas"]["InventoryJob"][];
+            warnings: string[];
         };
     };
     responses: never;
@@ -4940,6 +5062,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DashboardSnapshot"];
+                };
+            };
+            /** @description Erro seguro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_InventorySnapshot: {
+        parameters: {
+            query?: {
+                after?: string;
+                accountId?: string;
+            };
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultado validado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventorySnapshot"];
+                };
+            };
+            /** @description Erro seguro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    post_InventorySync: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InventorySyncRequest"];
+            };
+        };
+        responses: {
+            /** @description Resultado validado */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryJob"];
+                };
+            };
+            /** @description Erro seguro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_InventoryJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultado validado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryJob"];
                 };
             };
             /** @description Erro seguro */

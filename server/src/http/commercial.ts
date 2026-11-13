@@ -73,6 +73,53 @@ export function commercialRouter(p: Product) {
       .catch(next);
   });
   router.get(
+    "/workspaces/:workspaceId/ad-inventory",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "InventorySnapshot",
+        await tenant(req, res, "read", t =>
+          p.inventory.list(
+            t,
+            req.query.after === undefined ? undefined : String(req.query.after),
+            req.query.accountId === undefined
+              ? undefined
+              : String(req.query.accountId)
+          )
+        )
+      )
+    )
+  );
+  router.get(
+    "/workspaces/:workspaceId/ad-inventory/jobs/:id",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "InventoryJob",
+        await tenant(req, res, "read", t =>
+          p.inventory.job(t, uuid(String(req.params.id)))
+        )
+      )
+    )
+  );
+  router.post(
+    "/workspaces/:workspaceId/ad-inventory/sync",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "InventoryJob",
+        await tenant(req, res, "editor", t =>
+          p.inventory.enqueue(
+            t,
+            input("InventorySyncRequest", req.body),
+            key(req)
+          )
+        ),
+        202
+      )
+    )
+  );
+  router.get(
     "/workspaces/:workspaceId/dashboard",
     wrap(async (req, res) =>
       send(

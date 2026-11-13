@@ -1,3 +1,10 @@
+# Retomada — inventário externo durável em implementação
+
+- Base limpa/remota `86325f015c4361fa361682f544cefadaf1b33261`; usuário reiterou as pendências de publicadores, inventário e operação unificada. O executável publicado 1.2.0 permanece inalterado.
+- Migração aditiva 0013 reservada após confirmar manifest0012; ADR009, contas/grants canônicos explícitos para Meta/Google/Pinterest, campanhas externas sem planos fictícios e fila de leitura paginada com checkpoints/lease. Nenhuma nova escrita Ads habilitada.
+- Adaptadores de leitura e contrato/API em integração; workers revalidam autoridade/grant e não mantêm transação durante HTTP. GET local separado do POST de sincronização. Implementação ainda não validada por runners; upgrade/restore e interface estão pendentes neste checkpoint.
+- A política observada da máquina continua revisão1, sem os cinco domínios de documentação adicionais; a proposta salva precisa ser aplicada nas configurações. O desenvolvimento independente continua sem solicitar credenciais pessoais.
+
 # GAIA 1.2.0 — pacote publicado e download verificado
 
 - [Executável Windows x64](https://github.com/keday49c/Gaia-10.0/blob/f59dc336a492efa055c1e81cca25b22e4ebad617/gaia-1.2.0-windows-x64.exe), distribuição `f59dc336a492efa055c1e81cca25b22e4ebad617`, fonte exata `c11994fdfd9a1df80653164908ca34bdd5a4b453`, schema 0012. Arquivo de 154446842 bytes; SHA-256 `6bc28f9cd1735b9c3fa0d405cc742f629abf46343ef4b1e75de7917c885e2e03`. Pointer LFS, upload e download com armazenamento novo/vazio confirmados. [Manifesto](../installer-gaia-1.2.0.json).

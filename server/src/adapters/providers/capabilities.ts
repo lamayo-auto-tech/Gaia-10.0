@@ -4,6 +4,7 @@ import type { ProviderSecret } from "./gateway.js";
 
 export const adOperations = [
   "account_discovery",
+  "campaign_discovery",
   "local_validation",
   "provider_validation",
   "create_paused",
@@ -23,6 +24,7 @@ const campaignOperations: Record<
   readonly InternalOperation[]
 > = {
   meta: [
+    "campaign_discovery",
     "account_discovery",
     "local_validation",
     "create_paused",
@@ -46,6 +48,8 @@ export function supportsAdOperation(
   provider: string,
   operation: InternalOperation
 ) {
+  if (operation === "campaign_discovery")
+    return ["meta", "google_ads", "pinterest_ads"].includes(provider);
   if (isCampaignProvider(provider))
     return campaignOperations[provider].includes(operation);
   return (

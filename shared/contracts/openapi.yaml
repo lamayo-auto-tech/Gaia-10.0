@@ -4396,6 +4396,181 @@
           }
         }
       }
+    },
+    "/api/v1/workspaces/{workspaceId}/ad-inventory": {
+      "get": {
+        "operationId": "get_InventorySnapshot",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado validado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventorySnapshot"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/ad-inventory/sync": {
+      "post": {
+        "operationId": "post_InventorySync",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Resultado validado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryJob"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InventorySyncRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/ad-inventory/jobs/{id}": {
+      "get": {
+        "operationId": "get_InventoryJob",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado validado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryJob"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4445,7 +4620,8 @@
               "0009",
               "0010",
               "0011",
-              "0012"
+              "0012",
+              "0013"
             ]
           },
           "database": {
@@ -9094,7 +9270,8 @@
               "activate",
               "pause",
               "change_budget",
-              "insights"
+              "insights",
+              "campaign_discovery"
             ]
           },
           "implementation": {
@@ -10171,6 +10348,261 @@
           "sourceDataAsOf": {
             "type": ["string", "null"],
             "format": "date-time"
+          }
+        }
+      },
+      "InventoryProvider": {
+        "type": "string",
+        "enum": ["meta", "google_ads", "pinterest_ads"]
+      },
+      "InventorySyncRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["integrationId", "accountId"],
+        "properties": {
+          "integrationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        }
+      },
+      "InventoryJob": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "accountId",
+          "integrationId",
+          "provider",
+          "state",
+          "code",
+          "pages",
+          "observedCount",
+          "scope",
+          "complete",
+          "createdAt",
+          "updatedAt",
+          "completedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "integrationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/InventoryProvider"
+          },
+          "state": {
+            "type": "string",
+            "enum": ["queued", "running", "complete", "failed", "limited"]
+          },
+          "code": {
+            "type": ["string", "null"]
+          },
+          "pages": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "observedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "scope": {
+            "type": "string",
+            "enum": ["not_removed", "provider_default_listing"]
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          }
+        }
+      },
+      "InventoryAccount": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "provider",
+          "externalId",
+          "name",
+          "currency",
+          "timeZone",
+          "lastCheckedAt",
+          "availableGrants"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/InventoryProvider"
+          },
+          "externalId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "currency": {
+            "type": ["string", "null"]
+          },
+          "timeZone": {
+            "type": ["string", "null"]
+          },
+          "lastCheckedAt": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "availableGrants": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "InventoryCampaign": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "accountId",
+          "externalId",
+          "name",
+          "configuration",
+          "nativeStatus",
+          "lastObservedAt",
+          "sourceJobId",
+          "sourceComplete",
+          "linkedPlanIds",
+          "origin",
+          "control"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "externalId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "configuration": {
+            "type": "string",
+            "enum": ["active", "paused", "completed", "removed", "unknown"]
+          },
+          "nativeStatus": {
+            "type": "string"
+          },
+          "lastObservedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sourceJobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceComplete": {
+            "type": "boolean"
+          },
+          "linkedPlanIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "origin": {
+            "type": "string",
+            "enum": ["external_discovered", "gaia_linked"]
+          },
+          "control": {
+            "const": "read_only",
+            "type": "string"
+          }
+        }
+      },
+      "InventorySnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "generatedAt",
+          "accounts",
+          "accountsTruncated",
+          "campaigns",
+          "nextCursor",
+          "jobs",
+          "warnings"
+        ],
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InventoryAccount"
+            },
+            "maxItems": 100
+          },
+          "accountsTruncated": {
+            "type": "boolean"
+          },
+          "campaigns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InventoryCampaign"
+            },
+            "maxItems": 100
+          },
+          "nextCursor": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InventoryJob"
+            },
+            "maxItems": 100
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       }
