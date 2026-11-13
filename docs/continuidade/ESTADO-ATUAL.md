@@ -1,3 +1,11 @@
+# Checkpoint validado — inventário e operação-pai inicial
+
+- Regressão:120 funcionais e14 desktop Linux aprovados; seleção de cobertura117 aprovada,97,83% linhas/84,10% ramos. Check13 unidade/contrato/tipos/lint/build/scanner e formatação passaram. Ajuste textual final de falhas recompilado e teste Chromium específico repetido com sucesso (inclui Axe/mobile). [Registro verificável](../ads/VALIDACAO-INVENTARIO-OPERACOES.json).
+- README da master atualizado apenas em README.md: `fc4c10d192abf1c087a69305f4cf0f2279f09ba9`, remoto confirmado. Código permanece na branch de desenvolvimento; nenhum merge.
+- Novos recursos ainda fora do instalador1.2.0: inventário Meta/Google/Pinterest e operação-pai de até20 planos Meta/Google. Sete publicadores completos, inventário das demais redes, adoção e execução nativa independente por destino continuam pendentes. Não anunciar essas frentes como concluídas.
+- Bloqueio documental atual: política observada revisão1 não aplica os domínios já salvos no rascunho. É necessário salvar/publicar nas configurações do ambiente. Isso só libera a consulta; os codecs, motor nativo e integrações restantes ainda precisam ser implementados. Não pedir conta pessoal/token do mantenedor, nem inventar payload para contornar a ausência do contrato.
+- Próximo trabalho: aplicar a política documental e completar fontes/versionamento por operação; implementar DB-02/SPEC-01/EXEC-01..03 e ledger/outbox nativos por destino antes de habilitar novas escritas. Reaproveitar inventário e operação-pai inicial sem retirar guardas do motor legado.
+
 # Regressão da operação-pai aprovada — distribuição ainda1.2.0
 
 - Fonte validada `d5d6c57a1daf97214d1ce74e14cce433301c2a75`:120 testes funcionais e14 desktop Linux passaram, sem falhas/pulos; check completo13 unidade/contrato, tipos/lint/build/scanner e formatação passaram. Cobertura da seleção ampliada em execução.

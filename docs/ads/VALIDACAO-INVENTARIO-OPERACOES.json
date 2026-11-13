@@ -1,0 +1,66 @@
+{
+  "date": "2026-11-13",
+  "status": "development_checkpoint_not_installer",
+  "sourceCommitFullRegression": "d5d6c57a1daf97214d1ce74e14cce433301c2a75",
+  "sourceCommitFinalUi": "7841dde382d31b18b25a82e0f645e14457197534",
+  "schema": "0014",
+  "checks": {
+    "contractsTypesLintUnitBuildSimulationGuard": "passed",
+    "unitContractTests": 13,
+    "format": "passed",
+    "functional": {
+      "tests": 120,
+      "pass": 120,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "desktopLinux": {
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "coverageSelection": {
+      "tests": 117,
+      "pass": 117,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "finalUiAfterCopyCorrection": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "coveragePercent": {
+      "lines": 97.83,
+      "branches": 84.1
+    }
+  },
+  "availableInDevelopment": [
+    "Paginated read-only inventory for Meta, Google and Pinterest",
+    "Parent operations for up to20 distinct managed Meta/Google plans with explicit destination selections, encrypted approvals, single consumption and per-plan results",
+    "Cancellation only where existing engine proves no request was sent",
+    "Schema13 upgrade and current/prefix13 portable restore, preserved observations and invalidated approvals/sessions"
+  ],
+  "remaining": [
+    "All seven complete native publishers",
+    "Independent native execution per destination inside each plan",
+    "Inventory for remaining networks and explicit external campaign adoption",
+    "Provider-native media, resources, controls, reporting and reconciliation integration",
+    "Outbox/SSE and remaining plan criteria"
+  ],
+  "externalEvidence": {
+    "realProviderAccounts": "not_run",
+    "windowsExecution": "not_run",
+    "newInstaller": "not_created",
+    "currentInstaller": "1.2.0",
+    "documentationNetworkDraft": "saved_not_applied",
+    "observedEnvironmentRevision": "1"
+  },
+  "masterReadmeCommit": "fc4c10d192abf1c087a69305f4cf0f2279f09ba9"
+}
