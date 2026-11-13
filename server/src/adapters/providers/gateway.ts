@@ -78,6 +78,8 @@ export class ProviderGateway {
         "api.linkedin.com",
         "adsapi.snapchat.com",
         "clientcenter.api.bingads.microsoft.com",
+        "campaign.api.bingads.microsoft.com",
+        "reporting.api.bingads.microsoft.com",
         "advertising-api.amazon.com",
         "advertising-api-eu.amazon.com",
         "advertising-api-fe.amazon.com",
@@ -114,10 +116,17 @@ export class ProviderGateway {
           Buffer.concat(chunks).toString("utf8"),
           (_key: string, value: unknown, context?: { source?: string }) =>
             typeof value === "number" &&
-            !Number.isSafeInteger(value) &&
-            /^-?\d+$/.test(context?.source ?? "")
+            parsed.hostname.endsWith(".bingads.microsoft.com") &&
+            ["DailyBudget", "Amount", "BillingThresholdAmount"].includes(
+              _key
+            ) &&
+            /^-?\d+(?:\.\d+)?$/.test(context?.source ?? "")
               ? context!.source
-              : value
+              : typeof value === "number" &&
+                  !Number.isSafeInteger(value) &&
+                  /^-?\d+$/.test(context?.source ?? "")
+                ? context!.source
+                : value
         );
         payload = object(decoded);
       } catch {

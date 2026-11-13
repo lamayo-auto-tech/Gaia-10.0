@@ -1,5 +1,6 @@
 import Operations from "./features/Operations";
 import Inventory from "./features/Inventory";
+import NativeCampaigns from "./features/NativeCampaigns";
 import Dashboard from "./features/Dashboard";
 import NavIcon from "./features/NavIcon";
 import Appearance, {
@@ -31,6 +32,7 @@ type Page =
   | "operations"
   | "messages"
   | "campaigns"
+  | "native_campaigns"
   | "drafts"
   | "connections"
   | "assistant"
@@ -42,6 +44,7 @@ const navigation: Record<Page, string> = {
   inventory: "Inventário externo",
   operations: "Operações unificadas",
   campaigns: "Campanhas",
+  native_campaigns: "Publicadores nativos",
   messages: "Mensagens",
   drafts: "Rascunhos anteriores",
   connections: "Conexões",
@@ -460,6 +463,9 @@ export default function App() {
                 />
               )}
               {page === "drafts" && <Campaigns workspace={workspace} />}
+              {page === "native_campaigns" && (
+                <NativeCampaigns workspace={workspace} />
+              )}
               {page === "messages" && (
                 <Messages
                   workspace={workspace}

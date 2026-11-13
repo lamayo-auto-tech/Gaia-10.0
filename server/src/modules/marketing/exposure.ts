@@ -21,7 +21,7 @@ export async function financialExposure(t: Tenant) {
         AND operation IN ('publish','resume','change_budget')
     )
     SELECT plan_id,currency,max(amount)::text AS amount
-    FROM (SELECT * FROM observed UNION ALL SELECT * FROM pending) exposure
+    FROM (SELECT * FROM observed UNION ALL SELECT * FROM pending UNION ALL SELECT plan_id,currency,amount FROM gaia_business.native_exposure WHERE workspace_id=$1 AND amount>0) exposure
     GROUP BY plan_id,currency`,
       [t.workspaceId]
     )

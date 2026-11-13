@@ -54,5 +54,9 @@
   {
     "version": "0014",
     "file": "0014_parent_operations.sql"
+  },
+  {
+    "version": "0015",
+    "file": "0015_native_execution.sql"
   }
 ]

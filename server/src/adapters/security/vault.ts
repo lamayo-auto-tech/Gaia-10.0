@@ -90,7 +90,8 @@ export class Vault {
       | "idempotency"
       | "contact-phone"
       | "message-body"
-      | "ad-operation-review",
+      | "ad-operation-review"
+      | "native-review",
     context: unknown,
     plaintext: string
   ): Envelope {
@@ -121,7 +122,8 @@ export class Vault {
       | "idempotency"
       | "contact-phone"
       | "message-body"
-      | "ad-operation-review",
+      | "ad-operation-review"
+      | "native-review",
     context: unknown,
     envelope: Envelope
   ): string {

@@ -1,3 +1,9 @@
+# Publicadores nativos — integração em andamento
+
+- Retomada autorizada pelo usuário na base281ce88. Adaptadores nativos e testes escritos para Pinterest/Microsoft/Amazon; TikTok mantém publicação bloqueada até contratos de assets/relatórios, Spotify/LinkedIn/Snap bloqueiam envio por contratos incompletos. Nenhuma capacidade foi habilitada apenas por enum.
+- ADR011/migration0015: destinos nativos, revisões cifradas, jobs/etapas/receipts/observações e reserva incluída nos limites legados. Root integrando API, worker e UI; build e testes centrais ainda pendentes. Não anunciar publicadores completos ou novo instalador neste checkpoint.
+- Checkpoints salvos mesmo incompletos; as validações1.3.0 são históricas e não validam este código novo.
+
 # GAIA 1.3.0 — executável publicado e download conferido
 
 - [Executável Windows x64](https://github.com/keday49c/Gaia-10.0/blob/d9544fa17c4421103c3ab780f3126e6eda6c39a1/gaia-1.3.0-windows-x64.exe), distribuição `d9544fa17c4421103c3ab780f3126e6eda6c39a1`, fonte limpa `159d2b6edba3fb5ae37736f7bfbc3ffbe3ad2af7`, schema0014. 154469819 bytes; SHA-256 `bec04a2eb860ad526a94240186d6f5dd3c9de7a239cb67bd5f6d28ced113aea7`. Upload LFS e download em armazenamento novo/vazio confirmados. [Manifesto](../installer-gaia-1.3.0.json).

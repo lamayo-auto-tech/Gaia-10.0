@@ -47,6 +47,7 @@ export async function commercialFixture(transport) {
     transport,
     join(native.dataRoot, "media")
   );
+  await product.nativeWorker.stop();
   await product.inventoryWorker.stop();
   await product.worker.stop();
   const password = "A-commercial-isolated-password-2026!",

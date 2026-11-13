@@ -1168,6 +1168,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspaceId}/native-campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_NativeCampaignList__api_v1_workspaces_workspaceId_native-campaigns"];
+        put?: never;
+        post: operations["post_NativeDestination__api_v1_workspaces_workspaceId_native-campaigns"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/native-campaigns/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["post_NativeReview__api_v1_workspaces_workspaceId_native-campaigns_id_review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/native-campaigns/{id}/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["post_NativeJob__api_v1_workspaces_workspaceId_native-campaigns_id_jobs"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/native-campaigns/jobs/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["post_NativeJob__api_v1_workspaces_workspaceId_native-campaigns_jobs_id_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1186,7 +1250,7 @@ export interface components {
             /** @constant */
             status: "ready";
             /** @enum {string} */
-            schema_version: "0001" | "0005" | "0006" | "0007" | "0008" | "0009" | "0010" | "0011" | "0012" | "0013" | "0014";
+            schema_version: "0001" | "0005" | "0006" | "0007" | "0008" | "0009" | "0010" | "0011" | "0012" | "0013" | "0014" | "0015";
             /** @constant */
             database: "connected";
             queue_schema_version: number;
@@ -2209,7 +2273,7 @@ export interface components {
         };
         AccountDailyCap: {
             /** @enum {string} */
-            provider: "meta" | "google_ads";
+            provider: "meta" | "google_ads" | "pinterest_ads" | "microsoft_ads" | "tiktok_ads" | "amazon_ads" | "linkedin_ads" | "snapchat_ads" | "spotify_ads";
             accountId: string;
             /** @enum {string} */
             currency: "BRL" | "USD" | "EUR";
@@ -2549,6 +2613,135 @@ export interface components {
                 destinations: components["schemas"]["CampaignDestination"][];
             }[];
             possiblyTruncated: boolean;
+        };
+        NativeDraftInput: {
+            /** @enum {string} */
+            provider: "pinterest_ads" | "microsoft_ads" | "tiktok_ads" | "amazon_ads" | "linkedin_ads" | "snapchat_ads" | "spotify_ads";
+            format: string;
+            accountId: string;
+            name: string;
+            currency: string;
+            configuration: {
+                [key: string]: unknown;
+            };
+        };
+        NativeDraft: {
+            /** @enum {string} */
+            provider: "pinterest_ads" | "microsoft_ads" | "tiktok_ads" | "amazon_ads" | "linkedin_ads" | "snapchat_ads" | "spotify_ads";
+            format: string;
+            accountId: string;
+            name: string;
+            currency: string;
+            configuration: {
+                [key: string]: unknown;
+            };
+            dailyBudgetMinor: string;
+            reservedBudgetMinor?: string;
+        };
+        NativeReceipt: {
+            externalId: string;
+            kind: string;
+            parentId?: string;
+            /** @enum {string} */
+            configuredState?: "paused" | "active" | "unknown";
+        };
+        NativePublication: {
+            campaignId: string;
+            resources: components["schemas"]["NativeReceipt"][];
+        };
+        NativeDestination: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            integrationId: string;
+            draft: components["schemas"]["NativeDraft"];
+            version: number;
+            /** @enum {string} */
+            configuration: "not_observed" | "paused" | "active" | "completed" | "unknown";
+            publication: components["schemas"]["NativePublication"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        NativeJob: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            destinationId: string;
+            /** @enum {string} */
+            action: "publish" | "pause" | "resume" | "change_budget" | "sync_metrics";
+            /** @enum {string} */
+            state: "queued" | "running" | "complete" | "failed" | "uncertain" | "cancelled";
+            code: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            steps: {
+                key: string;
+                /** @enum {string} */
+                state: "sending" | "confirmed" | "uncertain";
+                receipt: components["schemas"]["NativeReceipt"] | null;
+            }[];
+        };
+        NativeCampaignList: {
+            items: components["schemas"]["NativeDestination"][];
+            jobs: components["schemas"]["NativeJob"][];
+            catalog: {
+                /** @enum {string} */
+                provider: "pinterest_ads" | "microsoft_ads" | "tiktok_ads" | "amazon_ads" | "linkedin_ads" | "snapchat_ads" | "spotify_ads";
+                format: string;
+                operations: ("publish" | "pause" | "resume" | "change_budget" | "sync_metrics")[];
+                limitation: string;
+            }[];
+            observations: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                destinationId: string;
+                /** @enum {string} */
+                kind: "configuration" | "metrics" | "late_receipt";
+                context: {
+                    [key: string]: unknown;
+                };
+                observation: {
+                    [key: string]: unknown;
+                };
+                /** Format: date-time */
+                collectedAt: string;
+            }[];
+        };
+        NativeCampaignCreate: {
+            /** Format: uuid */
+            integrationId: string;
+            draft: components["schemas"]["NativeDraftInput"];
+        };
+        NativeActionRequest: {
+            version: number;
+            /** @enum {string} */
+            action: "publish" | "pause" | "resume" | "change_budget" | "sync_metrics";
+            budgetMinor: string | null;
+            from: string | null;
+            to: string | null;
+        };
+        NativeReview: {
+            /** Format: uuid */
+            approvalId: string;
+            confirmation: string;
+            /** Format: date-time */
+            expiresAt: string;
+            summary: string;
+            account: {
+                id: string;
+                currency: string;
+                timeZone: string;
+            };
+        };
+        NativeApprove: {
+            /** Format: uuid */
+            approvalId: string;
+            confirmation: string;
         };
     };
     responses: never;
@@ -5522,6 +5715,188 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OperationPlanList"];
+                };
+            };
+            /** @description Erro seguro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "get_NativeCampaignList__api_v1_workspaces_workspaceId_native-campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Native operation response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NativeCampaignList"];
+                };
+            };
+            /** @description Erro seguro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "post_NativeDestination__api_v1_workspaces_workspaceId_native-campaigns": {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NativeCampaignCreate"];
+            };
+        };
+        responses: {
+            /** @description Native operation response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NativeDestination"];
+                };
+            };
+            /** @description Erro seguro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "post_NativeReview__api_v1_workspaces_workspaceId_native-campaigns_id_review": {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                workspaceId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NativeActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Native operation response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NativeReview"];
+                };
+            };
+            /** @description Erro seguro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "post_NativeJob__api_v1_workspaces_workspaceId_native-campaigns_id_jobs": {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                workspaceId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NativeApprove"];
+            };
+        };
+        responses: {
+            /** @description Native operation response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NativeJob"];
+                };
+            };
+            /** @description Erro seguro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "post_NativeJob__api_v1_workspaces_workspaceId_native-campaigns_jobs_id_cancel": {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                workspaceId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": Record<string, never>;
+            };
+        };
+        responses: {
+            /** @description Native operation response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NativeJob"];
                 };
             };
             /** @description Erro seguro */

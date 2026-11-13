@@ -327,6 +327,7 @@ export async function startDesktop({
       appPassword: credentials.app,
       beforeActivate: async () => {
         await stopBackups();
+        await product.nativeWorker.stop();
         await product.inventoryWorker.stop();
         await product.worker.stop();
       },

@@ -23,7 +23,7 @@ export async function accountExposure(t: Tenant, excludePlan?: string) {
         AND operation IN ('publish','resume','change_budget') AND platform->>'provider'=target->>'provider'
     ), per_plan AS (
       SELECT plan_id,provider,account_id,currency,max(amount) AS amount
-      FROM (SELECT * FROM observations UNION ALL SELECT * FROM reservations) x
+      FROM (SELECT * FROM observations UNION ALL SELECT * FROM reservations UNION ALL SELECT plan_id,provider,account_id,currency,amount FROM gaia_business.native_exposure WHERE workspace_id=$1 AND ($2::uuid IS NULL OR plan_id<>$2) AND amount>0) x
       GROUP BY plan_id,provider,account_id,currency
     ) SELECT provider,account_id,currency,sum(amount)::text AS amount FROM per_plan
     GROUP BY provider,account_id,currency`,

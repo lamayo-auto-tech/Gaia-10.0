@@ -1,3 +1,7 @@
+import {
+  NativeExecution,
+  NativeWorker,
+} from "../modules/marketing/native-execution.js";
 import { Operations } from "../modules/marketing/operations.js";
 import { Inventory, InventoryWorker } from "../modules/marketing/inventory.js";
 import { Dashboard } from "../modules/marketing/dashboard.js";
@@ -92,11 +96,24 @@ export async function createProduct(
       authPool
     ),
     inventoryWorker = new InventoryWorker(inventory);
+  const nativeExecution = new NativeExecution(
+      workspaces,
+      store,
+      connections,
+      auth,
+      policies,
+      vault,
+      authPool
+    ),
+    nativeWorker = new NativeWorker(nativeExecution);
+  nativeWorker.start();
   worker.start();
   inventoryWorker.start();
   const registry = new PlatformRegistry(),
     destinations = new Destinations(plans);
   return {
+    nativeExecution,
+    nativeWorker,
     operations: new Operations(plans, execution, vault, auth, destinations),
     inventory,
     inventoryWorker,
@@ -124,6 +141,7 @@ export async function createProduct(
     connections,
     assistant: new Assistant(store, connections, campaigns, vault, audit),
     close: async () => {
+      await nativeWorker.stop();
       await inventoryWorker.stop();
       await worker.stop();
       await authPool.end();

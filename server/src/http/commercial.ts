@@ -73,6 +73,78 @@ export function commercialRouter(p: Product) {
       .catch(next);
   });
   router.get(
+    "/workspaces/:workspaceId/native-campaigns",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "NativeCampaignList",
+        await tenant(req, res, "read", t => p.nativeExecution.list(t))
+      )
+    )
+  );
+  router.post(
+    "/workspaces/:workspaceId/native-campaigns",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "NativeDestination",
+        await tenant(req, res, "editor", t =>
+          p.nativeExecution.create(
+            t,
+            input("NativeCampaignCreate", req.body),
+            key(req)
+          )
+        ),
+        201
+      )
+    )
+  );
+  router.post(
+    "/workspaces/:workspaceId/native-campaigns/:id/review",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "NativeReview",
+        await p.nativeExecution.review(
+          actor(res),
+          workspace(req),
+          uuid(String(req.params.id)),
+          input("NativeActionRequest", req.body)
+        )
+      )
+    )
+  );
+  router.post(
+    "/workspaces/:workspaceId/native-campaigns/:id/jobs",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "NativeJob",
+        await tenant(req, res, "editor", t =>
+          p.nativeExecution.approve(
+            t,
+            uuid(String(req.params.id)),
+            input("NativeApprove", req.body),
+            key(req)
+          )
+        ),
+        202
+      )
+    )
+  );
+  router.post(
+    "/workspaces/:workspaceId/native-campaigns/jobs/:id/cancel",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "NativeJob",
+        await tenant(req, res, "editor", t =>
+          p.nativeExecution.cancel(t, uuid(String(req.params.id)), key(req))
+        )
+      )
+    )
+  );
+  router.get(
     "/workspaces/:workspaceId/campaign-operations",
     wrap(async (req, res) =>
       send(

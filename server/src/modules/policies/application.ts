@@ -73,7 +73,11 @@ export class Policies {
       const caps = body.accountDailyCaps ?? existing.accountDailyCaps ?? [];
       const seen = new Set<string>();
       for (const cap of caps) {
-        if (accountId(cap.provider, cap.accountId) !== cap.accountId)
+        if (
+          ["meta", "google_ads"].includes(cap.provider)
+            ? accountId(cap.provider, cap.accountId) !== cap.accountId
+            : !/^[A-Za-z0-9:_-]{1,200}$/.test(cap.accountId)
+        )
           throw new ApplicationError("INVALID_INPUT");
         integerMoney(cap.dailyCapMinor);
         const key = JSON.stringify([cap.provider, cap.accountId, cap.currency]);

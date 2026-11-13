@@ -4883,6 +4883,325 @@
           }
         }
       }
+    },
+    "/api/v1/workspaces/{workspaceId}/native-campaigns": {
+      "get": {
+        "operationId": "get_NativeCampaignList__api_v1_workspaces_workspaceId_native-campaigns",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Native operation response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeCampaignList"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "post_NativeDestination__api_v1_workspaces_workspaceId_native-campaigns",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Native operation response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeDestination"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NativeCampaignCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/native-campaigns/{id}/review": {
+      "post": {
+        "operationId": "post_NativeReview__api_v1_workspaces_workspaceId_native-campaigns_id_review",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Native operation response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeReview"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NativeActionRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/native-campaigns/{id}/jobs": {
+      "post": {
+        "operationId": "post_NativeJob__api_v1_workspaces_workspaceId_native-campaigns_id_jobs",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Native operation response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeJob"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NativeApprove"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/native-campaigns/jobs/{id}/cancel": {
+      "post": {
+        "operationId": "post_NativeJob__api_v1_workspaces_workspaceId_native-campaigns_jobs_id_cancel",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Native operation response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeJob"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "required": []
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4934,7 +5253,8 @@
               "0011",
               "0012",
               "0013",
-              "0014"
+              "0014",
+              "0015"
             ]
           },
           "database": {
@@ -9928,7 +10248,17 @@
         "properties": {
           "provider": {
             "type": "string",
-            "enum": ["meta", "google_ads"]
+            "enum": [
+              "meta",
+              "google_ads",
+              "pinterest_ads",
+              "microsoft_ads",
+              "tiktok_ads",
+              "amazon_ads",
+              "linkedin_ads",
+              "snapchat_ads",
+              "spotify_ads"
+            ]
           },
           "accountId": {
             "type": "string",
@@ -11247,6 +11577,525 @@
             "type": "boolean"
           }
         }
+      },
+      "NativeDraftInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "pinterest_ads",
+              "microsoft_ads",
+              "tiktok_ads",
+              "amazon_ads",
+              "linkedin_ads",
+              "snapchat_ads",
+              "spotify_ads"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "accountId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "configuration": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "provider",
+          "format",
+          "accountId",
+          "name",
+          "currency",
+          "configuration"
+        ]
+      },
+      "NativeDraft": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "pinterest_ads",
+              "microsoft_ads",
+              "tiktok_ads",
+              "amazon_ads",
+              "linkedin_ads",
+              "snapchat_ads",
+              "spotify_ads"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "accountId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "configuration": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "dailyBudgetMinor": {
+            "type": "string",
+            "pattern": "^[0-9]{1,12}$"
+          },
+          "reservedBudgetMinor": {
+            "type": "string",
+            "pattern": "^[0-9]{1,12}$"
+          }
+        },
+        "required": [
+          "provider",
+          "format",
+          "accountId",
+          "name",
+          "currency",
+          "configuration",
+          "dailyBudgetMinor"
+        ]
+      },
+      "NativeReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "externalId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string"
+          },
+          "configuredState": {
+            "type": "string",
+            "enum": ["paused", "active", "unknown"]
+          }
+        },
+        "required": ["externalId", "kind"]
+      },
+      "NativePublication": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "campaignId": {
+            "type": "string"
+          },
+          "resources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NativeReceipt"
+            },
+            "maxItems": 100
+          }
+        },
+        "required": ["campaignId", "resources"]
+      },
+      "NativeDestination": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "integrationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/NativeDraft"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "configuration": {
+            "type": "string",
+            "enum": ["not_observed", "paused", "active", "completed", "unknown"]
+          },
+          "publication": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NativePublication"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "integrationId",
+          "draft",
+          "version",
+          "configuration",
+          "publication",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "NativeJob": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "destinationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "pause",
+              "resume",
+              "change_budget",
+              "sync_metrics"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "complete",
+              "failed",
+              "uncertain",
+              "cancelled"
+            ]
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": ["sending", "confirmed", "uncertain"]
+                },
+                "receipt": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/NativeReceipt"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": ["key", "state", "receipt"]
+            },
+            "maxItems": 200
+          }
+        },
+        "required": [
+          "id",
+          "destinationId",
+          "action",
+          "state",
+          "code",
+          "createdAt",
+          "updatedAt",
+          "steps"
+        ]
+      },
+      "NativeCampaignList": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NativeDestination"
+            },
+            "maxItems": 100
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NativeJob"
+            },
+            "maxItems": 100
+          },
+          "catalog": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "provider": {
+                  "type": "string",
+                  "enum": [
+                    "pinterest_ads",
+                    "microsoft_ads",
+                    "tiktok_ads",
+                    "amazon_ads",
+                    "linkedin_ads",
+                    "snapchat_ads",
+                    "spotify_ads"
+                  ]
+                },
+                "format": {
+                  "type": "string"
+                },
+                "operations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "publish",
+                      "pause",
+                      "resume",
+                      "change_budget",
+                      "sync_metrics"
+                    ]
+                  },
+                  "maxItems": 5
+                },
+                "limitation": {
+                  "type": "string"
+                }
+              },
+              "required": ["provider", "format", "operations", "limitation"]
+            },
+            "maxItems": 7
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "destinationId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["configuration", "metrics", "late_receipt"]
+                },
+                "context": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "observation": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "collectedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "destinationId",
+                "kind",
+                "context",
+                "observation",
+                "collectedAt"
+              ]
+            },
+            "maxItems": 100
+          }
+        },
+        "required": ["items", "jobs", "catalog", "observations"]
+      },
+      "NativeCampaignCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "integrationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/NativeDraftInput"
+          }
+        },
+        "required": ["integrationId", "draft"]
+      },
+      "NativeActionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "pause",
+              "resume",
+              "change_budget",
+              "sync_metrics"
+            ]
+          },
+          "budgetMinor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{1,12}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["version", "action", "budgetMinor", "from", "to"]
+      },
+      "NativeReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "approvalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "confirmation": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "account": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "timeZone": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "currency", "timeZone"]
+          }
+        },
+        "required": [
+          "approvalId",
+          "confirmation",
+          "expiresAt",
+          "summary",
+          "account"
+        ]
+      },
+      "NativeApprove": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "approvalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "confirmation": {
+            "type": "string"
+          }
+        },
+        "required": ["approvalId", "confirmation"]
       }
     },
     "securitySchemes": {

@@ -3,6 +3,7 @@ const paths: Record<string, string> = {
   inventory: "M3 5h18v4H3zM5 9v11h14V9M9 13h6M9 16h6",
   home: "M3 10 12 3l9 7v10H4V10m5 10v-7h6v7",
   campaigns: "M4 5h16v5H4zM4 14h6v6H4zM14 14h6v6h-6z",
+  native_campaigns: "M4 4h6v6H4zM14 14h6v6h-6zM14 4h6v6h-6zM7 10v7h7M10 7h4",
   messages: "M4 4h16v12H9l-5 4zM8 8h8M8 12h5",
   drafts: "M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h5",
   connections: "M8 3v5m8-5v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v4",

@@ -1,0 +1,1006 @@
+import { useEffect, useRef, useState } from "react";
+import { api, ApiError, type Schemas } from "../api/product";
+import { adConnectionNames, isAdConnection } from "../api/ad-connections";
+import { userMessage } from "../api/messages";
+import { Feedback, Field, useAction } from "./ui";
+
+type NativeAction =
+  "publish" | "pause" | "resume" | "change_budget" | "sync_metrics";
+type Selection = { destinationId: string; action: NativeAction };
+type Review = Selection & {
+  version: number;
+  result: Schemas["NativeReview"];
+};
+type PendingJob = {
+  destinationId: string;
+  key: string;
+  body: { approvalId: string; confirmation: string };
+};
+const actions: Record<NativeAction, string> = {
+  publish: "Publicar na plataforma",
+  pause: "Pausar",
+  resume: "Retomar",
+  change_budget: "Alterar orçamento",
+  sync_metrics: "Coletar métricas",
+};
+const states: Record<string, string> = {
+  queued: "Na fila",
+  running: "Em andamento",
+  complete: "Concluída",
+  failed: "Falha registrada",
+  uncertain: "Resultado incerto",
+  cancelled: "Cancelada antes do envio",
+  pending: "Pendente",
+  sent: "Enviada",
+  sending: "Enviando",
+  confirmed: "Confirmada",
+  unknown: "Não confirmado",
+};
+const configurations: Record<string, string> = {
+  draft: "Rascunho local",
+  not_observed: "Ainda não observada na plataforma",
+  paused: "Pausada",
+  active: "Ativa",
+  completed: "Encerrada",
+  unknown: "Não confirmada",
+};
+function providerName(provider: string) {
+  return isAdConnection(provider) ? adConnectionNames[provider] : provider;
+}
+function observationFields(value: unknown, fields: string[]) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const record = value as Record<string, unknown>;
+  return Object.fromEntries(
+    fields.flatMap(field => {
+      const item = record[field];
+      return typeof item === "string" ||
+        typeof item === "number" ||
+        typeof item === "boolean" ||
+        item === null
+        ? [[field, item]]
+        : [];
+    })
+  );
+}
+function configurationGuide(provider: string, format: string) {
+  if (provider === "pinterest_ads" && format === "CONSIDERATION")
+    return (
+      <ul>
+        <li>
+          Inclua somente groupName, adName, pinId, locationCodes,
+          dailyBudgetMicros, bidMicros, startTime e endTime.
+        </li>
+        <li>
+          pinId deve ser o ID real de um Pin padrão REGULAR da sua conta.
+          locationCodes é uma lista de códigos de localização selecionados nos
+          recursos da conta. Nomes e IDs são textos.
+        </li>
+        <li>
+          dailyBudgetMicros e bidMicros são inteiros positivos em texto: 1
+          unidade de moeda equivale a 1.000.000 micros. O orçamento diário deve
+          ser múltiplo de 10.000 micros. Não use valores decimais nem notação
+          científica.
+        </li>
+        <li>
+          startTime e endTime são números inteiros em segundos Unix; o fim deve
+          ser posterior ao início. A publicação cria campanha, grupo e anúncio
+          pausados.
+        </li>
+      </ul>
+    );
+  if (provider === "microsoft_ads" && format === "search_rsa")
+    return (
+      <ul>
+        <li>
+          Inclua somente customerId, timeZone, dailyBudgetMinor, adGroupName,
+          bidMinor, language, network, startDate, endDate, headlines,
+          descriptions, finalUrl, keywords e locationIds.
+        </li>
+        <li>
+          customerId é o cliente real proprietário da conta; timeZone é o
+          identificador nativo do Microsoft Advertising. dailyBudgetMinor e
+          bidMinor são inteiros positivos em texto, em unidades mínimas da
+          moeda. startDate e endDate usam AAAA-MM-DD.
+        </li>
+        <li>
+          network deve ser OwnedAndOperatedOnly. Informe language com o nome
+          nativo aceito; locationIds é uma lista de IDs reais de localização.
+          keywords contém objetos com text e matchType (Exact, Phrase ou Broad).
+        </li>
+        <li>
+          headlines deve ter de 3 a 15 textos de até 30 caracteres;
+          descriptions, de 2 a 4 textos de até 90. finalUrl é a página real de
+          destino. Use textos estáticos, sem substituições dinâmicas.
+        </li>
+      </ul>
+    );
+  if (provider === "amazon_ads" && format === "sponsored_products_manual")
+    return (
+      <ul>
+        <li>
+          Inclua region, startDate, dailyBudget, adGroupName, defaultBid,
+          product e keywords. endDate é opcional. Datas usam AAAA-MM-DD.
+        </li>
+        <li>
+          region deve corresponder à conexão (na, eu ou fe). dailyBudget,
+          defaultBid e cada bid são valores positivos em texto, com ponto
+          decimal e a precisão da moeda da conta; JPY usa inteiros.
+        </li>
+        <li>
+          product contém sourceAdId e asin reais de um anúncio de produto
+          existente no perfil selecionado; sku é opcional. A verificação usa
+          esse recurso existente, sem presumir elegibilidade pelo nome.
+        </li>
+        <li>
+          keywords contém de 1 a 20 objetos com text, matchType (EXACT, PHRASE
+          ou BROAD) e bid. Informe os recursos e textos que deseja publicar.
+        </li>
+      </ul>
+    );
+  return (
+    <p>
+      Consulte as limitações do formato antes de informar sua configuração
+      nativa.
+    </p>
+  );
+}
+export default function NativeCampaigns({
+  workspace,
+}: {
+  workspace: Schemas["Workspace"];
+}) {
+  const base = "/workspaces/" + workspace.id,
+    endpoint = base + "/native-campaigns",
+    action = useAction(),
+    editable = workspace.role !== "analyst";
+  const [snapshot, setSnapshot] = useState<Schemas["NativeCampaignList"]>(),
+    [integrations, setIntegrations] = useState<Schemas["Integration"][]>([]),
+    [integrationId, setIntegrationId] = useState(""),
+    [accountId, setAccountId] = useState(""),
+    [format, setFormat] = useState(""),
+    [name, setName] = useState(""),
+    [configuration, setConfiguration] = useState(""),
+    [selection, setSelection] = useState<Selection>(),
+    [budgetMinor, setBudgetMinor] = useState(""),
+    [from, setFrom] = useState(""),
+    [to, setTo] = useState(""),
+    [review, setReview] = useState<Review>(),
+    [confirmation, setConfirmation] = useState(""),
+    [pendingJobs, setPendingJobs] = useState<PendingJob[]>([]),
+    [revision, setRevision] = useState(0),
+    [loadError, setLoadError] = useState(false),
+    [connectionError, setConnectionError] = useState(false),
+    [now, setNow] = useState(Date.now());
+  const createRequest = useRef<{ fingerprint: string; key: string }>(undefined);
+  const selectedIntegration = integrations.find(
+      item => item.id === integrationId
+    ),
+    account = selectedIntegration?.accounts.find(item => item.id === accountId),
+    formats =
+      snapshot?.catalog.filter(
+        item => item.provider === selectedIntegration?.provider
+      ) ?? [],
+    selectedFormat = formats.find(item => item.format === format),
+    destination = snapshot?.items.find(
+      item => item.id === selection?.destinationId
+    );
+  function invalidateReview() {
+    setReview(undefined);
+    setConfirmation("");
+  }
+  function choose(destinationId: string, selectedAction: NativeAction) {
+    invalidateReview();
+    setSelection({ destinationId, action: selectedAction });
+    setBudgetMinor("");
+    setFrom("");
+    setTo("");
+    action.clear();
+  }
+  useEffect(() => {
+    let active = true;
+    void api<"IntegrationList">(base + "/integrations")
+      .then(result => {
+        if (!active) return;
+        setIntegrations(
+          result.items.filter(
+            item =>
+              item.configured &&
+              item.status === "connected" &&
+              isAdConnection(item.provider)
+          )
+        );
+        setConnectionError(false);
+      })
+      .catch(() => {
+        if (active) setConnectionError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [workspace.id, revision]);
+  useEffect(() => {
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    async function load() {
+      try {
+        const result = await api<"NativeCampaignList">(endpoint);
+        if (active) {
+          setSnapshot(result);
+          setLoadError(false);
+        }
+      } catch {
+        if (active) setLoadError(true);
+      } finally {
+        if (active) timer = setTimeout(() => void load(), 15000);
+      }
+    }
+    void load();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [workspace.id, revision]);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  useEffect(() => {
+    if (!review || !snapshot) return;
+    const current = snapshot.items.find(
+      item => item.id === review.destinationId
+    );
+    const capability =
+      current &&
+      snapshot.catalog.find(
+        item =>
+          item.provider === current.draft.provider &&
+          item.format === current.draft.format
+      );
+    if (
+      !current ||
+      current.version !== review.version ||
+      !capability?.operations.includes(review.action)
+    )
+      invalidateReview();
+  }, [snapshot, review]);
+  async function submitJob(request: PendingJob) {
+    let job: Schemas["NativeJob"];
+    try {
+      job = await api<"NativeJob">(
+        endpoint + "/" + request.destinationId + "/jobs",
+        "POST",
+        request.body,
+        request.key
+      );
+    } catch (error) {
+      // A definite rejection can be reviewed again. A missing/uncertain
+      // response must retain the exact request and its idempotency key.
+      if (
+        error instanceof ApiError &&
+        [
+          "INVALID_INPUT",
+          "APPROVAL_EXPIRED",
+          "CONFLICT",
+          "ACTION_NOT_ALLOWED",
+          "POLICY_BLOCKED",
+          "ACCOUNT_LIMIT_REQUIRED",
+          "PERMISSION_MISSING",
+          "CAPABILITY_NOT_SUPPORTED",
+          "INTEGRATION_NOT_CONFIGURED",
+          "RESOURCE_NOT_VERIFIED",
+          "SESSION_EXPIRED",
+          "UNAUTHENTICATED",
+        ].includes(error.code)
+      ) {
+        setPendingJobs(old => old.filter(item => item.key !== request.key));
+        invalidateReview();
+      }
+      throw error;
+    }
+    setSnapshot(old =>
+      old
+        ? {
+            ...old,
+            jobs: [job, ...old.jobs.filter(item => item.id !== job.id)].slice(
+              0,
+              100
+            ),
+          }
+        : old
+    );
+    setPendingJobs(old => old.filter(item => item.key !== request.key));
+    invalidateReview();
+    setSelection(undefined);
+    setRevision(value => value + 1);
+  }
+  const expired = !!review && Date.parse(review.result.expiresAt) <= now;
+  const selectedCapability =
+    destination &&
+    snapshot?.catalog.find(
+      item =>
+        item.provider === destination.draft.provider &&
+        item.format === destination.draft.format
+    );
+  const canReview =
+    editable &&
+    !loadError &&
+    !!destination &&
+    !!selection &&
+    !!selectedCapability?.operations.includes(selection.action) &&
+    !pendingJobs.some(item => item.destinationId === destination.id) &&
+    !snapshot?.jobs.some(
+      job =>
+        job.destinationId === destination.id &&
+        ["queued", "running", "uncertain"].includes(job.state)
+    );
+
+  return (
+    <section>
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">CONTA · FORMATO · REVISÃO</p>
+          <h1>Publicadores nativos</h1>
+          <p>
+            Prepare uma campanha com os recursos e o formato da plataforma.
+            Salvar o rascunho é local; o envio exige revisão e confirmação.
+          </p>
+        </div>
+        <button
+          className="secondary"
+          disabled={action.busy}
+          onClick={() => {
+            invalidateReview();
+            setRevision(value => value + 1);
+          }}
+        >
+          Atualizar registros locais
+        </button>
+      </div>
+      <Feedback action={action} />
+      {(loadError || connectionError) && (
+        <p className="notice danger" role="alert">
+          Não foi possível atualizar todos os registros. Os dados anteriores
+          podem estar desatualizados; atualize antes de criar ou revisar.
+        </p>
+      )}
+      {!editable && (
+        <p className="notice">
+          Seu acesso permite consultar rascunhos e execuções. Criar, aprovar e
+          cancelar exige permissão de edição.
+        </p>
+      )}
+      {!snapshot ? (
+        <p role="status">
+          {loadError
+            ? "Registros indisponíveis."
+            : "Carregando publicadores nativos…"}
+        </p>
+      ) : (
+        <>
+          <details className="card">
+            <summary>Formatos disponíveis e limitações</summary>
+            {snapshot.catalog.map(item => (
+              <div key={item.provider + ":" + item.format}>
+                <h3>{providerName(item.provider)}</h3>
+                <p>
+                  {item.operations.length
+                    ? item.format
+                    : "Publicação indisponível"}
+                  . {item.limitation}
+                </p>
+                {item.operations.length > 0 && (
+                  <p className="muted">
+                    Ações:{" "}
+                    {item.operations
+                      .map(
+                        operation =>
+                          actions[operation as NativeAction] ?? operation
+                      )
+                      .join(" · ")}
+                    .
+                  </p>
+                )}
+              </div>
+            ))}
+          </details>
+          <article className="card">
+            <h2>Novo rascunho nativo</h2>
+            <form
+              onSubmit={event => {
+                event.preventDefault();
+                void action.run(async () => {
+                  if (
+                    !selectedIntegration ||
+                    !isAdConnection(selectedIntegration.provider) ||
+                    !account?.currency ||
+                    !selectedFormat?.operations.includes("publish") ||
+                    loadError ||
+                    connectionError
+                  )
+                    throw new ApiError(
+                      "Selecione uma conexão verificada, uma conta com moeda informada e um formato disponível.",
+                      "INVALID_INPUT"
+                    );
+                  let parsed: unknown;
+                  try {
+                    parsed = JSON.parse(configuration);
+                  } catch {
+                    throw new ApiError(
+                      "Informe um objeto JSON válido na configuração nativa.",
+                      "INVALID_INPUT"
+                    );
+                  }
+                  if (
+                    !parsed ||
+                    typeof parsed !== "object" ||
+                    Array.isArray(parsed)
+                  )
+                    throw new ApiError(
+                      "A configuração nativa precisa ser um objeto JSON.",
+                      "INVALID_INPUT"
+                    );
+                  const body: Schemas["NativeCampaignCreate"] = {
+                    integrationId: selectedIntegration.id,
+                    draft: {
+                      provider: selectedIntegration.provider,
+                      format,
+                      accountId: account.id,
+                      name: name.trim(),
+                      currency: account.currency,
+                      configuration: parsed as Record<string, unknown>,
+                    },
+                  };
+                  const fingerprint = JSON.stringify(body);
+                  if (createRequest.current?.fingerprint !== fingerprint)
+                    createRequest.current = {
+                      fingerprint,
+                      key: crypto.randomUUID(),
+                    };
+                  await api<"NativeDestination">(
+                    endpoint,
+                    "POST",
+                    body,
+                    createRequest.current.key
+                  );
+                  createRequest.current = undefined;
+                  setName("");
+                  setConfiguration("");
+                  invalidateReview();
+                  setRevision(value => value + 1);
+                }, "Rascunho salvo. Revise a publicação no cartão da campanha.");
+              }}
+            >
+              <fieldset
+                disabled={
+                  !editable || action.busy || loadError || connectionError
+                }
+              >
+                <Field label="Conexão verificada">
+                  <select
+                    required
+                    value={integrationId}
+                    onChange={event => {
+                      invalidateReview();
+                      setIntegrationId(event.target.value);
+                      setAccountId("");
+                      setFormat("");
+                      setConfiguration("");
+                    }}
+                  >
+                    <option value="">Selecione uma conexão</option>
+                    {integrations.map(item => (
+                      <option key={item.id} value={item.id}>
+                        {providerName(item.provider)} · {item.label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Conta autorizada">
+                  <select
+                    required
+                    value={accountId}
+                    onChange={event => {
+                      invalidateReview();
+                      setAccountId(event.target.value);
+                    }}
+                  >
+                    <option value="">Selecione uma conta</option>
+                    {selectedIntegration?.accounts.map(item => (
+                      <option key={item.id} value={item.id}>
+                        {item.name} · {item.id}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field
+                  label="Moeda da conta"
+                  hint="A moeda vem da conta verificada. Se estiver ausente, verifique novamente a conexão."
+                >
+                  <input readOnly value={account?.currency ?? ""} />
+                </Field>
+                <Field label="Formato nativo">
+                  <select
+                    required
+                    value={format}
+                    onChange={event => {
+                      invalidateReview();
+                      setFormat(event.target.value);
+                      setConfiguration("");
+                    }}
+                  >
+                    <option value="">Selecione um formato</option>
+                    {formats.map(item => (
+                      <option
+                        key={item.format}
+                        value={item.format}
+                        disabled={!item.operations.includes("publish")}
+                      >
+                        {item.operations.includes("publish")
+                          ? item.format
+                          : "Publicação indisponível"}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                {selectedIntegration &&
+                  formats.map(item => (
+                    <p className="muted" key={item.format}>
+                      {item.limitation}
+                    </p>
+                  ))}
+                <Field label="Nome da campanha">
+                  <input
+                    required
+                    maxLength={128}
+                    value={name}
+                    onChange={event => setName(event.target.value)}
+                  />
+                </Field>
+                {selectedIntegration &&
+                  selectedFormat?.operations.includes("publish") && (
+                    <details>
+                      <summary>
+                        Como preencher a configuração deste formato
+                      </summary>
+                      {configurationGuide(selectedIntegration.provider, format)}
+                    </details>
+                  )}
+                <Field
+                  label="Configuração nativa (JSON)"
+                  hint="Informe os campos do formato selecionado e IDs reais da conta. Valores monetários em texto preservam a precisão. Não inclua tokens, senhas ou cabeçalhos."
+                >
+                  <textarea
+                    required
+                    rows={14}
+                    maxLength={30000}
+                    spellCheck={false}
+                    value={configuration}
+                    onChange={event => setConfiguration(event.target.value)}
+                  />
+                </Field>
+                <button
+                  disabled={
+                    !account?.currency ||
+                    !selectedFormat?.operations.includes("publish") ||
+                    action.busy
+                  }
+                >
+                  Salvar rascunho local
+                </button>
+              </fieldset>
+            </form>
+            {integrations.length === 0 && !connectionError && (
+              <p>
+                Adicione e verifique uma conexão de anúncios em Conexões para
+                selecionar uma conta.
+              </p>
+            )}
+          </article>
+          {pendingJobs.map(request => (
+            <article className="card" key={request.key}>
+              <h2>Solicitação aguardando confirmação</h2>
+              <p>
+                A resposta desta solicitação não foi confirmada. Consulte as
+                execuções abaixo. A tentativa usa a mesma aprovação e o mesmo
+                identificador para recuperar o resultado.
+              </p>
+              <button
+                disabled={!editable || action.busy}
+                onClick={() => void action.run(() => submitJob(request))}
+              >
+                Consultar novamente a mesma solicitação
+              </button>
+            </article>
+          ))}
+          <h2>Campanhas nativas</h2>
+          {!snapshot.items.length && (
+            <p>Nenhum rascunho nativo foi salvo neste espaço.</p>
+          )}
+          <div className="dashboard-grid">
+            {snapshot.items.map(item => {
+              const capability = snapshot.catalog.find(
+                entry =>
+                  entry.provider === item.draft.provider &&
+                  entry.format === item.draft.format
+              );
+              const busy =
+                snapshot.jobs.some(
+                  job =>
+                    job.destinationId === item.id &&
+                    ["queued", "running", "uncertain"].includes(job.state)
+                ) ||
+                pendingJobs.some(request => request.destinationId === item.id);
+              return (
+                <article className="card" key={item.id}>
+                  <h3>{item.draft.name}</h3>
+                  <p>
+                    {providerName(item.draft.provider)} · {item.draft.format}
+                  </p>
+                  <p>
+                    Conta: {item.draft.accountId} · {item.draft.currency}
+                  </p>
+                  <p>
+                    Orçamento diário: {item.draft.dailyBudgetMinor} unidades
+                    mínimas de {item.draft.currency}.
+                  </p>
+                  {item.draft.reservedBudgetMinor && (
+                    <p>
+                      Reserva conservadora: {item.draft.reservedBudgetMinor}{" "}
+                      unidades mínimas de {item.draft.currency}.
+                    </p>
+                  )}
+                  <p>
+                    Configuração:{" "}
+                    {configurations[item.configuration] ?? "Não confirmada"}.
+                  </p>
+                  <p>
+                    {item.publication
+                      ? "Campanha na plataforma: " + item.publication.campaignId
+                      : "Sem publicação confirmada."}
+                  </p>
+                  {capability?.limitation && (
+                    <p className="muted">{capability.limitation}</p>
+                  )}
+                  {busy && (
+                    <p>
+                      Há uma execução pendente ou incerta. Confira o resultado
+                      antes de uma nova ação.
+                    </p>
+                  )}
+                  <div className="actions">
+                    {(Object.keys(actions) as NativeAction[])
+                      .filter(
+                        kind =>
+                          capability?.operations.includes(kind) &&
+                          (kind === "publish"
+                            ? !item.publication
+                            : !!item.publication)
+                      )
+                      .map(kind => (
+                        <button
+                          key={kind}
+                          className="secondary"
+                          disabled={
+                            !editable || action.busy || busy || loadError
+                          }
+                          onClick={() => choose(item.id, kind)}
+                        >
+                          Revisar: {actions[kind]}
+                        </button>
+                      ))}
+                  </div>
+                  <details>
+                    <summary>Configuração e recursos confirmados</summary>
+                    <pre className="pre-wrap">
+                      {JSON.stringify(item.draft.configuration, null, 2)}
+                    </pre>
+                    {item.publication?.resources.map(resource => (
+                      <p key={resource.kind + ":" + resource.externalId}>
+                        {resource.kind}: {resource.externalId}
+                        {resource.parentId ? " · pai " + resource.parentId : ""}
+                      </p>
+                    ))}
+                    <small>
+                      Versão {item.version} · Atualização local:{" "}
+                      {new Date(item.updatedAt).toLocaleString("pt-BR")}.
+                    </small>
+                  </details>
+                  {snapshot.observations
+                    .filter(
+                      observation =>
+                        observation.destinationId === item.id &&
+                        observation.kind === "metrics"
+                    )
+                    .map(observation => (
+                      <details key={observation.id}>
+                        <summary>
+                          Métricas coletadas em{" "}
+                          {new Date(observation.collectedAt).toLocaleString(
+                            "pt-BR"
+                          )}
+                        </summary>
+                        <p>
+                          Valores desta coleta, com a janela e o fuso informados
+                          na origem. O custo permanece em micros da moeda
+                          indicada; 1 unidade equivale a 1.000.000 micros.
+                          complete indica a cobertura declarada da coleta.
+                        </p>
+                        <pre className="pre-wrap">
+                          {JSON.stringify(
+                            {
+                              context: {
+                                ...observationFields(observation.context, [
+                                  "from",
+                                  "to",
+                                  "collectionStartedAt",
+                                ]),
+                                account: observationFields(
+                                  observation.context.account,
+                                  ["id", "currency", "timeZone"]
+                                ),
+                              },
+                              metrics: observationFields(
+                                observation.observation,
+                                [
+                                  "impressions",
+                                  "clicks",
+                                  "costMicros",
+                                  "currency",
+                                  "timeZone",
+                                  "complete",
+                                ]
+                              ),
+                            },
+                            null,
+                            2
+                          )}
+                        </pre>
+                      </details>
+                    ))}
+                </article>
+              );
+            })}
+          </div>
+          {selection && destination && (
+            <article className="card" id="native-review">
+              <h2>Revisar: {actions[selection.action]}</h2>
+              <p>
+                {destination.draft.name} ·{" "}
+                {providerName(destination.draft.provider)} · conta{" "}
+                {destination.draft.accountId} · {destination.draft.currency}.
+              </p>
+              <p>
+                A revisão consulta a conta e os recursos da plataforma e confere
+                os limites configurados.
+              </p>
+              <form
+                onSubmit={event => {
+                  event.preventDefault();
+                  void action.run(async () => {
+                    if (!canReview) return;
+                    invalidateReview();
+                    const result = await api<"NativeReview">(
+                      endpoint + "/" + destination.id + "/review",
+                      "POST",
+                      {
+                        version: destination.version,
+                        action: selection.action,
+                        budgetMinor:
+                          selection.action === "change_budget"
+                            ? budgetMinor
+                            : null,
+                        from: selection.action === "sync_metrics" ? from : null,
+                        to: selection.action === "sync_metrics" ? to : null,
+                      } satisfies Schemas["NativeActionRequest"]
+                    );
+                    setReview({
+                      ...selection,
+                      version: destination.version,
+                      result,
+                    });
+                    setNow(Date.now());
+                  });
+                }}
+              >
+                <fieldset disabled={!canReview || action.busy}>
+                  {selection.action === "change_budget" && (
+                    <Field
+                      label={
+                        "Novo orçamento diário em unidades mínimas de " +
+                        destination.draft.currency
+                      }
+                      hint="Informe um inteiro positivo, sem separadores. A revisão mostrará o valor e a reserva aplicáveis à conta."
+                    >
+                      <input
+                        required
+                        inputMode="numeric"
+                        pattern="[1-9][0-9]*"
+                        value={budgetMinor}
+                        onChange={event => {
+                          invalidateReview();
+                          setBudgetMinor(event.target.value);
+                        }}
+                      />
+                    </Field>
+                  )}
+                  {selection.action === "sync_metrics" && (
+                    <div className="actions">
+                      <Field label="Início da janela">
+                        <input
+                          type="date"
+                          required
+                          value={from}
+                          onChange={event => {
+                            invalidateReview();
+                            setFrom(event.target.value);
+                          }}
+                        />
+                      </Field>
+                      <Field label="Fim da janela">
+                        <input
+                          type="date"
+                          required
+                          value={to}
+                          min={from || undefined}
+                          onChange={event => {
+                            invalidateReview();
+                            setTo(event.target.value);
+                          }}
+                        />
+                      </Field>
+                    </div>
+                  )}
+                  <button>Consultar conta e revisar ação</button>
+                </fieldset>
+              </form>
+              <button
+                className="quiet"
+                disabled={action.busy}
+                onClick={() => {
+                  invalidateReview();
+                  setSelection(undefined);
+                }}
+              >
+                Fechar revisão
+              </button>
+              {review && review.destinationId === destination.id && (
+                <div aria-label="Revisão da campanha nativa">
+                  <h3>Confira antes de confirmar</h3>
+                  <p>{review.result.summary}</p>
+                  <p>
+                    Conta confirmada: {review.result.account.id} ·
+                    {review.result.account.currency} · fuso{" "}
+                    {review.result.account.timeZone}.
+                  </p>
+                  <p>
+                    Validade:{" "}
+                    {new Date(review.result.expiresAt).toLocaleString("pt-BR")}.{" "}
+                    {expired
+                      ? "Revisão expirada. Consulte e revise novamente."
+                      : ""}
+                  </p>
+                  <p>
+                    Confirmação exigida:{" "}
+                    <strong>{review.result.confirmation}</strong>
+                  </p>
+                  <form
+                    onSubmit={event => {
+                      event.preventDefault();
+                      void action.run(async () => {
+                        if (
+                          !editable ||
+                          expired ||
+                          confirmation !== review.result.confirmation
+                        )
+                          return;
+                        const request: PendingJob = {
+                          destinationId: review.destinationId,
+                          key: crypto.randomUUID(),
+                          body: {
+                            approvalId: review.result.approvalId,
+                            confirmation,
+                          },
+                        };
+                        setPendingJobs(old => [...old, request]);
+                        await submitJob(request);
+                      });
+                    }}
+                  >
+                    <Field label="Digite a confirmação exibida">
+                      <input
+                        required
+                        autoComplete="off"
+                        value={confirmation}
+                        disabled={!editable || action.busy || expired}
+                        onChange={event => setConfirmation(event.target.value)}
+                      />
+                    </Field>
+                    <button
+                      disabled={
+                        !editable ||
+                        action.busy ||
+                        expired ||
+                        !canReview ||
+                        confirmation !== review.result.confirmation
+                      }
+                    >
+                      Confirmar e criar execução
+                    </button>
+                  </form>
+                  <p className="muted">
+                    A confirmação cria uma execução. O resultado de cada etapa
+                    aparece abaixo; criar a execução não confirma publicação,
+                    entrega ou cobrança.
+                  </p>
+                </div>
+              )}
+            </article>
+          )}
+          <h2>Execuções recentes</h2>
+          <p className="muted">
+            Registros locais atualizados a cada 15 segundos. Resultados incertos
+            exigem conferência na plataforma antes de qualquer nova publicação.
+            Métricas ausentes não significam zero.
+          </p>
+          {!snapshot.jobs.length && <p>Nenhuma execução foi solicitada.</p>}
+          {snapshot.jobs.map(job => (
+            <article className="card" key={job.id}>
+              <h3>
+                {actions[job.action as NativeAction] ?? "Execução"} ·{" "}
+                {states[job.state] ?? "Estado não confirmado"}
+              </h3>
+              <p>
+                {snapshot.items.find(item => item.id === job.destinationId)
+                  ?.draft.name ?? "Campanha registrada"}
+              </p>
+              <p>
+                Solicitada em {new Date(job.createdAt).toLocaleString("pt-BR")};
+                atualizada em {new Date(job.updatedAt).toLocaleString("pt-BR")}.
+              </p>
+              {job.code && <p>{userMessage(job.code)}</p>}
+              {job.state === "failed" && (
+                <p>Uma falha não desfaz recursos já confirmados nas etapas.</p>
+              )}
+              {job.steps.length > 0 && (
+                <details>
+                  <summary>Etapas e recibos da execução</summary>
+                  {job.steps.map(step => (
+                    <p key={step.key}>
+                      {step.key} ·{" "}
+                      {states[step.state] ?? "Estado não confirmado"}
+                      {step.receipt
+                        ? " · " +
+                          step.receipt.kind +
+                          ": " +
+                          step.receipt.externalId
+                        : " · sem recibo confirmado"}
+                    </p>
+                  ))}
+                </details>
+              )}
+              {editable && job.state === "queued" && (
+                <button
+                  className="secondary"
+                  disabled={action.busy}
+                  onClick={() =>
+                    void action.run(async () => {
+                      await api<"NativeJob">(
+                        endpoint + "/jobs/" + job.id + "/cancel",
+                        "POST",
+                        {}
+                      );
+                      invalidateReview();
+                      setRevision(value => value + 1);
+                    })
+                  }
+                >
+                  Cancelar antes do envio
+                </button>
+              )}
+            </article>
+          ))}
+        </>
+      )}
+    </section>
+  );
+}
