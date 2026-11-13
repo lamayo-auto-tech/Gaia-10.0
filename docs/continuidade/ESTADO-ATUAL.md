@@ -6,6 +6,8 @@
 - Novidades: inventário de leitura Meta/Google/Pinterest e lote de até20 planos Meta/Google com revisão/consumo único/resultados/cancelamento. Sete publicadores completos, inventário das demais redes, adoção e execução independente por destino continuam pendentes. Não ampliar capacidades apenas por helpers offline.
 - Build usa `npm_config_cache=/workspace/.npm-cache npm run desktop:build` em cada shell, sem testes concorrentes. Primeira tentativa falhou por cache padrão inacessível; montagem recriada e build repetido com integridade npm/TLS preservadas. Não houve alteração de checksum para contornar o erro.
 
+- README principal atualizado em `665488b1ca4180e208e2d064792b582d93a0b55e`, somente README.md; branch de código e master conferidas no remoto. O checkout permanece na branch obrigatória, sem merge/force push. Metadados/origem/download e pendências foram atualizados.
+
 # GAIA 1.3.0 — validação concluída, empacotamento em seguida
 
 - Check completo/13 unidade-contrato,120 funcionais e14 desktop Linux passaram;117 na seleção de cobertura,97,83% linhas/84,10% ramos, nenhum falho/pulado. [Registro](../ads/VALIDACAO-1.3.0.json).
