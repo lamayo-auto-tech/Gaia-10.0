@@ -270,6 +270,10 @@ test(
         .click();
       const nav = name =>
         page.getByRole("navigation").getByRole("button", { name, exact: true });
+      await expect(
+        page.getByRole("heading", { name: "Visão geral", exact: true })
+      ).toBeVisible();
+      await nav("Campanhas").click();
       const prepare = () =>
         page.getByRole("button", { name: /^Preparar proposta/ });
       await expect(prepare()).toBeEnabled();
@@ -435,6 +439,7 @@ test(
         r => r.url().endsWith("/plans") && r.request().method() === "GET"
       );
       await page.reload();
+      await nav("Campanhas").click();
       const plans = (await (await plansResponse).json()).items;
       controlPlan = plans.find(p => p.blueprint.name === firstName).id;
       mode = "control";
@@ -476,6 +481,7 @@ test(
         .click();
       await expect(review).toBeVisible();
       await page.reload();
+      await nav("Campanhas").click();
       await page
         .getByRole("button")
         .filter({ hasText: blueprint.name })

@@ -1495,8 +1495,9 @@ dialog::backdrop {
   button,
   a,
   :is(input, select, textarea) {
+    /* Color tokens switch atomically: interpolating theme backgrounds can
+       temporarily break text contrast, especially for custom palettes. */
     transition:
-      background-color 140ms ease,
       border-color 140ms ease,
       box-shadow 140ms ease;
   }
