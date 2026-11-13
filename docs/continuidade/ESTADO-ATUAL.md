@@ -2,7 +2,7 @@
 
 - Base limpa/remota `86325f015c4361fa361682f544cefadaf1b33261`; usuário reiterou as pendências de publicadores, inventário e operação unificada. O executável publicado 1.2.0 permanece inalterado.
 - Migração aditiva 0013 reservada após confirmar manifest0012; ADR009, contas/grants canônicos explícitos para Meta/Google/Pinterest, campanhas externas sem planos fictícios e fila de leitura paginada com checkpoints/lease. Nenhuma nova escrita Ads habilitada.
-- Contrato/API, worker e interface do inventário integrados. Seis testes iniciais PostgreSQL/HTTP/Chromium passaram, cobrindo paginação, deduplicação entre grants, fencing, rotação, identidade incompatível, parcialidade e upgrade/restore. Check completo e formatação passaram. Seleção ampliada (limites/revogação) e regressões em validação; não anunciar ainda novo instalador.
+- Contrato/API, worker e interface do inventário integrados. Seis testes iniciais PostgreSQL/HTTP/Chromium passaram, cobrindo paginação, deduplicação entre grants, fencing, rotação, identidade incompatível, parcialidade e upgrade/restore. Check completo e formatação passaram. Seleção ampliada e suíte completa passaram: 115 funcionais e 14 desktop Linux, sem falhas/pulos; check de unidade/contrato (13), tipos/lint/build e formatação passaram. O inventário está no código da branch, ainda fora do instalador 1.2.0. Próxima frente: operação-pai com aprovação e resultados independentes, preservando o motor de limites.
 - A política observada da máquina continua revisão1, sem os cinco domínios de documentação adicionais; a proposta salva precisa ser aplicada nas configurações. O desenvolvimento independente continua sem solicitar credenciais pessoais.
 
 # GAIA 1.2.0 — pacote publicado e download verificado

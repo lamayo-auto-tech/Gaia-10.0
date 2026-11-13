@@ -30,3 +30,14 @@ Ainda é necessário:
 3. Suportar explicitamente os hosts reais de CampaignManagement/Reporting no gateway e no ambiente. A allowlist atual só contém CustomerManagement. Acrescentar domínios não implementa os serviços.
 4. Integrar revisão/aprovação, reservas, etapas duráveis, receipts por item e reconciliação sem repetir escrita incerta. Implementar campanha/grupo/RSA/palavras-chave e observação de pausa com testes de contrato.
 5. Implementar relatórios assíncronos/paginação e proveniência; só então habilitar a capability correspondente. Homologação real é separada e depende da conta autorizada do usuário final e de limites explícitos.
+
+## Fonte oficial adicional acessível
+
+O repositório MicrosoftDocs/Advertising foi localizado e conferido em `1a0d3c750a61936c3d4ebeecf2b6dd48ad826908`. [Registro de arquivos e hashes](MICROSOFT-DOCS-SOURCE.json). O portal learn.microsoft.com continua bloqueado na política observada, mas o conteúdo desses documentos oficiais agora é acessível via GitHub. Isso resolve a lacuna documental dessas operações; não conclui sua integração.
+
+- AddCampaigns REST: POST `https://campaign.api.bingads.microsoft.com/CampaignManagement/v13/Campaigns`.
+- GetCampaignsByAccountId REST: POST `https://campaign.api.bingads.microsoft.com/CampaignManagement/v13/Campaigns/QueryByAccountId`; sem CampaignType explícito retorna somente Search. Não anunciar todas as modalidades por esse default.
+- Headers REST documentados: Authorization com Bearer, DeveloperToken, CustomerAccountId coerente com AccountId no corpo e CustomerId do cliente/manager efetivamente autorizado. ParentCustomerId da conta não pode ser perdido ou trocado pelo AccountId.
+- CampaignIds é posicional, com null nos itens não adicionados; PartialErrors não é uma lista posicional equivalente. Os parsers conservadores existentes permanecem fundamentos, sem habilitar transporte/escrita.
+
+Os preparadores de payload, mídia/recurso, aprovação/limites, receipt por etapa, reconciliação e reporting completo ainda exigem implementação e testes antes de habilitar publicação.

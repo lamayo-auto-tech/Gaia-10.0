@@ -1,0 +1,19 @@
+{
+  "source": "https://github.com/MicrosoftDocs/Advertising",
+  "commit": "1a0d3c750a61936c3d4ebeecf2b6dd48ad826908",
+  "retrievedAt": "2026-11-13",
+  "files": [
+    {
+      "path": "advertising/bingads-13/campaign-management-service/addcampaigns.md",
+      "sha256": "3ce15f09e48db2c3dc21cc6f9f5b7ea03891138453678c40ba0ca58a239ebd48"
+    },
+    {
+      "path": "advertising/bingads-13/campaign-management-service/getcampaignsbyaccountid.md",
+      "sha256": "4bc41585ed73d65a439e25b12d9033841a786b56493c20d76789fc70c9b451ff"
+    },
+    {
+      "path": "advertising/bingads-13/campaign-management-service/includes/request-header-rest.md",
+      "sha256": "c435c5bd392547efb32316efcee56af821e82eff80ddb7ebd27fc98cfefe526c"
+    }
+  ]
+}
