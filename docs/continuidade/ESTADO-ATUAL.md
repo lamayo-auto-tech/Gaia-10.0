@@ -1,3 +1,9 @@
+# GAIA 1.3.0 — preparação do executável atualizado
+
+- Usuário pediu prosseguir, atualizar o repositório e entregar executável atualizado. Base limpa `ec119da56db40ca0ea12a22cda857e93d927a14b`, remoto conferido; master preservada.
+- Preparação de versão convencional1.3.0: manifests/lock, API Live, instalador/build/Windows workflow/trust e regra LFS própria. Schema0014, inventário de três redes e operação-pai inicial entram neste pacote. Não habilita os sete publicadores completos.
+- Política observada continua revisão1 sem os domínios documentais propostos. Isso não impede empacotar as funções prontas. Fonte limpa, validação, inspeção NSIS e upload/download LFS serão exigidos antes de divulgar o link.
+
 # Checkpoint validado — inventário e operação-pai inicial
 
 - Regressão:120 funcionais e14 desktop Linux aprovados; seleção de cobertura117 aprovada,97,83% linhas/84,10% ramos. Check13 unidade/contrato/tipos/lint/build/scanner e formatação passaram. Ajuste textual final de falhas recompilado e teste Chromium específico repetido com sucesso (inclui Axe/mobile). [Registro verificável](../ads/VALIDACAO-INVENTARIO-OPERACOES.json).
