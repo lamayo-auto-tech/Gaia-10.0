@@ -70,10 +70,17 @@ export default function AdPlatforms({
                     : "Conecte suas credenciais para consultar as contas disponíveis."}
                 </p>
                 <p className="muted">
-                  {campaigns
-                    ? "Campanhas e consultas pelo GAIA, conforme as permissões da conta."
-                    : "Conexão e consulta de contas. Gestão de campanhas pelo GAIA ainda não disponível para este serviço."}
+                  {p.nativeFormats.length
+                    ? "Formatos próprios da plataforma em Publicadores nativos, com conta, limites e aprovação separados."
+                    : campaigns
+                      ? "Campanhas e consultas pelo GAIA, conforme as permissões da conta."
+                      : "Conexão e consulta de contas. Gestão de campanhas pelo GAIA ainda não disponível para este serviço."}
                 </p>
+                {p.nativeFormats.map(format => (
+                  <p className="muted" key={format.format}>
+                    {format.limitation}
+                  </p>
+                ))}
                 {p.lastCheckedAt && (
                   <small>Última verificação: {date(p.lastCheckedAt)}</small>
                 )}

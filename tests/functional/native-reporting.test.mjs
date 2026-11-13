@@ -13,6 +13,36 @@ test(
   async () => {
     const f = await fixture();
     try {
+      const beforeCatalog = f.providerCalls();
+      const today = new Date().toISOString().slice(0, 10);
+      await assert.rejects(
+        f.queue("sync_metrics", { from: today, to: today }),
+        { code: "INVALID_INPUT" }
+      );
+      assert.equal(
+        f.providerCalls(),
+        beforeCatalog,
+        "invalid report windows must not reach the provider"
+      );
+      const catalog = await f.run(t => f.product.registry.list(t));
+      const ms = catalog.items.find(p => p.id === "microsoft_ads");
+      assert.ok(
+        ms.nativeFormats.some(
+          f =>
+            f.format === "search_rsa" && f.operations.includes("sync_metrics")
+        )
+      );
+      assert.equal(
+        ms.capabilities.find(c => c.operation === "create_paused")
+          .implementation,
+        "not_implemented",
+        "native support must not enable legacy writes"
+      );
+      assert.equal(
+        f.providerCalls(),
+        beforeCatalog,
+        "catalog never calls a provider"
+      );
       const j = await f.queue();
       await f.product.nativeExecution.tick();
       let state = await f.job(j.id);
@@ -123,6 +153,15 @@ test(
       assert.equal((await f.job(j.id)).state, "queued");
       assert.equal(f.counts().submits, 1);
       await f.ready(j.id);
+      f.mode("rate_limit");
+      await f.product.nativeExecution.tick();
+      assert.equal((await f.job(j.id)).state, "queued");
+      assert.ok(
+        Date.parse((await f.job(j.id)).nextAttemptAt) - Date.now() > 590000,
+        "honor Retry-After for the existing ticket"
+      );
+      assert.equal(f.counts().submits, 1);
+      await f.ready(j.id);
       f.mode("empty");
       await f.product.nativeExecution.tick();
       assert.equal((await f.job(j.id)).state, "complete");
@@ -153,3 +192,27 @@ test(
     }
   }
 );
+
+test("terminal Microsoft report errors fail the collection without submitting another report or inventing zero", async () => {
+  const f = await fixture();
+  try {
+    f.mode("failed");
+    const j = await f.queue();
+    await f.product.nativeExecution.tick();
+    assert.equal((await f.job(j.id)).state, "failed");
+    assert.equal((await f.job(j.id)).code, "PROVIDER_REJECTED");
+    await f.product.nativeExecution.tick();
+    assert.equal(f.counts().submits, 1);
+    assert.equal(
+      (
+        await f.admin.query(
+          "SELECT count(*)::int n FROM gaia_business.native_observations WHERE job_id=$1 AND kind='metrics'",
+          [j.id]
+        )
+      ).rows[0].n,
+      0
+    );
+  } finally {
+    await f.close();
+  }
+});

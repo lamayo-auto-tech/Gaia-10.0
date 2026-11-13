@@ -61,6 +61,7 @@ export interface NativeMetrics {
 export type NativeReportResult =
   { state: "pending" } | { state: "complete"; metrics: NativeMetrics };
 export interface NativePublisher {
+  reportingTimeZone?: string | null;
   validateReportWindow?(from: string, to: string): void;
   requestReport?(
     secret: ProviderSecret,

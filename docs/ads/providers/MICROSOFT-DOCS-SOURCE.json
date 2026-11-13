@@ -38,6 +38,26 @@
     {
       "path": "advertising/bingads-13/reporting-service/reporttime.md",
       "sha256": "38d8b06f8e1d83dc16edf8314fe2713faba97726a7b3f29a9d4bae83d318607a"
+    },
+    {
+      "path": "advertising/bingads-13/reporting-service/reporttimezone.md",
+      "sha256": "0d031f263204b54141b9be34503d55013072785fbad6265a6264fe27fc251a1f"
+    },
+    {
+      "path": "advertising/bingads-13/reporting-service/accountthroughcampaignreportscope.md",
+      "sha256": "418a0ae1eca143cdfd3a9177eb8fadeff93928ff591d24491ae05da2a74036b9"
+    },
+    {
+      "path": "advertising/bingads-13/reporting-service/reportrequeststatustype.md",
+      "sha256": "b236051e2df42d26204404914d90e98d15db7070cacbec2449df21539f7b4cd7"
+    },
+    {
+      "path": "advertising/bingads-13/guides/reports.md",
+      "sha256": "32c853c2f995f1155274b9f8eb6bb2a11610a874361cd9b1a71fbe1bbf97a628"
+    },
+    {
+      "path": "advertising/bingads-13/guides/request-download-report.md",
+      "sha256": "5a058fcaef671cab056dde59349c30bb8760376f4ef4edd68fc4f58f47414087"
     }
   ]
 }

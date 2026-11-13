@@ -145,6 +145,8 @@ export async function collectMicrosoftReport(
   });
   const status = object(r.ReportRequestStatus);
   if (status.Status === "Pending") return { state: "pending" };
+  if (status.Status === "Error")
+    throw new ApplicationError("PROVIDER_REJECTED");
   if (status.Status !== "Success") return fail();
   let impressions = 0n,
     clicks = 0n,

@@ -10010,6 +10010,37 @@
               "maxLength": 500
             },
             "maxItems": 10
+          },
+          "nativeFormats": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "format": {
+                  "type": "string"
+                },
+                "operations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "publish",
+                      "pause",
+                      "resume",
+                      "change_budget",
+                      "sync_metrics"
+                    ]
+                  },
+                  "maxItems": 5
+                },
+                "limitation": {
+                  "type": "string"
+                }
+              },
+              "required": ["format", "operations", "limitation"]
+            }
           }
         },
         "required": [
@@ -10026,7 +10057,8 @@
           "discoveredAccounts",
           "lastCheckedAt",
           "capabilities",
-          "limitations"
+          "limitations",
+          "nativeFormats"
         ]
       },
       "AdPlatformList": {

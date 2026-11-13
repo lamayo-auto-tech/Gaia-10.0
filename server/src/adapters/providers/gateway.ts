@@ -196,7 +196,9 @@ export class ProviderGateway {
           response.status >= 400 && response.status < 500
             ? "rejected"
             : "unknown",
-          openAiLimit === "PROVIDER_RATE_LIMITED" || (!openAiLimit && limited)
+          openAiLimit === "PROVIDER_RATE_LIMITED" ||
+            (!openAiLimit && limited) ||
+            response.status === 503
             ? retryAfter
             : undefined
         );

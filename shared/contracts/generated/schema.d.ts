@@ -2224,6 +2224,11 @@ export interface components {
             lastCheckedAt: string | null;
             capabilities: components["schemas"]["AdPlatformCapability"][];
             limitations: string[];
+            nativeFormats: {
+                format: string;
+                operations: ("publish" | "pause" | "resume" | "change_budget" | "sync_metrics")[];
+                limitation: string;
+            }[];
         };
         AdPlatformList: {
             items: components["schemas"]["AdPlatform"][];

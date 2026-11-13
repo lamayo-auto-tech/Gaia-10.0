@@ -205,6 +205,7 @@ function configuration(draft: NativeDraft) {
 }
 
 export class AmazonPublisher implements NativePublisher {
+  readonly reportingTimeZone = null;
   readonly provider = "amazon_ads" as const;
   readonly format = amazonPublisherContract.format;
   constructor(private readonly gateway: ProviderGateway) {}

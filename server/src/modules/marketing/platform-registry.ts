@@ -1,3 +1,4 @@
+import type { NativeRegistry } from "../../adapters/providers/native-registry.js";
 import {
   adConnectionNames,
   isAdConnection,
@@ -49,6 +50,7 @@ const catalog = [
   })),
 ] as const;
 export class PlatformRegistry {
+  constructor(private readonly native: NativeRegistry) {}
   async list(t: Tenant): Promise<S["AdPlatformList"]> {
     // Cached, non-secret verification facts only. Never calls a provider or opens the vault.
     const rows = (
@@ -74,7 +76,16 @@ export class PlatformRegistry {
           dates = connections
             .flatMap(r => (r.checked_at ? [r.checked_at.toISOString()] : []))
             .sort();
+        const nativeFormats = this.native
+          .catalog()
+          .filter(c => c.provider === p.id && c.operations.includes("publish"))
+          .map(({ format, operations, limitation }) => ({
+            format,
+            operations,
+            limitation,
+          }));
         return {
+          nativeFormats,
           id: p.id,
           name: p.name,
           apiVersion: p.apiVersion,
@@ -106,9 +117,11 @@ export class PlatformRegistry {
           limitations: isAdConnection(p.id)
             ? [
                 "Conecte suas credenciais para consultar as contas autorizadas.",
-                p.id === "pinterest_ads"
-                  ? "A conexão permite consultar contas e o inventário externo de campanhas. Criação, publicação e métricas deste serviço ainda não estão disponíveis pelo GAIA."
-                  : "A conexão permite consultar contas. Criação, publicação e métricas de campanhas deste serviço ainda não estão disponíveis pelo GAIA.",
+                nativeFormats.length
+                  ? "Formatos nativos disponíveis em Publicadores nativos, com seleção de conta, limites e aprovação separados. Consulte as limitações de cada formato."
+                  : p.id === "pinterest_ads"
+                    ? "A conexão permite consultar contas e o inventário externo de campanhas. Criação, publicação e métricas deste serviço ainda não estão disponíveis pelo GAIA."
+                    : "A conexão permite consultar contas. Criação, publicação e métricas de campanhas deste serviço ainda não estão disponíveis pelo GAIA.",
               ]
             : p.implemented
               ? [

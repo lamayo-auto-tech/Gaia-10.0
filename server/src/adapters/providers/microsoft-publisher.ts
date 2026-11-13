@@ -364,6 +364,7 @@ function sameAssets(value: unknown, expected: string[]): boolean {
 }
 
 export class MicrosoftPublisher implements NativePublisher {
+  readonly reportingTimeZone = "UTC";
   readonly provider = "microsoft_ads" as const;
   readonly format = "search_rsa";
   constructor(private readonly gateway: ProviderGateway) {}

@@ -238,6 +238,7 @@ function date(value: unknown): number {
 }
 
 export class PinterestPublisher implements NativePublisher {
+  readonly reportingTimeZone = "UTC";
   readonly provider = "pinterest_ads" as const;
   readonly format = "CONSIDERATION";
   constructor(private readonly gateway: ProviderGateway) {}

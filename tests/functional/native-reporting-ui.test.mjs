@@ -80,6 +80,7 @@ test(
       });
       await expect(review).toBeVisible();
       await expect(review).toContainText("janela 2026-01-01 a 2026-01-02");
+      await expect(review).toContainText("Fuso do relatório: UTC");
       await page
         .getByLabel("Digite a confirmação exibida", { exact: true })
         .fill(await review.locator("strong").innerText());

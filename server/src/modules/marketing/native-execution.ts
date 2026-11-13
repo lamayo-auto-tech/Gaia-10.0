@@ -475,7 +475,7 @@ export class NativeExecution {
         account,
         summary:
           body.action === "sync_metrics"
-            ? `Coletar métricas de ${d.name}; ${d.provider}; conta ${d.account_id}; janela ${body.from} a ${body.to}; ${d.currency}. A revisão autoriza solicitar e acompanhar o relatório; o processamento pode levar tempo.`
+            ? `Coletar métricas de ${d.name}; ${d.provider}; conta ${d.account_id}; janela ${body.from} a ${body.to}; ${d.currency}. Fuso do relatório: ${publisher.reportingTimeZone ?? "não confirmado"}. A revisão autoriza solicitar e acompanhar o relatório; o processamento pode levar tempo.`
             : `${body.action}: ${d.name}; ${d.provider}; conta ${d.account_id}; ${d.currency}; orçamento nominal ${p.draft.dailyBudgetMinor} unidades menores. Publicação inicialmente pausada; retomar pode gerar cobrança. Reserva conservadora ${p.draft.reservedBudgetMinor ?? p.draft.dailyBudgetMinor}.`,
       };
     });
@@ -777,7 +777,7 @@ export class NativeExecution {
       );
       reportId = ticket.externalId;
       await prepare();
-      const defer = async (failed: boolean) =>
+      const defer = async (failed: boolean, retryAfterSeconds = 0) =>
         run(async t => {
           await this.fenced(t, j);
           await this.check(
@@ -786,7 +786,12 @@ export class NativeExecution {
             p,
             await reportKnown(t)
           );
-          const delay = Math.min(300, 30 * 2 ** Math.min(j.report_polls, 4));
+          const delay = Math.max(
+            Math.min(300, 30 * 2 ** Math.min(j.report_polls, 4)),
+            retryAfterSeconds
+          );
+          if (Date.now() + delay * 1000 >= deadline.getTime())
+            throw new ApplicationError("PROVIDER_UNAVAILABLE");
           await t.client.query(
             "UPDATE gaia_business.native_jobs SET state='queued',code='REPORT_PENDING',available_at=clock_timestamp()+$3*interval '1 second',report_polls=report_polls+1,report_failures=$4,lease_token=NULL,lease_until=NULL,updated_at=clock_timestamp() WHERE workspace_id=$1 AND id=$2",
             [j.workspace_id, j.id, delay, failed ? j.report_failures + 1 : 0]
@@ -810,12 +815,14 @@ export class NativeExecution {
       } catch (error) {
         if (
           error instanceof ApplicationError &&
-          ["PROVIDER_UNAVAILABLE", "PROVIDER_RATE_LIMITED"].includes(
-            error.code
-          ) &&
+          [
+            "PROVIDER_UNAVAILABLE",
+            "PROVIDER_RATE_LIMITED",
+            "RATE_LIMITED",
+          ].includes(error.code) &&
           j.report_failures < 5
         ) {
-          await defer(true);
+          await defer(true, error.retryAfterSeconds ?? 0);
           return;
         }
         throw error;
@@ -908,7 +915,9 @@ export class NativeExecution {
     } catch (error) {
       const code =
         error instanceof ApplicationError
-          ? error.code
+          ? j.action === "sync_metrics" && error.code === "RATE_LIMITED"
+            ? "PROVIDER_UNAVAILABLE"
+            : error.code
           : "REMOTE_OUTCOME_UNKNOWN";
       await this.authPool.query(
         "SELECT gaia_business.finish_native_failure($1,$2,$3,$4)",

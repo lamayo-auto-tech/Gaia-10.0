@@ -109,7 +109,7 @@ export async function createProduct(
   nativeWorker.start();
   worker.start();
   inventoryWorker.start();
-  const registry = new PlatformRegistry(),
+  const registry = new PlatformRegistry(nativeExecution.registry),
     destinations = new Destinations(plans);
   return {
     nativeExecution,

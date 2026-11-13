@@ -67,6 +67,11 @@ async function fixture() {
       }
       polls++;
       assert.deepEqual(body, { ReportRequestId: ticket });
+      if (mode === "rate_limit")
+        return Response.json(
+          { error: "limited" },
+          { status: 429, headers: { "Retry-After": "600" } }
+        );
       if (mode === "read_failure")
         return Response.json({ error: "temporary" }, { status: 503 });
       if (mode === "empty")
@@ -195,6 +200,7 @@ async function fixture() {
     );
   return {
     ...f,
+    providerCalls: () => protocol.calls.length,
     run,
     integration,
     destination,

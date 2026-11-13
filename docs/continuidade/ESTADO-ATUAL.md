@@ -1,3 +1,10 @@
+# Catálogo nativo e tratamento de relatórios — regressão ampla em seguida
+
+- Catálogo das conexões agora informa formatos nativos reais do mesmo registro de publicadores; os guards das rotas legadas continuam negando escritas para essas redes. Teste verifica catálogo sem acesso a provedor e separação entre capacidade nativa e legada.
+- Microsoft Error encerra a coleta sem nova submissão; Pending agenda leitura;429/503 respeitam Retry-After e prazo local. Revisão mostra fuso do relatório separado do fuso da conta. Amazon conserva custo/fuso não comprovados como null, sem assumir micros/UTC.
+- Check central mais recente passou (contratos/tipos/lint/13 unidade-contrato/build/scanner);12 casos focados anteriores passaram, incluindo UI, restore, formatos e falhas. Regressão completa/cobertura e14 desktop serão executados sequencialmente. Não declarar sete publicadores concluídos.
+- Domínios do rascunho: advertising.amazon.com, developer.spotify.com, developers.pinterest.com, developers.snap.com, learn.microsoft.com, business-api.tiktok.com. A política ativa segue revisão1 sem eles; é necessário aplicar/salvar/publicar pela plataforma. Não há ferramenta para aplicar a política nesta sessão. Não pedir segredo pessoal nem inventar payload para contornar a falta do contrato.
+
 # Relatórios Microsoft/Amazon — fluxo nativo e UI integrados
 
 - Check central passou com contratos/tipos/lint/13 unidade-contrato/build/scanner. Seleções focadas14,15 e11 passaram (há sobreposição; não somar). UI Chromium mostra relatório pendente, permite pausa financeira/cancelamento local e sinaliza custo/fuso Amazon indisponíveis; Axe/390px passaram. Restore inclui prefix15 e defaults0016.

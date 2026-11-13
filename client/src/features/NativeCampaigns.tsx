@@ -896,7 +896,7 @@ export default function NativeCampaigns({
                   <p>{review.result.summary}</p>
                   <p>
                     Conta confirmada: {review.result.account.id} ·
-                    {review.result.account.currency} · fuso{" "}
+                    {review.result.account.currency} · fuso da conta{" "}
                     {review.result.account.timeZone}.
                   </p>
                   <p>
@@ -997,14 +997,13 @@ export default function NativeCampaigns({
                   . Aguardar o relatório não confirma gasto zero.
                 </p>
               )}
-              {job.action === "sync_metrics" &&
-                (job.reportRequested || job.state === "uncertain") && (
-                  <p className="muted">
-                    Cancelar a coleta interrompe o acompanhamento no GAIA. O
-                    relatório já solicitado pode continuar sendo preparado na
-                    plataforma.
-                  </p>
-                )}
+              {job.action === "sync_metrics" && job.steps.length > 0 && (
+                <p className="muted">
+                  Cancelar a coleta interrompe o acompanhamento no GAIA. O
+                  relatório já solicitado pode continuar sendo preparado na
+                  plataforma.
+                </p>
+              )}
               {job.code && (
                 <p>
                   {job.code === "REPORT_PENDING"
