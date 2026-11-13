@@ -28,6 +28,15 @@ As sete conexões adicionais continuam disponíveis para consulta de contas; os 
 
 [Validação da atualização](https://github.com/keday49c/Gaia-10.0/blob/2bd3dd716cf7b356c740f64860c1f46fe4838d71/docs/ads/VALIDACAO-1.2.0.json) · [Escopo e limites](https://github.com/keday49c/Gaia-10.0/blob/2bd3dd716cf7b356c740f64860c1f46fe4838d71/docs/ads/ENTREGA-1.2.0.md) · [Progresso do plano](https://github.com/keday49c/Gaia-10.0/blob/2bd3dd716cf7b356c740f64860c1f46fe4838d71/docs/planejamento/PROGRESSO-OPERACAO-ADS.md) · [Entrega anterior 1.1.1](https://github.com/keday49c/Gaia-10.0/blob/2bd3dd716cf7b356c740f64860c1f46fe4838d71/docs/installer-gaia-1.1.1.json)
 
+## Em desenvolvimento após a 1.2.0
+
+A branch de desenvolvimento contém inventário externo de leitura para Google, Meta e Pinterest, com paginação durável, cobertura explícita e retomada de consultas. Também inclui operações em lote para até 20 planos gerenciados Meta/Google, revisão com destinos explícitos, aprovação protegida, resultados por plano e cancelamento apenas antes do envio. Esses recursos ainda não integram o executável 1.2.0.
+
+A regressão Linux deste desenvolvimento passou com 120 testes funcionais e 14 desktop, sem falhas ou testes pulados. Os sete publicadores completos, inventário das demais redes, adoção de campanhas externas e execução independente entre destinos do mesmo plano continuam pendentes. As sete conexões de consulta não equivalem a publicação.
+
+
+[Progresso e pendências](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/planejamento/PROGRESSO-OPERACAO-ADS.md).
+
 ## Conexões disponíveis desde a 1.1.0
 
 - **Mais conexões de anúncios:** TikTok, Spotify, Pinterest, Microsoft Advertising, LinkedIn, Snapchat e Amazon Ads, além de Google e Meta.
