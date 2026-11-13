@@ -7,17 +7,29 @@ Criado por **David Cruner** para Windows 10/11 de 64 bits.
 
 ## Download
 
-**Versão atual: GAIA 1.3.0** · Windows 10/11 x64
+**Versão atual: GAIA 1.3.1** · Windows 10/11 x64
 
-[**Baixar GAIA 1.3.0 para Windows**](https://github.com/keday49c/Gaia-10.0/blob/d9544fa17c4421103c3ab780f3126e6eda6c39a1/gaia-1.3.0-windows-x64.exe)
+[**Baixar GAIA 1.3.1 para Windows**](https://github.com/keday49c/Gaia-10.0/blob/4d09ece3f6435de9ae4ab0d383c8f3f9d8978f07/gaia-1.3.1-windows-x64.exe)
 
-[SHA-256](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/gaia-1.3.0-windows-x64.exe.sha256) · [Origem e verificações](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/installer-gaia-1.3.0.json)
+[SHA-256](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/gaia-1.3.1-windows-x64.exe.sha256) · [Origem e verificações](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/installer-gaia-1.3.1.json)
 
 Abra o arquivo com sua conta GitHub e use **Download**. Upload e download LFS em armazenamento vazio foram conferidos por tamanho e SHA-256. O instalador inclui os componentes necessários. Feche o GAIA antes de atualizar; os dados ficam separados da instalação e são preservados.
 
 Pacote sem assinatura digital. A execução do instalador no Windows e a homologação com contas Ads reais ainda não foram validadas nesta entrega.
 
-## Novidades da atualização 1.3.0
+## Novidades da atualização 1.3.1
+
+- **Publicadores nativos iniciais:** Pinterest CONSIDERATION com Pin existente, Microsoft Search RSA e Amazon Sponsored Products manual criam hierarquias pausadas e permitem controles nos formatos implementados. Pinterest inclui métricas UTC; Microsoft e Amazon ainda não incluem reporting.
+- **Recibos preservados:** IDs recebidos são registrados antes das consultas posteriores. Uma falha de confirmação conserva o resultado incerto e impede repetição automática.
+- **Orçamento e pausa:** execução usa o orçamento aprovado atualizado e permite verificar pausa sem exigir novamente acesso ao Pin original.
+- **Recuperação:** schema0015 preserva destinos, execuções e recibos; restauração invalida aprovações/sessões, cancela fila e mantém execuções iniciadas como incertas.
+- **Interface e validação:** limites por conta incluem as sete redes;171 testes funcionais,14 desktop Linux e13 unidade/contrato passaram. Cobertura96,59% de linhas/84,90% de ramos. Isso não homologa Windows nem contas Ads reais.
+
+**Escopo parcial:** TikTok ainda não publica; Spotify, LinkedIn e Snapchat continuam sem publicação/controle/relatórios. Reporting Microsoft/Amazon, mídia/públicos ampliados e reconciliação completa permanecem pendentes. Os sete publicadores não estão completos. A atualização não inclui deploy público.
+
+[Validação1.3.1](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/ads/VALIDACAO-1.3.1.json) · [Escopo1.3.1](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/ads/ENTREGA-1.3.1.md)
+
+## Recursos da atualização 1.3.0 preservados
 
 - **Inventário externo:** consultas de campanhas Meta, Google e Pinterest, com paginação durável, cobertura explícita e preservação de registros em falhas. Contas e credenciais têm vínculos separados.
 - **Operações em lote:** seleção dos destinos de até 20 planos gerenciados Meta/Google para pausa, retomada, orçamento e métricas, com revisão e resultado por plano.
@@ -26,7 +38,7 @@ Pacote sem assinatura digital. A execução do instalador no Windows e a homolog
 - **Recuperação preservada:** migrations aditivas 0013/0014 e backup/restore compatíveis com os prefixes legados exatos. Inventário e operações permanecem registrados; sessões e aprovações restauradas são invalidadas.
 - **Interface técnica:** novas telas Inventário externo e Operações unificadas, detalhes expansíveis, foco e layout responsivo. Dashboard financeiro, proveniência, temas e contraste da atualização anterior preservados.
 
-O inventário externo é de leitura. Cada item do lote usa o job existente de um plano; seus destinos internos ainda compartilham execução. Os sete publicadores completos, inventário das demais redes, adoção externa, independência nativa por destino e SSE continuam pendentes. As sete conexões de consulta não equivalem a publicação.
+O inventário externo é de leitura. Cada item do lote usa o job existente de um plano; seus destinos internos ainda compartilham execução. Os sete publicadores completos, inventário das demais redes, adoção externa, independência entre destinos legados e SSE continuam pendentes. As sete conexões de consulta não equivalem a publicação.
 
 [Validação da atualização](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/ads/VALIDACAO-1.3.0.json) · [Escopo e limites](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/ads/ENTREGA-1.3.0.md) · [Progresso do plano](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/planejamento/PROGRESSO-OPERACAO-ADS.md) · [Entrega anterior 1.2.0](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/installer-gaia-1.2.0.json)
 
@@ -41,19 +53,19 @@ As novas conexões da 1.1.0 permitem verificar credenciais e consultar contas au
 
 ## Serviços
 
-| Serviço                    | Configuração pelo usuário                   | Recursos no GAIA                                                                                 |
-| -------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Google Ads                 | OAuth e token de desenvolvedor próprios     | Contas, pesquisa, publicação pausada, controle, métricas, inventário e lote                      |
-| Meta Ads                   | Token autorizado da própria conta           | Contas, campanhas de imagem para site, publicação pausada, controle, métricas, inventário e lote |
-| TikTok Ads                 | Token autorizado e ID do anunciante         | Conexão e consulta da conta                                                                      |
-| Spotify Ads                | Token autorizado e ID da conta              | Conexão e consulta da conta                                                                      |
-| Pinterest Ads              | Token autorizado                            | Conexão, contas e inventário de campanhas                                                        |
-| Microsoft Advertising      | Token autorizado e token de desenvolvedor   | Conexão e consulta de contas                                                                     |
-| LinkedIn Ads               | Token autorizado para Marketing API         | Conexão e consulta de contas                                                                     |
-| Snapchat Ads               | Token autorizado e ID da conta              | Conexão e consulta da conta                                                                      |
-| Amazon Ads                 | Token autorizado, ID do aplicativo e região | Conexão e consulta de perfis                                                                     |
-| Gemini, OpenAI e Anthropic | Chave e modelo do próprio usuário           | Assistente, propostas e análises conforme o serviço                                              |
-| WhatsApp Business          | Credenciais da própria conta Cloud API      | Contatos, templates, fila e atualizações por webhook configurado                                 |
+| Serviço                    | Configuração pelo usuário                   | Recursos no GAIA                                                                                        |
+| -------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Google Ads                 | OAuth e token de desenvolvedor próprios     | Contas, pesquisa, publicação pausada, controle, métricas, inventário e lote                             |
+| Meta Ads                   | Token autorizado da própria conta           | Contas, campanhas de imagem para site, publicação pausada, controle, métricas, inventário e lote        |
+| TikTok Ads                 | Token autorizado e ID do anunciante         | Conexão e consulta da conta                                                                             |
+| Spotify Ads                | Token autorizado e ID da conta              | Conexão e consulta da conta                                                                             |
+| Pinterest Ads              | Token autorizado                            | Contas, inventário, publicação nativa CONSIDERATION pausada com Pin existente, controles e métricas UTC |
+| Microsoft Advertising      | Token autorizado e token de desenvolvedor   | Contas, publicação nativa Search RSA pausada e controles; reporting pendente                            |
+| LinkedIn Ads               | Token autorizado para Marketing API         | Conexão e consulta de contas                                                                            |
+| Snapchat Ads               | Token autorizado e ID da conta              | Conexão e consulta da conta                                                                             |
+| Amazon Ads                 | Token autorizado, ID do aplicativo e região | Perfis, Sponsored Products manual pausado e controles; reporting pendente                               |
+| Gemini, OpenAI e Anthropic | Chave e modelo do próprio usuário           | Assistente, propostas e análises conforme o serviço                                                     |
+| WhatsApp Business          | Credenciais da própria conta Cloud API      | Contatos, templates, fila e atualizações por webhook configurado                                        |
 
 Cada serviço exige que o usuário tenha acesso à API e às contas escolhidas. Tokens temporários precisam ser substituídos quando expiram. Conexões manuais não incluem um novo assistente OAuth automático. O acesso e os custos seguem as condições de cada plataforma.
 
@@ -66,6 +78,8 @@ Cada serviço exige que o usuário tenha acesso à API e às contas escolhidas. 
 5. Configure seus limites e aprove cada ação que possa publicar ou alterar anúncios.
 6. Em **Inventário externo**, selecione uma conexão verificada e uma conta para consultar campanhas.
 7. Em **Operações unificadas**, selecione planos e destinos Meta/Google, revise o lote e confirme os itens elegíveis.
+
+8. Em **Publicadores nativos**, escolha uma conta verificada e um formato disponível; salve o rascunho, revise e confirme antes do envio. Retomar exige aprovação separada.
 
 ## Dados e recuperação
 
