@@ -58,6 +58,10 @@
     {
       "path": "advertising/bingads-13/guides/request-download-report.md",
       "sha256": "5a058fcaef671cab056dde59349c30bb8760376f4ef4edd68fc4f58f47414087"
+    },
+    {
+      "path": "advertising/bingads-13/reporting-service/includes/request-header-rest.md",
+      "sha256": "c435c5bd392547efb32316efcee56af821e82eff80ddb7ebd27fc98cfefe526c"
     }
   ]
 }

@@ -13,6 +13,7 @@ import {
   publicReportAddress,
   downloadReport,
   REPORT_COMPRESSED_LIMIT,
+  trustedProxyReportHost,
 } from "../../server/dist/adapters/providers/report-download.js";
 import { csvZip } from "./report-fixture.mjs";
 
@@ -60,6 +61,23 @@ test("report ZIP refuses traversal, CRC/length corruption, encryption, multiple 
   assert.throws(() => reportZipCsv(Buffer.from("not zip")));
 });
 test("report downloads reject SSRF URLs, private DNS/IP ranges, redirects, credentials and oversized streams", async () => {
+  assert.equal(
+    trustedProxyReportHost(
+      "reports.vendor.com",
+      "other.vendor.com, reports.vendor.com"
+    ),
+    true
+  );
+  for (const [host, setting] of [
+    ["reports.vendor.com", ""],
+    ["reports.vendor.com", "*.vendor.com"],
+    ["reports.vendor.com.evil.com", "reports.vendor.com"],
+    ["reports.vendor.com", "https://reports.vendor.com"],
+    ["reports.vendor.com", "reports.vendor.com:443"],
+    ["127.0.0.1", "127.0.0.1"],
+    ["server.internal", "server.internal"],
+  ])
+    assert.equal(trustedProxyReportHost(host, setting), false);
   for (const u of [
     "http://reports.vendor.com/x",
     "https://127.0.0.1/x",

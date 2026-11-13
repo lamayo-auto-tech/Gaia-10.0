@@ -1,4 +1,11 @@
-# Catálogo nativo e tratamento de relatórios — regressão ampla em seguida
+# Correções da regressão de relatórios — validação em andamento
+
+-182 funcionais completos passaram sob cobertura. Desktop encontrou readiness0015 apesar do ledger0016: resposta agora deriva do manifesto conferido e contrato inclui0016. Reteste14 desktop e11 funcionais focados (incluindo Chromium) passaram. Check central passou com13 unidade/contrato; regressão completa posterior às correções em seguida.
+
+- Download real na nuvem encontrou DNS local indisponível (EAI_AGAIN). Adicionado opt-in administrativo de host exato via `GAIA_REPORT_DOWNLOAD_HOSTS`, somente com proxy herdado que assume resolução e filtragem; padrão continua IP público fixado. DNS limitado a5s. ADR012 explica a fronteira. Download HTTPS real de documento oficial Microsoft via proxy confirmado (1662 bytes, SHA-256 b236051e2df42d26204404914d90e98d15db7070cacbec2449df21539f7b4cd7), sem chamada Ads. Os11 focados e14 desktop posteriores passaram.
+- Não há homologação Ads real nem instalador novo; as quatro publicações e custo/fuso Amazon continuam bloqueados por contratos incompletos nas fontes acessíveis.
+
+# Catálogo nativo e tratamento de relatórios — histórico do checkpoint
 
 - Catálogo das conexões agora informa formatos nativos reais do mesmo registro de publicadores; os guards das rotas legadas continuam negando escritas para essas redes. Teste verifica catálogo sem acesso a provedor e separação entre capacidade nativa e legada.
 - Microsoft Error encerra a coleta sem nova submissão; Pending agenda leitura;429/503 respeitam Retry-After e prazo local. Revisão mostra fuso do relatório separado do fuso da conta. Amazon conserva custo/fuso não comprovados como null, sem assumir micros/UTC.

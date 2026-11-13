@@ -86,6 +86,44 @@ function proxyFor(host: string) {
     return undefined;
   return process.env.https_proxy ?? process.env.HTTPS_PROXY;
 }
+// Explicit administrator trust for a provider-owned storage hostname. With this
+// opt-in the configured proxy owns DNS resolution and private-network filtering.
+export function trustedProxyReportHost(
+  host: string,
+  setting = process.env.GAIA_REPORT_DOWNLOAD_HOSTS ?? ""
+): boolean {
+  return setting.split(",").some(value => {
+    const token = value.trim().toLowerCase();
+    if (token !== host) return false;
+    try {
+      return reportUrl("https://" + token).hostname === token;
+    } catch {
+      return false;
+    }
+  });
+}
+async function publicReportTarget(host: string) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const addresses = await Promise.race([
+      lookup(host, { all: true, verbatim: true }),
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(
+          () => reject(new ApplicationError("PROVIDER_UNAVAILABLE")),
+          5000
+        );
+      }),
+    ]);
+    if (
+      !addresses.length ||
+      addresses.some(a => !publicReportAddress(a.address))
+    )
+      return fail();
+    return addresses[0]!;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 export async function downloadReport(
   value: string,
   testTransport?: Transport
@@ -123,16 +161,13 @@ export async function downloadReport(
       }
       return Buffer.concat(chunks);
     }
-    // Resolve and pin the destination even through a CONNECT proxy. Host/SNI remain the
-    // provider-returned hostname; neither DNS rebinding nor redirects can select a private IP.
-    const addresses = await lookup(u.hostname, { all: true, verbatim: true });
-    if (
-      !addresses.length ||
-      addresses.some(a => !publicReportAddress(a.address))
-    )
-      return fail();
-    const target = addresses[0]!,
-      proxy = proxyFor(u.hostname);
+    // Direct connections always resolve public addresses and pin the selected IP.
+    // Proxy DNS requires explicit administrator trust of this exact hostname.
+    const proxy = proxyFor(u.hostname),
+      target =
+        proxy && trustedProxyReportHost(u.hostname)
+          ? { address: u.hostname, family: undefined }
+          : await publicReportTarget(u.hostname);
     return await new Promise<Buffer>((resolve, reject) => {
       const req = request(
         {

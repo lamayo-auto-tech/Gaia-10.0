@@ -24,7 +24,8 @@ export interface Readiness {
     | "0012"
     | "0013"
     | "0014"
-    | "0015";
+    | "0015"
+    | "0016";
   database: "connected";
   queue_schema_version: number;
 }
@@ -81,7 +82,7 @@ export function createDatabase(config: Config, current = false) {
         throw new Error("QUEUE_SCHEMA_INCOMPATIBLE");
       return {
         status: "ready",
-        schema_version: current ? "0015" : SCHEMA_VERSION,
+        schema_version: expected.at(-1)!.version as Readiness["schema_version"],
         database: "connected",
         queue_schema_version: version,
       };
