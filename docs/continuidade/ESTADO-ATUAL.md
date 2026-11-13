@@ -6,6 +6,8 @@
 - [Escopo entregue e pendências](../ads/ENTREGA-1.2.0.md). O objetivo completo ainda não terminou: identidade canônica/operação-pai, inventário externo, SSE, mídia e sete publicadores completos seguem pendentes. Compiladores/parsers nativos limitados não habilitam publicação.
 - Domínios de documentação bloqueados foram salvos no rascunho da nuvem; precisam ser aplicados nas configurações para nova consulta. Não foram solicitados tokens pessoais. Configuração salva não comprova publicação/restauração em outra tarefa.
 
+- README principal atualizado na master em `4f12f708bf98bbfc3eef5effb523eca3d43d6e6b`, alterando somente README.md; SHA remoto confirmado. Código do produto permanece na branch de desenvolvimento, sem merge/force push.
+
 # GAIA 1.2.0 — validação concluída, pacote em preparação
 
 - Código validado no checkpoint `4b26b203e948ad8a67334b551b94389b3cb3f0c8`: check completo e formatação passaram, 13 testes de unidade/contrato, 108 funcionais e 14 desktop Linux aprovados, nenhum falho/pulado. Repetição integral resolveu as falhas iniciais registradas no histórico. Seleção de cobertura: 105 testes aprovados, 97,60% das linhas e 84,23% dos ramos. Docker M0/HTTPS, Windows e provedores reais não revalidados.
