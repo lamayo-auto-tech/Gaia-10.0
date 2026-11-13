@@ -1,9 +1,9 @@
-# Desenvolvimento posterior à 1.2.0 — escopo confirmado
+# GAIA 1.3.0 — inventário e operação-pai inicial publicados
 
 - Inventário0013: leitura paginada Meta/Google/Pinterest, conta canônica separada de grants, checkpoints/leases, isolamento por workspace e preservação de observações em falhas/restore. Não faz adoção ou controle de campanhas externas e não abrange as nove redes.
 - Operação-pai0014: lote de até20 planos gerenciados distintos Meta/Google, seleção explícita de destinos, revisão com confirmações de filhos cifradas, consumo único/idempotência, revalidação financeira e estados/cancelamento por filho. Cada filho ainda usa o job legado de um plano: EXEC-02 completo e independência de destinos internos permanecem pendentes.
 - A API e o Chromium exercitaram perda da resposta após commit, retry com mesma chave sem duplicação, resultados mistos, versão/credencial/sessão, limites acumulados, RLS e restore atual/prefix13. Regressão:120 funcionais e14 desktop Linux aprovados, nenhum falho/pulado.
-- O executável público continua1.2.0 e não contém0013/0014. Sete publicadores completos, codecs nativos integrados, inventário das outras redes, adoção, SSE/outbox e execução por destino continuam trabalho aberto. Domínios documentais estão salvos no rascunho da nuvem; política observada revisão1 ainda não os aplica.
+- O executável público1.3.0 contém0013/0014, com [distribuição, origem e SHA-256 conferidos](../installer-gaia-1.3.0.json). Sete publicadores completos, codecs nativos integrados, inventário das outras redes, adoção, SSE/outbox e execução por destino continuam trabalho aberto. Domínios documentais estão salvos no rascunho da nuvem; política observada revisão1 ainda não os aplica.
 
 # Progresso da operação unificada de Ads
 

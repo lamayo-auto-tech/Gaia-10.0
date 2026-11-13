@@ -1,3 +1,17 @@
+# Ambiente atualizado — GAIA 1.3.0
+
+Workflow nativo validado com schema0014:13 unidade/contrato,120 funcionais,14 desktop Linux e117 na seleção de cobertura passaram. Cobertura97,83% linhas/84,10% ramos. Oito casos relacionados aos runners portáveis passaram novamente. [Instalador verificado](installer-gaia-1.3.0.json). Execução Windows, assinatura, contas Ads reais e laboratório Docker M0/HTTPS não foram homologados nesta entrega.
+
+Para builds nesta máquina, defina o cache em cada shell: `npm_config_cache=/workspace/.npm-cache npm run desktop:build`. O cache padrão fora do workspace não está disponível; não desative verificações de integridade ou TLS para contornar a falha. Testes e builds devem executar sequencialmente.
+
+Mantenha `git lfs install --local --skip-repo`; confira que o blob no índice é pointer pequeno antes de lê-lo. A1.3.0 teve upload e fetch LFS em armazenamento vazio, com tamanho e SHA-256 iguais. O inspetor NSIS completo25.01 e seu binário foram comparados ao arquivo oficial com digest fixado.
+
+O inventário de três redes e a operação-pai inicial estão nesta versão; sete publicadores completos, demais redes/adoção e execução nativa independente por destino continuam pendentes. Os cinco domínios documentais estão no rascunho da nuvem, mas a última política observada revisão1 não os aplicava. Salvar configuração não publica o ambiente; nova tarefa/restauração não foi validada.
+
+---
+
+# Histórico do ambiente e das versões anteriores
+
 # Snapshot preparado para GAIA 1.2.0
 
 O workflow nativo desta sessão foi validado com schema `0012`: 13 testes unidade/contrato, 108 funcionais, 14 desktop e seleção de cobertura de 105 testes aprovados. O executável e sua origem estão no [manifesto 1.2.0](installer-gaia-1.2.0.json). O laboratório Docker M0/HTTPS e execução Windows não foram revalidados nesta fatia.

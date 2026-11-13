@@ -1,6 +1,6 @@
 # GAIA 1.3.0 — inventário e operações em lote
 
-Esta versão leva ao desktop os recursos preparados após a 1.2.0. O pacote está em preparação; o manifesto de distribuição registrará a origem exata, SHA-256, tamanho e download verificado quando publicado.
+Esta versão leva ao desktop os recursos preparados após a 1.2.0. O [manifesto de distribuição](../installer-gaia-1.3.0.json) registra a origem exata, SHA-256, tamanho e link imutável. Upload e download LFS em armazenamento vazio foram confirmados por tamanho e hash.
 
 ## Recursos desta atualização
 
@@ -26,4 +26,4 @@ O dashboard inicial mantém o escopo de campanhas vinculadas ao GAIA e os fatos 
 
 Os testes usam PostgreSQL, HTTP e Chromium reais. Respostas de provedores controladas são exclusivas dos testes; não há dados de demonstração no produto. Na versão1.3.0 passaram13 testes de unidade/contrato,120 funcionais e14 desktop Linux, sem falhas/pulos. A seleção de cobertura passou117 testes, com97,83% linhas e84,10% ramos. Após ajustar a escolha do navegador nos dois runners novos,8 casos relacionados passaram novamente. [Registro desta versão](VALIDACAO-1.3.0.json).
 
-O pacote exige checkpoint limpo, inspeção do conteúdo NSIS e download LFS em armazenamento vazio com comparação de SHA-256. Execução no Windows, assinatura digital e homologação em contas Ads reais não são presumidas pelos testes Linux ou pela inspeção do arquivo.
+O pacote foi gerado do checkpoint limpo `159d2b6edba3fb5ae37736f7bfbc3ffbe3ad2af7`. Conteúdo NSIS, versão real do instalador, arquivos Windows x64, migrations e módulos foram inspecionados. O download LFS em armazenamento vazio confirmou o SHA-256 `bec04a2eb860ad526a94240186d6f5dd3c9de7a239cb67bd5f6d28ced113aea7` em 154469819 bytes. Execução no Windows, assinatura digital e homologação em contas Ads reais não são presumidas pelos testes Linux ou pela inspeção do arquivo.

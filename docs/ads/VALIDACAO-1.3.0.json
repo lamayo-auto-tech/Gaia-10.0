@@ -60,5 +60,26 @@
     "Independent native execution per destination within each plan",
     "Native media, resources, controls, reporting and reconciliation integration",
     "Outbox/SSE and remaining plan criteria"
-  ]
+  ],
+  "sourceCommit": "159d2b6edba3fb5ae37736f7bfbc3ffbe3ad2af7",
+  "distributionCommit": "d9544fa17c4421103c3ab780f3126e6eda6c39a1",
+  "packageInspection": {
+    "installerFileVersionVerified": true,
+    "nsisArchiveIntegrityVerified": true,
+    "selectedPayloadMatchesStaging": true,
+    "pinnedMigrationsMatch": true,
+    "windowsPeX64Checked": [
+      "GAIA.exe",
+      "resources/postgres/bin/postgres.exe",
+      "resources/postgres-tools/bin/pg_dump.exe",
+      "resources/postgres-tools/bin/pg_restore.exe"
+    ],
+    "selectedPrivatePathsAbsent": true,
+    "archiveEntries": 7226
+  },
+  "remoteDistribution": {
+    "freshRemoteLfsDownloadHashVerified": true,
+    "sizeBytes": 154469819,
+    "sha256": "bec04a2eb860ad526a94240186d6f5dd3c9de7a239cb67bd5f6d28ced113aea7"
+  }
 }

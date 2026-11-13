@@ -1,3 +1,11 @@
+# GAIA 1.3.0 — executável publicado e download conferido
+
+- [Executável Windows x64](https://github.com/keday49c/Gaia-10.0/blob/d9544fa17c4421103c3ab780f3126e6eda6c39a1/gaia-1.3.0-windows-x64.exe), distribuição `d9544fa17c4421103c3ab780f3126e6eda6c39a1`, fonte limpa `159d2b6edba3fb5ae37736f7bfbc3ffbe3ad2af7`, schema0014. 154469819 bytes; SHA-256 `bec04a2eb860ad526a94240186d6f5dd3c9de7a239cb67bd5f6d28ced113aea7`. Upload LFS e download em armazenamento novo/vazio confirmados. [Manifesto](../installer-gaia-1.3.0.json).
+- Check completo/13 unidade-contrato,120 funcionais,14 desktop Linux e117 na seleção de cobertura passaram, sem falhas/pulos;97,83% linhas/84,10% ramos. Oito casos relacionados repetidos após corrigir portabilidade dos runners também passaram. [Validação](../ads/VALIDACAO-1.3.0.json).
+- Versão real do instalador, integridade NSIS, arquivos PE x64 extraídos, migrations0001..0014 e módulos/telas foram conferidos; caminhos privados/projeto de testes selecionados ausentes. Pacote sem assinatura; execução Windows e contas Ads reais não validadas.
+- Novidades: inventário de leitura Meta/Google/Pinterest e lote de até20 planos Meta/Google com revisão/consumo único/resultados/cancelamento. Sete publicadores completos, inventário das demais redes, adoção e execução independente por destino continuam pendentes. Não ampliar capacidades apenas por helpers offline.
+- Build usa `npm_config_cache=/workspace/.npm-cache npm run desktop:build` em cada shell, sem testes concorrentes. Primeira tentativa falhou por cache padrão inacessível; montagem recriada e build repetido com integridade npm/TLS preservadas. Não houve alteração de checksum para contornar o erro.
+
 # GAIA 1.3.0 — validação concluída, empacotamento em seguida
 
 - Check completo/13 unidade-contrato,120 funcionais e14 desktop Linux passaram;117 na seleção de cobertura,97,83% linhas/84,10% ramos, nenhum falho/pulado. [Registro](../ads/VALIDACAO-1.3.0.json).
