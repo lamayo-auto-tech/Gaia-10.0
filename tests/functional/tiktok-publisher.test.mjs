@@ -156,7 +156,7 @@ test("TikTok rejects unknown/inherited fields, numeric IDs, UUID request IDs, un
       value.configuration.objective = "TRAFFIC";
     },
     value => {
-      value.accountId = 9223372036854775807;
+      value.accountId = Number("9223372036854775807");
     },
     value => {
       value.configuration.campaignRequestId =

@@ -398,7 +398,7 @@ test(
       // Upgrade the disposable original after exact-prefix downgrade; never reset user data.
       await f.admin.query(
         dropOperationsSql +
-          "DELETE FROM gaia_m0.schema_migrations WHERE version='0014'"
+          "DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0014','0015')"
       );
       await migrateAll(
         f.native.adminUrl,

@@ -147,7 +147,9 @@ function boundedText(value: unknown, max: number): value is string {
     typeof value === "string" &&
     value.trim().length > 0 &&
     value.length <= max &&
-    !/[\u0000-\u001f\u007f]/u.test(value)
+    !Array.from(value).some(
+      c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127
+    )
   );
 }
 function decimal(value: unknown): value is string {
@@ -266,7 +268,9 @@ export class TikTokPublisher implements NativePublisher {
       ) ||
       typeof config.landingPageUrl !== "string" ||
       config.landingPageUrl.length > 2048 ||
-      /[\u0000-\u0020\u007f]/u.test(config.landingPageUrl)
+      Array.from(config.landingPageUrl).some(
+        c => c.charCodeAt(0) <= 32 || c.charCodeAt(0) === 127
+      )
     )
       invalid();
     let landing: URL;

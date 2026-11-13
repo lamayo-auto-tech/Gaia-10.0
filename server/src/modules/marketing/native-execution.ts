@@ -368,7 +368,11 @@ export class NativeExecution {
       ),
       draft = structuredClone(snapshot.d.draft);
     if (body.action === "change_budget") integerMoney(body.budgetMinor!);
-    const account = await publisher.preflight(snapshot.secret, draft, body.action);
+    const account = await publisher.preflight(
+      snapshot.secret,
+      draft,
+      body.action
+    );
     if (
       account.id !== draft.accountId ||
       account.currency !== draft.currency ||
@@ -445,7 +449,7 @@ export class NativeExecution {
         confirmation,
         expiresAt,
         account,
-        summary: `${body.action}: ${d.name}; ${d.provider}; conta ${d.account_id}; ${d.currency}; orçamento nominal ${draft.dailyBudgetMinor} unidades menores. Publicação inicialmente pausada; retomar pode gerar cobrança. Reserva conservadora ${draft.reservedBudgetMinor ?? draft.dailyBudgetMinor}.`,
+        summary: `${body.action}: ${d.name}; ${d.provider}; conta ${d.account_id}; ${d.currency}; orçamento nominal ${p.draft.dailyBudgetMinor} unidades menores. Publicação inicialmente pausada; retomar pode gerar cobrança. Reserva conservadora ${p.draft.reservedBudgetMinor ?? p.draft.dailyBudgetMinor}.`,
       };
     });
   }
@@ -596,7 +600,7 @@ export class NativeExecution {
         j.action
       ),
       p = j.payload,
-      account = await publisher.preflight(snapshot.secret, snapshot.d.draft);
+      account = await publisher.preflight(snapshot.secret, p.draft, j.action);
     if (
       account.id !== p.account.id ||
       account.currency !== p.account.currency ||
@@ -606,7 +610,9 @@ export class NativeExecution {
     await prepare();
     const send: NativeSend = async (
       intent: NativeIntent,
-      dispatch: () => Promise<NativeReceipt>
+      dispatch: (
+        acknowledge?: (receipt: NativeReceipt) => Promise<void>
+      ) => Promise<NativeReceipt>
     ) => {
       if (!/^[A-Za-z0-9:_-]{1,200}$/.test(intent.key))
         throw new ApplicationError("INVALID_INPUT");
@@ -637,33 +643,47 @@ export class NativeExecution {
           [j.workspace_id, j.id, intent.key, hash, intent.request]
         );
       });
-      const receipt = await dispatch();
-      if (
-        typeof receipt.externalId !== "string" ||
-        !receipt.externalId ||
-        receipt.externalId.length > 500 ||
-        typeof receipt.kind !== "string" ||
-        receipt.kind.length > 100
-      )
-        throw new ApplicationError("REMOTE_OUTCOME_UNKNOWN");
-      await this.authPool.query(
-        "SELECT gaia_business.native_receipt($1,$2,$3,$4,$5,$6)",
-        [j.workspace_id, j.id, intent.key, hash, receipt, j.lease_token]
-      );
+      let acknowledged: NativeReceipt | undefined;
+      const persist = async (receipt: NativeReceipt) => {
+        if (
+          typeof receipt.externalId !== "string" ||
+          !receipt.externalId ||
+          receipt.externalId.length > 500 ||
+          typeof receipt.kind !== "string" ||
+          !receipt.kind ||
+          receipt.kind.length > 100
+        )
+          throw new ApplicationError("REMOTE_OUTCOME_UNKNOWN");
+        if (acknowledged) {
+          if (
+            receipt.externalId !== acknowledged.externalId ||
+            receipt.kind !== acknowledged.kind ||
+            receipt.parentId !== acknowledged.parentId
+          )
+            throw new ApplicationError("REMOTE_OUTCOME_UNKNOWN");
+          return;
+        }
+        // Persist the provider ACK before any subsequent verification read.
+        // This privileged append survives revoked sessions and expired leases.
+        await this.authPool.query(
+          "SELECT gaia_business.native_receipt($1,$2,$3,$4,$5,$6)",
+          [j.workspace_id, j.id, intent.key, hash, receipt, j.lease_token]
+        );
+        acknowledged = receipt;
+        await prepare();
+      };
+      const receipt = await dispatch(persist);
+      await persist(receipt);
       await prepare();
       return receipt;
     };
     let publication = p.publication;
     if (j.action === "publish")
-      publication = await publisher.publish(
-        snapshot.secret,
-        snapshot.d.draft,
-        send
-      );
+      publication = await publisher.publish(snapshot.secret, p.draft, send);
     else if (j.action !== "sync_metrics")
       await publisher.control(
         snapshot.secret,
-        snapshot.d.draft,
+        p.draft,
         publication!,
         j.action,
         p.budgetMinor,
@@ -673,16 +693,12 @@ export class NativeExecution {
       j.action === "sync_metrics"
         ? await publisher.metrics(
             snapshot.secret,
-            snapshot.d.draft,
+            p.draft,
             publication!,
             p.from!,
             p.to!
           )
-        : await publisher.observe(
-            snapshot.secret,
-            snapshot.d.draft,
-            publication!
-          );
+        : await publisher.observe(snapshot.secret, p.draft, publication!);
     await run(async t => {
       await this.fenced(t, j);
       const d = await this.row(t, j.destination_id);

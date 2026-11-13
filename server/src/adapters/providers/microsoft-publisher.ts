@@ -656,7 +656,7 @@ export class MicrosoftPublisher implements NativePublisher {
       body,
     };
     const key = `microsoft:${step}:${createHash("sha256").update(JSON.stringify(request)).digest("hex").slice(0, 24)}`;
-    const receipt = await send({ key, request }, async () => {
+    const receipt = await send({ key, request }, async acknowledge => {
       const result = await this.request(
         secret,
         draft,
@@ -668,6 +668,12 @@ export class MicrosoftPublisher implements NativePublisher {
       const externalId = knownId
         ? (updated(result), knownId)
         : added(result, field, path === "CampaignCriterions");
+      await acknowledge?.({
+        externalId,
+        kind,
+        parentId,
+        configuredState: "unknown",
+      });
       try {
         const observed = await this.read(
           secret,

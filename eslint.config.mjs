@@ -28,6 +28,7 @@ export default tseslint.config(
         URLSearchParams: "readonly",
         Headers: "readonly",
         Response: "readonly",
+        structuredClone: "readonly",
         fetch: "readonly",
         setTimeout: "readonly",
         clearTimeout: "readonly",

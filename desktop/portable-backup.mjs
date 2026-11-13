@@ -239,9 +239,9 @@ export function portableRecovery({
           checksum: m.checksum,
         }));
       const legacy =
-        expected.at(-1)?.version === "0014" &&
+        expected.at(-1)?.version === "0015" &&
         Array.isArray(packageData?.ledger) &&
-        [7, 8, 9, 10, 11, 12, 13].includes(packageData.ledger.length) &&
+        [7, 8, 9, 10, 11, 12, 13, 14].includes(packageData.ledger.length) &&
         JSON.stringify(packageData.ledger) ===
           JSON.stringify(expected.slice(0, packageData.ledger.length));
       if (
@@ -314,6 +314,16 @@ export function portableRecovery({
               ],
             ],
           ];
+          additions.push([
+            15,
+            [
+              "native_destinations",
+              "native_reviews",
+              "native_jobs",
+              "native_steps",
+              "native_observations",
+            ],
+          ]);
           const missing = new Set(
             legacy
               ? additions.flatMap(([version, added]) =>
@@ -403,6 +413,28 @@ export function portableRecovery({
               row.envelope
             );
           }
+          for (const row of (
+            await client.query("SELECT * FROM gaia_business.native_reviews")
+          ).rows)
+            vault.open(
+              "native-review",
+              {
+                workspaceId: row.workspace_id,
+                reviewId: row.id,
+                userId: row.actor_id,
+                sessionId: row.session_id,
+              },
+              row.envelope
+            );
+          await client.query(
+            "UPDATE gaia_business.native_reviews SET consumed_at=coalesce(consumed_at,clock_timestamp())"
+          );
+          await client.query(
+            "UPDATE gaia_business.native_jobs SET state=CASE WHEN state='running' THEN 'uncertain' ELSE 'cancelled' END,code='RESTORED_REQUIRES_REVIEW',lease_token=NULL,lease_until=NULL,updated_at=clock_timestamp() WHERE state IN ('queued','running')"
+          );
+          await client.query(
+            "UPDATE gaia_business.native_steps SET state='uncertain',updated_at=clock_timestamp() WHERE state='sending'"
+          );
           await client.query(
             "UPDATE gaia_business.ad_operation_reviews SET consumed_at=coalesce(consumed_at,clock_timestamp())"
           );

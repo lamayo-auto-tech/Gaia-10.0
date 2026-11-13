@@ -433,7 +433,7 @@ export class AmazonPublisher implements NativePublisher {
       body: { [resource]: [body] },
     };
     const key = `${this.provider}:${definition.kind}:${createHash("sha256").update(JSON.stringify(request)).digest("hex")}`;
-    const receipt = await send({ key, request }, async () => {
+    const receipt = await send({ key, request }, async acknowledge => {
       const response = await this.gateway.request(
         this.binding(secret, draft) + path,
         {
@@ -456,6 +456,17 @@ export class AmazonPublisher implements NativePublisher {
       const item = record(success[0]),
         externalId = item[definition.id];
       if (item.index !== 0 || !remoteId(externalId)) uncertain();
+      await acknowledge?.({
+        externalId,
+        kind: definition.kind,
+        ...(typeof expected.campaignId === "string" && resource === "adGroups"
+          ? { parentId: expected.campaignId }
+          : {}),
+        ...(resource !== "adGroups" && typeof expected.adGroupId === "string"
+          ? { parentId: expected.adGroupId }
+          : {}),
+        configuredState: "unknown",
+      });
       let representation = record(item[definition.singular]);
       if (representation[definition.id] !== externalId) uncertain();
       // The official ad-group examples omit ownership/state. Confirm them through

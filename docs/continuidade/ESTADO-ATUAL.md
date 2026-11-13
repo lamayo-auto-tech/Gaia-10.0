@@ -1,3 +1,13 @@
+# Retomada de 13/11/2026 — validação do motor nativo
+
+- Recuperado exatamente o checkpoint remoto `3b01913b965cec7c90bcd925c18ba2eeb61531fe` na branch obrigatória. Não havia alterações locais posteriores neste executor; dados legados fora do checkout preservados.
+- Corrigido preflight do worker por ação e uso do draft canônico aprovado em controles/observações; resumo de orçamento agora usa o novo valor.
+- ACKs Microsoft/Amazon passam por persistência durável antes das leituras posteriores. IDs conhecidos sobrevivem a falhas de leitura ou perda de autoridade; isso não confirma configuração nem autoriza retry.
+- Restore schema0015 verifica envelopes nativos, invalida revisões, cancela queued, converte running/sending em incertos e preserva reservas/recibos. Fixtures de prefixes atualizadas para retirar estruturas0015 corretamente.
+- `npm ci` congelado e `functional:prepare` passaram. Check central (contratos, tipos, lint, 13 unidade/contrato, build e scanner) passou após correções de lint. Suítes funcionais nativas/restore ainda em execução; não declarar validação completa.
+- Domínios documentais salvos no rascunho: developer.spotify.com, advertising.amazon.com, learn.microsoft.com, developers.snap.com, developers.pinterest.com. A máquina ainda nega CONNECT Spotify403; salvar proposta não aplica/publica. Não há ferramenta de publicação do ambiente nesta sessão.
+- Deploy depende de destino e acesso; pergunta enviada ao usuário. Nenhuma operação Ads real ou implantação pública executada. Último instalador permanece1.3.0, anterior às alterações nativas.
+
 # Publicadores nativos — integração em andamento
 
 - Retomada autorizada pelo usuário na base281ce88. Adaptadores nativos e testes escritos para Pinterest/Microsoft/Amazon; TikTok mantém publicação bloqueada até contratos de assets/relatórios, Spotify/LinkedIn/Snap bloqueiam envio por contratos incompletos. Nenhuma capacidade foi habilitada apenas por enum.

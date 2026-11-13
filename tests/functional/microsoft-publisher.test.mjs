@@ -157,7 +157,7 @@ test("Microsoft strictly validates an unknown envelope and derives exact nominal
   assert.equal(draft.reservedBudgetMinor, "6002");
   assert.equal(draft.accountId, accountId);
   for (const patch of [
-    { accountId: 9223372036854775001 },
+    { accountId: Number("9223372036854775001") },
     { name: "" },
     { currency: "usd" },
     { injected: true },

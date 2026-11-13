@@ -1,3 +1,15 @@
+export const nativeTables = [
+  "native_destinations",
+  "native_reviews",
+  "native_jobs",
+  "native_steps",
+  "native_observations",
+];
+export const dropNativeSql =
+  "DROP VIEW IF EXISTS gaia_business.native_exposure; DROP FUNCTION IF EXISTS gaia_business.claim_native_job(),gaia_business.finish_native_failure(uuid,uuid,uuid,text),gaia_business.native_receipt(uuid,uuid,text,text,jsonb,uuid); DROP TABLE IF EXISTS gaia_business.native_observations,gaia_business.native_steps,gaia_business.native_jobs,gaia_business.native_reviews,gaia_business.native_destinations CASCADE; ";
+export function stripNative(data) {
+  for (const name of nativeTables) delete data["gaia_business." + name];
+}
 export const inventoryTables = [
   "ad_accounts",
   "ad_account_grants",
@@ -5,6 +17,7 @@ export const inventoryTables = [
   "ad_campaign_inventory",
 ];
 export const dropInventorySql =
+  dropNativeSql +
   "DROP TABLE IF EXISTS gaia_business.ad_operation_children,gaia_business.ad_operations,gaia_business.ad_operation_reviews CASCADE; " +
   "DROP FUNCTION IF EXISTS gaia_business.claim_inventory_job(); DROP FUNCTION IF EXISTS gaia_business.fail_inventory_job(uuid,uuid,uuid,text); DROP TABLE IF EXISTS gaia_business.ad_campaign_inventory,gaia_business.ad_account_grants,gaia_business.ad_inventory_jobs,gaia_business.ad_accounts CASCADE; ";
 export function stripInventory(data) {
@@ -18,7 +31,9 @@ export const operationTables = [
   "ad_operation_children",
 ];
 export const dropOperationsSql =
+  dropNativeSql +
   "DROP TABLE IF EXISTS gaia_business.ad_operation_children,gaia_business.ad_operations,gaia_business.ad_operation_reviews CASCADE; ";
 export function stripOperations(data) {
+  stripNative(data);
   for (const name of operationTables) delete data["gaia_business." + name];
 }

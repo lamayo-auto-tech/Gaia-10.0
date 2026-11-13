@@ -37,7 +37,9 @@ export interface NativeIntent {
 }
 export type NativeSend = (
   intent: NativeIntent,
-  send: () => Promise<NativeReceipt>
+  send: (
+    acknowledge?: (receipt: NativeReceipt) => Promise<void>
+  ) => Promise<NativeReceipt>
 ) => Promise<NativeReceipt>;
 export interface NativePublication {
   campaignId: string;
@@ -59,7 +61,11 @@ export interface NativePublisher {
   provider: NativeProvider;
   format: string;
   validate(input: unknown): NativeDraft;
-  preflight(secret: ProviderSecret, draft: NativeDraft, action?: string): Promise<NativeAccount>;
+  preflight(
+    secret: ProviderSecret,
+    draft: NativeDraft,
+    action?: string
+  ): Promise<NativeAccount>;
   publish(
     secret: ProviderSecret,
     draft: NativeDraft,
