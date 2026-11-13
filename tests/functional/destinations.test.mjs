@@ -1,3 +1,4 @@
+import { dropInventorySql, stripInventory } from "./inventory-fixture.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -270,7 +271,8 @@ test(
     // Only this disposable test database is reduced to the exact previous schema.
     const plan = await makePlan();
     await f.admin.query(
-      "DROP TABLE gaia_business.metric_observations; DROP SEQUENCE gaia_business.metric_collection_sequence; DROP TRIGGER sync_campaign_destinations ON gaia_business.campaign_plans; DROP FUNCTION gaia_business.sync_campaign_destinations(); DROP TABLE gaia_business.campaign_destinations; ALTER TABLE gaia_business.policies DROP COLUMN account_daily_caps; DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0009','0010','0011','0012')"
+      dropInventorySql +
+        "DROP TABLE gaia_business.metric_observations; DROP SEQUENCE gaia_business.metric_collection_sequence; DROP TRIGGER sync_campaign_destinations ON gaia_business.campaign_plans; DROP FUNCTION gaia_business.sync_campaign_destinations(); DROP TABLE gaia_business.campaign_destinations; ALTER TABLE gaia_business.policies DROP COLUMN account_daily_caps; DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0009','0010','0011','0012','0013')"
     );
     const oldTables = (
       await f.admin.query(
@@ -322,7 +324,7 @@ test(
       f.security.authPassword,
       async ({ from, to }) => {
         assert.equal(from, "0008");
-        assert.equal(to, "0012");
+        assert.equal(to, "0013");
         backup = await backupBeforeUpgrade({
           connectionString: f.native.adminUrl,
           binaryRoot: resolve(
@@ -337,7 +339,7 @@ test(
         });
       }
     );
-    assert.equal(result.version, "0012");
+    assert.equal(result.version, "0013");
     assert.equal(backup.restoreVerified, true);
     const manifest = JSON.parse(
       await readFile(backup.file + ".manifest.json", "utf8")
@@ -374,7 +376,7 @@ test(
       pass = "M0-isolated-recovery-password-2026!";
     const bytes = await recovery.export(pass),
       current = await decryptPortable(bytes, pass);
-    assert.equal(current.ledger.at(-1).version, "0012");
+    assert.equal(current.ledger.at(-1).version, "0013");
     const original = current.data["gaia_business.campaign_destinations"];
     assert(original.length > 0);
     const restoreInto = async (content, label) => {
@@ -394,6 +396,7 @@ test(
     };
     const legacy10 = globalThis.structuredClone(current);
     legacy10.ledger = legacy10.ledger.slice(0, 10);
+    stripInventory(legacy10.data);
     delete legacy10.data["gaia_business.metric_observations"];
     const restored10 = await restoreInto(
       await encryptPortable(legacy10, pass),
@@ -409,7 +412,7 @@ test(
             "SELECT max(version) AS version FROM gaia_m0.schema_migrations"
           )
         ).rows[0].version,
-        "0012"
+        "0013"
       );
       assert.deepEqual(
         (
@@ -424,6 +427,7 @@ test(
     }
     const legacy9 = globalThis.structuredClone(current);
     legacy9.ledger = legacy9.ledger.slice(0, 9);
+    stripInventory(legacy9.data);
     delete legacy9.data["gaia_business.metric_observations"];
     for (const policy of legacy9.data["gaia_business.policies"])
       delete policy.account_daily_caps;
@@ -490,6 +494,7 @@ test(
     }
     const old = globalThis.structuredClone(current);
     old.ledger = old.ledger.slice(0, 8);
+    stripInventory(old.data);
     delete old.data["gaia_business.metric_observations"];
     delete old.data["gaia_business.campaign_destinations"];
     const restoredOld = await restoreInto(

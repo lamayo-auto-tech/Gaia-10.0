@@ -106,7 +106,9 @@ export class PlatformRegistry {
           limitations: isAdConnection(p.id)
             ? [
                 "Conecte suas credenciais para consultar as contas autorizadas.",
-                "A conexão permite consultar contas. Criação, publicação e métricas de campanhas deste serviço ainda não estão disponíveis pelo GAIA.",
+                p.id === "pinterest_ads"
+                  ? "A conexão permite consultar contas e o inventário externo de campanhas. Criação, publicação e métricas deste serviço ainda não estão disponíveis pelo GAIA."
+                  : "A conexão permite consultar contas. Criação, publicação e métricas de campanhas deste serviço ainda não estão disponíveis pelo GAIA.",
               ]
             : p.implemented
               ? [

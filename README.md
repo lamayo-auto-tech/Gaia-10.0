@@ -28,6 +28,10 @@ As sete conexões adicionais continuam disponíveis para consulta de contas; os 
 
 [Validação da atualização](docs/ads/VALIDACAO-1.2.0.json) · [Escopo e limites](docs/ads/ENTREGA-1.2.0.md) · [Progresso do plano](docs/planejamento/PROGRESSO-OPERACAO-ADS.md) · [Entrega anterior 1.1.1](docs/installer-gaia-1.1.1.json)
 
+## Em desenvolvimento após a 1.2.0
+
+A branch de desenvolvimento integra inventário externo de leitura para Google, Meta e Pinterest, com contas independentes das credenciais, paginação durável, cobertura explícita e retomada por lease. A consulta não cria planos fictícios nem autoriza alterações em campanhas externas. Código e testes estão em validação; esse inventário não integra o executável 1.2.0 acima. Sete publicadores completos e operação unificada continuam em implementação.
+
 ## Conexões disponíveis desde a 1.1.0
 
 - **Mais conexões de anúncios:** TikTok, Spotify, Pinterest, Microsoft Advertising, LinkedIn, Snapchat e Amazon Ads, além de Google e Meta.

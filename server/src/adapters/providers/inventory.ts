@@ -97,12 +97,7 @@ export class InventoryAdapter {
       "BR"
     );
     const r = result.items[0];
-    if (
-      result.hasMore ||
-      result.items.length !== 1 ||
-      r?.id !== account ||
-      !r.usable
-    )
+    if (result.hasMore || result.items.length !== 1 || r?.id !== account)
       throw new ApplicationError("RESOURCE_NOT_VERIFIED");
     return {
       name: r.label || "Conta " + account,
@@ -187,6 +182,12 @@ export class InventoryAdapter {
       return campaign(key, r);
     });
     const paging = record(result.paging);
+    if (
+      secret.provider === "meta" &&
+      paging.next != null &&
+      typeof paging.next !== "string"
+    )
+      invalid();
     const next =
       secret.provider === "meta"
         ? paging.next

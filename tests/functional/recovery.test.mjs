@@ -1,3 +1,4 @@
+import { stripInventory } from "./inventory-fixture.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, rm, readFile } from "node:fs/promises";
@@ -239,8 +240,9 @@ test(
         currentBytes,
         "A-compatible-backup-password-2026!"
       );
-      assert.equal(compatible.ledger.at(-1).version, "0012");
+      assert.equal(compatible.ledger.at(-1).version, "0013");
       compatible.ledger = compatible.ledger.slice(0, 8);
+      stripInventory(compatible.data);
       delete compatible.data["gaia_business.metric_observations"];
       delete compatible.data["gaia_business.campaign_destinations"];
       assert.equal(compatible.ledger.at(-1).version, "0008");

@@ -239,9 +239,9 @@ export function portableRecovery({
           checksum: m.checksum,
         }));
       const legacy =
-        expected.at(-1)?.version === "0012" &&
+        expected.at(-1)?.version === "0013" &&
         Array.isArray(packageData?.ledger) &&
-        [7, 8, 9, 10, 11].includes(packageData.ledger.length) &&
+        [7, 8, 9, 10, 11, 12].includes(packageData.ledger.length) &&
         JSON.stringify(packageData.ledger) ===
           JSON.stringify(expected.slice(0, packageData.ledger.length));
       if (
@@ -300,7 +300,14 @@ export function portableRecovery({
                 .filter(
                   n =>
                     !legacy ||
-                    (n !== "gaia_business.metric_observations" &&
+                    (![
+                      "gaia_business.ad_accounts",
+                      "gaia_business.ad_account_grants",
+                      "gaia_business.ad_inventory_jobs",
+                      "gaia_business.ad_campaign_inventory",
+                    ].includes(n) &&
+                      (packageData.ledger.length >= 12 ||
+                        n !== "gaia_business.metric_observations") &&
                       (packageData.ledger.length >= 9 ||
                         n !== "gaia_business.campaign_destinations"))
                 )
@@ -309,6 +316,14 @@ export function portableRecovery({
           )
             fail();
           if (legacy)
+            for (const name of [
+              "ad_accounts",
+              "ad_account_grants",
+              "ad_inventory_jobs",
+              "ad_campaign_inventory",
+            ])
+              packageData.data["gaia_business." + name] = [];
+          if (legacy && packageData.ledger.length < 12)
             packageData.data["gaia_business.metric_observations"] = [];
           if (legacy && packageData.ledger.length < 9)
             packageData.data["gaia_business.campaign_destinations"] = [];
@@ -378,6 +393,9 @@ export function portableRecovery({
           );
           await client.query(
             "UPDATE gaia_m0.installation_settings SET global_kill_switch=true,version=version+1"
+          );
+          await client.query(
+            "UPDATE gaia_business.ad_inventory_jobs SET state='failed',code='SESSION_EXPIRED',lease_token=NULL,lease_until=NULL,completed_at=clock_timestamp() WHERE state IN ('queued','running')"
           );
           await client.query(
             "UPDATE gaia_business.marketing_jobs SET state=CASE WHEN state='running' THEN 'uncertain' ELSE 'cancelled' END,code='RESTORED_REQUIRES_REVIEW',lease_token=NULL,lease_until=NULL WHERE state IN ('queued','running')"

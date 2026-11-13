@@ -163,8 +163,8 @@ export class Inventory {
     after?: string,
     accountId?: string
   ): Promise<S["InventorySnapshot"]> {
-    if (after) uuid(after);
-    if (accountId) uuid(accountId);
+    if (after !== undefined) uuid(after);
+    if (accountId !== undefined) uuid(accountId);
     const accounts = (
       await t.client.query<{
         id: string;
@@ -176,7 +176,7 @@ export class Inventory {
         context_checked_at: Date | null;
         grants: number;
       }>(
-        `SELECT a.*,(SELECT count(*)::int FROM gaia_business.ad_account_grants g JOIN gaia_business.integrations i ON i.workspace_id=g.workspace_id AND i.id=g.integration_id JOIN gaia_business.credentials c ON c.workspace_id=i.workspace_id AND c.id=i.credential_id WHERE g.workspace_id=a.workspace_id AND g.account_id=a.id AND i.status='connected' AND c.version=g.credential_version) AS grants FROM gaia_business.ad_accounts a WHERE a.workspace_id=$1 ORDER BY a.created_at,a.id LIMIT 101`,
+        `SELECT a.*,(SELECT count(*)::int FROM gaia_business.ad_account_grants g JOIN gaia_business.integrations i ON i.workspace_id=g.workspace_id AND i.id=g.integration_id JOIN gaia_business.credentials c ON c.workspace_id=i.workspace_id AND c.id=i.credential_id WHERE g.workspace_id=a.workspace_id AND g.account_id=a.id AND i.status='connected' AND c.version=g.credential_version AND i.accounts @> jsonb_build_array(jsonb_build_object('id',a.external_id))) AS grants FROM gaia_business.ad_accounts a WHERE a.workspace_id=$1 ORDER BY a.created_at,a.id LIMIT 101`,
         [t.workspaceId]
       )
     ).rows;

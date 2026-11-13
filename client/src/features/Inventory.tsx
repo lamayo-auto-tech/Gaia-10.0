@@ -1,0 +1,285 @@
+import { useEffect, useState } from "react";
+import { api, type Schemas } from "../api/product";
+import { Feedback, useAction } from "./ui";
+const providers = {
+  meta: "Meta Ads",
+  google_ads: "Google Ads",
+  pinterest_ads: "Pinterest Ads",
+};
+const jobStates = {
+  queued: "Na fila",
+  running: "Consultando",
+  complete: "Listagem concluída",
+  failed: "Consulta interrompida",
+  limited: "Limite de páginas atingido",
+};
+const configurations = {
+  active: "Ativa",
+  paused: "Pausada",
+  completed: "Encerrada",
+  removed: "Removida",
+  unknown: "Não informada",
+};
+export default function Inventory({
+  workspace,
+  onOpen,
+}: {
+  workspace: Schemas["Workspace"];
+  onOpen: (id: string) => void;
+}) {
+  const base = "/workspaces/" + workspace.id,
+    action = useAction();
+  const [snapshot, setSnapshot] = useState<Schemas["InventorySnapshot"]>(),
+    [integrations, setIntegrations] = useState<Schemas["Integration"][]>([]),
+    [integrationId, setIntegrationId] = useState(""),
+    [accountId, setAccountId] = useState(""),
+    [cursor, setCursor] = useState(""),
+    [revision, setRevision] = useState(0),
+    [error, setError] = useState(false),
+    [connectionError, setConnectionError] = useState(false);
+  const selected = integrations.find(i => i.id === integrationId),
+    editable = workspace.role !== "analyst";
+  useEffect(() => {
+    let active = true;
+    void api<"IntegrationList">(base + "/integrations")
+      .then(r => {
+        if (active) {
+          setConnectionError(false);
+          setIntegrations(
+            r.items.filter(
+              i =>
+                i.configured &&
+                i.status === "connected" &&
+                Object.hasOwn(providers, i.provider)
+            )
+          );
+        }
+      })
+      .catch(() => {
+        if (active) setConnectionError(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [workspace.id, revision]);
+  useEffect(() => {
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    async function load() {
+      try {
+        const r = await api<"InventorySnapshot">(
+          base +
+            "/ad-inventory" +
+            (cursor ? "?after=" + encodeURIComponent(cursor) : "")
+        );
+        if (active) {
+          setSnapshot(r);
+          setError(false);
+        }
+      } catch {
+        if (active) setError(true);
+      } finally {
+        if (active) timer = setTimeout(() => void load(), 15000);
+      }
+    }
+    void load();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [workspace.id, revision, cursor]);
+  return (
+    <section>
+      <p className="eyebrow">CONTAS E CAMPANHAS EXTERNAS</p>
+      <h1>Inventário de campanhas</h1>
+      <p>
+        Consulte campanhas das contas autorizadas, inclusive as criadas fora do
+        GAIA. A leitura não publica nem autoriza alterações.
+      </p>
+      <p className="muted">
+        Leitura disponível para Meta, Google e Pinterest. As demais plataformas
+        aguardam integração de inventário; isso não altera suas capacidades de
+        publicação.
+      </p>
+      <Feedback action={action} />
+      {(error || connectionError) && (
+        <p role="alert">
+          Não foi possível atualizar o inventário. Os registros anteriores podem
+          estar desatualizados.
+        </p>
+      )}
+      <article className="card">
+        <h2>Consultar uma conta</h2>
+        <form
+          onSubmit={e => {
+            e.preventDefault();
+            void action.run(async () => {
+              await api<"InventoryJob">(base + "/ad-inventory/sync", "POST", {
+                integrationId,
+                accountId,
+              });
+              setCursor("");
+              setRevision(n => n + 1);
+            });
+          }}
+        >
+          <fieldset disabled={!editable || action.busy}>
+            <label>
+              Conexão verificada
+              <select
+                aria-label="Conexão do inventário"
+                required
+                value={integrationId}
+                onChange={e => {
+                  setIntegrationId(e.target.value);
+                  setAccountId("");
+                }}
+              >
+                <option value="">Selecione uma conexão</option>
+                {integrations.map(i => (
+                  <option key={i.id} value={i.id}>
+                    {i.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Conta autorizada
+              <select
+                aria-label="Conta do inventário"
+                required
+                value={accountId}
+                onChange={e => setAccountId(e.target.value)}
+              >
+                <option value="">Selecione uma conta</option>
+                {selected?.accounts.map(a => (
+                  <option key={a.id} value={a.id}>
+                    {a.name} · {a.id}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button disabled={!integrationId || !accountId || action.busy}>
+              Sincronizar inventário
+            </button>
+          </fieldset>
+        </form>
+        {!editable && (
+          <p>
+            A sincronização exige permissão de edição. Você pode consultar os
+            registros locais abaixo.
+          </p>
+        )}
+        <p className="muted">
+          A solicitação entra na fila e consulta páginas da plataforma. Um
+          clique não significa que a listagem já foi concluída. Limite: 50
+          páginas de até 100 campanhas por consulta.
+        </p>
+      </article>
+      <button className="secondary" onClick={() => setRevision(n => n + 1)}>
+        Atualizar registros locais
+      </button>
+      {!snapshot ? (
+        <p role="status">Carregando inventário…</p>
+      ) : (
+        <>
+          <p className="muted">
+            Snapshot local: {new Date(snapshot.generatedAt).toLocaleString()}.
+          </p>
+          <details>
+            <summary>Escopo e cobertura do inventário</summary>
+            {snapshot.warnings.map(w => (
+              <p key={w}>{w}</p>
+            ))}
+            {snapshot.accountsTruncated && (
+              <p>
+                Mais de 100 contas registradas; parte das contas não aparece
+                nesta página.
+              </p>
+            )}
+          </details>
+          <h2>Consultas recentes</h2>
+          {!snapshot.jobs.length && (
+            <p>Nenhuma consulta de campanhas externas foi solicitada.</p>
+          )}
+          {snapshot.jobs.map(j => (
+            <article className="card" key={j.id}>
+              <strong>
+                {providers[j.provider]} · {jobStates[j.state]}
+              </strong>
+              <p>
+                {j.pages} páginas confirmadas; {j.observedCount} campanhas
+                únicas observadas nessa consulta.
+              </p>
+              <p>
+                {j.complete
+                  ? "Cobertura da listagem concluída no escopo do provedor; não comprova atualidade instantânea."
+                  : "Cobertura incompleta. Registros anteriores foram preservados; ausência não significa zero ou exclusão."}
+              </p>
+              <small>
+                Solicitada em {new Date(j.createdAt).toLocaleString()}; última
+                atualização {new Date(j.updatedAt).toLocaleString()}.
+              </small>
+            </article>
+          ))}
+          <h2>Campanhas observadas</h2>
+          {!snapshot.campaigns.length && (
+            <p>
+              Nenhuma campanha observada nesta página. Confira as consultas e a
+              cobertura antes de concluir que a conta está vazia.
+            </p>
+          )}
+          <div className="dashboard-grid">
+            {snapshot.campaigns.map(c => {
+              const a = snapshot.accounts.find(a => a.id === c.accountId);
+              return (
+                <article className="card" key={c.id}>
+                  <h3>{c.name}</h3>
+                  <p>
+                    {a ? providers[a.provider] : "Conta registrada"} ·{" "}
+                    {a?.name ?? "Conta fora da seleção de 100 contas"}
+                  </p>
+                  <p>Campanha externa: {c.externalId}</p>
+                  <p>
+                    Configuração observada: {configurations[c.configuration]}.
+                    Moderação e entrega não consultadas.
+                  </p>
+                  <p className="muted">
+                    Observada em {new Date(c.lastObservedAt).toLocaleString()}.{" "}
+                    {c.sourceComplete
+                      ? "Origem: listagem concluída."
+                      : "Origem: consulta com cobertura incompleta."}
+                  </p>
+                  {c.linkedPlanIds.length ? (
+                    c.linkedPlanIds.map(id => (
+                      <button key={id} onClick={() => onOpen(id)}>
+                        Abrir plano vinculado no Studio
+                      </button>
+                    ))
+                  ) : (
+                    <p>
+                      Campanha descoberta externamente. Controle indisponível
+                      até adoção e revisão próprias.
+                    </p>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+          <div className="actions">
+            {cursor && (
+              <button className="secondary" onClick={() => setCursor("")}>
+                Primeira página
+              </button>
+            )}
+            {snapshot.nextCursor && (
+              <button onClick={() => setCursor(snapshot.nextCursor!)}>
+                Próximas campanhas
+              </button>
+            )}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

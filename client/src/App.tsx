@@ -1,3 +1,4 @@
+import Inventory from "./features/Inventory";
 import Dashboard from "./features/Dashboard";
 import NavIcon from "./features/NavIcon";
 import Appearance, {
@@ -25,6 +26,7 @@ import Settings from "./features/Settings";
 import Diagnostics from "./features/Diagnostics";
 type Page =
   | "home"
+  | "inventory"
   | "messages"
   | "campaigns"
   | "drafts"
@@ -35,6 +37,7 @@ type Page =
   | "diagnostics";
 const navigation: Record<Page, string> = {
   home: "Início",
+  inventory: "Inventário externo",
   campaigns: "Campanhas",
   messages: "Mensagens",
   drafts: "Rascunhos anteriores",
@@ -433,6 +436,15 @@ export default function App() {
                   initialPlanId={openPlanId}
                   workspace={workspace}
                   onConnections={() => setPage("connections")}
+                />
+              )}
+              {page === "inventory" && (
+                <Inventory
+                  workspace={workspace}
+                  onOpen={id => {
+                    setOpenPlanId(id);
+                    setPage("campaigns");
+                  }}
                 />
               )}
               {page === "drafts" && <Campaigns workspace={workspace} />}

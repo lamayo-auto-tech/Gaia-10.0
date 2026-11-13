@@ -1,3 +1,4 @@
+import { dropInventorySql, stripInventory } from "./inventory-fixture.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -225,7 +226,8 @@ test(
         )
       );
       await f.admin.query(
-        "DROP TABLE gaia_business.metric_observations; DROP SEQUENCE gaia_business.metric_collection_sequence; DELETE FROM gaia_m0.schema_migrations WHERE version='0012'"
+        dropInventorySql +
+          "DROP TABLE gaia_business.metric_observations; DROP SEQUENCE gaia_business.metric_collection_sequence; DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0012','0013')"
       );
       let backupRequired = false;
       const upgraded = await migrateAll(
@@ -234,12 +236,12 @@ test(
         f.security.authPassword,
         async ({ from, to }) => {
           assert.equal(from, "0011");
-          assert.equal(to, "0012");
+          assert.equal(to, "0013");
           backupRequired = true;
         }
       );
       assert.equal(backupRequired, true);
-      assert.equal(upgraded.version, "0012");
+      assert.equal(upgraded.version, "0013");
       assert.equal(
         (
           await run(t =>
@@ -283,7 +285,7 @@ test(
         });
       const bytes = await recover(f.native.dataRoot).export(pass);
       const packageData = await decryptPortable(bytes, pass);
-      assert.equal(packageData.ledger.at(-1).version, "0012");
+      assert.equal(packageData.ledger.at(-1).version, "0013");
       assert.equal(
         packageData.data["gaia_business.metric_observations"][0].id,
         saved.id
@@ -323,6 +325,7 @@ test(
       await inspect(bytes, "journal-current", 1);
       const legacy = globalThis.structuredClone(packageData);
       legacy.ledger = legacy.ledger.slice(0, 11);
+      stripInventory(legacy.data);
       delete legacy.data["gaia_business.metric_observations"];
       await inspect(await encryptPortable(legacy, pass), "journal-legacy11", 0);
       legacy.ledger[10].checksum = "0".repeat(64);
