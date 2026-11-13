@@ -1,3 +1,9 @@
+# GAIA 1.2.0 — validação concluída, pacote em preparação
+
+- Código validado no checkpoint `4b26b203e948ad8a67334b551b94389b3cb3f0c8`: check completo e formatação passaram, 13 testes de unidade/contrato, 108 funcionais e 14 desktop Linux aprovados, nenhum falho/pulado. Repetição integral resolveu as falhas iniciais registradas no histórico. Cobertura ainda em execução nesta etapa; Docker M0/HTTPS, Windows e provedores reais não revalidados.
+- [Escopo implementado e limites](../ads/ENTREGA-1.2.0.md): dashboard financeiro local com proveniência, journal 0012, deduplicação conservadora, backup/restore e visual técnico/acessível. Nenhum novo publicador completo habilitado.
+- Próxima ação desta execução: cobertura, checkpoint limpo, empacotar 1.2.0, inspecionar payload e confirmar upload/download LFS em armazenamento vazio antes de divulgar o executável. Não confundir este checkpoint com pacote distribuído.
+
 # GAIA 1.2.0 — implementação em andamento (12/11/2026)
 
 - Continuação autorizada pelo usuário até as pendências e novo executável, seguida de upgrade visual técnico/intuitivo. Base `32da51e9e382b55b714ea028928ddd7fa69ce50e` conferida limpa e no remoto.

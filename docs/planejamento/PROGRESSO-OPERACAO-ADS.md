@@ -2,6 +2,18 @@
 
 Registro de execução do [plano técnico](PLANO-OPERACAO-UNIFICADA-ADS.md). Atualizado em 11/11/2026. Não transformar uma entrega do núcleo em suporte a campanhas de novas redes.
 
+## Evolução 1.2.0 — em validação
+
+| Item                                     | Situação                                          | Evidência e limite                                                                                                                                                                                                  |
+| ---------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MET-01                                   | Parcial implementado para Meta/Google gerenciados | Journal 0012, contexto atual verificado, snapshots integrais imutáveis, início lógico e testes de concorrência/upgrade/restore. Identidade canônica e métricas das sete redes pendentes.                            |
+| MET-03 / UI-01                           | Projeção local implementada no escopo inicial     | Janela, deduplicação de identidade externa, moeda/fuso separados, total desconhecido quando incompleto, limite de 100 planos e acesso ao Studio. Inventário externo e projeção por buckets independentes pendentes. |
+| BASE-02                                  | Dossiês avançaram; contratos completos pendentes  | Fontes oficiais fixadas e preparadores/parsers restritos TikTok/Pinterest/Microsoft; portais bloqueados registrados nos dossiês. Nenhuma nova capability de publicação habilitada.                                  |
+| UI / REL-01                              | Aparência implementada; pacote em preparação      | Temas/contraste/teclado/mobile sob testes, versão convencional 1.2.0, origem e hash exigidos antes de anunciar distribuição. Windows/assinatura/live não comprovados.                                               |
+| DB-01..03 / INV / UI-02 / ADS adicionais | Pendentes                                         | Esta entrega não conclui identidade canônica, operação-pai/outbox, inventário, SSE, mídia nem os sete publicadores completos.                                                                                       |
+
+Detalhes funcionais e limites: [entrega 1.2.0](../ads/ENTREGA-1.2.0.md). Resultado final dos runners e da distribuição será atualizado após a verificação.
+
 ## Painel local inicial — UI-01 parcial (12/11/2026)
 
 - Retomada em ambiente novo na base remota `37035c3`; nenhum rascunho local anterior encontrado.

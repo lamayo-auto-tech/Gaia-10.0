@@ -1,0 +1,18 @@
+{
+  "version": "1.2.0",
+  "testedCodeCommit": "4b26b203e948ad8a67334b551b94389b3cb3f0c8",
+  "platform": "linux",
+  "contractsTypesLintBuildAndSimulationGuard": "passed",
+  "format": "passed",
+  "unitAndContractTests": 13,
+  "functionalTests": 108,
+  "desktopTests": 14,
+  "failed": 0,
+  "skipped": 0,
+  "coverageSelection": null,
+  "dockerAndHttpsRerun": false,
+  "windowsExecutionValidated": false,
+  "liveProviderAccountValidationPerformed": false,
+  "scope": "Dashboard local gaia_managed, proveniência de métricas Meta/Google, upgrade/restore0012 e interface. Os sete novos publicadores completos permanecem pendentes.",
+  "history": "Falhas iniciais de navegação/contraste corrigidas. Evento assíncrono de socket no runner de recuperação investigado; fixture aguarda remoção dos clientes. Repetição final completa sem falhas."
+}
