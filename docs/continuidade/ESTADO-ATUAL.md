@@ -1,3 +1,10 @@
+# GAIA1.3.1 — pacote salvo e download remoto verificado
+
+- [Executável Windows x64](https://github.com/keday49c/Gaia-10.0/blob/4d09ece3f6435de9ae4ab0d383c8f3f9d8978f07/gaia-1.3.1-windows-x64.exe), distribuição4d09ece3f6435de9ae4ab0d383c8f3f9d8978f07, fonte limpa ddaf6f8f256a504cabcc7b962d55cc5770535b9f, schema0015.154537249 bytes; SHA-256 `c7001be4ed892c2bdd0b02cace771a42b10c57a14d1914cbaceb017457761714`. Upload e download LFS em armazenamento novo/vazio confirmados. [Manifesto](../installer-gaia-1.3.1.json).
+- Check final/formatação passaram;171 funcionais completos sob cobertura,14 desktop Linux e13 unidade/contrato aprovados, nenhum falho/pulado/cancelado. Cobertura96,59% linhas/84,90% ramos. NSIS, versão do instalador, PE x64, schema0015 e módulos exatos de execução/finanças/recuperação conferidos; caminhos privados selecionados ausentes.
+- Esta atualização corrige o checkpoint nativo, mas NÃO conclui sete publicadores. Reporting Microsoft/Amazon e publicação TikTok/Spotify/LinkedIn/Snapchat ainda pendentes. Não houve homologação em conta real, assinatura ou execução Windows. [Escopo](../ads/ENTREGA-1.3.1.md).
+- Deploy público não executado: destino/acesso não fornecidos e composição hospedável do produto ainda necessária; DockerM0 é laboratório. Instalação/startup/branch salvos no rascunho da nuvem; a publicação do snapshot só está nos controles da plataforma. Não há ferramenta para acionar Publish nesta sessão. Cinco portais documentais ainda CONNECT403; GitHub oficial Microsoft forneceu os contratos de reporting, não sua integração.
+
 # GAIA1.3.1 — regressão nativa aprovada, empacotamento em seguida
 
 - Base de aplicação56d395d:171 funcionais na suíte completa sob cobertura,14 desktop Linux,13 unidade/contrato aprovados, zero falhos/pulados/cancelados. Cobertura96,59% linhas/84,90% ramos. [Registro](../ads/VALIDACAO-1.3.1.json).

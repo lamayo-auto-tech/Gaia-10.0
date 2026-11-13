@@ -1,3 +1,10 @@
+# 1.3.1
+
+- Motor nativo: orçamento aprovado canônico, preflight por ação e persistência de IDs reconhecidos antes da leitura de confirmação.
+- Recuperação schema0015 com revisões invalidadas, fila cancelada, execução iniciada incerta e compatibilidade com prefixes exatos.
+- Limites por conta das sete redes e testes nativos de UI/idempotência/recuperação. IDs Pinterest numéricos fora do contrato recusados.
+- Publicadores iniciais Pinterest/Microsoft/Amazon com escopo restrito; sete integrações completas e deploy público continuam pendentes. Ver docs/ads/ENTREGA-1.3.1.md.
+
 # Changelog
 
 ## [0.6.0] — M0 Ads, fontes em revisão

@@ -1,3 +1,7 @@
+# Validação atual1.3.1
+
+171 funcionais completos,14 desktop Linux e13 unidade/contrato passaram;96,59% linhas/84,90% ramos. [Validação](ads/VALIDACAO-1.3.1.json) e [instalador1.3.1](installer-gaia-1.3.1.json). Rascunho de instalação/startup e repositório atualizado para a branch de desenvolvimento; ainda requer publicação pela plataforma. Nova tarefa/restauração do snapshot, Windows e Ads reais não foram validados. O deploy público não foi realizado.
+
 # Retomada nativa — GAIA1.3.1
 
 Checkout recuperado da branch obrigatória `feature/gaia-0.7-reconstrucao` no checkpoint3b01913. Não reconstruir da master nem criar worktrees. Configuração antiga da master foi substituída no rascunho por instalação congelada `npm ci`, preparação de runtimes com digest e testes nativos sequenciais. Os dados anteriores em `/workspace/gaia-env` foram preservados e não pertencem ao schema do produto.
