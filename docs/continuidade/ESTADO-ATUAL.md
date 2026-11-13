@@ -1,3 +1,11 @@
+# GAIA1.3.1 — regressão nativa aprovada, empacotamento em seguida
+
+- Base de aplicação56d395d:171 funcionais na suíte completa sob cobertura,14 desktop Linux,13 unidade/contrato aprovados, zero falhos/pulados/cancelados. Cobertura96,59% linhas/84,90% ramos. [Registro](../ads/VALIDACAO-1.3.1.json).
+- Primeira rodada171 teve4 falhas de expectativas antigas de schema0014; corrigidas para0015. Reteste16 e segunda rodada completa171 passaram. Nenhuma asserção financeira/de recuperação foi removida.
+- Fixes: ACKs conhecidos persistidos antes de consultas falhas; preflight contextual e orçamento canônico aprovado; restore0015 com revisões invalidadas, queued cancelado e running incerto; IDs numéricos Pinterest fora de contrato recusados; limites por conta das sete redes na UI.
+- Próximo passo: build serial de checkpoint limpo, inspeção do NSIS/payload e verificação de upload/download LFS1.3.1. Ainda não há novo executável confirmado neste checkpoint.
+- Sete publicadores completos continuam pendentes conforme [escopo](../ads/ENTREGA-1.3.1.md). Contas Ads reais/Windows não homologados. Deploy sem destino/acesso; produto hospedável não equivale ao DockerM0. Configuração da nuvem salva, publicação por controles da plataforma ainda pendente.
+
 # GAIA1.3.1 — correções nativas em validação
 
 - ACKs duráveis, preflight por ação e draft canônico corrigidos; check central passou. A seleção inicial53 terminou50 aprovados/3 falhos; causas isoladas em duas fixtures e coerção indevida de IDs Pinterest; correções aplicadas.
