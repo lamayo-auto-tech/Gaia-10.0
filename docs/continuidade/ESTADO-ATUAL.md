@@ -1,3 +1,9 @@
+# Operação-pai — validação específica aprovada
+
+- Cinco testes específicos PostgreSQL/HTTP/Chromium passaram: lote misto, replay idempotente, confirmação/sessão/expiração, mudanças de versão/credencial, exposição financeira acumulada, cancelamento antes do envio versus iniciado/incerto, upgrade prefix13 e restore atual. A interface preservou a chave de aprovação após resposta perdida, sem job duplicado; Axe e viewport390px passaram.
+- Pequenos ajustes finais: incerteza tem prioridade no estado agregado, mensagem correta de cancelamento, seleção com espaçamento e testes ampliados de RLS/all-blocked. Regressão completa em seguida.
+- Suporte inicial da operação-pai: planos gerenciados Meta/Google com destinos explícitos; filhos por plano, sem prometer independência entre destinos internos. Os sete publicadores, inventário das demais redes e operação nativa por destino continuam pendentes. Não há novo executável.
+
 # Operação-pai — interface e testes em progresso
 
 - API, revisão cifrada e interface com seleção explícita por destino integradas. Consulta de planos e destinos em lote evita dezenas de requisições concorrentes.

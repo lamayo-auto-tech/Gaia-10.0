@@ -1,5 +1,6 @@
 // Only controlled product messages are displayed; provider/server text stays private.
 const messages: Record<string, string> = {
+  CANCELLED_BEFORE_SEND: "Cancelado antes de enviar à plataforma.",
   DESTINATION_SELECTION_REQUIRED:
     "Selecione explicitamente os destinos desta ação. A seleção não altera outras plataformas.",
   ACCOUNT_LIMIT_REQUIRED:

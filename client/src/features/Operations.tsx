@@ -106,7 +106,7 @@ export default function Operations({
   }, []);
   const expired = !!review?.expiresAt && Date.parse(review.expiresAt) <= now;
   return (
-    <section>
+    <section className="operations-page">
       <p className="eyebrow">REVISÃO · APROVAÇÃO · ACOMPANHAMENTO</p>
       <h1>Operações unificadas</h1>
       <p>
@@ -114,9 +114,9 @@ export default function Operations({
         de cada item.
       </p>
       <p className="muted">
-        Selecione destinos Meta ou Google já vinculados. Campanhas externas
-        precisam de adoção própria; os sete novos publicadores ainda estão em
-        implementação. Cada plano usa seu job existente e seus limites.
+        Selecione destinos Meta ou Google já vinculados. Os destinos de um mesmo
+        plano compartilham a execução. Campanhas externas precisam de adoção
+        própria antes de receber controles.
       </p>
       <Feedback action={action} />
       {truncated && (
@@ -166,7 +166,10 @@ export default function Operations({
           });
         }}
       >
-        <fieldset disabled={!editable || action.busy || loading || plansError}>
+        <fieldset
+          className="operation-picker"
+          disabled={!editable || action.busy || loading || plansError}
+        >
           <legend>Selecionar ação e destinos</legend>
           <label>
             Ação do lote

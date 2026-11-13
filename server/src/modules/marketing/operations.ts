@@ -20,9 +20,9 @@ const failure = (error: unknown) => {
 };
 function state(items: S["OperationChild"][]): S["UnifiedOperation"]["state"] {
   if (!items.length) return "failed";
+  if (items.some(c => c.state === "uncertain")) return "attention";
   if (items.some(c => c.state === "queued" || c.state === "running"))
     return "running";
-  if (items.some(c => c.state === "uncertain")) return "attention";
   if (items.every(c => c.state === "complete")) return "complete";
   if (items.every(c => c.state === "cancelled")) return "cancelled";
   if (items.some(c => c.state === "complete" || c.state === "cancelled"))

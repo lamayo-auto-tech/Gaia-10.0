@@ -27,6 +27,19 @@ test("parent review seals approvals, preserves mixed children and consumes once 
   try {
     const a = await f.plan("Eligible"),
       b = await f.plan("Archived", "archived");
+    const blocked = await f.run(t =>
+      f.product.operations.review(t, { action: "pause", items: [b] })
+    );
+    assert.equal(blocked.canApprove, false);
+    assert.equal(blocked.approvalId, null);
+    assert.equal(
+      (
+        await f.admin.query(
+          "SELECT count(*)::int n FROM gaia_business.ad_operation_reviews"
+        )
+      ).rows[0].n,
+      0
+    );
     const r = await f.run(t =>
       f.product.operations.review(t, { action: "pause", items: [a, b] })
     );
@@ -234,6 +247,7 @@ test("parent scope rejects foreign IDs and repeated plans; cancellation preserve
       result.items.map(i => i.state),
       ["running", "uncertain", "cancelled"]
     );
+    assert.equal(result.state, "attention");
     assert.deepEqual(
       result.items.map(i => i.cancelCode),
       ["JOB_ALREADY_STARTED", "JOB_ALREADY_STARTED", null]
@@ -255,6 +269,16 @@ test("parent scope rejects foreign IDs and repeated plans; cancellation preserve
       ),
       { code: "NOT_FOUND" }
     );
+    for (const table of [
+      "ad_operations",
+      "ad_operation_children",
+      "ad_operation_reviews",
+    ]) {
+      const hidden = await f.product.store.run(f.actor, foreign.id, "read", t =>
+        t.client.query("SELECT * FROM gaia_business." + table)
+      );
+      assert.equal(hidden.rowCount, 0);
+    }
     const coOwner = randomUUID();
     await f.admin.query(
       "INSERT INTO gaia_identity.users(id,email,name,password_hash) SELECT $1,'operation-coowner@example.invalid','Co-owner',password_hash FROM gaia_identity.users WHERE id=$2",
@@ -359,7 +383,7 @@ test(
         }
       };
       await inspect(bytes, "parent-current-restore", 1);
-      const old = structuredClone(content);
+      const old = globalThis.structuredClone(content);
       old.ledger = old.ledger.slice(0, 13);
       stripOperations(old.data);
       await inspect(

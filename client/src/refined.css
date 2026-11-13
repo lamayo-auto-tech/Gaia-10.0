@@ -1,4 +1,25 @@
 /* GAIA Studio: compact typography, restrained accents and shared contrast-aware colors. */
+.operations-page .operation-picker {
+  display: grid;
+  gap: 14px;
+  margin-block: 22px;
+}
+.operations-page .operation-picker > label {
+  display: grid;
+  gap: 6px;
+}
+.operations-page .operation-picker .card > label {
+  display: block;
+  margin-block: 10px;
+  overflow-wrap: anywhere;
+}
+.operations-page input[type="checkbox"] {
+  vertical-align: middle;
+  margin-right: 8px;
+}
+.operations-page h4 {
+  margin-top: 18px;
+}
 :root {
   --bg: #0b0d13;
   --panel: #141720;
