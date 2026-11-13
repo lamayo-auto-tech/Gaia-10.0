@@ -1,0 +1,26 @@
+{
+  "version": "1.2.0",
+  "sourceCommit": "c11994fdfd9a1df80653164908ca34bdd5a4b453",
+  "sha256": "6bc28f9cd1735b9c3fa0d405cc742f629abf46343ef4b1e75de7917c885e2e03",
+  "builtAt": "2026-11-13T00:20:55.712Z",
+  "buildPlatform": "linux",
+  "signed": false,
+  "windowsExecutionValidated": false,
+  "sizeBytes": 154446842,
+  "artifact": "gaia-1.2.0-windows-x64.exe",
+  "productName": "GAIA",
+  "schemaVersion": "0012",
+  "freshRemoteLfsDownloadHashVerified": false,
+  "remoteLfsUploadConfirmed": true,
+  "liveProviderAccountValidationPerformed": false,
+  "payloadVersionArchitectureMigrationsAndGuardsVerified": true,
+  "validationRecord": "docs/ads/VALIDACAO-1.2.0.json",
+  "scope": "Dashboard local gaia_managed, journal de métricas Meta/Google e visual técnico. Sete publicadores novos completos ainda pendentes.",
+  "packageInspectionScope": "Versão/manifesto/migrations compiladas e ausência dos caminhos privados selecionados no arquivo NSIS e stage; não substitui execução Windows.",
+  "archiveInspector": {
+    "version": "7-Zip25.01",
+    "officialAsset": "https://github.com/ip7z/7zip/releases/download/25.01/7z2501-linux-x64.tar.xz",
+    "sha256": "4ca3b7c6f2f67866b92622818b58233dc70367be2f36b498eb0bdeaaa44b53f4",
+    "digestSource": "https://github.com/ip7z/7zip/releases/expanded_assets/25.01"
+  }
+}
