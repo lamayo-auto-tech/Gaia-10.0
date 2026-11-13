@@ -11,6 +11,8 @@
 - Testes dos três contratos nativos movidos para runners funcionais sobre o JavaScript compilado, incluídos na seleção de cobertura e CI Windows; não duplicam os testes unitários anteriores. Painel ganhou resumos operacionais reais e detalhes de proveniência expansíveis.
 - Primeira suíte completa: 106 passagens e três falhas registradas (incluindo falha de arquivo por evento assíncrono, não 109 testes distintos aprovados). O teste de comando ainda esperava Studio após login/reload; atualizado para navegar Campanhas. Axe identificou contraste transitório durante interpolação de cores ao trocar tema; removida animação de background, preservando microefeitos de borda/sombra. O erro de término de conexão no arquivo destinations não reapareceu na seleção isolada (6/6), e segue sob diagnóstico de lifecycle na repetição completa. Não considerar o novo trabalho finalizado até registrar resultados e a origem do pacote abaixo. Nenhuma build/extração ocorre em paralelo com suites nativas.
 
+- Retomada da validação: regressões de comando/destinos/UI passaram 8/8 após correções, com instrumentação de origem de pools sem novos eventos. O encerramento da fixture comercial agora aguarda os eventos `remove` dos clientes: pg-pool pode resolver `end()` antes do callback de fechamento de cada socket; o PostgreSQL temporário só para após a drenagem. Erros inesperados não são silenciados. Nova suíte completa funcional+desktop em execução; resultados finais ainda pendentes neste checkpoint.
+
 # Dashboard local inicial — fatia validada (12/11/2026)
 
 - Ambiente novo, checkout inicialmente limpo; base remota `37035c352fe47d493b78df4b60c8299fdad5843d` confirmada. Nenhum workspace anterior foi recuperado; os rascunhos citados pelo usuário não estavam neste checkout.

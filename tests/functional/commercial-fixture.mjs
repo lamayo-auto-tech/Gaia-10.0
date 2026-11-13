@@ -5,6 +5,27 @@ import { legacyInstallation } from "./native-fixture.mjs";
 import { nativeSecurity } from "../../desktop/security.mjs";
 import { migrateAll } from "../../scripts/migrate-all.mjs";
 import { createProduct } from "../../server/dist/bootstrap/product.js";
+// pg-pool can resolve end() after removing an idle client from its list,
+// before that client's socket has actually emitted its close/remove event.
+// Do not stop the disposable PostgreSQL server until those sockets are closed.
+async function drainPool(pool) {
+  let remaining = pool.totalCount;
+  if (remaining === 0) return pool.end();
+  let drained;
+  const closed = new Promise(resolve => {
+    drained = resolve;
+  });
+  const removed = () => {
+    if (--remaining === 0) drained();
+  };
+  pool.on("remove", removed);
+  try {
+    await pool.end();
+    await closed;
+  } finally {
+    pool.off("remove", removed);
+  }
+}
 export async function commercialFixture(transport) {
   const native = await legacyInstallation(),
     security = await nativeSecurity(native.dataRoot, native.secretStore, false);
@@ -58,8 +79,8 @@ export async function commercialFixture(transport) {
     login,
     async close() {
       await product.close();
-      await app.end();
-      await admin.end();
+      await drainPool(app);
+      await drainPool(admin);
       await native.cleanup();
     },
   };
