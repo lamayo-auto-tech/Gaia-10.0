@@ -227,7 +227,7 @@ test(
       );
       await f.admin.query(
         dropInventorySql +
-          "DROP TABLE gaia_business.metric_observations; DROP SEQUENCE gaia_business.metric_collection_sequence; DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0012','0013','0014','0015')"
+          "DROP TABLE gaia_business.metric_observations; DROP SEQUENCE gaia_business.metric_collection_sequence; DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0012','0013','0014','0015','0016')"
       );
       let backupRequired = false;
       const upgraded = await migrateAll(
@@ -236,12 +236,12 @@ test(
         f.security.authPassword,
         async ({ from, to }) => {
           assert.equal(from, "0011");
-          assert.equal(to, "0015");
+          assert.equal(to, "0016");
           backupRequired = true;
         }
       );
       assert.equal(backupRequired, true);
-      assert.equal(upgraded.version, "0015");
+      assert.equal(upgraded.version, "0016");
       assert.equal(
         (
           await run(t =>
@@ -285,7 +285,7 @@ test(
         });
       const bytes = await recover(f.native.dataRoot).export(pass);
       const packageData = await decryptPortable(bytes, pass);
-      assert.equal(packageData.ledger.at(-1).version, "0015");
+      assert.equal(packageData.ledger.at(-1).version, "0016");
       assert.equal(
         packageData.data["gaia_business.metric_observations"][0].id,
         saved.id

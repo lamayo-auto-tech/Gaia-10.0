@@ -457,7 +457,7 @@ test(
     try {
       await isolated.admin.query(
         dropInventorySql +
-          "DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0013','0014','0015')"
+          "DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0013','0014','0015','0016')"
       );
       const upgraded = await migrateAll(
         isolated.native.adminUrl,
@@ -465,10 +465,10 @@ test(
         isolated.security.authPassword,
         async ({ from, to }) => {
           assert.equal(from, "0012");
-          assert.equal(to, "0015");
+          assert.equal(to, "0016");
         }
       );
-      assert.equal(upgraded.version, "0015");
+      assert.equal(upgraded.version, "0016");
       assert.equal(
         (
           await isolated.admin.query(
@@ -495,7 +495,7 @@ test(
       });
     const bytes = await recovery(f.native.dataRoot).export(pass);
     const content = await decryptPortable(bytes, pass);
-    assert.equal(content.ledger.at(-1).version, "0015");
+    assert.equal(content.ledger.at(-1).version, "0016");
     const inspect = async (payload, label, expected) => {
       const root = join(f.native.root, label);
       await recovery(root).restore(payload, pass);

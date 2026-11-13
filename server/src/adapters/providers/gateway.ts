@@ -1,3 +1,4 @@
+import { downloadReport } from "./report-download.js";
 import {
   verifyAdConnection,
   type AdConnectionProvider,
@@ -57,6 +58,12 @@ const text = (v: unknown, max = 200) =>
   typeof v === "string" ? v.slice(0, max) : "";
 export class ProviderGateway {
   constructor(private readonly transport: Transport = fetch) {}
+  async reportFile(url: string) {
+    return downloadReport(
+      url,
+      this.transport === fetch ? undefined : this.transport
+    );
+  }
   async requestValue(
     url: string,
     init: RequestInit,

@@ -27,7 +27,7 @@ export class NativeRegistry {
     return this.publishers.map(p => ({
       provider: p.provider,
       format: p.format,
-      operations: (p.provider === "pinterest_ads"
+      operations: (["pinterest_ads", "microsoft_ads"].includes(p.provider)
         ? ["publish", "pause", "resume", "change_budget", "sync_metrics"]
         : ["microsoft_ads", "amazon_ads"].includes(p.provider)
           ? ["publish", "pause", "resume", "change_budget"]
@@ -35,9 +35,11 @@ export class NativeRegistry {
       limitation:
         p.provider === "pinterest_ads"
           ? "Formato CONSIDERATION com Pin existente; métricas em UTC sem comprovação de finalização."
-          : ["microsoft_ads", "amazon_ads"].includes(p.provider)
-            ? "Formato específico do provedor; coleta de métricas ainda indisponível."
-            : "Contrato de publicação/recursos ainda incompleto; envio indisponível.",
+          : p.provider === "microsoft_ads"
+            ? "Search RSA; relatórios históricos assíncronos em UTC, sujeitos a revisão do provedor."
+            : ["amazon_ads"].includes(p.provider)
+              ? "Formato específico do provedor; coleta de métricas ainda indisponível."
+              : "Contrato de publicação/recursos ainda incompleto; envio indisponível.",
     }));
   }
   get(provider: string, format: string, action?: NativeAction) {

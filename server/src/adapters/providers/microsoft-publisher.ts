@@ -1,3 +1,8 @@
+import { reportWindow } from "./report-formats.js";
+import {
+  requestMicrosoftReport,
+  collectMicrosoftReport,
+} from "./microsoft-reporting.js";
 import { createHash } from "node:crypto";
 import { ApplicationError } from "../../domain/errors.js";
 import {
@@ -1108,6 +1113,50 @@ export class MicrosoftPublisher implements NativePublisher {
       configuration: paused ? "paused" : "active",
       dailyBudgetMinor: budget,
     };
+  }
+  validateReportWindow(from: string, to: string) {
+    reportWindow(from, to);
+  }
+  async requestReport(
+    secret: ProviderSecret,
+    draft: NativeDraft,
+    publication: NativePublication,
+    from: string,
+    to: string,
+    send: NativeSend
+  ) {
+    const spec = this.spec(draft);
+    this.hierarchy(draft, publication, spec);
+    return requestMicrosoftReport(
+      this.gateway,
+      secret,
+      draft,
+      publication,
+      from,
+      to,
+      this.headers(secret, draft, spec),
+      send
+    );
+  }
+  async collectReport(
+    secret: ProviderSecret,
+    draft: NativeDraft,
+    publication: NativePublication,
+    ticket: NativeReceipt,
+    from: string,
+    to: string
+  ) {
+    const spec = this.spec(draft);
+    this.hierarchy(draft, publication, spec);
+    return collectMicrosoftReport(
+      this.gateway,
+      draft,
+      publication,
+      ticket,
+      from,
+      to,
+      this.headers(secret, draft, spec)
+    );
   }
   async metrics(
     _secret: ProviderSecret,

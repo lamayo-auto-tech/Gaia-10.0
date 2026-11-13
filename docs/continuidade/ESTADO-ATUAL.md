@@ -1,3 +1,11 @@
+# Reporting nativo Microsoft — implementação em validação
+
+- Retomada autorizada a partir de bb1e952. Migration0016, ADR012, agendamento durável, ticket no journal, polling sem repetir submissão, downloads HTTPS com IP público fixado/sem credenciais e parser ZIP/CSV limitado integrados ao motor/API/UI.
+- Microsoft Reporting v13 solicita CampaignPerformanceReportRequest Summary/CSV2.0 com ReturnOnlyCompleteData e janela histórica; valida conta/campanha/moeda, preserva inteiros e Spend decimal em micros, dados UTC. Não confundir coleta completa com faturamento final.
+  -14 testes focados passaram (adaptador Microsoft, formatos/SSRF/ZIP/CSV e worker real PostgreSQL). Cobrem retomada de ticket por executor novo, expiração da confirmação, lease, cancelamento, pausa financeira enquanto relatório aguarda, resposta perdida, leitura falha e rotação. Tipos/build passaram. Lint ajustado; regressão ampla/restoreprefix15 ainda pendentes.
+- Amazon/SPv3 tem contrato request/poll/GZIP_JSON na coleção oficial, mas unidade de cost não foi comprovada pelas fontes acessíveis. Não inferir a unidade do orçamento nem do Streaming. Fontes completas de Spotify/LinkedIn/Snapchat/TikTok ainda dependem de documentação; política ativa não aplicou os domínios do rascunho. Não habilitar payloads supostos.
+- Não foi gerado outro instalador:1.3.1 continua sendo a distribuição anterior. Checkpoint de código não equivale a conclusão das sete integrações nem a homologação real.
+
 # Encerramento da atualização1.3.1
 
 README principal atualizado em4ae3deba0e1ee0850ac1331402abc9efd412bab5, alterando somente README.md na master. Não houve merge de código nem force push. Checkout devolvido à branch obrigatória. Fonte ddaf6f8 e distribuição4d09ece conferidas no remoto; manifesto inclui origem, hash e download LFS novo verificado. Todos os arquivos de aplicação/testes/contratos/checksums foram preservados depois do build.

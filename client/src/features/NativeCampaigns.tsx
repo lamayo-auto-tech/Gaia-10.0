@@ -331,6 +331,8 @@ export default function NativeCampaigns({
     !snapshot?.jobs.some(
       job =>
         job.destinationId === destination.id &&
+        (job.action === "sync_metrics") ===
+          (selection.action === "sync_metrics") &&
         ["queued", "running", "uncertain"].includes(job.state)
     );
 
@@ -627,6 +629,7 @@ export default function NativeCampaigns({
                 snapshot.jobs.some(
                   job =>
                     job.destinationId === item.id &&
+                    job.action !== "sync_metrics" &&
                     ["queued", "running", "uncertain"].includes(job.state)
                 ) ||
                 pendingJobs.some(request => request.destinationId === item.id);
@@ -681,7 +684,19 @@ export default function NativeCampaigns({
                           key={kind}
                           className="secondary"
                           disabled={
-                            !editable || action.busy || busy || loadError
+                            !editable ||
+                            action.busy ||
+                            busy ||
+                            loadError ||
+                            (kind === "sync_metrics" &&
+                              snapshot.jobs.some(
+                                job =>
+                                  job.destinationId === item.id &&
+                                  job.action === "sync_metrics" &&
+                                  ["queued", "running", "uncertain"].includes(
+                                    job.state
+                                  )
+                              ))
                           }
                           onClick={() => choose(item.id, kind)}
                         >
@@ -947,7 +962,9 @@ export default function NativeCampaigns({
             <article className="card" key={job.id}>
               <h3>
                 {actions[job.action as NativeAction] ?? "Execução"} ·{" "}
-                {states[job.state] ?? "Estado não confirmado"}
+                {job.action === "sync_metrics" && job.state === "cancelled"
+                  ? "Coleta cancelada"
+                  : (states[job.state] ?? "Estado não confirmado")}
               </h3>
               <p>
                 {snapshot.items.find(item => item.id === job.destinationId)
@@ -957,7 +974,31 @@ export default function NativeCampaigns({
                 Solicitada em {new Date(job.createdAt).toLocaleString("pt-BR")};
                 atualizada em {new Date(job.updatedAt).toLocaleString("pt-BR")}.
               </p>
-              {job.code && <p>{userMessage(job.code)}</p>}
+              {job.reportRequested && job.state === "queued" && (
+                <p role="status">
+                  A plataforma está preparando o relatório. O GAIA acompanhará o
+                  pedido existente
+                  {job.nextAttemptAt
+                    ? "; próxima consulta: " +
+                      new Date(job.nextAttemptAt).toLocaleString("pt-BR")
+                    : ""}
+                  . Aguardar o relatório não confirma gasto zero.
+                </p>
+              )}
+              {job.action === "sync_metrics" && job.reportRequested && (
+                <p className="muted">
+                  Cancelar a coleta interrompe o acompanhamento no GAIA. O
+                  relatório já solicitado pode continuar sendo preparado na
+                  plataforma.
+                </p>
+              )}
+              {job.code && (
+                <p>
+                  {job.code === "REPORT_PENDING"
+                    ? "Aguardando o processamento ou uma nova consulta do relatório."
+                    : userMessage(job.code)}
+                </p>
+              )}
               {job.state === "failed" && (
                 <p>Uma falha não desfaz recursos já confirmados nas etapas.</p>
               )}
@@ -994,7 +1035,9 @@ export default function NativeCampaigns({
                     })
                   }
                 >
-                  Cancelar antes do envio
+                  {job.action === "sync_metrics" && job.reportRequested
+                    ? "Cancelar coleta"
+                    : "Cancelar antes do envio"}
                 </button>
               )}
             </article>

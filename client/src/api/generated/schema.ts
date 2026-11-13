@@ -2684,6 +2684,8 @@ export interface components {
                 state: "sending" | "confirmed" | "uncertain";
                 receipt: components["schemas"]["NativeReceipt"] | null;
             }[];
+            reportRequested: boolean;
+            nextAttemptAt: string | null;
         };
         NativeCampaignList: {
             items: components["schemas"]["NativeDestination"][];

@@ -58,7 +58,7 @@ test(
         });
       const bytes = await recovery(f.native.dataRoot).export(password);
       const payload = await decryptPortable(bytes, password);
-      assert.equal(payload.ledger.at(-1).version, "0015");
+      assert.equal(payload.ledger.at(-1).version, "0016");
       const inspect = async (bytes, label, expected) => {
         const root = join(f.native.root, label);
         await recovery(root).restore(bytes, password);
@@ -131,6 +131,19 @@ test(
         }
       };
       await inspect(bytes, "native-current-restore", 3);
+      const prefix15 = structuredClone(payload);
+      prefix15.ledger = prefix15.ledger.slice(0, 15);
+      for (const job of prefix15.data["gaia_business.native_jobs"]) {
+        delete job.available_at;
+        delete job.report_deadline_at;
+        delete job.report_polls;
+        delete job.report_failures;
+      }
+      await inspect(
+        await encryptPortable(prefix15, password),
+        "native-prefix15-restore",
+        3
+      );
       payload.ledger = payload.ledger.slice(0, 14);
       stripNative(payload.data);
       await inspect(
@@ -156,7 +169,7 @@ test(
       );
       await f.admin.query(
         dropNativeSql +
-          "DELETE FROM gaia_m0.schema_migrations WHERE version='0015'"
+          "DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0015','0016')"
       );
       await migrateAll(
         f.native.adminUrl,

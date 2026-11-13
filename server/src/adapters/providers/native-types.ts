@@ -57,7 +57,28 @@ export interface NativeMetrics {
   timeZone: string;
   complete: boolean;
 }
+export type NativeReportResult =
+  { state: "pending" } | { state: "complete"; metrics: NativeMetrics };
 export interface NativePublisher {
+  validateReportWindow?(from: string, to: string): void;
+  requestReport?(
+    secret: ProviderSecret,
+    draft: NativeDraft,
+    publication: NativePublication,
+    from: string,
+    to: string,
+    send: NativeSend
+  ): Promise<NativeReceipt>;
+  collectReport?(
+    secret: ProviderSecret,
+    draft: NativeDraft,
+    publication: NativePublication,
+    ticket: NativeReceipt,
+    from: string,
+    to: string,
+    account: NativeAccount
+  ): Promise<NativeReportResult>;
+
   provider: NativeProvider;
   format: string;
   validate(input: unknown): NativeDraft;

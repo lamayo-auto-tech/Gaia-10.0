@@ -11853,6 +11853,20 @@
               "required": ["key", "state", "receipt"]
             },
             "maxItems": 200
+          },
+          "reportRequested": {
+            "type": "boolean"
+          },
+          "nextAttemptAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -11863,7 +11877,9 @@
           "code",
           "createdAt",
           "updatedAt",
-          "steps"
+          "steps",
+          "reportRequested",
+          "nextAttemptAt"
         ]
       },
       "NativeCampaignList": {

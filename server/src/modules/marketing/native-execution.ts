@@ -22,6 +22,8 @@ import type {
   NativeIntent,
   NativeReceipt,
   NativeSend,
+  NativeMetrics,
+  NativeObservation,
 } from "../../adapters/providers/native-types.js";
 import { financialExposure } from "./exposure.js";
 import { accountExposure } from "./account-limits.js";
@@ -70,6 +72,10 @@ interface Job {
   state: string;
   code: string | null;
   lease_token: string;
+  available_at: Date;
+  report_deadline_at: Date | null;
+  report_polls: number;
+  report_failures: number;
   created_at: Date;
   updated_at: Date;
 }
@@ -210,6 +216,13 @@ export class NativeExecution {
       createdAt: r.created_at.toISOString(),
       updatedAt: r.updated_at.toISOString(),
       steps,
+      reportRequested:
+        r.action === "sync_metrics" &&
+        steps.some(s => s.receipt?.kind === "report"),
+      nextAttemptAt:
+        r.state === "queued" && r.report_deadline_at
+          ? r.available_at.toISOString()
+          : null,
     };
   }
   async list(t: Tenant) {
@@ -254,7 +267,12 @@ export class NativeExecution {
       observations,
     };
   }
-  private async check(t: Tenant, d: Destination, p: Payload) {
+  private async check(
+    t: Tenant,
+    d: Destination,
+    p: Payload,
+    reportPoll = false
+  ) {
     await this.active(t.actor);
     const c = await this.connections.row(t, d.integration_id),
       policy = await this.policies.get(t);
@@ -268,7 +286,10 @@ export class NativeExecution {
       !c.accounts.some(a => a.id === d.account_id && a.currency === d.currency)
     )
       throw new ApplicationError("CONFLICT");
-    if (Date.parse(p.expiresAt) <= Date.now())
+    if (
+      Date.parse(p.expiresAt) <= Date.now() &&
+      !(reportPoll && p.action === "sync_metrics")
+    )
       throw new ApplicationError("APPROVAL_EXPIRED");
     if (p.action === "pause" || p.action === "sync_metrics") return;
     if (
@@ -356,6 +377,9 @@ export class NativeExecution {
           if (!body.from || !body.to)
             throw new ApplicationError("INVALID_INPUT");
           dateRange(body.from, body.to, 90);
+          this.registry
+            .get(d.provider, d.draft.format, body.action)
+            .validateReportWindow?.(body.from, body.to);
         } else if (body.from || body.to)
           throw new ApplicationError("INVALID_INPUT");
         return { d, c, policy, secret: await this.connections.secret(t, c.id) };
@@ -449,7 +473,10 @@ export class NativeExecution {
         confirmation,
         expiresAt,
         account,
-        summary: `${body.action}: ${d.name}; ${d.provider}; conta ${d.account_id}; ${d.currency}; orçamento nominal ${p.draft.dailyBudgetMinor} unidades menores. Publicação inicialmente pausada; retomar pode gerar cobrança. Reserva conservadora ${p.draft.reservedBudgetMinor ?? p.draft.dailyBudgetMinor}.`,
+        summary:
+          body.action === "sync_metrics"
+            ? `Coletar métricas de ${d.name}; ${d.provider}; conta ${d.account_id}; janela ${body.from} a ${body.to}; ${d.currency}. A revisão autoriza solicitar e acompanhar o relatório; o processamento pode levar tempo.`
+            : `${body.action}: ${d.name}; ${d.provider}; conta ${d.account_id}; ${d.currency}; orçamento nominal ${p.draft.dailyBudgetMinor} unidades menores. Publicação inicialmente pausada; retomar pode gerar cobrança. Reserva conservadora ${p.draft.reservedBudgetMinor ?? p.draft.dailyBudgetMinor}.`,
       };
     });
   }
@@ -548,14 +575,14 @@ export class NativeExecution {
           j.state !== "queued" ||
           (
             await t.client.query(
-              "SELECT 1 FROM gaia_business.native_steps WHERE workspace_id=$1 AND job_id=$2 LIMIT 1",
-              [t.workspaceId, id]
+              "SELECT 1 FROM gaia_business.native_steps WHERE workspace_id=$1 AND job_id=$2 AND ($3<>'sync_metrics' OR state<>'confirmed' OR receipt->>'kind' IS DISTINCT FROM 'report') LIMIT 1",
+              [t.workspaceId, id, j.action]
             )
           ).rowCount
         )
           throw new ApplicationError("JOB_ALREADY_STARTED");
         await t.client.query(
-          "UPDATE gaia_business.native_jobs SET state='cancelled',code='CANCELLED_BEFORE_SEND',updated_at=clock_timestamp() WHERE workspace_id=$1 AND id=$2",
+          "UPDATE gaia_business.native_jobs SET state='cancelled',code=CASE WHEN action='sync_metrics' THEN NULL ELSE 'CANCELLED_BEFORE_SEND' END,updated_at=clock_timestamp() WHERE workspace_id=$1 AND id=$2",
           [t.workspaceId, id]
         );
         await this.workspaces.audit.append(
@@ -583,11 +610,19 @@ export class NativeExecution {
     const actor = { userId: j.actor_id, sessionId: j.session_id },
       run = <T>(fn: (t: Tenant) => Promise<T>) =>
         this.store.run(actor, j.workspace_id, "editor", fn);
+    const reportKnown = async (t: Tenant) =>
+      j.action === "sync_metrics" &&
+      !!(
+        await t.client.query(
+          "SELECT 1 FROM gaia_business.native_steps WHERE workspace_id=$1 AND job_id=$2 AND state='confirmed' AND receipt->>'kind'='report' LIMIT 1",
+          [j.workspace_id, j.id]
+        )
+      ).rowCount;
     const prepare = () =>
       run(async t => {
         await this.fenced(t, j);
         const d = await this.row(t, j.destination_id);
-        await this.check(t, d, j.payload);
+        await this.check(t, d, j.payload, await reportKnown(t));
         return {
           d,
           secret: await this.connections.secret(t, d.integration_id),
@@ -625,24 +660,39 @@ export class NativeExecution {
         job: j.id,
         ...intent,
       });
-      await run(async t => {
+      const replay = await run(async t => {
         await this.fenced(t, j);
         const d = await this.row(t, j.destination_id);
-        await this.check(t, d, p);
-        if (
-          (
-            await t.client.query(
-              "SELECT 1 FROM gaia_business.native_steps WHERE workspace_id=$1 AND job_id=$2 AND key=$3",
-              [j.workspace_id, j.id, intent.key]
-            )
-          ).rowCount
-        )
+        const prior = (
+          await t.client.query<{
+            request_hash: string;
+            state: string;
+            receipt: NativeReceipt | null;
+          }>(
+            "SELECT request_hash,state,receipt FROM gaia_business.native_steps WHERE workspace_id=$1 AND job_id=$2 AND key=$3",
+            [j.workspace_id, j.id, intent.key]
+          )
+        ).rows[0];
+        await this.check(t, d, p, await reportKnown(t));
+        if (prior) {
+          if (
+            j.action === "sync_metrics" &&
+            prior.request_hash === hash &&
+            prior.state === "confirmed" &&
+            prior.receipt?.kind === "report"
+          )
+            return prior.receipt;
           throw new ApplicationError("REMOTE_OUTCOME_UNKNOWN");
+        }
+        // An expired confirmation can only poll a recorded ticket, never submit a new request.
+        await this.check(t, d, p);
         await t.client.query(
           "INSERT INTO gaia_business.native_steps(workspace_id,job_id,key,request_hash,intent,state) VALUES($1,$2,$3,$4,$5,'sending')",
           [j.workspace_id, j.id, intent.key, hash, intent.request]
         );
+        return null;
       });
+      if (replay) return replay;
       let acknowledged: NativeReceipt | undefined;
       const persist = async (receipt: NativeReceipt) => {
         if (
@@ -689,20 +739,99 @@ export class NativeExecution {
         p.budgetMinor,
         send
       );
-    const observation =
-      j.action === "sync_metrics"
-        ? await publisher.metrics(
-            snapshot.secret,
-            p.draft,
-            publication!,
-            p.from!,
-            p.to!
-          )
-        : await publisher.observe(snapshot.secret, p.draft, publication!);
+    let observation: NativeMetrics | NativeObservation;
+    let reportId: string | null = null;
+    if (
+      j.action === "sync_metrics" &&
+      publisher.requestReport &&
+      publisher.collectReport
+    ) {
+      const deadline =
+        j.report_deadline_at ??
+        new Date(j.created_at.getTime() + 24 * 60 * 60000);
+      if (deadline.getTime() <= Date.now() || j.report_polls >= 2880)
+        throw new ApplicationError("PROVIDER_UNAVAILABLE");
+      await run(async t => {
+        await this.fenced(t, j);
+        await this.check(
+          t,
+          await this.row(t, j.destination_id),
+          p,
+          await reportKnown(t)
+        );
+        await t.client.query(
+          "UPDATE gaia_business.native_jobs SET report_deadline_at=$3 WHERE workspace_id=$1 AND id=$2",
+          [j.workspace_id, j.id, deadline]
+        );
+      });
+      const ticket = await publisher.requestReport(
+        snapshot.secret,
+        p.draft,
+        publication!,
+        p.from!,
+        p.to!,
+        send
+      );
+      reportId = ticket.externalId;
+      await prepare();
+      const defer = async (failed: boolean) =>
+        run(async t => {
+          await this.fenced(t, j);
+          await this.check(
+            t,
+            await this.row(t, j.destination_id),
+            p,
+            await reportKnown(t)
+          );
+          const delay = Math.min(300, 30 * 2 ** Math.min(j.report_polls, 4));
+          await t.client.query(
+            "UPDATE gaia_business.native_jobs SET state='queued',code='REPORT_PENDING',available_at=clock_timestamp()+$3*interval '1 second',report_polls=report_polls+1,report_failures=$4,lease_token=NULL,lease_until=NULL,updated_at=clock_timestamp() WHERE workspace_id=$1 AND id=$2",
+            [j.workspace_id, j.id, delay, failed ? j.report_failures + 1 : 0]
+          );
+        });
+      try {
+        const result = await publisher.collectReport(
+          snapshot.secret,
+          p.draft,
+          publication!,
+          ticket,
+          p.from!,
+          p.to!,
+          account
+        );
+        if (result.state === "pending") {
+          await defer(false);
+          return;
+        }
+        observation = result.metrics;
+      } catch (error) {
+        if (
+          error instanceof ApplicationError &&
+          ["PROVIDER_UNAVAILABLE", "PROVIDER_RATE_LIMITED"].includes(
+            error.code
+          ) &&
+          j.report_failures < 5
+        ) {
+          await defer(true);
+          return;
+        }
+        throw error;
+      }
+    } else
+      observation =
+        j.action === "sync_metrics"
+          ? await publisher.metrics(
+              snapshot.secret,
+              p.draft,
+              publication!,
+              p.from!,
+              p.to!
+            )
+          : await publisher.observe(snapshot.secret, p.draft, publication!);
     await run(async t => {
       await this.fenced(t, j);
       const d = await this.row(t, j.destination_id);
-      await this.check(t, d, p);
+      await this.check(t, d, p, await reportKnown(t));
       await t.client.query(
         "INSERT INTO gaia_business.native_observations(workspace_id,id,job_id,destination_id,kind,provider,account_id,context,observation) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)",
         [
@@ -718,7 +847,8 @@ export class NativeExecution {
             from: p.from,
             to: p.to,
             credentialVersion: p.credentialVersion,
-            collectionStartedAt: j.updated_at.toISOString(),
+            reportId,
+            collectionStartedAt: j.created_at.toISOString(),
           },
           observation,
         ]
