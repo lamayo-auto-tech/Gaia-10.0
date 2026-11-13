@@ -123,6 +123,7 @@ export class ProviderGateway {
             /^-?\d+(?:\.\d+)?$/.test(context?.source ?? "")
               ? context!.source
               : typeof value === "number" &&
+                  parsed.hostname !== "api.pinterest.com" &&
                   !Number.isSafeInteger(value) &&
                   /^-?\d+$/.test(context?.source ?? "")
                 ? context!.source

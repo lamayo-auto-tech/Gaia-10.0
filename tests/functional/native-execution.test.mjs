@@ -1,226 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { randomUUID } from "node:crypto";
-import { commercialFixture } from "./commercial-fixture.mjs";
 import { reconstructionBlueprint } from "./reconstruction-fixture.mjs";
 import { financialExposure } from "../../server/dist/modules/marketing/exposure.js";
-
-const accountId = "987654321012345678";
+import { fixture } from "./native-execution-fixture.mjs";
 const campaignId = "887654321012345678";
 const groupId = "787654321012345678";
 const adId = "687654321012345678";
-const pinId = "587654321012345678";
-const draft = () => ({
-  provider: "pinterest_ads",
-  format: "CONSIDERATION",
-  accountId,
-  name: "Native execution fixture",
-  currency: "BRL",
-  configuration: {
-    groupName: "Existing Pin group",
-    adName: "Owned existing Pin",
-    pinId,
-    locationCodes: ["BR"],
-    dailyBudgetMicros: "123450000",
-    bidMicros: "250000",
-    startTime: 1_800_000_000,
-    endTime: 1_800_086_400,
-  },
-});
-async function fixture(options = {}) {
-  const calls = [];
-  let writes = 0,
-    pinOwner = true;
-  const account = {
-    id: accountId,
-    name: "Pinterest fixture",
-    currency: "BRL",
-    time_zone: "America/Sao_Paulo",
-  };
-  const campaign = {
-    id: campaignId,
-    ad_account_id: accountId,
-    objective_type: "CONSIDERATION",
-    is_campaign_budget_optimization: false,
-    status: "PAUSED",
-  };
-  const group = {
-    id: groupId,
-    ad_account_id: accountId,
-    campaign_id: campaignId,
-    budget_type: "DAILY",
-    budget_in_micro_currency: 123450000,
-    bid_in_micro_currency: 250000,
-    billable_event: "CLICKTHROUGH",
-    bid_strategy_type: "MAX_BID",
-    status: "PAUSED",
-  };
-  const ad = {
-    id: adId,
-    ad_account_id: accountId,
-    campaign_id: campaignId,
-    ad_group_id: groupId,
-    pin_id: pinId,
-    creative_type: "REGULAR",
-    status: "PAUSED",
-  };
-  const resources = { campaigns: campaign, ad_groups: group, ads: ad };
-  const f = await commercialFixture(async (raw, init = {}) => {
-    const url = new URL(raw),
-      method = init.method ?? "GET";
-    assert.equal(url.origin, "https://api.pinterest.com");
-    calls.push({ path: url.pathname, method });
-    if (method !== "GET") {
-      writes += 1;
-      const body = JSON.parse(init.body),
-        kind = url.pathname.split("/").at(-1);
-      assert.equal(body.length, 1);
-      assert.ok(resources[kind]);
-      if (method === "PATCH") {
-        assert.equal(body[0].id, resources[kind].id);
-        Object.assign(resources[kind], body[0]);
-      }
-      if (options.timeoutOnWrite === writes)
-        throw new Error("controlled timeout after accepting write");
-      return Response.json({
-        items: [
-          {
-            data: resources[kind],
-            ...(kind === "ads" ? {} : { exceptions: [] }),
-          },
-        ],
-      });
-    }
-    if (url.pathname === "/v5/ad_accounts")
-      return Response.json({ items: [account], bookmark: null });
-    if (url.pathname === `/v5/ad_accounts/${accountId}`)
-      return Response.json(account);
-    if (url.pathname === `/v5/pins/${pinId}`)
-      return Response.json({
-        id: pinId,
-        is_owner: pinOwner,
-        is_standard: true,
-        creative_type: "REGULAR",
-      });
-    if (url.pathname === "/v5/resources/targeting/LOCATION")
-      return Response.json([{ BR: "Brazil" }]);
-    if (url.pathname.endsWith("/campaigns/analytics"))
-      return Response.json([
-        {
-          CAMPAIGN_ID: campaignId,
-          TOTAL_IMPRESSION: "9007199254740993",
-          TOTAL_CLICKTHROUGH: "23",
-          SPEND_IN_MICRO_DOLLAR: "1000001",
-        },
-      ]);
-    for (const [kind, resource] of Object.entries(resources)) {
-      if (
-        url.pathname === `/v5/ad_accounts/${accountId}/${kind}/${resource.id}`
-      )
-        return Response.json(resource);
-    }
-    assert.fail("Unexpected controlled Pinterest request: " + url.pathname);
-  });
-  await f.product.nativeWorker.stop();
-  const run = operation =>
-    f.product.store.run(f.actor, f.workspace, "owner", operation);
-  const integration = await run(t =>
-    f.product.connections.save(
-      t,
-      {
-        provider: "pinterest_ads",
-        label: "Native Pinterest fixture",
-        accessToken: "native-test-vault-token",
-        accountId,
-      },
-      randomUUID()
-    )
-  );
-  await f.product.connections.verify(
-    f.actor,
-    f.workspace,
-    integration.id,
-    integration.version
-  );
-  const { canManageGlobal, globalKillSwitch, ...policy } = await run(t =>
-    f.product.policies.get(t)
-  );
-  void canManageGlobal;
-  void globalKillSwitch;
-  await run(t =>
-    f.product.policies.update(
-      t,
-      {
-        ...policy,
-        killSwitch: false,
-        workspaceDailyCapMinor: "1000000",
-        campaignDailyCapMinor: "100000",
-        accountDailyCaps: [
-          {
-            provider: "pinterest_ads",
-            accountId,
-            currency: "BRL",
-            dailyCapMinor: "1000000",
-          },
-        ],
-      },
-      randomUUID()
-    )
-  );
-  await run(t => f.product.policies.globalSwitch(t, false, randomUUID()));
-  const create = (key = randomUUID()) =>
-    run(t =>
-      f.product.nativeExecution.create(
-        t,
-        { integrationId: integration.id, draft: draft() },
-        key
-      )
-    );
-  const review = (destination, action = "publish", extra = {}) =>
-    f.product.nativeExecution.review(f.actor, f.workspace, destination.id, {
-      version: destination.version,
-      action,
-      budgetMinor: null,
-      from: null,
-      to: null,
-      ...extra,
-    });
-  const approve = (destination, approval, key = randomUUID()) =>
-    run(t =>
-      f.product.nativeExecution.approve(
-        t,
-        destination.id,
-        {
-          approvalId: approval.approvalId,
-          confirmation: approval.confirmation,
-        },
-        key
-      )
-    );
-  const destination = async id =>
-    (
-      await f.admin.query(
-        "SELECT * FROM gaia_business.native_destinations WHERE workspace_id=$1 AND id=$2",
-        [f.workspace, id]
-      )
-    ).rows[0];
-  const job = id => run(t => f.product.nativeExecution.job(t, id));
-  return {
-    ...f,
-    run,
-    integration,
-    create,
-    review,
-    approve,
-    destination,
-    job,
-    calls,
-    writes: () => writes,
-    pinOwnership: value => {
-      pinOwner = value;
-    },
-  };
-}
 async function queued(f, destination, action = "publish", extra = {}) {
   const review = await f.review(destination, action, extra);
   assert.ok(review.approvalId);
@@ -414,7 +200,11 @@ test("native exposure shares the workspace limit with existing legacy campaign e
       f.run(t =>
         f.product.policies.update(
           t,
-          { ...policy, workspaceDailyCapMinor: "13344" },
+          {
+            ...policy,
+            workspaceDailyCapMinor: "13344",
+            campaignDailyCapMinor: "13344",
+          },
           randomUUID()
         )
       ),
@@ -471,18 +261,33 @@ test("native execution cancels before send and rejects stale versions or rotated
       code: "CONFLICT",
     });
     const approval = await f.review(d);
-    await f.admin.query(
-      "UPDATE gaia_business.integrations SET credential_version=credential_version+1 WHERE workspace_id=$1 AND id=$2",
-      [f.workspace, f.integration.id]
+    const connection = await f.run(t =>
+      f.product.connections.row(t, f.integration.id)
+    );
+    const rotated = await f.run(t =>
+      f.product.connections.save(
+        t,
+        {
+          version: connection.version,
+          provider: "pinterest_ads",
+          label: "Rotated native fixture",
+          accessToken: "rotated-test-token",
+          accountId: "987654321012345678",
+        },
+        randomUUID(),
+        f.integration.id
+      )
     );
     await assert.rejects(f.approve(d, approval), error =>
       ["APPROVAL_EXPIRED", "CONFLICT", "RESOURCE_NOT_VERIFIED"].includes(
         error.code
       )
     );
-    await f.admin.query(
-      "UPDATE gaia_business.integrations SET credential_version=credential_version-1 WHERE workspace_id=$1 AND id=$2",
-      [f.workspace, f.integration.id]
+    await f.product.connections.verify(
+      f.actor,
+      f.workspace,
+      rotated.id,
+      rotated.version
     );
     const j = await queued(f, d);
     await f.run(t => f.product.nativeExecution.cancel(t, j.id, randomUUID()));
@@ -559,6 +364,47 @@ test("native destinations, jobs and step journal remain isolated by workspace RL
       );
     }
     assert.equal((await f.job(j.id)).state, "complete");
+  } finally {
+    await f.close();
+  }
+});
+
+test("native worker retains an acknowledged ID when verification fails and never redispatches", async () => {
+  const f = await fixture();
+  try {
+    const d = await f.create(),
+      j = await queued(f, d);
+    const publisher = f.product.nativeExecution.registry.get(
+      "pinterest_ads",
+      "CONSIDERATION"
+    );
+    let dispatched = 0;
+    publisher.publish = async (_secret, _draft, send) => {
+      await send(
+        {
+          key: "test:ack-before-read",
+          request: { method: "POST", path: "/controlled-test" },
+        },
+        async acknowledge => {
+          dispatched++;
+          await acknowledge({
+            externalId: campaignId,
+            kind: "campaign",
+            configuredState: "unknown",
+          });
+          throw new Error("controlled subsequent verification failure");
+        }
+      );
+    };
+    await f.product.nativeExecution.tick();
+    const result = await f.job(j.id);
+    assert.equal(result.state, "uncertain");
+    assert.equal(result.steps[0].receipt.externalId, campaignId);
+    assert.equal(result.steps[0].receipt.configuredState, "unknown");
+    assert.equal((await f.destination(d.id)).publication, null);
+    await f.product.nativeExecution.tick();
+    assert.equal(dispatched, 1);
+    await assert.rejects(f.review(d), { code: "ACTION_NOT_ALLOWED" });
   } finally {
     await f.close();
   }

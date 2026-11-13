@@ -1,3 +1,4 @@
+import { adConnectionNames } from "../api/ad-connections";
 import { userMessage } from "../api/messages";
 import DestinationStatus from "./DestinationStatus";
 import { isAiProvider, aiProviderNames } from "../api/ai";
@@ -2470,11 +2471,16 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
                   >
                     <option value="google_ads">Google Ads</option>
                     <option value="meta">Meta Ads</option>
+                    {Object.entries(adConnectionNames).map(([id, label]) => (
+                      <option value={id} key={id}>
+                        {label}
+                      </option>
+                    ))}
                   </select>
                 </Field>
                 <Field
                   label={"Conta do limite " + (index + 1)}
-                  hint="Use o ID verificado em Conexões. Google: somente dígitos; Meta: act_ seguido de dígitos."
+                  hint="Use o ID exato da conta verificada em Conexões. Google: somente dígitos; Meta: act_ seguido de dígitos. Nas demais plataformas, preserve o identificador retornado."
                 >
                   <input
                     value={cap.accountId}

@@ -1,3 +1,11 @@
+# GAIA1.3.1 — correções nativas em validação
+
+- ACKs duráveis, preflight por ação e draft canônico corrigidos; check central passou. A seleção inicial53 terminou50 aprovados/3 falhos; causas isoladas em duas fixtures e coerção indevida de IDs Pinterest; correções aplicadas.
+- Novos testes: restauração nativa atual e prefix14, envelope adulterado, ACK conhecido antes de consulta falha, UI compilada com conta real da fixture, perda de resposta/idempotência de criação e aprovação, cancelamento, analista, Axe e390px. Restore e UI passaram nos ensaios específicos; regressão completa ainda pendente.
+- Limites por conta na interface agora incluem as sete redes, mantendo os guards do backend.
+- Preparação de pacote1.3.1 registra a versão convencional; ainda não existe executável1.3.1 confirmado. Não representa conclusão dos sete publicadores. Sem nova operação Ads real ou deploy.
+- Todos os cinco portais documentais continuam bloqueados pelo proxy (CONNECT403) em13/11/2026. Identidades cloud configuradas: nenhuma no manifesto; destino do deploy ainda não informado. Publicação do snapshot depende dos controles da plataforma, indisponíveis como ferramenta nesta sessão.
+
 # Retomada de 13/11/2026 — validação do motor nativo
 
 - Recuperado exatamente o checkpoint remoto `3b01913b965cec7c90bcd925c18ba2eeb61531fe` na branch obrigatória. Não havia alterações locais posteriores neste executor; dados legados fora do checkout preservados.

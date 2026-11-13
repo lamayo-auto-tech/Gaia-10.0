@@ -440,3 +440,24 @@ test("Microsoft preserves an uncertain write when the subsequent verification re
   assert.equal(f.intents.length, 1);
   assert.equal(f.calls.filter(call => call.path === "Campaigns").length, 1);
 });
+
+test("Microsoft reports the known ACK identity before a failed verification read", async () => {
+  const f = fixture({
+    override: call =>
+      call.path === "Campaigns/QueryByIds"
+        ? Response.json({ error: "forbidden" }, { status: 403 })
+        : undefined,
+  });
+  const acknowledgements = [];
+  const send = async (_intent, perform) =>
+    perform(async receipt => acknowledgements.push(receipt));
+  await assert.rejects(
+    f.publisher.publish(secret, f.publisher.validate(input()), send),
+    { code: "REMOTE_OUTCOME_UNKNOWN" }
+  );
+  assert.equal(acknowledgements.length, 1);
+  assert.equal(acknowledgements[0].kind, "campaign");
+  assert.equal(acknowledgements[0].configuredState, "unknown");
+  assert.match(acknowledgements[0].externalId, /^\d+$/);
+  assert.equal(f.calls.filter(call => call.path === "Campaigns").length, 1);
+});

@@ -556,3 +556,18 @@ test("Amazon missing observations and unsupported reports never invent state or 
     code: "INVALID_INPUT",
   });
 });
+
+test("Amazon reports the known ad-group ACK before a rejected confirmation read", async () => {
+  const f = fixture({ listFailure: "adGroups" }),
+    acknowledgements = [];
+  const send = async (_intent, perform) =>
+    perform(async receipt => acknowledgements.push(receipt));
+  await assert.rejects(f.publisher.publish(secret, f.draft, send), {
+    code: "REMOTE_OUTCOME_UNKNOWN",
+  });
+  assert.equal(acknowledgements.length, 2);
+  assert.equal(acknowledgements[1].kind, "ad_group");
+  assert.equal(acknowledgements[1].configuredState, "unknown");
+  assert.ok(acknowledgements[1].externalId);
+  assert.equal(acknowledgements[1].parentId, acknowledgements[0].externalId);
+});
