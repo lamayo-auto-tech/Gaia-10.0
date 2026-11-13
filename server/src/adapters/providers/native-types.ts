@@ -52,9 +52,10 @@ export interface NativeObservation {
 export interface NativeMetrics {
   impressions: string;
   clicks: string;
-  costMicros: string;
+  costMicros: string | null;
   currency: string;
-  timeZone: string;
+  timeZone: string | null;
+  unavailableFields?: string[];
   complete: boolean;
 }
 export type NativeReportResult =

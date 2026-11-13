@@ -1,3 +1,8 @@
+import {
+  requestAmazonReport,
+  collectAmazonReport,
+} from "./amazon-reporting.js";
+import { reportWindow } from "./report-formats.js";
 import { createHash } from "node:crypto";
 import { ApplicationError } from "../../domain/errors.js";
 import {
@@ -24,7 +29,8 @@ import type {
 export const amazonPublisherContract = {
   sourceCommit: "d0a0dd97c924712cca6eb3f87a4b2916b7354c7a",
   format: "sponsored_products_manual",
-  metrics: false,
+  metrics: true,
+  normalizedCost: false,
   // No documented eligibility response or safe report-download contract was recovered.
   productSelection: "existing_profile_product_ad",
 } as const;
@@ -360,7 +366,8 @@ export class AmazonPublisher implements NativePublisher {
 
   async preflight(
     secret: ProviderSecret,
-    input: NativeDraft
+    input: NativeDraft,
+    action?: string
   ): Promise<NativeAccount> {
     const draft = this.checked(input),
       c = configuration(draft);
@@ -388,6 +395,12 @@ export class AmazonPublisher implements NativePublisher {
     } catch {
       throw new ApplicationError("RESOURCE_NOT_VERIFIED");
     }
+    if (action === "sync_metrics" || action === "pause")
+      return {
+        id: draft.accountId,
+        currency: draft.currency,
+        timeZone: profile.timezone as string,
+      };
     const type = record(profile.accountInfo).type;
     if (
       (type === "seller" && !c.product.sku) ||
@@ -867,6 +880,58 @@ export class AmazonPublisher implements NativePublisher {
     };
   }
 
+  validateReportWindow(from: string, to: string) {
+    reportWindow(from, to);
+  }
+  private reportHeaders(secret: ProviderSecret, draft: NativeDraft) {
+    this.binding(secret, draft);
+    return {
+      Authorization: `Bearer ${secret.accessToken}`,
+      "Amazon-Advertising-API-ClientId": secret.clientId!,
+      "Amazon-Advertising-API-Scope": draft.accountId,
+      "Content-Type": "application/vnd.createasyncreportrequest.v3+json",
+    };
+  }
+  async requestReport(
+    secret: ProviderSecret,
+    draft: NativeDraft,
+    publication: NativePublication,
+    from: string,
+    to: string,
+    send: NativeSend
+  ) {
+    this.publication(draft, publication);
+    return requestAmazonReport(
+      this.gateway,
+      this.binding(secret, draft),
+      this.reportHeaders(secret, draft),
+      draft,
+      publication,
+      from,
+      to,
+      send
+    );
+  }
+  async collectReport(
+    secret: ProviderSecret,
+    draft: NativeDraft,
+    publication: NativePublication,
+    ticket: NativeReceipt,
+    from: string,
+    to: string
+  ) {
+    this.publication(draft, publication);
+    return collectAmazonReport(
+      this.gateway,
+      this.binding(secret, draft),
+      this.reportHeaders(secret, draft),
+      draft,
+      publication,
+      ticket,
+      from,
+      to
+    );
+  }
   async metrics(
     _secret: ProviderSecret,
     _draft: NativeDraft,

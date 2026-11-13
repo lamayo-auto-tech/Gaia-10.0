@@ -1,3 +1,11 @@
+# Relatórios Microsoft/Amazon — fluxo nativo e UI integrados
+
+- Check central passou com contratos/tipos/lint/13 unidade-contrato/build/scanner. Seleções focadas14,15 e11 passaram (há sobreposição; não somar). UI Chromium mostra relatório pendente, permite pausa financeira/cancelamento local e sinaliza custo/fuso Amazon indisponíveis; Axe/390px passaram. Restore inclui prefix15 e defaults0016.
+- Microsoft Reporting v13 coleta impressões, cliques e Spend exato em micros/UTC, com ticket durável e CSV/ZIP completo validado. Amazon SPv3 solicita/polla/baixa GZIP_JSON regional por perfil e coleta contadores exatos por campanha, sem duplicar pedidos automaticamente.
+- Fontes acessíveis Amazon não comprovam unidade de cost nem timezone de buckets: costMicros/timeZone ficam null e complete=false, com indicação de indisponibilidade. Não é reporting financeiro completo. Coleta incerta pode ser encerrada localmente e outra exige nova aprovação; isso não cancela pedido remoto.
+- Bloqueio externo permanece: runtime revisão1 não aplicou domínios documentais do rascunho; portal TikTok também403. GitHub oficial TikTok/Spotify continua nos mesmos commits com lacunas de schemas, LinkedIn só forneceu clientes genéricos e não foram localizados contratos completos Snap. Não ampliar payload por inferência. Domínio business-api.tiktok.com adicionado ao rascunho junto dos cinco anteriores.
+- Regressão completa/cobertura e catálogos de capacidades ainda em validação. Não foi criado executável novo;1.3.1 mantém o escopo anterior. As quatro publicações e normalização financeira Amazon permanecem pendentes de fontes completas.
+
 # Reporting nativo Microsoft — implementação em validação
 
 - Retomada autorizada a partir de bb1e952. Migration0016, ADR012, agendamento durável, ticket no journal, polling sem repetir submissão, downloads HTTPS com IP público fixado/sem credenciais e parser ZIP/CSV limitado integrados ao motor/API/UI.

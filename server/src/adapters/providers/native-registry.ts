@@ -27,7 +27,9 @@ export class NativeRegistry {
     return this.publishers.map(p => ({
       provider: p.provider,
       format: p.format,
-      operations: (["pinterest_ads", "microsoft_ads"].includes(p.provider)
+      operations: (["pinterest_ads", "microsoft_ads", "amazon_ads"].includes(
+        p.provider
+      )
         ? ["publish", "pause", "resume", "change_budget", "sync_metrics"]
         : ["microsoft_ads", "amazon_ads"].includes(p.provider)
           ? ["publish", "pause", "resume", "change_budget"]
@@ -38,7 +40,7 @@ export class NativeRegistry {
           : p.provider === "microsoft_ads"
             ? "Search RSA; relatórios históricos assíncronos em UTC, sujeitos a revisão do provedor."
             : ["amazon_ads"].includes(p.provider)
-              ? "Formato específico do provedor; coleta de métricas ainda indisponível."
+              ? "Sponsored Products manual; relatório assíncrono de impressões/cliques. Custo e fuso do relatório ainda não confirmados."
               : "Contrato de publicação/recursos ainda incompleto; envio indisponível.",
     }));
   }

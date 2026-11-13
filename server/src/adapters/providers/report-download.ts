@@ -54,9 +54,14 @@ export function publicReportAddress(address: string): boolean {
     );
   }
   if (isIP(address) === 6) {
-    const first = Number.parseInt(address.split(":")[0]!, 16);
+    const fields = address.split(":");
+    const first = Number.parseInt(fields[0]!, 16),
+      second = Number.parseInt(fields[1] || "0", 16);
     return (
-      first >= 0x2000 && first <= 0x3fff && !/^2001:(?:db8|0):/i.test(address)
+      first >= 0x2000 &&
+      first < 0x3fff &&
+      first !== 0x2002 &&
+      !(first === 0x2001 && (second < 0x200 || second === 0xdb8))
     );
   }
   return false;
@@ -66,12 +71,17 @@ function proxyFor(host: string) {
     .split(",")
     .map(x => x.trim().toLowerCase());
   if (
-    excludes.some(
-      x =>
-        x === "*" ||
-        x === host ||
-        (x.startsWith(".") && (host === x.slice(1) || host.endsWith(x)))
-    )
+    excludes.some(value => {
+      const token = value.replace(/:443$/, ""),
+        suffix = token.startsWith("*.")
+          ? token.slice(2)
+          : token.replace(/^\./, "");
+      return (
+        token === "*" ||
+        host === suffix ||
+        (suffix !== "" && host.endsWith("." + suffix))
+      );
+    })
   )
     return undefined;
   return process.env.https_proxy ?? process.env.HTTPS_PROXY;

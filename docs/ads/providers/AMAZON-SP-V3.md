@@ -46,3 +46,13 @@ Os testes compilados com transporte controlado em `tests/functional/amazon-publi
 - O contrato recuperado não demonstra filtros/paginação de product ads. O adaptador usa a listagem documentada; se o recurso selecionado não aparece na página recebida, não há confirmação. A listagem de campanhas é limitada a cem resultados; uma campanha fora da página observada permanece `unknown`.
 - Erros por item não têm classificação de efeito demonstrada; qualquer erro, duplicidade, índice ausente ou contradição de estado deixa a escrita incerta. Não há retry automático de escrita nem alegação de idempotência nativa da Amazon.
 - Mínimos/constraints de marketplace e permissões finais continuam sujeitos ao provedor. O host de documentação completa segue bloqueado; ampliar o contrato exige fonte oficial adicional e novos testes. Homologação externa requer conta autorizada do usuário e limites explícitos.
+
+## Reporting assíncrono com lacunas explícitas
+
+A continuação após1.3.1 implementa POST /reporting/reports, GET /reporting/reports/{reportId}, ticket no journal, polling agendado e download sem credenciais do GZIP_JSON assinado. Usa Content-Type application/vnd.createasyncreportrequest.v3+json, host regional e profile scope, adProduct SPONSORED_PRODUCTS/reportTypeId spCampaigns, groupBy campaign/adGroup e colunas demonstradas na coleção. O ID conhecido impede nova submissão automática.
+
+O parser limita bytes e linhas, mantém números JSON lexicalmente exatos, valida datas/metadados de configuração e deduplica campaign/adGroup/date. Soma somente a campanha solicitada. Contradição, arquivo inválido ou erro não vira zero nem observação parcial silenciosa. Downloads não seguem redirects, não aceitam IP privado e não recebem Authorization/client ID.
+
+A coleção demonstra os nomes dos campos, mas não comprova a escala de cost ou o fuso dos buckets. Por isso somente impressões/cliques são anunciados: costMicros e timeZone são null, unavailableFields é explícito e complete=false. Isso não é integração financeira completa e não permite agregar a série com janelas externas. Não aproveitar a unidade do orçamento, DSP, API Unified ou Marketing Stream. A fonte oficial completa ainda precisa ser obtida para fechar esses campos.
+
+Casos regionais, persistência, GZIP, escopo, respostas perdidas, metadata divergente, URL expirada, expansão excessiva e UI passaram em testes controlados. Homologação real e regressão ampla continuam pendentes. O instalador1.3.1 anterior não contém esta continuação.

@@ -734,6 +734,18 @@ export default function NativeCampaigns({
                             "pt-BR"
                           )}
                         </summary>
+                        {observation.observation.costMicros === null && (
+                          <p>
+                            O custo desta coleta está indisponível. Não é zero.
+                          </p>
+                        )}
+                        {observation.observation.timeZone === null && (
+                          <p>
+                            O fuso dos períodos do relatório ainda não foi
+                            confirmado; esta coleta não pode ser agregada a
+                            outras janelas.
+                          </p>
+                        )}
                         <p>
                           Valores desta coleta, com a janela e o fuso informados
                           na origem. O custo permanece em micros da moeda
@@ -985,13 +997,14 @@ export default function NativeCampaigns({
                   . Aguardar o relatório não confirma gasto zero.
                 </p>
               )}
-              {job.action === "sync_metrics" && job.reportRequested && (
-                <p className="muted">
-                  Cancelar a coleta interrompe o acompanhamento no GAIA. O
-                  relatório já solicitado pode continuar sendo preparado na
-                  plataforma.
-                </p>
-              )}
+              {job.action === "sync_metrics" &&
+                (job.reportRequested || job.state === "uncertain") && (
+                  <p className="muted">
+                    Cancelar a coleta interrompe o acompanhamento no GAIA. O
+                    relatório já solicitado pode continuar sendo preparado na
+                    plataforma.
+                  </p>
+                )}
               {job.code && (
                 <p>
                   {job.code === "REPORT_PENDING"
@@ -1019,27 +1032,32 @@ export default function NativeCampaigns({
                   ))}
                 </details>
               )}
-              {editable && job.state === "queued" && (
-                <button
-                  className="secondary"
-                  disabled={action.busy}
-                  onClick={() =>
-                    void action.run(async () => {
-                      await api<"NativeJob">(
-                        endpoint + "/jobs/" + job.id + "/cancel",
-                        "POST",
-                        {}
-                      );
-                      invalidateReview();
-                      setRevision(value => value + 1);
-                    })
-                  }
-                >
-                  {job.action === "sync_metrics" && job.reportRequested
-                    ? "Cancelar coleta"
-                    : "Cancelar antes do envio"}
-                </button>
-              )}
+              {editable &&
+                (job.state === "queued" ||
+                  (job.action === "sync_metrics" &&
+                    job.state === "uncertain")) && (
+                  <button
+                    className="secondary"
+                    disabled={action.busy}
+                    onClick={() =>
+                      void action.run(async () => {
+                        await api<"NativeJob">(
+                          endpoint + "/jobs/" + job.id + "/cancel",
+                          "POST",
+                          {}
+                        );
+                        invalidateReview();
+                        setRevision(value => value + 1);
+                      })
+                    }
+                  >
+                    {job.action === "sync_metrics" && job.state === "uncertain"
+                      ? "Encerrar coleta incerta"
+                      : job.action === "sync_metrics" && job.reportRequested
+                        ? "Cancelar coleta"
+                        : "Cancelar antes do envio"}
+                  </button>
+                )}
             </article>
           ))}
         </>

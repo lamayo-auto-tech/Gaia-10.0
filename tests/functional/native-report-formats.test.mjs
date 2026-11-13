@@ -82,6 +82,10 @@ test("report downloads reject SSRF URLs, private DNS/IP ranges, redirects, crede
     "fe80::1",
     "::ffff:127.0.0.1",
     "2001:db8::1",
+    "2001::1",
+    "2001:0000::1",
+    "2002:7f00:1::1",
+    "3fff::1",
   ])
     assert.equal(publicReportAddress(ip), false, ip);
   assert.equal(publicReportAddress("93.184.216.34"), true);

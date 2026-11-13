@@ -571,12 +571,15 @@ export class NativeExecution {
         ).rows[0];
         if (!j) throw new ApplicationError("NOT_FOUND");
         if (j.state === "cancelled") return this.job(t, id);
+        const report = j.action === "sync_metrics";
+        if (j.state !== "queued" && !(report && j.state === "uncertain"))
+          throw new ApplicationError("JOB_ALREADY_STARTED");
         if (
-          j.state !== "queued" ||
+          !report &&
           (
             await t.client.query(
-              "SELECT 1 FROM gaia_business.native_steps WHERE workspace_id=$1 AND job_id=$2 AND ($3<>'sync_metrics' OR state<>'confirmed' OR receipt->>'kind' IS DISTINCT FROM 'report') LIMIT 1",
-              [t.workspaceId, id, j.action]
+              "SELECT 1 FROM gaia_business.native_steps WHERE workspace_id=$1 AND job_id=$2 LIMIT 1",
+              [t.workspaceId, id]
             )
           ).rowCount
         )
