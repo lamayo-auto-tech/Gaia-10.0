@@ -9,7 +9,16 @@
   "desktopTests": 14,
   "failed": 0,
   "skipped": 0,
-  "coverageSelection": null,
+  "coverageSelection": {
+    "tests": 105,
+    "passed": 105,
+    "failed": 0,
+    "skipped": 0,
+    "linesPct": 97.6,
+    "branchesPct": 84.23,
+    "functionsPct": 98.67,
+    "scope": "Seleção explícita test:coverage; não representa cobertura de todo o produto."
+  },
   "dockerAndHttpsRerun": false,
   "windowsExecutionValidated": false,
   "liveProviderAccountValidationPerformed": false,
