@@ -240,7 +240,7 @@ test(
         currentBytes,
         "A-compatible-backup-password-2026!"
       );
-      assert.equal(compatible.ledger.at(-1).version, "0013");
+      assert.equal(compatible.ledger.at(-1).version, "0014");
       compatible.ledger = compatible.ledger.slice(0, 8);
       stripInventory(compatible.data);
       delete compatible.data["gaia_business.metric_observations"];

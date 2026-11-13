@@ -85,7 +85,12 @@ export class Vault {
     return a.length === b.length && timingSafeEqual(a, b);
   }
   seal(
-    purpose: "credential" | "idempotency" | "contact-phone" | "message-body",
+    purpose:
+      | "credential"
+      | "idempotency"
+      | "contact-phone"
+      | "message-body"
+      | "ad-operation-review",
     context: unknown,
     plaintext: string
   ): Envelope {
@@ -111,7 +116,12 @@ export class Vault {
     };
   }
   open(
-    purpose: "credential" | "idempotency" | "contact-phone" | "message-body",
+    purpose:
+      | "credential"
+      | "idempotency"
+      | "contact-phone"
+      | "message-body"
+      | "ad-operation-review",
     context: unknown,
     envelope: Envelope
   ): string {

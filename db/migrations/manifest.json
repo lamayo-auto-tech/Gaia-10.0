@@ -50,5 +50,9 @@
   {
     "version": "0013",
     "file": "0013_ad_inventory.sql"
+  },
+  {
+    "version": "0014",
+    "file": "0014_parent_operations.sql"
   }
 ]

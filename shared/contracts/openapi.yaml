@@ -4571,6 +4571,275 @@
           }
         }
       }
+    },
+    "/api/v1/workspaces/{workspaceId}/campaign-operations": {
+      "get": {
+        "operationId": "get_OperationList_campaign-operations",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Resultado validado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationList"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "post_UnifiedOperation_campaign-operations",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Resultado validado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnifiedOperation"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperationApproveRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/campaign-operations/{id}": {
+      "get": {
+        "operationId": "get_UnifiedOperation_campaign-operations_id",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Resultado validado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnifiedOperation"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/campaign-operations/review": {
+      "post": {
+        "operationId": "post_OperationReview_campaign-operations_review",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Resultado validado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationReview"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperationReviewRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/campaign-operations/{id}/cancel": {
+      "post": {
+        "operationId": "post_UnifiedOperation_campaign-operations_id_cancel",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Resultado validado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnifiedOperation"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4621,7 +4890,8 @@
               "0010",
               "0011",
               "0012",
-              "0013"
+              "0013",
+              "0014"
             ]
           },
           "database": {
@@ -10602,6 +10872,304 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          }
+        }
+      },
+      "OperationSelection": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dailyBudgetMinor",
+          "version",
+          "from",
+          "to",
+          "destinationIds",
+          "planId"
+        ],
+        "properties": {
+          "dailyBudgetMinor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12,
+                "pattern": "^[0-9]{1,12}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "from": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "destinationIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "OperationReviewRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["action", "items"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["pause", "resume", "change_budget", "sync_metrics"]
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/OperationSelection"
+            }
+          }
+        }
+      },
+      "OperationReviewItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "planId",
+          "planName",
+          "destinationIds",
+          "status",
+          "code",
+          "summary"
+        ],
+        "properties": {
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planName": {
+            "type": "string"
+          },
+          "destinationIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": ["ready", "blocked"]
+          },
+          "code": {
+            "type": ["string", "null"]
+          },
+          "summary": {
+            "type": "string"
+          }
+        }
+      },
+      "OperationReview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scope",
+          "approvalId",
+          "confirmation",
+          "expiresAt",
+          "canApprove",
+          "action",
+          "items"
+        ],
+        "properties": {
+          "scope": {
+            "type": "string",
+            "const": "managed_plans_legacy_jobs"
+          },
+          "approvalId": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "confirmation": {
+            "type": ["string", "null"]
+          },
+          "expiresAt": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "canApprove": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["pause", "resume", "change_budget", "sync_metrics"]
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/OperationReviewItem"
+            }
+          }
+        }
+      },
+      "OperationApproveRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["approvalId", "confirmation"],
+        "properties": {
+          "approvalId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "confirmation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      },
+      "OperationChild": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "planId",
+          "planName",
+          "destinationIds",
+          "jobId",
+          "state",
+          "code",
+          "cancelCode"
+        ],
+        "properties": {
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planName": {
+            "type": "string"
+          },
+          "destinationIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "jobId": {
+            "type": ["string", "null"],
+            "format": "uuid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "blocked",
+              "queued",
+              "running",
+              "complete",
+              "failed",
+              "uncertain",
+              "cancelled"
+            ]
+          },
+          "code": {
+            "type": ["string", "null"]
+          },
+          "cancelCode": {
+            "type": ["string", "null"]
+          }
+        }
+      },
+      "UnifiedOperation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "scope", "action", "state", "createdAt", "items"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scope": {
+            "type": "string",
+            "const": "managed_plans_legacy_jobs"
+          },
+          "action": {
+            "type": "string",
+            "enum": ["pause", "resume", "change_budget", "sync_metrics"]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "running",
+              "attention",
+              "partial",
+              "complete",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/OperationChild"
+            }
+          }
+        }
+      },
+      "OperationList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/UnifiedOperation"
             }
           }
         }

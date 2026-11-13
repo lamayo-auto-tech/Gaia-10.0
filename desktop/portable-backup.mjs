@@ -239,9 +239,9 @@ export function portableRecovery({
           checksum: m.checksum,
         }));
       const legacy =
-        expected.at(-1)?.version === "0013" &&
+        expected.at(-1)?.version === "0014" &&
         Array.isArray(packageData?.ledger) &&
-        [7, 8, 9, 10, 11, 12].includes(packageData.ledger.length) &&
+        [7, 8, 9, 10, 11, 12, 13].includes(packageData.ledger.length) &&
         JSON.stringify(packageData.ledger) ===
           JSON.stringify(expected.slice(0, packageData.ledger.length));
       if (
@@ -293,40 +293,42 @@ export function portableRecovery({
         const client = await db.connect();
         try {
           const names = await tables(client);
+          const additions = [
+            [9, ["campaign_destinations"]],
+            [12, ["metric_observations"]],
+            [
+              13,
+              [
+                "ad_accounts",
+                "ad_account_grants",
+                "ad_inventory_jobs",
+                "ad_campaign_inventory",
+              ],
+            ],
+            [
+              14,
+              [
+                "ad_operation_reviews",
+                "ad_operations",
+                "ad_operation_children",
+              ],
+            ],
+          ];
+          const missing = new Set(
+            legacy
+              ? additions.flatMap(([version, added]) =>
+                  packageData.ledger.length < version
+                    ? added.map(n => "gaia_business." + n)
+                    : []
+                )
+              : []
+          );
           if (
             JSON.stringify(Object.keys(packageData.data).sort()) !==
-            JSON.stringify(
-              names
-                .filter(
-                  n =>
-                    !legacy ||
-                    (![
-                      "gaia_business.ad_accounts",
-                      "gaia_business.ad_account_grants",
-                      "gaia_business.ad_inventory_jobs",
-                      "gaia_business.ad_campaign_inventory",
-                    ].includes(n) &&
-                      (packageData.ledger.length >= 12 ||
-                        n !== "gaia_business.metric_observations") &&
-                      (packageData.ledger.length >= 9 ||
-                        n !== "gaia_business.campaign_destinations"))
-                )
-                .sort()
-            )
+            JSON.stringify(names.filter(n => !missing.has(n)).sort())
           )
             fail();
-          if (legacy)
-            for (const name of [
-              "ad_accounts",
-              "ad_account_grants",
-              "ad_inventory_jobs",
-              "ad_campaign_inventory",
-            ])
-              packageData.data["gaia_business." + name] = [];
-          if (legacy && packageData.ledger.length < 12)
-            packageData.data["gaia_business.metric_observations"] = [];
-          if (legacy && packageData.ledger.length < 9)
-            packageData.data["gaia_business.campaign_destinations"] = [];
+          for (const name of missing) packageData.data[name] = [];
           if (legacy && packageData.ledger.length < 10)
             for (const policy of packageData.data["gaia_business.policies"] ??
               [])
@@ -385,6 +387,25 @@ export function portableRecovery({
             await client.query(
               "UPDATE gaia_business.campaign_plans SET blueprint=blueprint"
             );
+          for (const row of (
+            await client.query(
+              "SELECT * FROM gaia_business.ad_operation_reviews"
+            )
+          ).rows) {
+            vault.open(
+              "ad-operation-review",
+              {
+                workspaceId: row.workspace_id,
+                reviewId: row.id,
+                userId: row.actor_id,
+                sessionId: row.session_id,
+              },
+              row.envelope
+            );
+          }
+          await client.query(
+            "UPDATE gaia_business.ad_operation_reviews SET consumed_at=coalesce(consumed_at,clock_timestamp())"
+          );
           await client.query(
             "UPDATE gaia_identity.sessions SET revoked_at=coalesce(revoked_at,now())"
           );

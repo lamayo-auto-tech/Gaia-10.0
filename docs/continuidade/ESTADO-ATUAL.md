@@ -1,3 +1,10 @@
+# Operação-pai — integração em andamento
+
+- Inventário0013 validado: 115 funcionais e 14 desktop Linux passaram. Fonte oficial MicrosoftDocs acessível, dossiê atualizado com hashes/URLs reais; o portal continua bloqueado, mas não é mais a única fonte desses contratos.
+- Migração aditiva0014 e contrato/API da operação-pai escritos; cifragem das confirmações de filhos, consumo único da revisão-pai, savepoints por filho, estados derivados e cancelamento por job existente. Tipos/lint passaram; interface e testes específicos em implementação.
+- Escopo inicial explícito: planos gerenciados distintos com jobs legados. Ainda não promete independência entre os destinos internos de um job legado e não habilita sete novos publicadores. O executável publicado permanece1.2.0.
+- Restore14 preserva operações/filhos, invalida revisões e inicia estruturas ausentes apenas para prefixes verificados. Essa alteração ainda requer execução dos runners específicos e regressões antes de entrega.
+
 # Retomada — inventário externo durável em implementação
 
 - Base limpa/remota `86325f015c4361fa361682f544cefadaf1b33261`; usuário reiterou as pendências de publicadores, inventário e operação unificada. O executável publicado 1.2.0 permanece inalterado.

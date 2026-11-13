@@ -272,7 +272,7 @@ test(
     const plan = await makePlan();
     await f.admin.query(
       dropInventorySql +
-        "DROP TABLE gaia_business.metric_observations; DROP SEQUENCE gaia_business.metric_collection_sequence; DROP TRIGGER sync_campaign_destinations ON gaia_business.campaign_plans; DROP FUNCTION gaia_business.sync_campaign_destinations(); DROP TABLE gaia_business.campaign_destinations; ALTER TABLE gaia_business.policies DROP COLUMN account_daily_caps; DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0009','0010','0011','0012','0013')"
+        "DROP TABLE gaia_business.metric_observations; DROP SEQUENCE gaia_business.metric_collection_sequence; DROP TRIGGER sync_campaign_destinations ON gaia_business.campaign_plans; DROP FUNCTION gaia_business.sync_campaign_destinations(); DROP TABLE gaia_business.campaign_destinations; ALTER TABLE gaia_business.policies DROP COLUMN account_daily_caps; DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0009','0010','0011','0012','0013','0014')"
     );
     const oldTables = (
       await f.admin.query(
@@ -324,7 +324,7 @@ test(
       f.security.authPassword,
       async ({ from, to }) => {
         assert.equal(from, "0008");
-        assert.equal(to, "0013");
+        assert.equal(to, "0014");
         backup = await backupBeforeUpgrade({
           connectionString: f.native.adminUrl,
           binaryRoot: resolve(
@@ -339,7 +339,7 @@ test(
         });
       }
     );
-    assert.equal(result.version, "0013");
+    assert.equal(result.version, "0014");
     assert.equal(backup.restoreVerified, true);
     const manifest = JSON.parse(
       await readFile(backup.file + ".manifest.json", "utf8")
@@ -376,7 +376,7 @@ test(
       pass = "M0-isolated-recovery-password-2026!";
     const bytes = await recovery.export(pass),
       current = await decryptPortable(bytes, pass);
-    assert.equal(current.ledger.at(-1).version, "0013");
+    assert.equal(current.ledger.at(-1).version, "0014");
     const original = current.data["gaia_business.campaign_destinations"];
     assert(original.length > 0);
     const restoreInto = async (content, label) => {
@@ -412,7 +412,7 @@ test(
             "SELECT max(version) AS version FROM gaia_m0.schema_migrations"
           )
         ).rows[0].version,
-        "0013"
+        "0014"
       );
       assert.deepEqual(
         (

@@ -1088,6 +1088,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspaceId}/campaign-operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_OperationList_campaign-operations"];
+        put?: never;
+        post: operations["post_UnifiedOperation_campaign-operations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/campaign-operations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_UnifiedOperation_campaign-operations_id"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/campaign-operations/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["post_OperationReview_campaign-operations_review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/campaign-operations/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["post_UnifiedOperation_campaign-operations_id_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1106,7 +1170,7 @@ export interface components {
             /** @constant */
             status: "ready";
             /** @enum {string} */
-            schema_version: "0001" | "0005" | "0006" | "0007" | "0008" | "0009" | "0010" | "0011" | "0012" | "0013";
+            schema_version: "0001" | "0005" | "0006" | "0007" | "0008" | "0009" | "0010" | "0011" | "0012" | "0013" | "0014";
             /** @constant */
             database: "connected";
             queue_schema_version: number;
@@ -2392,6 +2456,76 @@ export interface components {
             nextCursor: string | null;
             jobs: components["schemas"]["InventoryJob"][];
             warnings: string[];
+        };
+        OperationSelection: {
+            dailyBudgetMinor: string | null;
+            version: number;
+            from: string | null;
+            to: string | null;
+            destinationIds: string[];
+            /** Format: uuid */
+            planId: string;
+        };
+        OperationReviewRequest: {
+            /** @enum {string} */
+            action: "pause" | "resume" | "change_budget" | "sync_metrics";
+            items: components["schemas"]["OperationSelection"][];
+        };
+        OperationReviewItem: {
+            /** Format: uuid */
+            planId: string;
+            planName: string;
+            destinationIds: string[];
+            /** @enum {string} */
+            status: "ready" | "blocked";
+            code: string | null;
+            summary: string;
+        };
+        OperationReview: {
+            /** @constant */
+            scope: "managed_plans_legacy_jobs";
+            /** Format: uuid */
+            approvalId: string | null;
+            confirmation: string | null;
+            /** Format: date-time */
+            expiresAt: string | null;
+            canApprove: boolean;
+            /** @enum {string} */
+            action: "pause" | "resume" | "change_budget" | "sync_metrics";
+            items: components["schemas"]["OperationReviewItem"][];
+        };
+        OperationApproveRequest: {
+            /** Format: uuid */
+            approvalId: string;
+            confirmation: string;
+        };
+        OperationChild: {
+            /** Format: uuid */
+            planId: string;
+            planName: string;
+            destinationIds: string[];
+            /** Format: uuid */
+            jobId: string | null;
+            /** @enum {string} */
+            state: "blocked" | "queued" | "running" | "complete" | "failed" | "uncertain" | "cancelled";
+            code: string | null;
+            cancelCode: string | null;
+        };
+        UnifiedOperation: {
+            /** Format: uuid */
+            id: string;
+            /** @constant */
+            scope: "managed_plans_legacy_jobs";
+            /** @enum {string} */
+            action: "pause" | "resume" | "change_budget" | "sync_metrics";
+            /** @enum {string} */
+            state: "running" | "attention" | "partial" | "complete" | "failed" | "cancelled";
+            /** Format: date-time */
+            createdAt: string;
+            items: components["schemas"]["OperationChild"][];
+        };
+        OperationList: {
+            items: components["schemas"]["UnifiedOperation"][];
         };
     };
     responses: never;
@@ -5165,6 +5299,175 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InventoryJob"];
+                };
+            };
+            /** @description Erro seguro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "get_OperationList_campaign-operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultado validado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperationList"];
+                };
+            };
+            /** @description Erro seguro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "post_UnifiedOperation_campaign-operations": {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OperationApproveRequest"];
+            };
+        };
+        responses: {
+            /** @description Resultado validado */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnifiedOperation"];
+                };
+            };
+            /** @description Erro seguro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "get_UnifiedOperation_campaign-operations_id": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultado validado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnifiedOperation"];
+                };
+            };
+            /** @description Erro seguro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "post_OperationReview_campaign-operations_review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OperationReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Resultado validado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OperationReview"];
+                };
+            };
+            /** @description Erro seguro */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    "post_UnifiedOperation_campaign-operations_id_cancel": {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                workspaceId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultado validado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnifiedOperation"];
                 };
             };
             /** @description Erro seguro */

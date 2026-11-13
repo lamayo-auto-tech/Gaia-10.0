@@ -73,6 +73,69 @@ export function commercialRouter(p: Product) {
       .catch(next);
   });
   router.get(
+    "/workspaces/:workspaceId/campaign-operations",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "OperationList",
+        await tenant(req, res, "read", t => p.operations.list(t))
+      )
+    )
+  );
+  router.get(
+    "/workspaces/:workspaceId/campaign-operations/:id",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "UnifiedOperation",
+        await tenant(req, res, "read", t =>
+          p.operations.get(t, uuid(String(req.params.id)))
+        )
+      )
+    )
+  );
+  router.post(
+    "/workspaces/:workspaceId/campaign-operations/review",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "OperationReview",
+        await tenant(req, res, "editor", t =>
+          p.operations.review(t, input("OperationReviewRequest", req.body))
+        )
+      )
+    )
+  );
+  router.post(
+    "/workspaces/:workspaceId/campaign-operations",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "UnifiedOperation",
+        await tenant(req, res, "editor", t =>
+          p.operations.approve(
+            t,
+            input("OperationApproveRequest", req.body),
+            key(req)
+          )
+        ),
+        202
+      )
+    )
+  );
+  router.post(
+    "/workspaces/:workspaceId/campaign-operations/:id/cancel",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "UnifiedOperation",
+        await tenant(req, res, "editor", t =>
+          p.operations.cancel(t, uuid(String(req.params.id)), key(req))
+        )
+      )
+    )
+  );
+  router.get(
     "/workspaces/:workspaceId/ad-inventory",
     wrap(async (req, res) =>
       send(

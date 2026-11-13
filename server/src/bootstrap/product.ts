@@ -1,3 +1,4 @@
+import { Operations } from "../modules/marketing/operations.js";
 import { Inventory, InventoryWorker } from "../modules/marketing/inventory.js";
 import { Dashboard } from "../modules/marketing/dashboard.js";
 import { PlatformRegistry } from "../modules/marketing/platform-registry.js";
@@ -96,6 +97,7 @@ export async function createProduct(
   const registry = new PlatformRegistry(),
     destinations = new Destinations(plans);
   return {
+    operations: new Operations(plans, execution, vault, auth),
     inventory,
     inventoryWorker,
     dashboard: new Dashboard(plans, destinations, registry, execution),
