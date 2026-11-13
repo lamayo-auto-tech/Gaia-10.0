@@ -1,3 +1,9 @@
+# Regressão da operação-pai aprovada — distribuição ainda1.2.0
+
+- Fonte validada `d5d6c57a1daf97214d1ce74e14cce433301c2a75`:120 testes funcionais e14 desktop Linux passaram, sem falhas/pulos; check completo13 unidade/contrato, tipos/lint/build/scanner e formatação passaram. Cobertura da seleção ampliada em execução.
+- Revisão editorial posterior remove mensagem que sugeria ausência de efeitos em qualquer job falho: agora a tela informa falha registrada e orienta conferir etapas já executadas. UI específica será repetida após a cobertura, sem builds concorrentes.
+- README e progresso distinguem inventário de três redes, lote Meta/Google por plano, execução nativa por destino e sete publicadores completos ainda pendentes. Nenhum novo instalador criado.
+
 # Operação-pai — validação específica aprovada
 
 - Cinco testes específicos PostgreSQL/HTTP/Chromium passaram: lote misto, replay idempotente, confirmação/sessão/expiração, mudanças de versão/credencial, exposição financeira acumulada, cancelamento antes do envio versus iniciado/incerto, upgrade prefix13 e restore atual. A interface preservou a chave de aprovação após resposta perdida, sem job duplicado; Axe e viewport390px passaram.

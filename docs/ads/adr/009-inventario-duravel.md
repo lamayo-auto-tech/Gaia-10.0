@@ -18,4 +18,4 @@ Limites iniciais: 100 campanhas/página, 50 páginas/job e 100 itens/página loc
 
 ## Preservação e validação
 
-RLS forçada e FKs compostas incluem workspace/provedor/conta. Restore atual preserva contas, grants, jobs e inventário; prefixes legados exatos iniciam essas tabelas vazias. Jobs running restaurados são retomados somente após expiração de lease e revalidação de autoridade. Testes devem exercitar paginação real por transporte controlado, deduplicação entre grants, restart/fencing, rotação/revogação, conta estrangeira, parcialidade, ausência e upgrade/restore.
+RLS forçada e FKs compostas incluem workspace/provedor/conta. Restore atual preserva contas, grants, jobs e inventário; prefixes legados exatos iniciam essas tabelas vazias. Consultas queued/running restauradas são encerradas com SESSION_EXPIRED; os registros observados permanecem preservados. Uma nova consulta exige sessão válida e solicitação explícita. Testes devem exercitar paginação real por transporte controlado, deduplicação entre grants, restart/fencing, rotação/revogação, conta estrangeira, parcialidade, ausência e upgrade/restore.

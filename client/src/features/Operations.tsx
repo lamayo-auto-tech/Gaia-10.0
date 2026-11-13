@@ -14,7 +14,7 @@ const states = {
   uncertain: "Resultado incerto",
   partial: "Resultado parcial",
   complete: "Concluída",
-  failed: "Sem sucesso confirmado",
+  failed: "Falha registrada",
   cancelled: "Cancelada antes do envio",
   queued: "Na fila",
   blocked: "Bloqueado",
@@ -378,6 +378,12 @@ export default function Operations({
               </h4>
               <p>{i.destinationIds.length} destino(s) selecionado(s).</p>
               {i.code && <p>{userMessage(i.code)}</p>}
+              {i.state === "failed" && (
+                <p>
+                  Uma falha não desfaz etapas já executadas. Confira o plano
+                  antes de solicitar uma nova ação.
+                </p>
+              )}
               {i.cancelCode && <p>Cancelamento: {userMessage(i.cancelCode)}</p>}
               <details>
                 <summary>Identificadores para suporte</summary>

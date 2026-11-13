@@ -30,7 +30,9 @@ As sete conexões adicionais continuam disponíveis para consulta de contas; os 
 
 ## Em desenvolvimento após a 1.2.0
 
-A branch de desenvolvimento integra inventário externo de leitura para Google, Meta e Pinterest, com contas independentes das credenciais, paginação durável, cobertura explícita e retomada por lease. A consulta não cria planos fictícios nem autoriza alterações em campanhas externas. Código e testes estão em validação; esse inventário não integra o executável 1.2.0 acima. Sete publicadores completos e operação unificada continuam em implementação.
+A branch de desenvolvimento contém inventário externo de leitura para Google, Meta e Pinterest, com paginação durável, cobertura explícita e retomada de consultas. Também inclui operações em lote para até 20 planos gerenciados Meta/Google, revisão com destinos explícitos, aprovação protegida, resultados por plano e cancelamento apenas antes do envio. Esses recursos ainda não integram o executável 1.2.0.
+
+A regressão Linux deste desenvolvimento passou com 120 testes funcionais e 14 desktop, sem falhas ou testes pulados. Os sete publicadores completos, inventário das demais redes, adoção de campanhas externas e execução independente entre destinos do mesmo plano continuam pendentes. As sete conexões de consulta não equivalem a publicação.
 
 ## Conexões disponíveis desde a 1.1.0
 
