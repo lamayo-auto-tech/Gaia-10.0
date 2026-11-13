@@ -45,7 +45,8 @@ test("Spotify rejects unproven publication, control and reporting before transpo
         publisher.control(secret, draft, publication, action, "2000", send)
     ),
     () => publisher.observe(secret, draft, publication),
-    () => publisher.metrics(secret, draft, publication, "2026-11-01", "2026-11-12"),
+    () =>
+      publisher.metrics(secret, draft, publication, "2026-11-01", "2026-11-12"),
   ];
   for (const call of calls)
     await assert.rejects(call, { code: "CAPABILITY_NOT_SUPPORTED" });

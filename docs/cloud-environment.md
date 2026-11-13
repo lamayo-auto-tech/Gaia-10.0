@@ -1,3 +1,28 @@
+# Retomada nativa — GAIA1.3.1
+
+Checkout recuperado da branch obrigatória `feature/gaia-0.7-reconstrucao` no checkpoint3b01913. Não reconstruir da master nem criar worktrees. Configuração antiga da master foi substituída no rascunho por instalação congelada `npm ci`, preparação de runtimes com digest e testes nativos sequenciais. Os dados anteriores em `/workspace/gaia-env` foram preservados e não pertencem ao schema do produto.
+
+Node24/npm11, Python3 e Chromium fornecidos pela imagem. Na raiz:
+
+```sh
+export npm_config_cache=/workspace/.npm-cache
+npm ci --no-audit --no-fund
+npm run functional:prepare
+npm run check
+npm run format:check
+CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:functional
+npm run desktop:test
+CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:coverage
+```
+
+Os runners usam PostgreSQL15/schema0015 e API compilada em diretórios descartáveis próprios, sem credenciais Ads reais. Cada um inicia/encerra seus serviços; nenhum processo depende do snapshot. Não instalar/extrair/buildar enquanto os testes usam `dist`/runtimes. Produção desktop exige armazenamento seguro Electron/DPAPI; o secretStore de fixture não é configuração de deploy.
+
+Os portais developer.spotify.com, advertising.amazon.com, learn.microsoft.com, developers.snap.com e developers.pinterest.com foram salvos na política restrita do rascunho; as conexões novas ainda retornaram CONNECT403 em13/11/2026. É necessário aplicar as configurações pela plataforma antes de revalidar. Nenhuma identidade cloud está configurada no manifesto desta máquina. O destino do deploy não foi informado. As ferramentas desta sessão salvam rascunhos; não publicam o snapshot.
+
+O escopo parcial e as pendências dos sete publicadores estão em [ENTREGA-1.3.1](ads/ENTREGA-1.3.1.md). Resultados e instalador novos só devem ser anunciados após validação própria. Os resultados abaixo são históricos.
+
+---
+
 # Ambiente atualizado — GAIA 1.3.0
 
 Workflow nativo validado com schema0014:13 unidade/contrato,120 funcionais,14 desktop Linux e117 na seleção de cobertura passaram. Cobertura97,83% linhas/84,10% ramos. Oito casos relacionados aos runners portáveis passaram novamente. [Instalador verificado](installer-gaia-1.3.0.json). Execução Windows, assinatura, contas Ads reais e laboratório Docker M0/HTTPS não foram homologados nesta entrega.
