@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -38,8 +39,9 @@ test(
       assert(conforms("OperationPlanList", await get.json()));
       browser = await chromium.launch({
         executablePath:
-          process.env.CHROMIUM_EXECUTABLE_PATH ?? "/usr/bin/chromium",
-        args: ["--no-sandbox"],
+          process.env.CHROMIUM_EXECUTABLE_PATH ||
+          (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined),
+        args: process.platform === "linux" ? ["--no-sandbox"] : [],
       });
       const context = await browser.newContext();
       const page = await context.newPage();

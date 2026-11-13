@@ -1,0 +1,64 @@
+{
+  "version": "1.3.0",
+  "date": "2026-11-12",
+  "timeZone": "America/Sao_Paulo",
+  "validatedBaseCommit": "c75397be974636dca05d90375438b59a8ff6fbec",
+  "schemaVersion": "0014",
+  "checks": {
+    "check": {
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "functional": {
+      "tests": 120,
+      "pass": 120,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "desktop": {
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "coverage": {
+      "tests": 117,
+      "pass": 117,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "portability-regression": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0
+    }
+  },
+  "contractsTypesLintBuildSimulationGuard": "passed",
+  "format": "passed",
+  "coveragePercent": {
+    "lines": 97.83,
+    "branches": 84.1
+  },
+  "additionalChangesValidated": "Browser selection in two functional runners now falls back to Playwright on hosts without system Chromium; eight related cases rerun on Linux. Production behavior unchanged.",
+  "evidenceLimits": {
+    "windowsExecutionValidated": false,
+    "realProviderAccountsValidated": false,
+    "digitalSignatureConfigured": false,
+    "dockerM0HttpsRerun": false
+  },
+  "remaining": [
+    "Seven complete native publishers",
+    "Inventory for remaining networks and explicit external adoption",
+    "Independent native execution per destination within each plan",
+    "Native media, resources, controls, reporting and reconciliation integration",
+    "Outbox/SSE and remaining plan criteria"
+  ]
+}

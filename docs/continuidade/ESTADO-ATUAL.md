@@ -1,3 +1,9 @@
+# GAIA 1.3.0 — validação concluída, empacotamento em seguida
+
+- Check completo/13 unidade-contrato,120 funcionais e14 desktop Linux passaram;117 na seleção de cobertura,97,83% linhas/84,10% ramos, nenhum falho/pulado. [Registro](../ads/VALIDACAO-1.3.0.json).
+- Corrigidos dois runners novos que fixavam o caminho Linux do Chromium: agora usam o navegador disponível por host. Lint e8 casos relacionados passaram novamente no Linux; isso não comprova execução Windows.
+- Próximo passo: checkpoint limpo, build serial NSIS1.3.0, inspeção do payload e upload/download LFS em armazenamento vazio. Os sete publicadores completos continuam pendentes; o pacote traz inventário de três redes e operação-pai inicial Meta/Google.
+
 # GAIA 1.3.0 — preparação do executável atualizado
 
 - Usuário pediu prosseguir, atualizar o repositório e entregar executável atualizado. Base limpa `ec119da56db40ca0ea12a22cda857e93d927a14b`, remoto conferido; master preservada.
