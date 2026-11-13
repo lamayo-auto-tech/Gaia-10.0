@@ -2,7 +2,7 @@
 
 - Usuário pediu prosseguir, atualizar o repositório e entregar executável atualizado. Base limpa `ec119da56db40ca0ea12a22cda857e93d927a14b`, remoto conferido; master preservada.
 - Preparação de versão convencional1.3.0: manifests/lock, API Live, instalador/build/Windows workflow/trust e regra LFS própria. Schema0014, inventário de três redes e operação-pai inicial entram neste pacote. Não habilita os sete publicadores completos.
-- Política observada continua revisão1 sem os domínios documentais propostos. Isso não impede empacotar as funções prontas. Fonte limpa, validação, inspeção NSIS e upload/download LFS serão exigidos antes de divulgar o link.
+- Política observada continua revisão1 sem os domínios documentais propostos. Isso não impede empacotar as funções prontas. Check/13 unidade-contrato, formatação,120 funcionais e14 desktop Linux passaram na1.3.0. Cobertura em execução; arquivo de escopo preparado. Fonte limpa, inspeção NSIS e upload/download LFS serão exigidos antes de divulgar o link.
 
 # Checkpoint validado — inventário e operação-pai inicial
 
