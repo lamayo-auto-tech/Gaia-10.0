@@ -41,3 +41,11 @@ O repositório MicrosoftDocs/Advertising foi localizado e conferido em `1a0d3c75
 - CampaignIds é posicional, com null nos itens não adicionados; PartialErrors não é uma lista posicional equivalente. Os parsers conservadores existentes permanecem fundamentos, sem habilitar transporte/escrita.
 
 Os preparadores de payload, mídia/recurso, aprovação/limites, receipt por etapa, reconciliação e reporting completo ainda exigem implementação e testes antes de habilitar publicação.
+
+## Contrato de reporting recuperado nesta retomada
+
+Em13/11/2026 foram recuperados pelo GitHub oficial os documentos SubmitGenerateReport, PollGenerateReport, CampaignPerformanceReportRequest/Column, ReportRequestStatus e ReportTime no mesmo commit MicrosoftDocs fixado. Os hashes completos estão no registro de fontes. Portanto o portal bloqueado não impede estudar este contrato.
+
+ReportRequestId tem até40 caracteres e pode conter qualquer caractere; não impor regex de ID numérico. O polling deve usar o ID retornado; a URL de download só vale quando Status=Success, pode ser nula por ausência de dados e expira em cinco minutos. A documentação proíbe depender de um domínio fixo de download e informa ZIP. Não estender automaticamente a allowlist de credenciais para esse download nem registrar a URL assinada.
+
+A integração ainda não existe: requer ciclo durável de geração/poll/download com prazos próprios, transporte sem credenciais para a URL retornada, limites de ZIP/CSV e interpretação exata de Spend/moeda/fuso/cobertura. O contrato NativeMetrics síncrono atual não sustenta esse ciclo; não habilitar capability apenas por parser ou por submissão de relatório. Não se trata de falta de token pessoal do mantenedor.

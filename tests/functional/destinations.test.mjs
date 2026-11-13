@@ -324,7 +324,7 @@ test(
       f.security.authPassword,
       async ({ from, to }) => {
         assert.equal(from, "0008");
-        assert.equal(to, "0014");
+        assert.equal(to, "0015");
         backup = await backupBeforeUpgrade({
           connectionString: f.native.adminUrl,
           binaryRoot: resolve(
@@ -412,7 +412,7 @@ test(
             "SELECT max(version) AS version FROM gaia_m0.schema_migrations"
           )
         ).rows[0].version,
-        "0014"
+        "0015"
       );
       assert.deepEqual(
         (

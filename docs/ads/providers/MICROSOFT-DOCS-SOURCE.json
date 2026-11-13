@@ -14,6 +14,30 @@
     {
       "path": "advertising/bingads-13/campaign-management-service/includes/request-header-rest.md",
       "sha256": "c435c5bd392547efb32316efcee56af821e82eff80ddb7ebd27fc98cfefe526c"
+    },
+    {
+      "path": "advertising/bingads-13/reporting-service/submitgeneratereport.md",
+      "sha256": "79cab89a55446a7dacfce42931d4e16bde850737a2bd5e136c1342dda247c0d3"
+    },
+    {
+      "path": "advertising/bingads-13/reporting-service/pollgeneratereport.md",
+      "sha256": "95340edf0b3ed10d54a435779ca3b994b8faacb2218dea544190ff1cb5cd580d"
+    },
+    {
+      "path": "advertising/bingads-13/reporting-service/campaignperformancereportrequest.md",
+      "sha256": "df7927e6ed97eb78771fe70f8265f4597079d231c0c71985e763194a56b2042f"
+    },
+    {
+      "path": "advertising/bingads-13/reporting-service/campaignperformancereportcolumn.md",
+      "sha256": "cfbb0065470399f7dc74334534bcdac49a472f07bb331de67a224c6ed53eef34"
+    },
+    {
+      "path": "advertising/bingads-13/reporting-service/reportrequeststatus.md",
+      "sha256": "27a707cf2906ea7b2592071a71d6d16b3cee612e8723349c314eb96e1811c63b"
+    },
+    {
+      "path": "advertising/bingads-13/reporting-service/reporttime.md",
+      "sha256": "38d8b06f8e1d83dc16edf8314fe2713faba97726a7b3f29a9d4bae83d318607a"
     }
   ]
 }

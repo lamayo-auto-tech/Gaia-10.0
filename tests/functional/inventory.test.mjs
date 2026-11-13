@@ -465,7 +465,7 @@ test(
         isolated.security.authPassword,
         async ({ from, to }) => {
           assert.equal(from, "0012");
-          assert.equal(to, "0014");
+          assert.equal(to, "0015");
         }
       );
       assert.equal(upgraded.version, "0015");

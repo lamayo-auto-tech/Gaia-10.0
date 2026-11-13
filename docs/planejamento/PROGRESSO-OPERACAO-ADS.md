@@ -1,3 +1,13 @@
+# Retomada de13/11/2026 — execução nativa e recuperação
+
+Base recuperada3b01913; checkpointsf7567b1/ad73149/4c41acf enviados e conferidos no remoto. O check central passou (13 unidade/contrato, contratos/tipos/lint/build/scanner); regressão ampla em execução. Primeiros resultados expuseram expectativas de schema0014 ainda presentes nas fixtures, sendo corrigidas para0015 sem enfraquecer verificações de backup/dados.
+
+Implementado nesta retomada: preflight contextual do worker, uso do orçamento canônico aprovado, ACK Microsoft/Amazon persistido antes da leitura de confirmação, proteção Pinterest contra ID numérico fora de contrato, restore nativo com invalidação/fencing e prefixes0007..0014, UI de limites para sete redes, testes de interface/idempotência/permissão/acessibilidade e recuperação.
+
+Continua pendente: publicação TikTok; publicação/controle/relatórios Spotify, LinkedIn e Snapchat; reporting Microsoft/Amazon; seleção ampliada de assets/públicos e reconciliação completa de recursos parcialmente criados. Pinterest é limitado a CONSIDERATION com Pin existente. Não há homologação real das plataformas. Cinco portais documentais bloqueados pelo proxy; requisitos salvos no rascunho, ainda não aplicados. Não alegar conclusão de todos os publicadores nem deploy público.
+
+---
+
 # GAIA 1.3.0 — inventário e operação-pai inicial publicados
 
 - Inventário0013: leitura paginada Meta/Google/Pinterest, conta canônica separada de grants, checkpoints/leases, isolamento por workspace e preservação de observações em falhas/restore. Não faz adoção ou controle de campanhas externas e não abrange as nove redes.
