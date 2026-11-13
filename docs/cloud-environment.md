@@ -1,3 +1,15 @@
+# Continuação atual — relatórios nativos, schema0016
+
+Validação desta continuação:182 funcionais completos sob cobertura,14 desktop Linux e13 unidade/contrato aprovados; nenhum falho/pulado/cancelado.
+
+O código posterior ao instalador1.3.1 está na branch `feature/gaia-0.7-reconstrucao`, no mesmo checkout `/workspace/Gaia-10.0`. [Escopo e bloqueios](ads/REPORTING-NATIVO.md) · [Validação](ads/VALIDACAO-REPORTING-NATIVO.json). Os comandos de instalação congelada e testes sequenciais abaixo permanecem válidos; o produto agora usa schema0016. Não executar o migrador Docker M0 em banco nativo.
+
+A rede ativa continua revisão1 sem os seis domínios documentais do rascunho: `advertising.amazon.com`, `developer.spotify.com`, `developers.pinterest.com`, `developers.snap.com`, `learn.microsoft.com`, `business-api.tiktok.com`. O rascunho não aplica a política nem publica o ambiente; isso depende dos controles da plataforma. A restauração em nova tarefa continua sem verificação independente.
+
+Em redes com DNS administrado por proxy, downloads de relatórios podem usar `GAIA_REPORT_DOWNLOAD_HOSTS` (lista de hostnames exatos de armazenamento oficial). O proxy precisa resolver e filtrar destinos privados; TLS, limites e recusa de redirects permanecem ativos. Não usar wildcards nem adicionar hosts automaticamente de respostas externas. Sem esse opt-in, o download resolve e fixa IP público, com DNS limitado a5s. O transporte real foi verificado por download HTTPS de documento oficial Microsoft em `raw.githubusercontent.com`, com hash idêntico; esse host foi usado somente no comando de verificação, não salvo como configuração de produção. Isso não homologa relatórios de uma conta Ads real.
+
+---
+
 # Validação atual1.3.1
 
 171 funcionais completos,14 desktop Linux e13 unidade/contrato passaram;96,59% linhas/84,90% ramos. [Validação](ads/VALIDACAO-1.3.1.json) e [instalador1.3.1](installer-gaia-1.3.1.json). Rascunho de instalação/startup e repositório atualizado para a branch de desenvolvimento; ainda requer publicação pela plataforma. Nova tarefa/restauração do snapshot, Windows e Ads reais não foram validados. O deploy público não foi realizado.

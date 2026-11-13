@@ -1,3 +1,11 @@
+# Continuação de relatórios nativos — 13/11/2026
+
+Código na branch `feature/gaia-0.7-reconstrucao`, schema0016. Microsoft Reporting v13 integrado com ticket durável, polling, CSV/ZIP, moeda e Spend exato em micros/UTC. Amazon SPv3 integrado com GZIP_JSON regional e impressões/cliques; custo e fuso continuam indisponíveis, explicitamente null/incompleto. Catálogo informa os formatos nativos sem habilitar as rotas legadas. Cancelamento local de coleta não cancela o pedido remoto nem reenvia escrita incerta.
+
+[Escopo, validação e bloqueios atuais](../ads/REPORTING-NATIVO.md). O instalador1.3.1 não contém esta continuação. Publicação TikTok/Spotify/LinkedIn/Snapchat, mídia/públicos ampliados, reconciliação completa e normalização financeira Amazon ainda não concluídos. A política de rede ativa não aplicou os seis domínios documentais já salvos no rascunho; é necessário aplicar/salvar/publicar pela plataforma. Não depende de pedir tokens em chat.
+
+---
+
 # Retomada de13/11/2026 — execução nativa e recuperação
 
 Base recuperada3b01913; checkpointsf7567b1/ad73149/4c41acf enviados e conferidos no remoto. O check central passou (13 unidade/contrato, contratos/tipos/lint/build/scanner); regressão ampla em execução. Primeiros resultados expuseram expectativas de schema0014 ainda presentes nas fixtures, sendo corrigidas para0015 sem enfraquecer verificações de backup/dados.

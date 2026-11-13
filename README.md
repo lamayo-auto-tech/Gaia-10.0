@@ -17,15 +17,29 @@ Abra o arquivo com sua conta GitHub e use **Download**. Upload e download LFS em
 
 Pacote sem assinatura digital. A execução do instalador no Windows e a homologação com contas Ads reais ainda não foram validadas nesta entrega.
 
+## Continuação no código de desenvolvimento
+
+Após o instalador 1.3.1, a branch de desenvolvimento recebeu coleta nativa de relatórios Microsoft e Amazon:
+
+- Microsoft Reporting v13: impressões, cliques e gasto exato em micros/UTC, com pedido durável, consultas agendadas e validação CSV/ZIP.
+- Amazon SPv3: impressões/cliques por campanha com GZIP_JSON regional; custo e fuso continuam indisponíveis até comprovar seus contratos oficiais.
+- Interface mostra espera/próxima consulta e permite encerrar a coleta localmente; pausa financeira permanece disponível. Resultado incerto não gera reenvio automático.
+- Schema 0016 e restauração do prefixo 0015 preservam os recibos e invalidam autorizações restauradas.
+- Validação do código: 182 funcionais completos, 14 desktop Linux e 13 unidade/contrato passaram, sem falhas. Não substitui homologação Ads/Windows.
+
+Essas alterações ainda não estão no executável 1.3.1. Publicação TikTok/Spotify/LinkedIn/Snapchat, mídia/públicos ampliados, reconciliação completa e normalização financeira Amazon permanecem pendentes. Os portais oficiais continuam bloqueados pela política de rede ativa da nuvem; os seis domínios foram salvos no rascunho, mas precisam ser aplicados/publicados pela plataforma. Não houve deploy público nem homologação com contas Ads reais.
+
+[Escopo e bloqueios atuais](docs/ads/REPORTING-NATIVO.md) · [Validação do código](docs/ads/VALIDACAO-REPORTING-NATIVO.json)
+
 ## Novidades da atualização 1.3.1
 
 - **Publicadores nativos iniciais:** Pinterest CONSIDERATION com Pin existente, Microsoft Search RSA e Amazon Sponsored Products manual criam hierarquias pausadas e permitem controles nos formatos implementados. Pinterest inclui métricas UTC; Microsoft e Amazon ainda não incluem reporting.
 - **Recibos preservados:** IDs recebidos são registrados antes das consultas posteriores. Uma falha de confirmação conserva o resultado incerto e impede repetição automática.
 - **Orçamento e pausa:** execução usa o orçamento aprovado atualizado e permite verificar pausa sem exigir novamente acesso ao Pin original.
 - **Recuperação:** schema0015 preserva destinos, execuções e recibos; restauração invalida aprovações/sessões, cancela fila e mantém execuções iniciadas como incertas.
-- **Interface e validação:** limites por conta incluem as sete redes;171 testes funcionais,14 desktop Linux e13 unidade/contrato passaram. Cobertura96,59% de linhas/84,90% de ramos. Isso não homologa Windows nem contas Ads reais.
+- **Interface e validação:** limites por conta incluem as sete redes;171 testes funcionais,14 desktop Linux e 13 unidade/contrato passaram. Cobertura96,59% de linhas/84,90% de ramos. Isso não homologa Windows nem contas Ads reais.
 
-**Escopo parcial:** TikTok ainda não publica; Spotify, LinkedIn e Snapchat continuam sem publicação/controle/relatórios. Reporting Microsoft/Amazon, mídia/públicos ampliados e reconciliação completa permanecem pendentes. Os sete publicadores não estão completos. A atualização não inclui deploy público.
+**Escopo do instalador 1.3.1:** TikTok ainda não publica; Spotify, LinkedIn e Snapchat continuam sem publicação/controle/relatórios. Reporting Microsoft/Amazon, mídia/públicos ampliados e reconciliação completa permanecem pendentes. Os sete publicadores não estão completos. A atualização não inclui deploy público.
 
 [Validação1.3.1](docs/ads/VALIDACAO-1.3.1.json) · [Escopo1.3.1](docs/ads/ENTREGA-1.3.1.md)
 
@@ -49,9 +63,9 @@ O inventário externo é de leitura. Cada item do lote usa o job existente de um
 - **Consulta real de contas:** o botão de verificação consulta a API do serviço e mostra somente recursos retornados por ela. Não são usadas contas ou resultados de demonstração no produto.
 - **Experiência mais clara:** instalador e interface usam o nome GAIA, mensagens compreensíveis e informações de suporte separadas do uso cotidiano.
 
-As novas conexões da 1.1.0 permitem verificar credenciais e consultar contas autorizadas. A criação, publicação e consulta de métricas de campanhas pelo GAIA continuam disponíveis somente nos fluxos implementados para Google e Meta. Consultar uma conta não publica anúncios.
+As novas conexões da 1.1.0 permitem verificar credenciais e consultar contas autorizadas. No instalador 1.3.1, as campanhas usam os fluxos Google/Meta e os formatos nativos Pinterest/Microsoft/Amazon descritos acima. Consultar uma conta não publica anúncios.
 
-## Serviços
+## Serviços no instalador 1.3.1
 
 | Serviço                    | Configuração pelo usuário                   | Recursos no GAIA                                                                                        |
 | -------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------- |

@@ -1,0 +1,109 @@
+{
+  "date": "2026-11-13",
+  "timeZone": "America/Sao_Paulo",
+  "validatedCodeCommit": "9149b4d18aed9fe509ebdb701399c6b5fedc3f6f",
+  "schemaVersion": "0016",
+  "installerContainsThisCode": false,
+  "checks": {
+    "functionalUnderCoverage": {
+      "tests": 182,
+      "pass": 182,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "desktop": {
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "focusedReportsAndUI": {
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "unitContract": {
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "centralCheck": "passed: contracts, types, lint, unit/contract, production build and no-simulation scanner",
+    "formatCheck": "passed"
+  },
+  "coverage": {
+    "lines": 96.17,
+    "branches": 85.07,
+    "functions": 98.02,
+    "statements": 96.17
+  },
+  "logHashes": {
+    "reports-final-coverage.log": "be19f4d3b1065137603c1a871d2162bf9eff074e12949c7e0411b948c7297dd6",
+    "reports-fixed-desktop.log": "007ed47c4df3bb0a918f6601bd2e4e9f0a9b5b8ad70b6851e952cd0297c2076d",
+    "reports-fixed-focused.log": "199768b902d55d39fca30b4a9fe26b258b746605cd6133d1b5611cfab66799cb",
+    "reports-check5.log": "468d365eaab2565a34c7c1ea8c9164d8d02d1dc182fb9cf42c7754b478a8a48d",
+    "reports-final-format.log": "899c9026da39635bf6590db819694bf5aedff7bd952ef14f93c1fe6ad3dab289"
+  },
+  "realHttpsTransportProbe": {
+    "url": "https://raw.githubusercontent.com/MicrosoftDocs/Advertising/1a0d3c750a61936c3d4ebeecf2b6dd48ad826908/advertising/bingads-13/reporting-service/reportrequeststatustype.md",
+    "bytes": 1662,
+    "sha256": "b236051e2df42d26204404914d90e98d15db7070cacbec2449df21539f7b4cd7",
+    "method": "downloadReport with inherited HTTPS proxy, TLS verification and command-local exact trusted hostname; no Ads credentials",
+    "liveAds": false
+  },
+  "documentationPortalProbes": [
+    {
+      "url": "https://business-api.tiktok.com/portal/docs",
+      "exitCode": 56,
+      "proxyConnectAndHttp": "403 000"
+    },
+    {
+      "url": "https://developer.spotify.com/reference/ads-api/v3/api.yaml",
+      "exitCode": 56,
+      "proxyConnectAndHttp": "403 000"
+    },
+    {
+      "url": "https://developers.snap.com/api/marketing-api/Ads-API/campaigns",
+      "exitCode": 56,
+      "proxyConnectAndHttp": "403 000"
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/advertising-targeting/advertising-targeting",
+      "exitCode": 56,
+      "proxyConnectAndHttp": "403 000"
+    },
+    {
+      "url": "https://advertising.amazon.com/API/docs/en-us/guides/reporting/v3/report-types/campaign",
+      "exitCode": 56,
+      "proxyConnectAndHttp": "403 000"
+    },
+    {
+      "url": "https://developers.pinterest.com/docs/api/v5/",
+      "exitCode": 56,
+      "proxyConnectAndHttp": "403 000"
+    }
+  ],
+  "initialDesktopRun": {
+    "tests": 14,
+    "pass": 13,
+    "fail": 1,
+    "diagnosis": "Readiness returned hardcoded0015 despite validated0016 manifest. Fixed to derive schema from checked manifest; OpenAPI updated; all14 desktop tests subsequently passed."
+  },
+  "liveProviderAccountValidationPerformed": false,
+  "windowsExecutionValidated": false,
+  "dockerM0Revalidated": false,
+  "publicDeploymentPerformed": false,
+  "sevenPublishersComplete": false,
+  "remaining": [
+    "TikTok/Spotify/LinkedIn/Snapchat native publication, resources, controls and reporting contracts",
+    "Amazon cost unit and report bucket timezone",
+    "Expanded media/audiences and complete reconciliation of uncertain writes",
+    "Live Ads homologation, Windows verification and public deployment"
+  ],
+  "scope": "Real PostgreSQL, compiled API and Chromium with controlled provider transports in tests. Counts overlap across suites and must not be summed. Existing1.3.1 installer predates this source continuation."
+}

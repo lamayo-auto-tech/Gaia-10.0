@@ -1,3 +1,11 @@
+# Relatórios nativos — checkpoint de código validado, 13/11/2026
+
+- Fonte9149b4d18aed9fe509ebdb701399c6b5fedc3f6f:182 funcionais na segunda regressão completa sob c8,14 desktop Linux,13 unidade/contrato e11 focados passaram, sem falhos/pulados/cancelados. Cobertura e hashes em [VALIDACAO-REPORTING-NATIVO](../ads/VALIDACAO-REPORTING-NATIVO.json). O primeiro desktop apontou readiness hardcoded0015, corrigido para derivar do manifesto0016; não foram removidas asserções.
+- [Escopo consolidado](../ads/REPORTING-NATIVO.md): Microsoft Reporting v13 integrado; Amazon SPv3 com contadores, custo/fuso indisponíveis. Catálogo/API/UI, ticket durável, Retry-After, prioridade de pausa e restoreprefix15 validados. Download HTTPS real via proxy de documento oficial Microsoft confirmou SHA-256, sem Ads real. Esta continuação não está no instalador1.3.1.
+- Seis portais oficiais rechecados: CONNECT403/HTTP000. Runtime continua revisão1 com política restrita sem domínios documentais. As fontes GitHub acessíveis não completam as quatro publicações nem unidade/fuso Amazon. Não inventar payload/escala para habilitar capability. Aplicar/salvar/publicar configuração pela plataforma é o bloqueio externo; a ferramenta disponível só salva rascunho.
+- Publicação TikTok/Spotify/LinkedIn/Snapchat, mídia/públicos ampliados, reconciliação completa e campos financeiros Amazon permanecem pendentes. Nenhuma conta real foi usada, nenhum anúncio foi enviado, não houve novo instalador ou deploy público. Homologação requer recursos/limites explícitos e conta autorizada no produto, sem tokens em chat.
+- Instalação continua npm ci com cache gravável, functional:prepare e build; testes são sequenciais e reiniciam dependências em diretórios próprios. Salvar o rascunho com o HEAD atual e schema0016 não aplica a rede nem publica o snapshot; restauração em nova tarefa continua sem verificação independente.
+
 # Correções da regressão de relatórios — validação em andamento
 
 -182 funcionais completos passaram sob cobertura. Desktop encontrou readiness0015 apesar do ledger0016: resposta agora deriva do manifesto conferido e contrato inclui0016. Reteste14 desktop e11 funcionais focados (incluindo Chromium) passaram. Check central passou com13 unidade/contrato; regressão completa posterior às correções em seguida.

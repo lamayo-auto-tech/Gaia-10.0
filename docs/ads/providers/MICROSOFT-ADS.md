@@ -48,7 +48,7 @@ Em13/11/2026 foram recuperados pelo GitHub oficial os documentos SubmitGenerateR
 
 ReportRequestId tem até40 caracteres e pode conter qualquer caractere; não impor regex de ID numérico. O polling deve usar o ID retornado; a URL de download só vale quando Status=Success, pode ser nula por ausência de dados e expira em cinco minutos. A documentação proíbe depender de um domínio fixo de download e informa ZIP. Não estender automaticamente a allowlist de credenciais para esse download nem registrar a URL assinada.
 
-A integração ainda não existe: requer ciclo durável de geração/poll/download com prazos próprios, transporte sem credenciais para a URL retornada, limites de ZIP/CSV e interpretação exata de Spend/moeda/fuso/cobertura. O contrato NativeMetrics síncrono atual não sustenta esse ciclo; não habilitar capability apenas por parser ou por submissão de relatório. Não se trata de falta de token pessoal do mantenedor.
+No checkpoint1.3.1, a integração ainda não existia: requeria ciclo durável de geração/poll/download com prazos próprios, transporte sem credenciais para a URL retornada, limites de ZIP/CSV e interpretação exata de Spend/moeda/fuso/cobertura. O contrato NativeMetrics síncrono não sustentava esse ciclo; a implementação assíncrona está na seção seguinte. Não habilitar capability apenas por parser ou por submissão de relatório. Não se trata de falta de token pessoal do mantenedor.
 
 ## Reporting integrado ao motor nativo
 
@@ -56,4 +56,4 @@ A continuação após1.3.1 adiciona request/collect assíncronos ao adaptador. S
 
 O formato inicial é histórico Summary, Csv2.0, AccountId/CampaignId/CurrencyCode/Impressions/Clicks/Spend, scope de uma campanha e ReturnOnlyCompleteData=true. Janela de até90 dias completos; hoje é recusado localmente. ZIP é validado em memória, limitado a8MiB/32MiB e um CSV com CRC; CSV exige IDs/moeda exatos e no máximo uma linha Summary. Sucesso sem URL é ausência de dados documentada; pending/falhas não viram zero. Spend usa decimal exato, sem Number; o guia oficial define relatórios relativos a UTC. Completo é cobertura da coleta, não fatura final.
 
-14 testes focados de contrato/worker/formatos passaram; regressões completas/restore ainda em andamento. Nenhuma conta real foi usada. O catálogo anuncia somente a operação assíncrona integrada; o método síncrono legado continua indisponível.
+Testes focados de contrato/worker/formatos passaram; o resultado consolidado da regressão completa/restore está em VALIDACAO-REPORTING-NATIVO.json. Nenhuma conta real foi usada. O catálogo anuncia somente a operação assíncrona integrada; o método síncrono legado continua indisponível.
