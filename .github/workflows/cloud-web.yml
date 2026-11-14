@@ -20,5 +20,5 @@ jobs:
       - run: npm ci
       - run: python -m pip install cfn-lint==1.60.1
       - run: cfn-lint infra/aws/cloudformation.json infra/aws/registry.json
-      - run: docker build --target web -f infra/Dockerfile -t gaia-web:verification .
+      - run: docker build --target web -f infra/Dockerfile --label org.opencontainers.image.revision=${{ github.sha }} -t gaia-web:verification .
       - run: npm run aws:test:image

@@ -145,5 +145,7 @@
     "coverageLines": 95.84,
     "coverageBranches": 84.37,
     "foundationPassed": true
-  }
+  },
+  "historicalCheckpoint": true,
+  "supersededBy": "docs/VALIDACAO-1.4.0.json"
 }

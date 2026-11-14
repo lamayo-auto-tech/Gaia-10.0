@@ -18,6 +18,10 @@ async function local(program, args) {
       "DOCKER_CERT_PATH",
     ])
       delete env[name];
+  let failure =
+    program === "docker"
+      ? "ISOLATED_CONTAINER_STEP_FAILED"
+      : "ISOLATED_TLS_STEP_FAILED";
   try {
     return (
       await execute(program, args, {
@@ -26,13 +30,15 @@ async function local(program, args) {
         maxBuffer: 1024 * 1024,
       })
     ).stdout.trim();
-  } catch {
-    throw new Error(
-      program === "docker"
-        ? "ISOLATED_CONTAINER_STEP_FAILED"
-        : "ISOLATED_TLS_STEP_FAILED"
-    );
+  } catch (error) {
+    const hint =
+      typeof error?.stderr === "string"
+        ? error.stderr.match(/IMAGE_WEB_[A-Z_]+/)?.[0]
+        : undefined;
+    if (hint) failure = hint;
   }
+  // Command errors can contain private env-file arguments. Only the allowlisted stage survives.
+  throw new Error(failure);
 }
 const docker = args =>
   local("docker", ["--host=unix:///var/run/docker.sock", ...args]);
@@ -48,6 +54,21 @@ test(
       app = id + "-app";
     const hostname = "gaia.fixture.us-east-1.rds.amazonaws.com",
       image = process.env.GAIA_TEST_IMAGE || "gaia-web:verification";
+    const expectedSource =
+      process.env.GAIA_EXPECTED_IMAGE_SOURCE ??
+      (await local("git", ["rev-parse", "HEAD"]));
+    assert.match(expectedSource, /^[a-f0-9]{40}$/);
+    assert.equal(
+      await docker([
+        "image",
+        "inspect",
+        image,
+        "--format",
+        '{{index .Config.Labels "org.opencontainers.image.revision"}}',
+      ]),
+      expectedSource,
+      "IMAGE_SOURCE_MUST_MATCH_CHECKPOINT"
+    );
     const password = randomBytes(32).toString("hex");
     let network = false,
       database = false,
@@ -253,11 +274,21 @@ test(
         "--input-type=module",
         "-e",
         `
-      import assert from 'node:assert/strict'; import { request } from 'node:http'; import { writeFile, readFile } from 'node:fs/promises';
+      import assert from 'node:assert/strict'; import { request } from 'node:http'; import { writeFile, readFile } from 'node:fs/promises'; import { randomUUID } from 'node:crypto';
       assert.equal(process.getuid(),1000); assert.equal(process.env.GAIA_DB_MASTER_SECRET,undefined);
+      assert.equal(process.env.STRIPE_SECRET_KEY,undefined,'IMAGE_WEB_SECRET_KEY'); assert.equal(process.env.STRIPE_WEBHOOK_SECRET,undefined,'IMAGE_WEB_WEBHOOK_SECRET');
       await writeFile('/data/media-test','fixture'); assert.equal(await readFile('/data/media-test','utf8'),'fixture');
       const r=await new Promise((done,reject)=>{const q=request('http://127.0.0.1:3001/api/v1/auth/bootstrap',{headers:{Host:new URL(process.env.GAIA_PUBLIC_ORIGIN).host,'X-Gaia-Origin':process.env.GAIA_ORIGIN_TOKEN}},res=>{let b='';res.on('data',c=>b+=c);res.on('end',()=>done({status:res.statusCode,body:JSON.parse(b),cookies:res.headers['set-cookie']}));});q.on('error',reject);q.end();});
       assert.equal(r.status,200); assert.equal(r.body.deployment,'web'); assert.equal(r.body.registrationOpen,true); assert(r.cookies.every(c=>c.includes('Secure')));
+      const invoke=(path,method,body,headers={})=>new Promise((done,reject)=>{
+        const q=request('http://127.0.0.1:3001/api/v1'+path,{method,headers:{Host:new URL(process.env.GAIA_PUBLIC_ORIGIN).host,'X-Gaia-Origin':process.env.GAIA_ORIGIN_TOKEN,Origin:process.env.GAIA_PUBLIC_ORIGIN,'Content-Type':'application/json',...headers}},res=>{let b='';res.on('data',c=>b+=c);res.on('end',()=>done({status:res.statusCode,body:JSON.parse(b)}));});q.on('error',reject);q.end(body ? JSON.stringify(body) : undefined);
+      });
+      const authHeaders={Cookie:r.cookies[0].split(';')[0],'X-CSRF-Token':r.body.csrfToken,'Idempotency-Key':randomUUID(),'X-Gaia-Bootstrap-Token':process.env.GAIA_BOOTSTRAP_TOKEN};
+      const owner=await invoke('/auth/register','POST',{name:'Image Owner',email:'image-owner@example.invalid',password:'An-isolated-image-password-2026!',workspaceName:'Image workspace'},authHeaders);assert.equal(owner.status,201,'IMAGE_WEB_REGISTER');
+      const login=await invoke('/auth/login','POST',{email:'image-owner@example.invalid',password:'An-isolated-image-password-2026!'},authHeaders);assert.equal(login.status,200,'IMAGE_WEB_LOGIN');
+      const headers={Authorization:'Bearer '+login.body.accessToken,'Idempotency-Key':randomUUID()},base='/workspaces/'+owner.body.workspaceId;
+      const billing=await invoke(base+'/billing','GET',undefined,headers);assert.equal(billing.status,200,'IMAGE_WEB_BILLING');assert.equal(billing.body.mode,'unconfigured','IMAGE_WEB_MODE');assert.equal(billing.body.amountMinor,'7990','IMAGE_WEB_AMOUNT');assert.equal(billing.body.interval,'month','IMAGE_WEB_INTERVAL');assert.equal(billing.body.publishingAllowed,false,'IMAGE_WEB_ENTITLEMENT');
+      const premium=await invoke(base+'/campaigns','POST',{name:'Blocked unpaid work',objective:'awareness',channel:'undecided',budgetMinor:'1000',currency:'BRL',audience:'Adult fixture',notes:'',startsOn:null,endsOn:null},headers);assert.equal(premium.status,409,'IMAGE_WEB_PREMIUM_STATUS');assert.equal(premium.body.code,'BILLING_NOT_CONFIGURED','IMAGE_WEB_PREMIUM_CODE');
       console.log('compiled-image-product-tls-and-web-bootstrap-verified');
     `,
       ]);

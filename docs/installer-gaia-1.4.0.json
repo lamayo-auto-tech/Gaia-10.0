@@ -25,5 +25,7 @@
     "run": 43545090716,
     "job": 132294438380,
     "code": "0xC0000135"
-  }
+  },
+  "historicalWithdrawnCandidate": true,
+  "replacementValidationRecord": "docs/VALIDACAO-1.4.0.json"
 }

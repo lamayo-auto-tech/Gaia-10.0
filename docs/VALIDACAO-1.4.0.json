@@ -1,0 +1,179 @@
+{
+  "version": "1.4.0",
+  "applicationSourceCheckpoint": "be2ebf0188c15b38a8fef0ea845d021079f1994d",
+  "testedSchemaVersion": "0017",
+  "status": "Application and local regressions passed; current Windows package validation in progress. Delivery held pending AWS deployment and account-level Stripe/Ads validation.",
+  "commercialModel": {
+    "confirmedByUser": {
+      "webOnly": true,
+      "currency": "BRL",
+      "amountMinor": "7990",
+      "interval": "month",
+      "includesAdvertisingTools": true
+    },
+    "billingUnitPresentedBeforeCheckout": "workspace",
+    "mediaBudgetPaidDirectlyToAdNetworks": true,
+    "windowsLocalSubscriptionEnabled": false,
+    "additionalAdvertiserPlanPricesApproved": false
+  },
+  "validation": {
+    "centralCheckPassed": true,
+    "formatPassed": true,
+    "unitContract": {
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "functionalCompleteCoverageRun": {
+      "passed": 220,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "desktopLinux": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "productionWebImage": {
+      "passed": 1,
+      "failed": 0,
+      "imageId": "sha256:f150af36546c64a2c486bd9deb17c2903becaed058cee7601d201a6c3510bbdb",
+      "sourceLabelVerified": true,
+      "databaseTlsVerified": true,
+      "nonRootReadOnly": true,
+      "persistentMediaReopenVerified": true,
+      "privateOwnerRegistrationVerified": true,
+      "unconfiguredWebPaidActionsBlocked": true,
+      "merchantKeysAbsent": true
+    },
+    "cloudFormationLint": {
+      "version": "1.60.1",
+      "errors": 0,
+      "warnings": 0,
+      "suppressions": false
+    },
+    "productionDependencyAudit": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  },
+  "coverage": {
+    "lines": {
+      "total": 21152,
+      "covered": 20285,
+      "skipped": 0,
+      "pct": 95.9
+    },
+    "statements": {
+      "total": 21152,
+      "covered": 20285,
+      "skipped": 0,
+      "pct": 95.9
+    },
+    "functions": {
+      "total": 674,
+      "covered": 662,
+      "skipped": 0,
+      "pct": 98.21
+    },
+    "branches": {
+      "total": 5242,
+      "covered": 4424,
+      "skipped": 0,
+      "pct": 84.39
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "billing": {
+    "sdk": "stripe23.1.0",
+    "apiVersion": "2026-10-28.endive",
+    "officialSdkWithControlledTransportAndSignaturesTested": true,
+    "actualStripeTestAccountPaymentExecuted": false,
+    "liveKeysUsed": false,
+    "livePricesCreated": false,
+    "realChargesCreated": false,
+    "sandboxAndStagingRequiredBeforeLive": true,
+    "operationGuide": "docs/billing/OPERACAO-STRIPE.md"
+  },
+  "aws": {
+    "infrastructurePrepared": true,
+    "actualDeploymentPerformed": false,
+    "resourcesCreated": false,
+    "publicWebUrlVerified": false,
+    "installerHostedAndPublicDownloadVerified": false,
+    "connectionBlock": "No AWS Core or Stripe tools were exposed after renewed plugin tags; managed runtime has no outbound identity, secrets or runtime variable bindings."
+  },
+  "providerValidation": {
+    "sevenInitialNativeFormatsImplemented": true,
+    "actualAdAccountHomologationPerformed": false,
+    "otherFormatsAndUploadsRemainRoadmap": true
+  },
+  "windows": {
+    "baselineBeforeStripe": {
+      "sourceCommit": "eb8f0613f54eba8666baed51fcca1b0858e7b8f8",
+      "run": 43549354854,
+      "job": 132307967207,
+      "conclusion": "success",
+      "desktopPassed": 15,
+      "functionalPassed": 205,
+      "actualInstallationReopenAndUninstallPreservationPassed": true
+    },
+    "currentCandidate": {
+      "sourceCommit": "be2ebf0188c15b38a8fef0ea845d021079f1994d",
+      "run": 43569804869,
+      "job": 132371503087,
+      "status": "in_progress",
+      "delivered": false
+    },
+    "oldWithdrawnCandidateRecord": "docs/installer-gaia-1.4.0.json"
+  },
+  "evidence": {
+    "check": {
+      "file": "billing-final-check.log",
+      "bytes": 25443,
+      "sha256": "7f66e51318b88e07dae155a9bd123ae2dd8a117508ab424cd7a21207f254306f"
+    },
+    "format": {
+      "file": "billing-final-format.log",
+      "bytes": 326,
+      "sha256": "7d59c448d661ef198f0bb2dced494a9eda7f27feb41d3ccf89a02e0fd3a2b34e"
+    },
+    "coverage": {
+      "file": "billing-final-coverage.log",
+      "bytes": 3737219,
+      "sha256": "433cb76248bfaf799ac59d82cac81424ecfb17ad405568c74e66829f66fff7b5"
+    },
+    "desktop": {
+      "file": "billing-final-desktop.log",
+      "bytes": 4830,
+      "sha256": "eae142a275ff7907a2d273d0382926bbfb415c48b62491f27df10e8b464b6a57"
+    },
+    "productionImage": {
+      "file": "billing-web-image-auth-and-gates3.log",
+      "bytes": 518,
+      "sha256": "b4eb1a6c80c1bee51c015693480f700ec210a4d8f63309bbac9b2a6438ce6709"
+    },
+    "cfnLint": {
+      "file": "billing-final-cfn-lint.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "npmAuditProduction": {
+      "file": "billing-production-audit.json",
+      "bytes": 365,
+      "sha256": "60e6f16002c5275bb8eba0fb96d9717235a85a7588f079085421be86cfff0bd2"
+    }
+  }
+}
