@@ -11,32 +11,89 @@ import {
   NativeCommandError,
   safeStartupDiagnostic,
   startupGuidance,
-  sameNativeDirectory,
+  sameNativeCluster,
 } from "../../desktop/native-process.mjs";
-test("database directory identity accepts filesystem aliases and rejects a different directory or file", async () => {
-  const root = await mkdtemp(join(tmpdir(), "gaia-directory-identity-"));
+test("native cluster identity checks live PID bytes, port and installation tag without decoding Windows paths", async () => {
+  const root = await mkdtemp(join(tmpdir(), "gaia-cluster-identity-"));
   try {
     const data = join(root, "Dados com espaços"),
       alias = join(root, "alias"),
       other = join(root, "other"),
       file = join(root, "file");
+    const cluster = "bff93b8d-5a27-4fdc-9441-7e1265f1c20e",
+      port = 54321;
     await mkdir(data);
     await mkdir(other);
     await writeFile(file, "fixture");
+    // Deliberately include a non-UTF8 path byte; compare raw bytes, never guess a codec.
+    const pid = Buffer.concat([
+      Buffer.from("24680\nC:/Dados com espa"),
+      Buffer.from([0xe7]),
+      Buffer.from("os\n1800000000\n54321\nready\n"),
+    ]);
+    await writeFile(join(data, "postmaster.pid"), pid);
+    await writeFile(
+      join(other, "postmaster.pid"),
+      Buffer.from("13579\nother\n1800000000\n54321\nready\n")
+    );
     await symlink(
       data,
       alias,
       process.platform === "win32" ? "junction" : "dir"
     );
-    assert.equal(await sameNativeDirectory(data, alias), true);
-    assert.equal(await sameNativeDirectory(data, other), false);
-    assert.equal(await sameNativeDirectory(data, file), false);
-    assert.equal(await sameNativeDirectory(data, join(root, "missing")), false);
-    if (process.platform !== "win32") {
-      const differentlyCased = join(root, "OTHER");
-      await mkdir(differentlyCased);
-      assert.equal(await sameNativeDirectory(other, differentlyCased), false);
-    }
+    const observation = {
+      pid_file_hex: pid.toString("hex"),
+      cluster_id_hex: Buffer.from(cluster).toString("hex"),
+    };
+    assert.equal(
+      await sameNativeCluster(data, cluster, port, observation),
+      true
+    );
+    assert.equal(
+      await sameNativeCluster(alias, cluster, port, observation),
+      true
+    );
+    assert.equal(
+      await sameNativeCluster(other, cluster, port, observation),
+      false
+    );
+    assert.equal(
+      await sameNativeCluster(data, cluster, 54322, observation),
+      false
+    );
+    assert.equal(
+      await sameNativeCluster(data, cluster, port, {
+        ...observation,
+        cluster_id_hex: "00",
+      }),
+      false
+    );
+    assert.equal(
+      await sameNativeCluster(data, cluster, port, {
+        ...observation,
+        pid_file_hex: "bad",
+      }),
+      false
+    );
+    assert.equal(await sameNativeCluster(data, cluster, port, null), false);
+    assert.equal(
+      await sameNativeCluster(file, cluster, port, observation),
+      false
+    );
+    assert.equal(
+      await sameNativeCluster(
+        join(root, "missing"),
+        cluster,
+        port,
+        observation
+      ),
+      false
+    );
+    await writeFile(join(data, "postmaster.pid"), Buffer.alloc(65537));
+    assert.equal(
+      await sameNativeCluster(data, cluster, port, observation),
+      false
+    );
   } finally {
     await rm(root, { recursive: true, force: true });
   }

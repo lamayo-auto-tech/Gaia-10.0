@@ -12,7 +12,7 @@ import {
   nativeCommand,
   NativeCommandError,
   readStartupHints,
-  sameNativeDirectory,
+  sameNativeCluster,
 } from "./native-process.mjs";
 import { createServer } from "node:net";
 import { once } from "node:events";
@@ -253,9 +253,16 @@ export async function startDesktop({
     });
     try {
       const identity = await admin.query(
-        "SELECT current_setting('data_directory') AS directory"
+        "SELECT encode(pg_read_binary_file('postmaster.pid'),'hex') AS pid_file_hex, encode(pg_read_binary_file('gaia-cluster-id'),'hex') AS cluster_id_hex"
       );
-      if (!(await sameNativeDirectory(identity.rows[0].directory, data))) {
+      if (
+        !(await sameNativeCluster(
+          data,
+          credentials.cluster,
+          port,
+          identity.rows[0]
+        ))
+      ) {
         throw new Error("DESKTOP_DATABASE_VERSION_OR_OWNER_MISMATCH");
       }
       managed = true;

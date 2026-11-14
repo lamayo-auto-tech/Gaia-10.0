@@ -1,18 +1,38 @@
-import { open, realpath, stat } from "node:fs/promises";
+import { open, readFile, stat } from "node:fs/promises";
 import { spawn } from "node:child_process";
-import { dirname, win32 } from "node:path";
+import { dirname, join, win32 } from "node:path";
 
 const stages = new Set(["init", "status", "start", "stop"]);
-/** Compare filesystem identity, including Windows short paths and junctions. */
-export async function sameNativeDirectory(left, right) {
+/** Bind the authenticated server to this live postmaster and installation.
+ * Binary reads avoid Windows codepage/short-path transformations in SQL text.
+ */
+export async function sameNativeCluster(data, clusterId, port, observation) {
   try {
-    const paths = await Promise.all([realpath(left), realpath(right)]);
-    const [a, b] = await Promise.all(
-      paths.map(path => stat(path, { bigint: true }))
+    if (
+      !/^[a-f0-9-]{36}$/.test(clusterId) ||
+      !Number.isInteger(port) ||
+      port < 1 ||
+      port > 65535
+    )
+      return false;
+    const file = join(data, "postmaster.pid");
+    if ((await stat(file)).size > 65536) return false;
+    const local = await readFile(file),
+      lines = local.toString("latin1").split(/\r?\n/);
+    if (
+      !local.length ||
+      local.length > 65536 ||
+      lines.length < 4 ||
+      !/^[1-9]\d{0,9}$/.test(lines[0]) ||
+      !/^\d{1,5}$/.test(lines[3]) ||
+      Number(lines[3]) !== port
+    )
+      return false;
+    return (
+      observation?.pid_file_hex === local.toString("hex") &&
+      observation?.cluster_id_hex ===
+        Buffer.from(clusterId, "utf8").toString("hex")
     );
-    if (!a.isDirectory() || !b.isDirectory()) return false;
-    if (a.ino > 0n && b.ino > 0n) return a.dev === b.dev && a.ino === b.ino;
-    return paths[0] === paths[1];
   } catch {
     return false;
   }
