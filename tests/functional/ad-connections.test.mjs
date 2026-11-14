@@ -33,7 +33,7 @@ const cases = [
     extra: { accountId: uuid },
     host: "api-partner.spotify.com",
     path: "/ads/v3/ad_accounts/" + uuid,
-    response: { id: uuid, name: "Spotify account", currency: "BRL" },
+    response: { id: uuid, name: "Spotify account", currency_code: "BRL" },
     id: uuid,
   },
   {

@@ -116,7 +116,10 @@ export async function verifyAdConnection(
       "https://api-partner.spotify.com/ads/v3/ad_accounts/" + secret.accountId,
       { headers }
     );
-    const row = account(response, "id", "name", "currency", "timezone");
+    const row = account(response, "id", "name", "currency_code", "timezone");
+    // Spotify's current account schema has currency_code and no account timezone.
+    // Its schedules and reporting windows use UTC.
+    row.timeZone = "UTC";
     if (row.id !== secret.accountId) invalid();
     return result([row]);
   }
@@ -148,7 +151,10 @@ export async function verifyAdConnection(
     );
     const rows = list(response.elements);
     return result(
-      rows.map(row => account(row, "id", "name", "currency", "timeZone")),
+      rows.map(row => ({
+        ...account(row, "id", "name", "currency", "timeZone"),
+        timeZone: "UTC",
+      })),
       rows.length === 100
     );
   }

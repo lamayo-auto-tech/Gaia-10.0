@@ -8,18 +8,19 @@ import type {
   NativeReceipt,
   NativeSend,
   NativeReportResult,
+  NativeAccount,
 } from "./native-types.js";
 import { ApplicationError } from "../../domain/errors.js";
-import { reportWindow, reportInteger } from "./report-formats.js";
+import { reportWindow, reportInteger, reportMicros } from "./report-formats.js";
 import { REPORT_EXPANDED_LIMIT } from "./report-download.js";
 // Official amzn/ads-advanced-tools-docs d0a0dd9, Amazon_Ads_API collection,
 // Create report/SP daily campaign report and Report status. Never mix Unified reporting.
 const columns = [
-  "adGroupId",
   "campaignId",
   "impressions",
   "clicks",
   "cost",
+  "campaignBudgetCurrencyCode",
   "date",
 ];
 const fail = (): never => {
@@ -39,7 +40,7 @@ function specification(from: string, to: string) {
     endDate: to,
     configuration: {
       adProduct: "SPONSORED_PRODUCTS",
-      groupBy: ["campaign", "adGroup"],
+      groupBy: ["campaign"],
       columns,
       reportTypeId: "spCampaigns",
       timeUnit: "DAILY",
@@ -98,9 +99,21 @@ export async function collectAmazonReport(
   publication: NativePublication,
   ticket: NativeReceipt,
   from: string,
-  to: string
+  to: string,
+  account: NativeAccount
 ): Promise<NativeReportResult> {
   const expected = specification(from, to);
+  if (
+    account.id !== draft.accountId ||
+    account.currency !== draft.currency ||
+    !account.timeZone
+  )
+    return fail();
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: account.timeZone }).format();
+  } catch {
+    return fail();
+  }
   if (
     !id(ticket.externalId) ||
     ticket.kind !== "report" ||
@@ -157,15 +170,16 @@ export async function collectAmazonReport(
   }
   if (!Array.isArray(rows) || rows.length > 100000) return fail();
   let impressions = 0n,
-    clicks = 0n;
+    clicks = 0n,
+    costMicros = 0n;
   const seen = new Set<string>();
   for (const value of rows) {
     const row = object(value);
     if (
       typeof row.campaignId !== "string" ||
       !/^\d{1,30}$/.test(row.campaignId) ||
-      typeof row.adGroupId !== "string" ||
-      !/^\d{1,30}$/.test(row.adGroupId) ||
+      row.campaignBudgetCurrencyCode !== draft.currency ||
+      typeof row.cost !== "string" ||
       typeof row.date !== "string" ||
       !/^\d{4}-\d{2}-\d{2}$/.test(row.date) ||
       row.date < from ||
@@ -174,7 +188,7 @@ export async function collectAmazonReport(
       new Date(row.date + "T00:00:00Z").toISOString().slice(0, 10) !== row.date
     )
       return fail();
-    const key = JSON.stringify([row.campaignId, row.adGroupId, row.date]);
+    const key = JSON.stringify([row.campaignId, row.date]);
     if (seen.has(key)) return fail();
     seen.add(key);
     if (typeof row.impressions !== "string" || typeof row.clicks !== "string")
@@ -184,20 +198,21 @@ export async function collectAmazonReport(
     if (row.campaignId === publication.campaignId) {
       impressions += i;
       clicks += c;
+      costMicros += reportMicros(row.cost as string);
     }
   }
-  // The accessible source does not establish cost's units or the bucket time zone.
-  // Preserve unavailable values explicitly; do not borrow SP budget/Streaming units.
+  // Reporting v3 defines cost as Decimal click cost, with campaign currency
+  // returned explicitly. Preserve the selected regional profile's timezone.
+  // Completion of generation does not establish final billing/attribution.
   return {
     state: "complete",
     metrics: {
       impressions: String(impressions),
       clicks: String(clicks),
-      costMicros: null,
+      costMicros: String(costMicros),
       currency: draft.currency,
-      timeZone: null,
+      timeZone: account.timeZone,
       complete: false,
-      unavailableFields: ["costMicros", "timeZone"],
     },
   };
 }

@@ -145,7 +145,196 @@
       "exitCode": 0,
       "bytes": 387,
       "sha256": "875a1797aa0adec5ef39f6d9aa62c2088822d3589b8ba127009c3e226069a322"
+    },
+    {
+      "file": "snap-creatives.html",
+      "url": "https://developers.snap.com/marketing-api/Ads-API/creatives",
+      "bytes": 738657,
+      "sha256": "2ffb2b6f9bfc63d32339a4eb1f4dc591fe510bf35a28e9bd29a6655afa721bec",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "snap-media.html",
+      "url": "https://developers.snap.com/marketing-api/Ads-API/media",
+      "bytes": 267099,
+      "sha256": "5c36e30697687d77c873515ab8db4103c8c6ada5a18a227e7dc468f9d3a9f89f",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "linkedin-metrics.html",
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads-reporting/ads-reporting-schema?view=li-lms-2026-10",
+      "bytes": 115810,
+      "sha256": "a892e47000bd474f98960c48655c700241cd22275b8f53897c78d6f004e11181",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "linkedin-targets-official.html",
+      "url": "https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/advertising-targeting/ads-targeting?view=li-lms-2026-10",
+      "bytes": 95813,
+      "sha256": "c3d107c35c2df4a4d4097a4269fde994b809599be421eff86c54492e137d316f",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "amazon-report-campaign.md",
+      "url": "https://d3a0d0y2hgofx6.cloudfront.net/en-us/guides/reporting/v3/report-types/campaign.md",
+      "bytes": 55156,
+      "sha256": "b5f5735b8c1283ab722c9b5c9a88d83d87f26bfe69458fcdeccb0273a6f6c4c9",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "amazon-report-columns.md",
+      "url": "https://d3a0d0y2hgofx6.cloudfront.net/en-us/guides/reporting/v3/columns.md",
+      "bytes": 341384,
+      "sha256": "be94d11f18af49b1d5507197a13ee3fce74f97e902b4305ad729e974eb9d811a",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "amazon-report-start.md",
+      "url": "https://d3a0d0y2hgofx6.cloudfront.net/en-us/guides/reporting/v3/get-started.md",
+      "bytes": 11901,
+      "sha256": "5453f255c9c30871d164157a58d19a660df7d2b0f1df6435f4f5171aa602d903",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "amazon-profiles-auth.md",
+      "url": "https://d3a0d0y2hgofx6.cloudfront.net/en-us/guides/account-management/authorization/profiles.md",
+      "bytes": 9409,
+      "sha256": "dab1299847d460a73921f0552a421d3729f035891a7b6ea9f2969d3c1622f45f",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "tiktok-1737174886619138.json",
+      "url": "https://business-api.tiktok.com/portal/docs?id=1737174886619138",
+      "bytes": 72700,
+      "sha256": "03fd659830125b31c394b0e1f26eaa81f89d77ba087e57f2089561c56e8cbccc",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "tiktok-1740051721711618.json",
+      "url": "https://business-api.tiktok.com/portal/docs?id=1740051721711618",
+      "bytes": 4661,
+      "sha256": "732065e465fc9283fee6fcae6e116b0fc5fb61b536b54b1a51d4af301bfdead6",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "tiktok-1739318962329602.json",
+      "url": "https://business-api.tiktok.com/portal/docs?id=1739318962329602",
+      "bytes": 39556,
+      "sha256": "be618c1f8c3e66f70d50d59c7df0bb523be9f307d21af15288185fd0405657e2",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "tiktok-1738857874837506.json",
+      "url": "https://business-api.tiktok.com/portal/docs?id=1738857874837506",
+      "bytes": 4105,
+      "sha256": "fdaf1e8e2e02b1a2ee152a05eb7fbbe2e422e108a26cc71c9f0fb16be3e40bf9",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "tiktok-1739499616346114.json",
+      "url": "https://business-api.tiktok.com/portal/docs?id=1739499616346114",
+      "bytes": 146073,
+      "sha256": "366d4d58ae9f5a4743a1a9f5c6e7ca81ecd2f32da95af60b2a4e15666f7a741a",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "tiktok-1738864915188737.json",
+      "url": "https://business-api.tiktok.com/portal/docs?id=1738864915188737",
+      "bytes": 3030,
+      "sha256": "b1624198146ea6ab62474743ab79686360faffe67dca9dbdc0538fd07981ed90",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "tiktok-1739320994354178.json",
+      "url": "https://business-api.tiktok.com/portal/docs?id=1739320994354178",
+      "bytes": 8496,
+      "sha256": "7e2d3f09b4f19eb3f484da9456e650e320d5ef134d1617e4d64d7ab83eb580fa",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "tiktok-1740050161973250.json",
+      "url": "https://business-api.tiktok.com/portal/docs?id=1740050161973250",
+      "bytes": 6200,
+      "sha256": "8e46c3e809b1f749f91b7e9ada0c77a6ad60e641463fb3e36e42890b32b247b9",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "tiktok-1739591716326402.json",
+      "url": "https://business-api.tiktok.com/portal/docs?id=1739591716326402",
+      "bytes": 5132,
+      "sha256": "c06e293cc9558b3b2ffd2cfbe51e7a88ed7ceef0ff098e547b7a80b24e944b34",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "tiktok-1740218420781057.json",
+      "url": "https://business-api.tiktok.com/portal/docs?id=1740218420781057",
+      "bytes": 8152,
+      "sha256": "5acce37d952019eaf6bbbde4fc34887d022f613f2af9bc4ec8d8461adf8fe505",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "tiktok-1737585839634433.json",
+      "url": "https://business-api.tiktok.com/portal/docs?id=1737585839634433",
+      "bytes": 11856,
+      "sha256": "a34be100c09b4d58bd790f4c95d2387ec0754a5146150e8c8307ac5ee3268e10",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "tiktok-1759239462689793.json",
+      "url": "https://business-api.tiktok.com/portal/docs?id=1759239462689793",
+      "bytes": 18572,
+      "sha256": "757ba63aa97d09fe638706d82fc7ab3e1fc09dfee2215759d69baee9a9d38e4d",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "tiktok-1738864778664961.json",
+      "url": "https://business-api.tiktok.com/portal/docs?id=1738864778664961",
+      "bytes": 9731,
+      "sha256": "8414fe6a6e23a5609f2f72522d137fec3857395b45094af6d1709da902e2587b",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "tiktok-1740302848100353.json",
+      "url": "https://business-api.tiktok.com/portal/docs?id=1740302848100353",
+      "bytes": 38338,
+      "sha256": "8b4c0fc7976a3d682b17c97cdc875ac974438a8ab13affdabc8e29f0307c5047",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "tiktok-1739315828649986.json",
+      "url": "https://business-api.tiktok.com/portal/docs?id=1739315828649986",
+      "bytes": 26257,
+      "sha256": "7fc59d657899ef641895e16adace34ce2762339500130cdb51d34e1eaa818b10",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "tiktok-1739953377508354.json",
+      "url": "https://business-api.tiktok.com/portal/docs?id=1739953377508354",
+      "bytes": 101601,
+      "sha256": "b1749e005d3f82a0ad63901af0f54b1c585b0ea7e4bbf93c56d8eaec0cb73434",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "tiktok-1739953422970882.json",
+      "url": "https://business-api.tiktok.com/portal/docs?id=1739953422970882",
+      "bytes": 4038,
+      "sha256": "8c0198bbba89209282b11b78dbb322b4187a57bc7cb84f57826f3c88a2ff8c4c",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "tiktok-1773644763581441.json",
+      "url": "https://business-api.tiktok.com/portal/docs?id=1773644763581441",
+      "bytes": 4537,
+      "sha256": "d8be50ca9d3d0926c004b05d8cec415df77c3a184876275e73318447588a63c3",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
+    },
+    {
+      "file": "tiktok-metrics.json",
+      "url": "https://business-api.tiktok.com/portal/docs?id=1751443967255553",
+      "bytes": 201594,
+      "sha256": "e86341e00d5503343439999f4627d25fbae9541258373e3effcd890a26912523",
+      "source": "Official public content; Amazon CDN documented by the portal loader, TikTok JSON public portal content with code0."
     }
   ],
-  "note": "HTTP200 establishes retrieval only; each native operation must be implemented and tested against the actual contract before enabling it."
+  "note": "Retrieved contracts now drive the implemented formats. HTTP200 alone was not used to enable capabilities; format-specific code and tests are required. No cloud-environment configuration was reapplied or published."
 }

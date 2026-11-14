@@ -22,7 +22,7 @@ async function fixture() {
     const campaign = protocol.store.campaigns[0]?.campaignId;
     const bytes = gzipSync(
       Buffer.from(
-        `[{"campaignId":${campaign},"adGroupId":222,"date":"2026-11-01","impressions":9007199254740993,"clicks":3,"cost":12.34},{"campaignId":${campaign},"adGroupId":223,"date":"2026-11-02","impressions":2,"clicks":1,"cost":0.01},{"campaignId":9223372036854775807,"adGroupId":224,"date":"2026-11-01","impressions":999,"clicks":999,"cost":999}]`
+        `[{"campaignId":${campaign},"campaignBudgetCurrencyCode":"EUR","date":"2026-11-01","impressions":9007199254740993,"clicks":3,"cost":12.34},{"campaignId":${campaign},"campaignBudgetCurrencyCode":"EUR","date":"2026-11-02","impressions":2,"clicks":1,"cost":0.01},{"campaignId":9223372036854775807,"campaignBudgetCurrencyCode":"EUR","date":"2026-11-01","impressions":999,"clicks":999,"cost":999}]`
       )
     );
     if (

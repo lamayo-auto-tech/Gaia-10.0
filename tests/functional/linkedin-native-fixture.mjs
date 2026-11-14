@@ -55,6 +55,19 @@ export function linkedinFixture() {
         currency: "USD",
         status: "ACTIVE",
       });
+    if (u.pathname === "/rest/posts")
+      return Response.json({
+        elements: [
+          {
+            id: post,
+            author: org,
+            commentary: "Owned public sponsored post",
+            lifecycleState: "PUBLISHED",
+            visibility: "PUBLIC",
+          },
+        ],
+        paging: { links: [] },
+      });
     if (u.pathname.startsWith("/rest/posts/"))
       return Response.json({
         id: post,

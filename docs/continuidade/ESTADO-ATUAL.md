@@ -1,3 +1,10 @@
+# Sete formatos nativos — integração e UI em validação
+
+- Microsoft/Pinterest preservados; Spotify áudio, LinkedIn post patrocinado, Snapchat WEB_VIEW e TikTok vídeo manual TRAFFIC implementados. TikTok inicial suporta USD/BRL e orçamento diário mínimo50, sem habilitar o Smart+ antigo. Doze testes compilados de adaptadores passaram. Catálogo passa a anunciar somente os formatos implementados; as rotas legadas permanecem protegidas.
+- Amazon passa a solicitar SPv3 por campanha com currencyCode explícito, validar/somar cost decimal e preservar o fuso do perfil selecionado. Código usa somente groupBy campaign para não misturar granularidades. Relatórios conhecidos são reutilizados mesmo se a implementação/hash de request mudar após upgrade; nunca submeter outro pedido implicitamente.
+- Endpoint autenticado de recursos com isolamento/rotação, seletores e editor guiado na UI; orçamento em moeda visível convertido exatamente, incluindo moedas sem centavos. JSON permanece opção avançada. Check central passou antes dos últimos ajustes; testes reais PostgreSQL/API e Chromium desta integração estão em andamento. Ainda não é release nem autorização para anunciar tudo concluído.
+- Usuário pediu AWS Core e AWS Data Analytics para deploy. Os apps não expuseram ferramentas nesta conversa; runtime sem outbound identity, manifesto sem conexões e AWS config vazio. Não simular implantação nem pedir chaves em chat. User pediu entregar executável somente após concluir tudo; nenhum instalador parcial foi gerado ou enviado nesta retomada.
+
 # LinkedIn — hierarquia nativa e reserva financeira testadas
 
 LinkedIn sponsored_existing_post implementado com Campaign Group → Campaign → Creative, conta/organização/post/público verificados, criação PAUSED, ACKs batch e confirmação após escrita, controles Rest.li204 e reporting em moeda local/UTC. Reserva diária cobre até150% conforme regra do provedor. Nove testes compilados de adaptadores LinkedIn/Spotify/Snapchat passaram. Ainda falta habilitar catálogo/worker/UI e concluir TikTok/Amazon antes da regressão e pacote. O checkpoint9ece566 foi enviado e SHA remoto conferido; não é release final.

@@ -11,7 +11,7 @@ import {
 } from "../../server/dist/adapters/providers/amazon-reporting.js";
 
 test(
-  "Amazon native reporting uses the regional profile, durable generation and GZIP download; unknown cost units remain unavailable",
+  "Amazon native reporting uses the regional profile, durable generation and GZIP download; preserves exact account-currency spend and profile timezone",
   { timeout: 120000 },
   async () => {
     const f = await fixture();
@@ -33,10 +33,10 @@ test(
       ).rows[0].observation;
       assert.equal(row.impressions, "9007199254740995");
       assert.equal(row.clicks, "4");
-      assert.equal(row.costMicros, null);
-      assert.equal(row.timeZone, null);
+      assert.equal(row.costMicros, "12350000");
+      assert.equal(row.timeZone, "Europe/Berlin");
       assert.equal(row.complete, false);
-      assert.deepEqual(row.unavailableFields, ["costMicros", "timeZone"]);
+      assert.equal(row.unavailableFields, undefined);
       const journal = (
         await f.admin.query(
           "SELECT intent,receipt FROM gaia_business.native_steps WHERE job_id=$1",
@@ -70,14 +70,14 @@ test("Amazon reports reject foreign metadata, expired URLs, duplicate rows, inva
       timeUnit: "DAILY",
       format: "GZIP_JSON",
       columns: [
-        "adGroupId",
         "campaignId",
         "impressions",
         "clicks",
         "cost",
+        "campaignBudgetCurrencyCode",
         "date",
       ],
-      groupBy: ["campaign", "adGroup"],
+      groupBy: ["campaign"],
       filters: null,
     },
     status: "COMPLETED",
@@ -86,7 +86,7 @@ test("Amazon reports reject foreign metadata, expired URLs, duplicate rows, inva
     urlExpiresAt: new Date(Date.now() + 300000).toISOString(),
   };
   const good =
-    '[{"campaignId":100,"adGroupId":200,"date":"2026-11-01","impressions":1,"clicks":1,"cost":1}]';
+    '[{"campaignId":100,"campaignBudgetCurrencyCode":"EUR","date":"2026-11-01","impressions":1,"clicks":1,"cost":1}]';
   for (const mutate of [
     r => (r.reportId = "foreign"),
     r => (r.startDate = "2020-01-01"),
@@ -117,7 +117,12 @@ test("Amazon reports reject foreign metadata, expired URLs, duplicate rows, inva
         publication,
         ticket,
         from,
-        to
+        to,
+        {
+          id: draft.accountId,
+          currency: draft.currency,
+          timeZone: "Europe/Berlin",
+        }
       )
     );
     assert.equal(downloads, 0);
@@ -143,7 +148,12 @@ test("Amazon reports reject foreign metadata, expired URLs, duplicate rows, inva
         publication,
         ticket,
         from,
-        to
+        to,
+        {
+          id: draft.accountId,
+          currency: draft.currency,
+          timeZone: "Europe/Berlin",
+        }
       )
     );
   }

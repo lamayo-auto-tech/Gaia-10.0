@@ -25,6 +25,7 @@ import type {
   NativeMetrics,
   NativeObservation,
 } from "../../adapters/providers/native-types.js";
+import { discoverNativeResources } from "../../adapters/providers/native-resources.js";
 import { financialExposure } from "./exposure.js";
 import { accountExposure } from "./account-limits.js";
 import { integerMoney, dateRange } from "./domain.js";
@@ -130,6 +131,63 @@ export class NativeExecution {
     ).rows[0];
     if (!r) throw new ApplicationError("NOT_FOUND");
     return r;
+  }
+  async resources(
+    actor: Actor,
+    workspace: string,
+    body: {
+      integrationId: string;
+      accountId: string;
+      format: string;
+      kind: string;
+      query: string | null;
+    }
+  ) {
+    await this.active(actor);
+    const snapshot = await this.store.run(
+      actor,
+      workspace,
+      "editor",
+      async t => {
+        const c = await this.connections.row(t, body.integrationId);
+        if (
+          c.status !== "connected" ||
+          !c.credential_version ||
+          !c.accounts.some(a => a.id === body.accountId)
+        )
+          throw new ApplicationError("RESOURCE_NOT_VERIFIED");
+        this.registry.get(c.provider, body.format, "publish");
+        return { c, secret: await this.connections.secret(t, c.id) };
+      }
+    );
+    const result = await discoverNativeResources(
+      this.connections.gateway,
+      snapshot.secret,
+      body.accountId,
+      body.kind,
+      body.query
+    );
+    await this.active(actor);
+    return this.store.run(actor, workspace, "editor", async t => {
+      const current = await this.connections.row(t, body.integrationId);
+      if (
+        current.version !== snapshot.c.version ||
+        current.credential_version !== snapshot.c.credential_version ||
+        current.status !== "connected"
+      )
+        throw new ApplicationError("CONFLICT");
+      await this.workspaces.audit.append(
+        t,
+        "native.resources.read",
+        current.id,
+        {
+          kind: body.kind,
+          count: result.items.length,
+          truncated: result.truncated,
+        }
+      );
+      return result;
+    });
   }
   async create(
     t: Tenant,
@@ -425,17 +483,23 @@ export class NativeExecution {
       // Budget controls reserve the larger amount conservatively until observed.
       if (body.action === "change_budget") {
         const configuration = { ...p.draft.configuration };
-        if (d.provider === "pinterest_ads")
+        if (
+          ["pinterest_ads", "spotify_ads", "snapchat_ads"].includes(d.provider)
+        )
           configuration.dailyBudgetMicros = (
             BigInt(body.budgetMinor!) * 10000n
           ).toString();
-        else if (d.provider === "microsoft_ads")
+        else if (
+          ["microsoft_ads", "linkedin_ads", "tiktok_ads"].includes(d.provider)
+        )
           configuration.dailyBudgetMinor = body.budgetMinor!;
         else if (d.provider === "amazon_ads")
           configuration.dailyBudget =
-            (BigInt(body.budgetMinor!) / 100n).toString() +
-            "." +
-            (BigInt(body.budgetMinor!) % 100n).toString().padStart(2, "0");
+            d.currency === "JPY"
+              ? body.budgetMinor!
+              : (BigInt(body.budgetMinor!) / 100n).toString() +
+                "." +
+                (BigInt(body.budgetMinor!) % 100n).toString().padStart(2, "0");
         else throw new ApplicationError("CAPABILITY_NOT_SUPPORTED");
         p.draft = publisher.validate({
           provider: d.provider,
@@ -767,14 +831,30 @@ export class NativeExecution {
           [j.workspace_id, j.id, deadline]
         );
       });
-      const ticket = await publisher.requestReport(
-        snapshot.secret,
-        p.draft,
-        publication!,
-        p.from!,
-        p.to!,
-        send
-      );
+      // A deployed adapter may change its request hash/schema. A recorded report
+      // ticket still belongs to this job: never submit a replacement implicitly.
+      const recorded = await run(async t => {
+        await this.fenced(t, j);
+        const receipts = (
+          await t.client.query<{ receipt: NativeReceipt }>(
+            "SELECT receipt FROM gaia_business.native_steps WHERE workspace_id=$1 AND job_id=$2 AND state='confirmed' AND receipt->>'kind'='report' LIMIT 2",
+            [j.workspace_id, j.id]
+          )
+        ).rows;
+        if (receipts.length > 1)
+          throw new ApplicationError("REMOTE_OUTCOME_UNKNOWN");
+        return receipts[0]?.receipt;
+      });
+      const ticket =
+        recorded ??
+        (await publisher.requestReport(
+          snapshot.secret,
+          p.draft,
+          publication!,
+          p.from!,
+          p.to!,
+          send
+        ));
       reportId = ticket.externalId;
       await prepare();
       const defer = async (failed: boolean, retryAfterSeconds = 0) =>

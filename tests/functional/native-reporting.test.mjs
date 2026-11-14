@@ -216,3 +216,30 @@ test("terminal Microsoft report errors fail the collection without submitting an
     await f.close();
   }
 });
+
+test(
+  "a known report ticket survives an adapter request implementation change without any replacement submission",
+  { timeout: 120000 },
+  async () => {
+    const f = await fixture();
+    try {
+      const j = await f.queue();
+      await f.product.nativeExecution.tick();
+      assert.equal((await f.job(j.id)).state, "queued");
+      const publisher = f.product.nativeExecution.registry.get(
+        "microsoft_ads",
+        "search_rsa"
+      );
+      publisher.requestReport = async () => {
+        throw new Error("known report must not submit through updated adapter");
+      };
+      f.mode("complete");
+      await f.ready(j.id);
+      await f.product.nativeExecution.tick();
+      assert.equal((await f.job(j.id)).state, "complete");
+      assert.deepEqual(f.counts(), { submits: 1, polls: 2, downloads: 1 });
+    } finally {
+      await f.close();
+    }
+  }
+);

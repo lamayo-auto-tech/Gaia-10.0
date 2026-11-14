@@ -3,6 +3,9 @@ import { api, ApiError, type Schemas } from "../api/product";
 import { adConnectionNames, isAdConnection } from "../api/ad-connections";
 import { userMessage } from "../api/messages";
 import { Feedback, Field, useAction } from "./ui";
+import NativeConfigurationEditor, {
+  nativeFormatNames,
+} from "./NativeConfigurationEditor";
 
 type NativeAction =
   "publish" | "pause" | "resume" | "change_budget" | "sync_metrics";
@@ -172,6 +175,93 @@ export default function NativeCampaigns({
     [connectionError, setConnectionError] = useState(false),
     [now, setNow] = useState(Date.now());
   const createRequest = useRef<{ fingerprint: string; key: string }>(undefined);
+  const [resourceKind, setResourceKind] = useState<
+      Schemas["NativeResourceRequest"]["kind"] | ""
+    >(""),
+    [resourceQuery, setResourceQuery] = useState(""),
+    [resources, setResources] = useState<Schemas["NativeResourceList"]>();
+  const resourceScope = useRef("");
+  resourceScope.current =
+    base + ":" + integrationId + ":" + accountId + ":" + format;
+  useEffect(() => {
+    setResources(undefined);
+    setResourceKind("");
+    setResourceQuery("");
+  }, [workspace.id, integrationId, accountId, format]);
+  const resourceKinds: Record<
+    string,
+    [Schemas["NativeResourceRequest"]["kind"], string][]
+  > = {
+    spotify_ads: [
+      ["assets", "Áudios, imagens e logos prontos"],
+      ["locations", "Localidades por país"],
+    ],
+    snapchat_ads: [
+      ["creatives", "Criativos WEB_VIEW da conta"],
+      ["locations", "Países disponíveis"],
+    ],
+    linkedin_ads: [
+      ["posts", "Posts públicos da organização"],
+      ["locations", "Consultar localidade pelo identificador"],
+    ],
+    tiktok_ads: [
+      ["videos", "Vídeos da conta"],
+      ["images", "Imagens da conta"],
+      ["identities", "Identidades da conta"],
+      ["locations", "Localidades disponíveis"],
+    ],
+    amazon_ads: [["products", "Produtos já anunciados no perfil"]],
+    pinterest_ads: [["pins", "Consultar um Pin pelo identificador"]],
+  };
+  function applyResource(
+    resource: Schemas["NativeResourceList"]["items"][number],
+    target?: string
+  ) {
+    let c: Record<string, unknown>;
+    try {
+      c = JSON.parse(configuration || "{}");
+    } catch {
+      c = {};
+    }
+    if (!c || typeof c !== "object" || Array.isArray(c)) c = {};
+    const provider = selectedIntegration?.provider;
+    if (provider === "spotify_ads") {
+      if (resource.type === "LOCATION")
+        c.countryCode = resource.attributes.countryCode;
+      else c[target ?? "audioAssetId"] = resource.id;
+    } else if (provider === "snapchat_ads") c.creativeId = resource.id;
+    else if (provider === "linkedin_ads") {
+      c[resource.type === "POST" ? "postUrn" : "locationUrn"] = resource.id;
+      if (resource.type === "POST")
+        c.organizationUrn = resource.attributes.organizationUrn;
+    } else if (provider === "tiktok_ads") {
+      if (resource.type === "LOCATION")
+        c.locationIds = [
+          ...new Set([
+            ...(Array.isArray(c.locationIds) ? c.locationIds : []),
+            resource.id,
+          ]),
+        ];
+      else
+        c[
+          resource.type === "VIDEO"
+            ? "videoId"
+            : resource.type === "IMAGE"
+              ? "imageId"
+              : "identityId"
+        ] = resource.id;
+      if (!c.timeZone && account?.timeZone) c.timeZone = account.timeZone;
+    } else if (provider === "amazon_ads")
+      c.product = {
+        sourceAdId: resource.id,
+        asin: resource.attributes.asin,
+        ...(resource.attributes.sku ? { sku: resource.attributes.sku } : {}),
+      };
+    else c.pinId = resource.id;
+    setConfiguration(JSON.stringify(c));
+    invalidateReview();
+  }
+
   const selectedIntegration = integrations.find(
       item => item.id === integrationId
     ),
@@ -538,7 +628,7 @@ export default function NativeCampaigns({
                         disabled={!item.operations.includes("publish")}
                       >
                         {item.operations.includes("publish")
-                          ? item.format
+                          ? (nativeFormatNames[item.format] ?? item.format)
                           : "Publicação indisponível"}
                       </option>
                     ))}
@@ -567,19 +657,175 @@ export default function NativeCampaigns({
                       {configurationGuide(selectedIntegration.provider, format)}
                     </details>
                   )}
-                <Field
-                  label="Configuração nativa (JSON)"
-                  hint="Informe os campos do formato selecionado e IDs reais da conta. Valores monetários em texto preservam a precisão. Não inclua tokens, senhas ou cabeçalhos."
-                >
-                  <textarea
-                    required
-                    rows={14}
-                    maxLength={30000}
-                    spellCheck={false}
-                    value={configuration}
-                    onChange={event => setConfiguration(event.target.value)}
-                  />
-                </Field>
+                {selectedIntegration &&
+                  selectedFormat?.operations.includes("publish") && (
+                    <>
+                      {(resourceKinds[selectedIntegration.provider]?.length ??
+                        0) > 0 && (
+                        <details>
+                          <summary>Selecionar recursos da plataforma</summary>
+                          <p>
+                            A consulta usa a conexão e a conta selecionadas. Ela
+                            não publica anúncios. Os recursos serão verificados
+                            novamente na revisão e no envio.
+                          </p>
+                          <Field label="Tipo de recurso">
+                            <select
+                              value={resourceKind}
+                              onChange={e => {
+                                setResourceKind(
+                                  e.target.value as typeof resourceKind
+                                );
+                                setResources(undefined);
+                              }}
+                            >
+                              <option value="">Selecione</option>
+                              {resourceKinds[selectedIntegration.provider]?.map(
+                                ([value, label]) => (
+                                  <option key={value} value={value}>
+                                    {label}
+                                  </option>
+                                )
+                              )}
+                            </select>
+                          </Field>
+                          <Field
+                            label="Filtro da consulta"
+                            hint={
+                              selectedIntegration.provider === "linkedin_ads"
+                                ? "Para posts, informe o identificador da organização; para localidades, informe o identificador geográfico."
+                                : selectedIntegration.provider ===
+                                      "spotify_ads" &&
+                                    resourceKind === "locations"
+                                  ? "Informe o país em duas letras maiúsculas, por exemplo BR."
+                                  : selectedIntegration.provider ===
+                                      "pinterest_ads"
+                                    ? "Informe o identificador do Pin que deseja consultar."
+                                    : "Preencha quando desejar filtrar os recursos disponíveis."
+                            }
+                          >
+                            <input
+                              value={resourceQuery}
+                              maxLength={255}
+                              onChange={e => setResourceQuery(e.target.value)}
+                            />
+                          </Field>
+                          <button
+                            type="button"
+                            className="secondary"
+                            disabled={
+                              !accountId ||
+                              !format ||
+                              !resourceKind ||
+                              action.busy
+                            }
+                            onClick={() => {
+                              void action.run(async () => {
+                                const scope = resourceScope.current;
+                                const result = await api<"NativeResourceList">(
+                                  endpoint + "/resources",
+                                  "POST",
+                                  {
+                                    integrationId,
+                                    accountId,
+                                    format,
+                                    kind: resourceKind,
+                                    query: resourceQuery.trim() || null,
+                                  }
+                                );
+                                if (scope !== resourceScope.current)
+                                  throw new ApiError(
+                                    "A seleção mudou. Consulte os recursos novamente.",
+                                    "CONFLICT"
+                                  );
+                                setResources(result);
+                              });
+                            }}
+                          >
+                            Consultar recursos
+                          </button>
+                          {resources && (
+                            <>
+                              <p role="status">
+                                {resources.items.length} recursos retornados.
+                                {resources.truncated
+                                  ? " A lista pode estar incompleta; refine a consulta ou informe um ID real conhecido."
+                                  : ""}
+                              </p>
+                              <ul>
+                                {resources.items.map(resource => (
+                                  <li key={resource.type + resource.id}>
+                                    <strong>{resource.name}</strong> ·{" "}
+                                    {resource.type} · {resource.id}
+                                    {selectedIntegration.provider ===
+                                      "spotify_ads" &&
+                                    resource.type === "IMAGE" ? (
+                                      <>
+                                        <button
+                                          type="button"
+                                          className="secondary"
+                                          onClick={() =>
+                                            applyResource(
+                                              resource,
+                                              "companionAssetId"
+                                            )
+                                          }
+                                        >
+                                          Usar como imagem complementar
+                                        </button>
+                                        <button
+                                          type="button"
+                                          className="secondary"
+                                          onClick={() =>
+                                            applyResource(
+                                              resource,
+                                              "logoAssetId"
+                                            )
+                                          }
+                                        >
+                                          Usar como logo
+                                        </button>
+                                      </>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        className="secondary"
+                                        onClick={() => applyResource(resource)}
+                                      >
+                                        Usar este recurso
+                                      </button>
+                                    )}
+                                  </li>
+                                ))}
+                              </ul>
+                            </>
+                          )}
+                        </details>
+                      )}
+                      <NativeConfigurationEditor
+                        provider={selectedIntegration.provider}
+                        currency={account?.currency ?? ""}
+                        configuration={configuration}
+                        onChange={setConfiguration}
+                        resources={resources?.items ?? []}
+                      />
+                    </>
+                  )}
+                <details>
+                  <summary>Configuração avançada</summary>
+                  <Field
+                    label="Configuração nativa (JSON)"
+                    hint="Informe os campos do formato selecionado e IDs reais da conta. Valores monetários em texto preservam a precisão. Não inclua tokens, senhas ou cabeçalhos."
+                  >
+                    <textarea
+                      rows={14}
+                      maxLength={30000}
+                      spellCheck={false}
+                      value={configuration}
+                      onChange={event => setConfiguration(event.target.value)}
+                    />
+                  </Field>
+                </details>
                 <button
                   disabled={
                     !account?.currency ||

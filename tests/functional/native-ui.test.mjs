@@ -79,6 +79,7 @@ test(
       await page
         .getByLabel("Nome da campanha", { exact: true })
         .fill("Campanha nativa da interface");
+      await page.getByText("Configuração avançada", { exact: true }).click();
       await page
         .getByLabel("Configuração nativa (JSON)", { exact: true })
         .fill(JSON.stringify(draft().configuration));

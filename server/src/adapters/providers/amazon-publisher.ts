@@ -205,7 +205,6 @@ function configuration(draft: NativeDraft) {
 }
 
 export class AmazonPublisher implements NativePublisher {
-  readonly reportingTimeZone = null;
   readonly provider = "amazon_ads" as const;
   readonly format = amazonPublisherContract.format;
   constructor(private readonly gateway: ProviderGateway) {}
@@ -919,7 +918,8 @@ export class AmazonPublisher implements NativePublisher {
     publication: NativePublication,
     ticket: NativeReceipt,
     from: string,
-    to: string
+    to: string,
+    account: NativeAccount
   ) {
     this.publication(draft, publication);
     return collectAmazonReport(
@@ -930,7 +930,8 @@ export class AmazonPublisher implements NativePublisher {
       publication,
       ticket,
       from,
-      to
+      to,
+      account
     );
   }
   async metrics(

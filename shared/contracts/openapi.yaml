@@ -5202,6 +5202,44 @@
           }
         }
       }
+    },
+    "/workspaces/{workspaceId}/native-campaigns/resources": {
+      "post": {
+        "operationId": "discoverNativeResources",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NativeResourceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Owned provider resources with explicit truncation. Read-only provider queries.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NativeResourceList"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -12145,6 +12183,89 @@
           }
         },
         "required": ["approvalId", "confirmation"]
+      },
+      "NativeResourceRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["integrationId", "accountId", "format", "kind", "query"],
+        "properties": {
+          "integrationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "format": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "assets",
+              "locations",
+              "posts",
+              "creatives",
+              "videos",
+              "images",
+              "identities",
+              "products",
+              "pins"
+            ]
+          },
+          "query": {
+            "type": ["string", "null"],
+            "maxLength": 255
+          }
+        }
+      },
+      "NativeResourceList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items", "truncated"],
+        "properties": {
+          "truncated": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "name", "type", "attributes"],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 50
+                },
+                "attributes": {
+                  "type": "object",
+                  "maxProperties": 20,
+                  "additionalProperties": {
+                    "type": "string",
+                    "maxLength": 255
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "securitySchemes": {

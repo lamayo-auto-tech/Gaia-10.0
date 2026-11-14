@@ -72,6 +72,20 @@ export function commercialRouter(p: Product) {
       })
       .catch(next);
   });
+  router.post(
+    "/workspaces/:workspaceId/native-campaigns/resources",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "NativeResourceList",
+        await p.nativeExecution.resources(
+          actor(res),
+          workspace(req),
+          input("NativeResourceRequest", req.body)
+        )
+      )
+    )
+  );
   router.get(
     "/workspaces/:workspaceId/native-campaigns",
     wrap(async (req, res) =>

@@ -117,6 +117,34 @@ export function additionalFixture(provider) {
           },
         ],
       });
+    if (snap && path === "/adaccounts/" + accountId + "/creatives")
+      return snapResponse("creatives", "creative", {
+        id: creativeId,
+        name: "Owned native creative",
+        ad_account_id: mode === "foreign_asset" ? randomUUID() : accountId,
+        type: "WEB_VIEW",
+        top_snap_media_id: audioId,
+        preview_url: "https://cdn.vendor.com/preview?signed=private",
+      });
+    if (!snap && path === "/assets")
+      return Response.json({
+        assets: [
+          {
+            id: audioId,
+            name: "Owned ready audio",
+            asset_type: "AUDIO",
+            status: "READY",
+            url: "https://cdn.vendor.com/asset?signed=private",
+          },
+          {
+            id: imageId,
+            name: "Owned ready image",
+            asset_type: "IMAGE",
+            status: "READY",
+          },
+        ],
+        paging: { total_results: 2 },
+      });
     if (snap && path === "/creatives/" + creativeId)
       return snapResponse("creatives", "creative", {
         id: creativeId,

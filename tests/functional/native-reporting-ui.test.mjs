@@ -144,7 +144,7 @@ test(
   }
 );
 test(
-  "compiled Amazon report UI labels unverified money and timezone as unavailable instead of zero or UTC",
+  "compiled Amazon report UI presents exact spend and regional profile timezone without unavailable placeholders",
   { timeout: 120000 },
   async () => {
     const f = await amazonFixture();
@@ -161,16 +161,12 @@ test(
         page.getByText("O custo desta coleta está indisponível. Não é zero.", {
           exact: true,
         })
-      ).toBeVisible();
-      await expect(
-        page.getByText(
-          "O fuso dos períodos do relatório ainda não foi confirmado; esta coleta não pode ser agregada a outras janelas.",
-          { exact: true }
-        )
-      ).toBeVisible();
-      await expect(
-        page.locator("pre").filter({ hasText: "9007199254740995" })
-      ).toContainText('"costMicros": null');
+      ).toHaveCount(0);
+      const metrics = page
+        .locator("pre")
+        .filter({ hasText: "9007199254740995" });
+      await expect(metrics).toContainText('"costMicros": "12350000"');
+      await expect(metrics).toContainText('"timeZone": "Europe/Berlin"');
       assert.deepEqual(f.counts(), { creates: 1, polls: 1, downloads: 1 });
     } finally {
       await view?.close();
