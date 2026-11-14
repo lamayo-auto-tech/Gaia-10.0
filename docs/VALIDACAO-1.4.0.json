@@ -134,8 +134,9 @@
       "sourceCommit": "be2ebf0188c15b38a8fef0ea845d021079f1994d",
       "run": 43569804869,
       "job": 132371503087,
-      "status": "in_progress",
-      "delivered": false
+      "status": "building_installer",
+      "delivered": false,
+      "functionalStepConclusion": "success"
     },
     "oldWithdrawnCandidateRecord": "docs/installer-gaia-1.4.0.json"
   },
@@ -175,5 +176,12 @@
       "bytes": 365,
       "sha256": "60e6f16002c5275bb8eba0fb96d9717235a85a7588f079085421be86cfff0bd2"
     }
+  },
+  "remoteLinuxCi": {
+    "sourceCommit": "be2ebf0188c15b38a8fef0ea845d021079f1994d",
+    "foundationRun": 43569804820,
+    "webImageRun": 43569804938,
+    "foundationConclusion": "success",
+    "webImageConclusion": "success"
   }
 }

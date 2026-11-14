@@ -1,3 +1,9 @@
+# Código/README salvos — Windows passou funcionais, gerando pacote
+
+- Feature844844eb38a0f5683aeb85e00a66e0a0000b43f0 contém relatório/README/teste de imagem vinculado ao commit; source da aplicação continua be2ebf0, com diff zero em server/client/desktop/scripts/db/infraAWS. Checkpoint seguinte só docs/CI. Master README atualizado isoladamente em66fef5b6492d3eab28c4903ac9734a9f8ea7aacb, nenhum outro arquivo modificado/merge de código. Retornado à feature;1.3.1 hash c7001be4 reconferido e índice LFS atualizado sem mudança de conteúdo.
+- Windows be2 run43569804869/job132371503087 concluiu a etapa funcional com sucesso e entrou desktop:build. Ainda verificar Defender/instalação/smoke/desinstalação e retirar artefatos para inspeção; não entregar. Timeout do workflow futuro aumentado30→45min porque a etapa funcional ampliada consumiu mais tempo real no Windows, sem remover testes; não muda o job já em andamento.
+- Local220/16/15 e imagem atual+gates passaram; remoto foundation43569804820 e web-image43569804938 também passaram. Fonte de aplicação/segredos/ambiente inalterados. Pergunta de autenticação apps pendente; ferramentas/identidade AWS/Stripe continuam ausentes apesar das tags reenviadas. Executável retido até concluir tudo, conforme usuário.
+
 # Regressão web mensal completa —220 funcionais e15 desktop passaram
 
 - Aplicação be2ebf0188c15b38a8fef0ea845d021079f1994d/schema0017 passou check central16 unidade/contrato/tipos/lint/build/scanner/formato,220 funcionais sob c8 (95,90% linhas/84,39% ramos),15 desktop Linux e audit de dependências de produção0 vulnerabilidades. Nenhuma falha/pulo/cancelamento nos testes. Fonte da aplicação não mudou desde a regressão.
