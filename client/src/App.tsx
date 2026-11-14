@@ -26,6 +26,7 @@ import Connections from "./features/Connections";
 import Assistant from "./features/Assistant";
 import Settings from "./features/Settings";
 import Diagnostics from "./features/Diagnostics";
+import Billing from "./features/Billing";
 type Page =
   | "home"
   | "inventory"
@@ -37,6 +38,7 @@ type Page =
   | "connections"
   | "assistant"
   | "settings"
+  | "billing"
   | "help"
   | "diagnostics";
 const navigation: Record<Page, string> = {
@@ -50,6 +52,7 @@ const navigation: Record<Page, string> = {
   connections: "Conexões",
   assistant: "Assistente de IA",
   settings: "Configurações",
+  billing: "Assinatura e cobrança",
   help: "Ajuda",
   diagnostics: "Estado do aplicativo",
 };
@@ -68,7 +71,11 @@ export default function App() {
     [register, setRegister] = useState(false),
     [spaces, setSpaces] = useState<Schemas["Workspace"][]>([]),
     [workspaceId, setWorkspaceId] = useState(""),
-    [page, setPage] = useState<Page>("home"),
+    [page, setPage] = useState<Page>(
+      new URLSearchParams(window.location.search).has("billing")
+        ? "billing"
+        : "home"
+    ),
     [openPlanId, setOpenPlanId] = useState<string>();
   const action = useAction();
   const web = bootstrap?.deployment === "web";
@@ -424,7 +431,7 @@ export default function App() {
         <aside className="sidebar">
           <nav aria-label="Navegação principal">
             {(Object.keys(navigation) as Page[])
-              .filter(k => k !== "diagnostics")
+              .filter(k => k !== "diagnostics" && (k !== "billing" || web))
               .map(k => (
                 <button
                   className={page === k ? "nav-item active" : "nav-item"}
@@ -505,6 +512,7 @@ export default function App() {
                 />
               )}
               {page === "connections" && <Connections workspace={workspace} />}
+              {page === "billing" && web && <Billing workspace={workspace} />}
               {page === "assistant" && (
                 <Assistant
                   workspace={workspace}

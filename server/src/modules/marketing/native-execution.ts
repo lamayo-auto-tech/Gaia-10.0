@@ -29,6 +29,7 @@ import { discoverNativeResources } from "../../adapters/providers/native-resourc
 import { financialExposure } from "./exposure.js";
 import { accountExposure } from "./account-limits.js";
 import { integerMoney, dateRange } from "./domain.js";
+import { requireBillingAccess } from "../billing/guard.js";
 interface Destination {
   workspace_id: string;
   id: string;
@@ -332,6 +333,9 @@ export class NativeExecution {
     reportPoll = false
   ) {
     await this.active(t.actor);
+    if (p.action === "publish" || p.action === "resume" ||
+      (p.action === "change_budget" && BigInt(p.budgetMinor ?? p.draft.dailyBudgetMinor) > BigInt(d.nominal_minor)))
+      await requireBillingAccess(t);
     const c = await this.connections.row(t, d.integration_id),
       policy = await this.policies.get(t);
     if (

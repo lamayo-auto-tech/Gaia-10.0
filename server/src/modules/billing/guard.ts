@@ -14,10 +14,12 @@ export async function requireBillingAccess(t: Tenant) {
   const access = billingAccess(row);
   if (access.publishing) return;
   throw new ApplicationError(
-    access.reason === "sync_pending"
-      ? "BILLING_SYNC_PENDING"
-      : access.reason === "reconciliation_required"
-        ? "BILLING_RECONCILIATION_REQUIRED"
-        : "BILLING_ACCESS_REQUIRED"
+    access.reason === "not_configured"
+      ? "BILLING_NOT_CONFIGURED"
+      : access.reason === "sync_pending"
+        ? "BILLING_SYNC_PENDING"
+        : access.reason === "reconciliation_required"
+          ? "BILLING_RECONCILIATION_REQUIRED"
+          : "BILLING_ACCESS_REQUIRED"
   );
 }

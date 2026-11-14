@@ -34,6 +34,8 @@ import { Workspaces } from "../modules/workspaces/application.js";
 import { Campaigns } from "../modules/campaigns/application.js";
 import { Integrations } from "../modules/integrations/application.js";
 import { Assistant } from "../modules/assistant/application.js";
+import { Billing } from "../modules/billing/application.js";
+import type { StripeBillingConfig } from "../modules/billing/domain.js";
 export async function createProduct(
   appPool: pg.Pool,
   authUrl: string,
@@ -41,7 +43,12 @@ export async function createProduct(
   transport: Transport | undefined,
   mediaRoot: string,
   nativeRecovery?: NativeRecovery,
-  ssl: false | { ca: string; rejectUnauthorized: true } = false
+  ssl: false | { ca: string; rejectUnauthorized: true } = false,
+  billingOptions: {
+    config?: StripeBillingConfig;
+    required?: boolean;
+    fetcher?: typeof fetch;
+  } = {}
 ) {
   const authPool = new pg.Pool({
     connectionString: authUrl,
@@ -62,8 +69,16 @@ export async function createProduct(
       new ProviderGateway(transport)
     );
   const auth = new Authentication(authPool, vault, security, workspaces);
+  const billing = new Billing(
+    authPool,
+    store,
+    billingOptions.config,
+    billingOptions.required,
+    billingOptions.fetcher
+  );
   try {
     await auth.initialize();
+    await billing.initialize();
   } catch (error) {
     await authPool.end();
     throw error;
@@ -109,11 +124,13 @@ export async function createProduct(
     ),
     nativeWorker = new NativeWorker(nativeExecution);
   nativeWorker.start();
+  billing.start();
   worker.start();
   inventoryWorker.start();
   const registry = new PlatformRegistry(nativeExecution.registry),
     destinations = new Destinations(plans);
   return {
+    billing,
     nativeExecution,
     nativeWorker,
     operations: new Operations(plans, execution, vault, auth, destinations),
@@ -143,6 +160,7 @@ export async function createProduct(
     connections,
     assistant: new Assistant(store, connections, campaigns, vault, audit),
     close: async () => {
+      await billing.stop();
       await nativeWorker.stop();
       await inventoryWorker.stop();
       await worker.stop();

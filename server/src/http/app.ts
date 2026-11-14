@@ -126,6 +126,16 @@ export function createApp(
       next();
     });
   if (product) {
+    app.post(
+      "/api/v1/webhooks/stripe",
+      express.raw({ type: "application/json", limit: "256kb" }),
+      (req, res, next) => {
+        void product.billing
+          .webhook(req.body, req.get("Stripe-Signature") ?? "")
+          .then(result => res.json(result))
+          .catch(next);
+      }
+    );
     app.get("/api/v1/webhooks/whatsapp/:workspaceId/:id", (req, res, next) => {
       void product.messaging
         .verifyWebhook(

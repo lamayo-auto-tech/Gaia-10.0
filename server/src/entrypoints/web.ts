@@ -4,6 +4,7 @@ import { createDatabase } from "../adapters/postgres/database.js";
 import { createApp } from "../http/app.js";
 import { installShutdown } from "../bootstrap/shutdown.js";
 import { log } from "../adapters/observability/logger.js";
+import { loadBillingConfig } from "../bootstrap/billing.js";
 
 async function main() {
   const cloud = loadCloudConfig(),
@@ -18,7 +19,8 @@ async function main() {
       undefined,
       cloud.mediaRoot,
       undefined,
-      cloud.ssl
+      cloud.ssl,
+      { required: true, config: loadBillingConfig() }
     );
   } catch {
     await db.close();

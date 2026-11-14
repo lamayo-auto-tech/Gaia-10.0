@@ -239,9 +239,11 @@ export function portableRecovery({
           checksum: m.checksum,
         }));
       const legacy =
-        expected.at(-1)?.version === "0016" &&
+        expected.at(-1)?.version === "0017" &&
         Array.isArray(packageData?.ledger) &&
-        [7, 8, 9, 10, 11, 12, 13, 14, 15].includes(packageData.ledger.length) &&
+        [7, 8, 9, 10, 11, 12, 13, 14, 15, 16].includes(
+          packageData.ledger.length
+        ) &&
         JSON.stringify(packageData.ledger) ===
           JSON.stringify(expected.slice(0, packageData.ledger.length));
       if (
@@ -324,6 +326,15 @@ export function portableRecovery({
               "native_observations",
             ],
           ]);
+          additions.push([
+            17,
+            [
+              "billing_installation",
+              "billing_accounts",
+              "billing_operations",
+              "billing_events",
+            ],
+          ]);
           const missing = new Set(
             legacy
               ? additions.flatMap(([version, added]) =>
@@ -339,6 +350,12 @@ export function portableRecovery({
           )
             fail();
           for (const name of missing) packageData.data[name] = [];
+          if (missing.has("gaia_business.billing_installation"))
+            packageData.data["gaia_business.billing_installation"] = (
+              await client.query(
+                "SELECT * FROM gaia_business.billing_installation"
+              )
+            ).rows;
           if (legacy && packageData.ledger.length < 10)
             for (const policy of packageData.data["gaia_business.policies"] ??
               [])
@@ -401,6 +418,13 @@ export function portableRecovery({
             );
           }
           await client.query("SET LOCAL session_replication_role='origin'");
+          // A restored financial snapshot cannot authorize new spending. Stripe must be reconciled again by the web backend.
+          await client.query(
+            "UPDATE gaia_business.billing_installation SET mode='disabled',epoch=gen_random_uuid()"
+          );
+          await client.query(
+            "UPDATE gaia_business.billing_accounts SET snapshot_epoch=NULL,verified_at=NULL,needs_sync=true,generation=generation+1,lease_token=NULL,lease_until=NULL"
+          );
           if (legacy)
             await client.query(
               "UPDATE gaia_business.campaign_plans SET blueprint=blueprint"

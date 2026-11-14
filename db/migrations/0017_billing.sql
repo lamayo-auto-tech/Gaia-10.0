@@ -2,7 +2,7 @@
 SET LOCAL ROLE gaia_owner;
 CREATE TABLE gaia_business.billing_installation (
  id smallint PRIMARY KEY CHECK(id=1), instance_id uuid NOT NULL DEFAULT gen_random_uuid(),
- mode text NOT NULL DEFAULT 'disabled' CHECK(mode IN ('disabled','test','live')),
+ mode text NOT NULL DEFAULT 'disabled' CHECK(mode IN ('disabled','unconfigured','test','live')),
  price_id text, includes_advertising boolean NOT NULL DEFAULT true,
  freshness_seconds integer NOT NULL DEFAULT 300 CHECK(freshness_seconds BETWEEN 60 AND 900),
  epoch uuid NOT NULL DEFAULT gen_random_uuid()

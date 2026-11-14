@@ -2657,10 +2657,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "meta",
-                "google_ads"
-              ]
+              "enum": ["meta", "google_ads"]
             }
           }
         ],
@@ -3932,10 +3929,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "meta",
-                "google_ads"
-              ]
+              "enum": ["meta", "google_ads"]
             }
           }
         ],
@@ -3993,9 +3987,7 @@
             "required": true,
             "schema": {
               "type": "string",
-              "enum": [
-                "subscribe"
-              ]
+              "enum": ["subscribe"]
             }
           },
           {
@@ -4158,10 +4150,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "enum": [
-                "meta",
-                "google_ads"
-              ]
+              "enum": ["meta", "google_ads"]
             }
           }
         ],
@@ -4498,22 +4487,22 @@
           }
         ],
         "responses": {
-          "default": {
-            "description": "Erro seguro",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "202": {
             "description": "Resultado validado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/InventoryJob"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -4603,22 +4592,22 @@
           }
         ],
         "responses": {
-          "default": {
-            "description": "Erro seguro",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
             "description": "Resultado validado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OperationList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -4653,22 +4642,22 @@
           }
         ],
         "responses": {
-          "default": {
-            "description": "Erro seguro",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "202": {
             "description": "Resultado validado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UnifiedOperation"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -4715,22 +4704,22 @@
           }
         ],
         "responses": {
-          "default": {
-            "description": "Erro seguro",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
             "description": "Resultado validado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UnifiedOperation"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -4758,22 +4747,22 @@
           }
         ],
         "responses": {
-          "default": {
-            "description": "Erro seguro",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
             "description": "Resultado validado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OperationReview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -4829,22 +4818,22 @@
           }
         ],
         "responses": {
-          "default": {
-            "description": "Erro seguro",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
             "description": "Resultado validado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UnifiedOperation"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -4872,22 +4861,22 @@
           }
         ],
         "responses": {
-          "default": {
-            "description": "Erro seguro",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
             "description": "Resultado validado",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OperationPlanList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -4915,22 +4904,22 @@
           }
         ],
         "responses": {
-          "default": {
-            "description": "Erro seguro",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
             "description": "Native operation response",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NativeCampaignList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -4965,22 +4954,22 @@
           }
         ],
         "responses": {
-          "default": {
-            "description": "Erro seguro",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "201": {
             "description": "Native operation response",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NativeDestination"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -5036,22 +5025,22 @@
           }
         ],
         "responses": {
-          "default": {
-            "description": "Erro seguro",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
             "description": "Native operation response",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NativeReview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -5107,22 +5096,22 @@
           }
         ],
         "responses": {
-          "default": {
-            "description": "Erro seguro",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "202": {
             "description": "Native operation response",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NativeJob"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -5178,22 +5167,22 @@
           }
         ],
         "responses": {
-          "default": {
-            "description": "Erro seguro",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
           "200": {
             "description": "Native operation response",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NativeJob"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -5251,6 +5240,413 @@
           }
         }
       }
+    },
+    "/api/v1/workspaces/{workspaceId}/billing": {
+      "get": {
+        "operationId": "billing_get_snapshot",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resposta de cobrança autorizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingSnapshot"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro de cobrança ou autorização",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/billing/checkout": {
+      "post": {
+        "operationId": "billing_post__checkout",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resposta de cobrança autorizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingLink"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro de cobrança ou autorização",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/billing/portal": {
+      "post": {
+        "operationId": "billing_post__portal",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resposta de cobrança autorizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingLink"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro de cobrança ou autorização",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/billing/sync": {
+      "post": {
+        "operationId": "billing_post__sync",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resposta de cobrança autorizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingSnapshot"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro de cobrança ou autorização",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Empty"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/billing/invoices": {
+      "get": {
+        "operationId": "billing_get__invoices",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resposta de cobrança autorizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingInvoices"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro de cobrança ou autorização",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/billing/profile": {
+      "get": {
+        "operationId": "billing_get__profile",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resposta de cobrança autorizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingProfile"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro de cobrança ou autorização",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "billing_put__profile",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resposta de cobrança autorizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingProfile"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro de cobrança ou autorização",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingProfileInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/stripe": {
+      "post": {
+        "operationId": "stripe_webhook",
+        "security": [],
+        "parameters": [
+          {
+            "name": "Stripe-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resposta de cobrança autorizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingWebhookReceipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro de cobrança ou autorização",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5258,12 +5654,7 @@
       "Live": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "status",
-          "service",
-          "milestone",
-          "version"
-        ],
+        "required": ["status", "service", "milestone", "version"],
         "properties": {
           "status": {
             "const": "live"
@@ -5273,10 +5664,7 @@
           },
           "milestone": {
             "type": "string",
-            "enum": [
-              "M0",
-              "M1"
-            ]
+            "enum": ["M0", "M1"]
           },
           "version": {
             "type": "string",
@@ -5348,21 +5736,8 @@
           "status": {
             "type": "integer",
             "enum": [
-              400,
-              401,
-              403,
-              404,
-              405,
-              409,
-              412,
-              413,
-              422,
-              423,
-              429,
-              500,
-              502,
-              503,
-              504
+              400, 401, 402, 403, 404, 405, 409, 412, 413, 422, 423, 429, 500,
+              502, 503, 504
             ]
           },
           "code": {
@@ -5412,7 +5787,15 @@
               "PROVIDER_USAGE_LIMIT",
               "JOB_ALREADY_STARTED",
               "ACCOUNT_LIMIT_REQUIRED",
-              "DESTINATION_SELECTION_REQUIRED"
+              "DESTINATION_SELECTION_REQUIRED",
+              "BILLING_NOT_CONFIGURED",
+              "BILLING_ACCESS_REQUIRED",
+              "BILLING_SYNC_PENDING",
+              "BILLING_PROVIDER_UNAVAILABLE",
+              "BILLING_RECONCILIATION_REQUIRED",
+              "BILLING_WEBHOOK_INVALID",
+              "BILLING_PRICE_UNAVAILABLE",
+              "BILLING_SUBSCRIPTION_EXISTS"
             ]
           },
           "instance": {
@@ -5457,12 +5840,7 @@
             "format": "date-time"
           }
         },
-        "required": [
-          "id",
-          "name",
-          "email",
-          "createdAt"
-        ]
+        "required": ["id", "name", "email", "createdAt"]
       },
       "AuthBootstrap": {
         "type": "object",
@@ -5478,18 +5856,13 @@
           },
           "deployment": {
             "type": "string",
-            "enum": [
-              "web"
-            ]
+            "enum": ["web"]
           },
           "setupTokenRequired": {
             "type": "boolean"
           }
         },
-        "required": [
-          "registrationOpen",
-          "csrfToken"
-        ]
+        "required": ["registrationOpen", "csrfToken"]
       },
       "RegisterRequest": {
         "type": "object",
@@ -5524,11 +5897,7 @@
             "pattern": "^[A-Za-z0-9_-]{43}$"
           }
         },
-        "required": [
-          "name",
-          "email",
-          "password"
-        ],
+        "required": ["name", "email", "password"],
         "oneOf": [
           {
             "type": "object",
@@ -5539,9 +5908,7 @@
                 "maxLength": 100
               }
             },
-            "required": [
-              "workspaceName"
-            ]
+            "required": ["workspaceName"]
           },
           {
             "type": "object",
@@ -5553,9 +5920,7 @@
                 "pattern": "^[A-Za-z0-9_-]{43}$"
               }
             },
-            "required": [
-              "invitationCode"
-            ]
+            "required": ["invitationCode"]
           }
         ]
       },
@@ -5571,10 +5936,7 @@
             "format": "uuid"
           }
         },
-        "required": [
-          "user",
-          "workspaceId"
-        ]
+        "required": ["user", "workspaceId"]
       },
       "LoginRequest": {
         "type": "object",
@@ -5593,10 +5955,7 @@
             "writeOnly": true
           }
         },
-        "required": [
-          "email",
-          "password"
-        ]
+        "required": ["email", "password"]
       },
       "SessionProof": {
         "type": "object",
@@ -5615,11 +5974,7 @@
             "format": "uuid"
           }
         },
-        "required": [
-          "csrfToken",
-          "user",
-          "sessionId"
-        ]
+        "required": ["csrfToken", "user", "sessionId"]
       },
       "Session": {
         "type": "object",
@@ -5697,9 +6052,7 @@
             "maxItems": 101
           }
         },
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       },
       "SessionRevoked": {
         "type": "object",
@@ -5713,10 +6066,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "revoked",
-          "current"
-        ]
+        "required": ["revoked", "current"]
       },
       "PasswordChangeRequest": {
         "type": "object",
@@ -5735,10 +6085,7 @@
             "writeOnly": true
           }
         },
-        "required": [
-          "currentPassword",
-          "newPassword"
-        ]
+        "required": ["currentPassword", "newPassword"]
       },
       "Workspace": {
         "type": "object",
@@ -5755,11 +6102,7 @@
           },
           "role": {
             "type": "string",
-            "enum": [
-              "owner",
-              "admin",
-              "analyst"
-            ]
+            "enum": ["owner", "admin", "analyst"]
           },
           "version": {
             "type": "integer",
@@ -5771,13 +6114,7 @@
             "format": "date-time"
           }
         },
-        "required": [
-          "id",
-          "name",
-          "role",
-          "version",
-          "createdAt"
-        ]
+        "required": ["id", "name", "role", "version", "createdAt"]
       },
       "WorkspaceList": {
         "type": "object",
@@ -5791,9 +6128,7 @@
             "maxItems": 101
           }
         },
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       },
       "WorkspaceCreate": {
         "type": "object",
@@ -5805,9 +6140,7 @@
             "maxLength": 100
           }
         },
-        "required": [
-          "name"
-        ]
+        "required": ["name"]
       },
       "Member": {
         "type": "object",
@@ -5830,24 +6163,14 @@
           },
           "role": {
             "type": "string",
-            "enum": [
-              "owner",
-              "admin",
-              "analyst"
-            ]
+            "enum": ["owner", "admin", "analyst"]
           },
           "createdAt": {
             "type": "string",
             "format": "date-time"
           }
         },
-        "required": [
-          "userId",
-          "name",
-          "email",
-          "role",
-          "createdAt"
-        ]
+        "required": ["userId", "name", "email", "role", "createdAt"]
       },
       "MemberList": {
         "type": "object",
@@ -5861,9 +6184,7 @@
             "maxItems": 101
           }
         },
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       },
       "InviteCreate": {
         "type": "object",
@@ -5877,17 +6198,10 @@
           },
           "role": {
             "type": "string",
-            "enum": [
-              "owner",
-              "admin",
-              "analyst"
-            ]
+            "enum": ["owner", "admin", "analyst"]
           }
         },
-        "required": [
-          "email",
-          "role"
-        ]
+        "required": ["email", "role"]
       },
       "Invitation": {
         "type": "object",
@@ -5905,11 +6219,7 @@
           },
           "role": {
             "type": "string",
-            "enum": [
-              "owner",
-              "admin",
-              "analyst"
-            ]
+            "enum": ["owner", "admin", "analyst"]
           },
           "expiresAt": {
             "type": "string",
@@ -5922,13 +6232,7 @@
             "pattern": "^[A-Za-z0-9_-]{43}$"
           }
         },
-        "required": [
-          "id",
-          "email",
-          "role",
-          "expiresAt",
-          "inviteCode"
-        ]
+        "required": ["id", "email", "role", "expiresAt", "inviteCode"]
       },
       "InvitationAccept": {
         "type": "object",
@@ -5941,9 +6245,7 @@
             "pattern": "^[A-Za-z0-9_-]{43}$"
           }
         },
-        "required": [
-          "inviteCode"
-        ]
+        "required": ["inviteCode"]
       },
       "InvitationAccepted": {
         "type": "object",
@@ -5954,9 +6256,7 @@
             "format": "uuid"
           }
         },
-        "required": [
-          "workspaceId"
-        ]
+        "required": ["workspaceId"]
       },
       "MemberChange": {
         "type": "object",
@@ -5964,16 +6264,10 @@
         "properties": {
           "role": {
             "type": "string",
-            "enum": [
-              "owner",
-              "admin",
-              "analyst"
-            ]
+            "enum": ["owner", "admin", "analyst"]
           }
         },
-        "required": [
-          "role"
-        ]
+        "required": ["role"]
       },
       "MemberChanged": {
         "type": "object",
@@ -5987,11 +6281,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": [
-                  "owner",
-                  "admin",
-                  "analyst"
-                ]
+                "enum": ["owner", "admin", "analyst"]
               },
               {
                 "type": "null"
@@ -5999,10 +6289,7 @@
             ]
           }
         },
-        "required": [
-          "userId",
-          "role"
-        ]
+        "required": ["userId", "role"]
       },
       "Integration": {
         "type": "object",
@@ -6183,9 +6470,7 @@
             "maxItems": 101
           }
         },
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       },
       "MetaConnection": {
         "type": "object",
@@ -6207,11 +6492,7 @@
             "writeOnly": true
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "accessToken"
-        ]
+        "required": ["provider", "label", "accessToken"]
       },
       "MetaConnectionUpdate": {
         "type": "object",
@@ -6238,12 +6519,7 @@
             "maximum": 2147483647
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "accessToken",
-          "version"
-        ]
+        "required": ["provider", "label", "accessToken", "version"]
       },
       "GoogleAdsConnection": {
         "type": "object",
@@ -6380,11 +6656,7 @@
             "maxLength": 150
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "apiKey"
-        ]
+        "required": ["provider", "label", "apiKey"]
       },
       "GeminiConnectionUpdate": {
         "type": "object",
@@ -6416,12 +6688,7 @@
             "maximum": 2147483647
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "apiKey",
-          "version"
-        ]
+        "required": ["provider", "label", "apiKey", "version"]
       },
       "ConnectionCreate": {
         "oneOf": [
@@ -6519,9 +6786,7 @@
             "maximum": 2147483647
           }
         },
-        "required": [
-          "version"
-        ]
+        "required": ["version"]
       },
       "Empty": {
         "type": "object",
@@ -6636,10 +6901,7 @@
             ]
           }
         },
-        "required": [
-          "items",
-          "nextCursor"
-        ]
+        "required": ["items", "nextCursor"]
       },
       "CampaignInput": {
         "type": "object",
@@ -6652,20 +6914,11 @@
           },
           "objective": {
             "type": "string",
-            "enum": [
-              "awareness",
-              "traffic",
-              "leads",
-              "sales"
-            ]
+            "enum": ["awareness", "traffic", "leads", "sales"]
           },
           "channel": {
             "type": "string",
-            "enum": [
-              "undecided",
-              "meta",
-              "google_ads"
-            ]
+            "enum": ["undecided", "meta", "google_ads"]
           },
           "budgetMinor": {
             "type": "string",
@@ -6675,11 +6928,7 @@
           },
           "currency": {
             "type": "string",
-            "enum": [
-              "BRL",
-              "USD",
-              "EUR"
-            ]
+            "enum": ["BRL", "USD", "EUR"]
           },
           "audience": {
             "type": "string",
@@ -6737,20 +6986,11 @@
           },
           "objective": {
             "type": "string",
-            "enum": [
-              "awareness",
-              "traffic",
-              "leads",
-              "sales"
-            ]
+            "enum": ["awareness", "traffic", "leads", "sales"]
           },
           "channel": {
             "type": "string",
-            "enum": [
-              "undecided",
-              "meta",
-              "google_ads"
-            ]
+            "enum": ["undecided", "meta", "google_ads"]
           },
           "budgetMinor": {
             "type": "string",
@@ -6760,11 +7000,7 @@
           },
           "currency": {
             "type": "string",
-            "enum": [
-              "BRL",
-              "USD",
-              "EUR"
-            ]
+            "enum": ["BRL", "USD", "EUR"]
           },
           "audience": {
             "type": "string",
@@ -6828,20 +7064,11 @@
           },
           "objective": {
             "type": "string",
-            "enum": [
-              "awareness",
-              "traffic",
-              "leads",
-              "sales"
-            ]
+            "enum": ["awareness", "traffic", "leads", "sales"]
           },
           "channel": {
             "type": "string",
-            "enum": [
-              "undecided",
-              "meta",
-              "google_ads"
-            ]
+            "enum": ["undecided", "meta", "google_ads"]
           },
           "budgetMinor": {
             "type": "string",
@@ -6851,11 +7078,7 @@
           },
           "currency": {
             "type": "string",
-            "enum": [
-              "BRL",
-              "USD",
-              "EUR"
-            ]
+            "enum": ["BRL", "USD", "EUR"]
           },
           "audience": {
             "type": "string",
@@ -6895,10 +7118,7 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "draft",
-              "archived"
-            ]
+            "enum": ["draft", "archived"]
           },
           "version": {
             "type": "integer",
@@ -6955,10 +7175,7 @@
             ]
           }
         },
-        "required": [
-          "items",
-          "nextCursor"
-        ]
+        "required": ["items", "nextCursor"]
       },
       "RemoteAccount": {
         "type": "object",
@@ -6999,12 +7216,7 @@
             ]
           }
         },
-        "required": [
-          "id",
-          "name",
-          "currency",
-          "timeZone"
-        ]
+        "required": ["id", "name", "currency", "timeZone"]
       },
       "ModelSelection": {
         "type": "object",
@@ -7021,10 +7233,7 @@
             "maximum": 2147483647
           }
         },
-        "required": [
-          "model",
-          "version"
-        ]
+        "required": ["model", "version"]
       },
       "AssistantRequest": {
         "type": "object",
@@ -7045,11 +7254,7 @@
             "maximum": 50
           }
         },
-        "required": [
-          "integrationId",
-          "message",
-          "maxRequests"
-        ]
+        "required": ["integrationId", "message", "maxRequests"]
       },
       "AssistantResponse": {
         "type": "object",
@@ -7092,22 +7297,14 @@
                 ]
               }
             },
-            "required": [
-              "inputTokens",
-              "outputTokens"
-            ]
+            "required": ["inputTokens", "outputTokens"]
           },
           "actionsExecuted": {
             "type": "boolean",
             "const": false
           }
         },
-        "required": [
-          "answer",
-          "model",
-          "usage",
-          "actionsExecuted"
-        ]
+        "required": ["answer", "model", "usage", "actionsExecuted"]
       },
       "Keyword": {
         "type": "object",
@@ -7120,17 +7317,10 @@
           },
           "match": {
             "type": "string",
-            "enum": [
-              "EXACT",
-              "PHRASE",
-              "BROAD"
-            ]
+            "enum": ["EXACT", "PHRASE", "BROAD"]
           }
         },
-        "required": [
-          "text",
-          "match"
-        ]
+        "required": ["text", "match"]
       },
       "BlueprintAd": {
         "type": "object",
@@ -7168,12 +7358,7 @@
           },
           "callToAction": {
             "type": "string",
-            "enum": [
-              "LEARN_MORE",
-              "SHOP_NOW",
-              "SIGN_UP",
-              "GET_OFFER"
-            ]
+            "enum": ["LEARN_MORE", "SHOP_NOW", "SIGN_UP", "GET_OFFER"]
           },
           "imageAssetId": {
             "anyOf": [
@@ -7275,10 +7460,7 @@
           },
           "audienceMode": {
             "type": "string",
-            "enum": [
-              "broad",
-              "custom"
-            ]
+            "enum": ["broad", "custom"]
           }
         },
         "required": [
@@ -7301,10 +7483,7 @@
         "properties": {
           "provider": {
             "type": "string",
-            "enum": [
-              "meta",
-              "google_ads"
-            ]
+            "enum": ["meta", "google_ads"]
           },
           "dailyBudgetMinor": {
             "type": "string",
@@ -7321,11 +7500,7 @@
             "maxItems": 5
           }
         },
-        "required": [
-          "provider",
-          "dailyBudgetMinor",
-          "groups"
-        ]
+        "required": ["provider", "dailyBudgetMinor", "groups"]
       },
       "CampaignBlueprint": {
         "type": "object",
@@ -7338,20 +7513,11 @@
           },
           "goal": {
             "type": "string",
-            "enum": [
-              "awareness",
-              "traffic",
-              "leads",
-              "sales"
-            ]
+            "enum": ["awareness", "traffic", "leads", "sales"]
           },
           "currency": {
             "type": "string",
-            "enum": [
-              "BRL",
-              "USD",
-              "EUR"
-            ]
+            "enum": ["BRL", "USD", "EUR"]
           },
           "startsOn": {
             "type": "string",
@@ -7373,10 +7539,7 @@
           },
           "specialCategory": {
             "type": "string",
-            "enum": [
-              "NONE",
-              "SPECIAL"
-            ]
+            "enum": ["NONE", "SPECIAL"]
           },
           "platforms": {
             "type": "array",
@@ -7453,12 +7616,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "enum": [
-                  "pause",
-                  "resume",
-                  "change_budget",
-                  "sync_metrics"
-                ]
+                "enum": ["pause", "resume", "change_budget", "sync_metrics"]
               },
               {
                 "type": "null"
@@ -7538,11 +7696,7 @@
             "maximum": 50
           }
         },
-        "required": [
-          "integrationId",
-          "message",
-          "maxRequests"
-        ]
+        "required": ["integrationId", "message", "maxRequests"]
       },
       "CommandResult": {
         "type": "object",
@@ -7641,12 +7795,7 @@
           },
           "origin": {
             "type": "string",
-            "enum": [
-              "manual",
-              "gemini",
-              "openai",
-              "anthropic"
-            ]
+            "enum": ["manual", "gemini", "openai", "anthropic"]
           },
           "createdAt": {
             "type": "string",
@@ -7681,9 +7830,7 @@
             "maxItems": 100
           }
         },
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       },
       "PlanSave": {
         "type": "object",
@@ -7698,10 +7845,7 @@
             "maximum": 2147483647
           }
         },
-        "required": [
-          "blueprint",
-          "version"
-        ]
+        "required": ["blueprint", "version"]
       },
       "PlanCreate": {
         "type": "object",
@@ -7711,9 +7855,7 @@
             "$ref": "#/components/schemas/CampaignBlueprint"
           }
         },
-        "required": [
-          "blueprint"
-        ]
+        "required": ["blueprint"]
       },
       "MediaAsset": {
         "type": "object",
@@ -7730,10 +7872,7 @@
           },
           "contentType": {
             "type": "string",
-            "enum": [
-              "image/png",
-              "image/jpeg"
-            ]
+            "enum": ["image/png", "image/jpeg"]
           },
           "bytes": {
             "type": "integer",
@@ -7785,9 +7924,7 @@
             "maxItems": 100
           }
         },
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       },
       "PlatformResource": {
         "type": "object",
@@ -7805,13 +7942,7 @@
           },
           "kind": {
             "type": "string",
-            "enum": [
-              "account",
-              "page",
-              "pixel",
-              "location",
-              "audience"
-            ]
+            "enum": ["account", "page", "pixel", "location", "audience"]
           },
           "countryCode": {
             "anyOf": [
@@ -7887,13 +8018,7 @@
           },
           "kind": {
             "type": "string",
-            "enum": [
-              "account",
-              "page",
-              "pixel",
-              "location",
-              "audience"
-            ]
+            "enum": ["account", "page", "pixel", "location", "audience"]
           },
           "query": {
             "type": "string",
@@ -7906,12 +8031,7 @@
             "maxLength": 2
           }
         },
-        "required": [
-          "accountId",
-          "kind",
-          "query",
-          "countryCode"
-        ]
+        "required": ["accountId", "kind", "query", "countryCode"]
       },
       "ResourceList": {
         "type": "object",
@@ -7933,11 +8053,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "items",
-          "checkedAt",
-          "hasMore"
-        ]
+        "required": ["items", "checkedAt", "hasMore"]
       },
       "GroupBinding": {
         "type": "object",
@@ -7969,11 +8085,7 @@
             "maxItems": 10
           }
         },
-        "required": [
-          "groupIndex",
-          "locationIds",
-          "customAudienceIds"
-        ]
+        "required": ["groupIndex", "locationIds", "customAudienceIds"]
       },
       "DeliveryTarget": {
         "type": "object",
@@ -7981,10 +8093,7 @@
         "properties": {
           "provider": {
             "type": "string",
-            "enum": [
-              "meta",
-              "google_ads"
-            ]
+            "enum": ["meta", "google_ads"]
           },
           "integrationId": {
             "type": "string",
@@ -8055,10 +8164,7 @@
             "maxItems": 2
           }
         },
-        "required": [
-          "version",
-          "targets"
-        ]
+        "required": ["version", "targets"]
       },
       "ValidationIssue": {
         "type": "object",
@@ -8087,11 +8193,7 @@
             ]
           }
         },
-        "required": [
-          "code",
-          "message",
-          "field"
-        ]
+        "required": ["code", "message", "field"]
       },
       "PublicationReview": {
         "type": "object",
@@ -8165,11 +8267,7 @@
           },
           "currency": {
             "type": "string",
-            "enum": [
-              "BRL",
-              "USD",
-              "EUR"
-            ]
+            "enum": ["BRL", "USD", "EUR"]
           }
         },
         "required": [
@@ -8203,11 +8301,7 @@
             "maximum": 2147483647
           }
         },
-        "required": [
-          "approvalId",
-          "confirmation",
-          "version"
-        ]
+        "required": ["approvalId", "confirmation", "version"]
       },
       "ActionRequest": {
         "type": "object",
@@ -8215,12 +8309,7 @@
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "pause",
-              "resume",
-              "change_budget",
-              "sync_metrics"
-            ]
+            "enum": ["pause", "resume", "change_budget", "sync_metrics"]
           },
           "dailyBudgetMinor": {
             "anyOf": [
@@ -8273,13 +8362,7 @@
             }
           }
         },
-        "required": [
-          "action",
-          "dailyBudgetMinor",
-          "version",
-          "from",
-          "to"
-        ]
+        "required": ["action", "dailyBudgetMinor", "version", "from", "to"]
       },
       "ActionReview": {
         "type": "object",
@@ -8300,12 +8383,7 @@
           },
           "action": {
             "type": "string",
-            "enum": [
-              "pause",
-              "resume",
-              "change_budget",
-              "sync_metrics"
-            ]
+            "enum": ["pause", "resume", "change_budget", "sync_metrics"]
           },
           "summary": {
             "type": "string",
@@ -8337,13 +8415,7 @@
           },
           "state": {
             "type": "string",
-            "enum": [
-              "pending",
-              "sending",
-              "complete",
-              "failed",
-              "uncertain"
-            ]
+            "enum": ["pending", "sending", "complete", "failed", "uncertain"]
           },
           "externalId": {
             "anyOf": [
@@ -8374,14 +8446,7 @@
             "format": "date-time"
           }
         },
-        "required": [
-          "key",
-          "label",
-          "state",
-          "externalId",
-          "code",
-          "updatedAt"
-        ]
+        "required": ["key", "label", "state", "externalId", "code", "updatedAt"]
       },
       "MarketingJob": {
         "type": "object",
@@ -8480,9 +8545,7 @@
             "maxItems": 100
           }
         },
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       },
       "RemoteCampaign": {
         "type": "object",
@@ -8490,10 +8553,7 @@
         "properties": {
           "provider": {
             "type": "string",
-            "enum": [
-              "meta",
-              "google_ads"
-            ]
+            "enum": ["meta", "google_ads"]
           },
           "integrationId": {
             "type": "string",
@@ -8511,12 +8571,7 @@
           },
           "state": {
             "type": "string",
-            "enum": [
-              "paused",
-              "active",
-              "completed",
-              "unknown"
-            ]
+            "enum": ["paused", "active", "completed", "unknown"]
           },
           "dailyBudgetMinor": {
             "type": "string",
@@ -8526,11 +8581,7 @@
           },
           "currency": {
             "type": "string",
-            "enum": [
-              "BRL",
-              "USD",
-              "EUR"
-            ]
+            "enum": ["BRL", "USD", "EUR"]
           },
           "lastCheckedAt": {
             "anyOf": [
@@ -8568,9 +8619,7 @@
             "maxItems": 2
           }
         },
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       },
       "PolicySettings": {
         "type": "object",
@@ -8592,11 +8641,7 @@
           },
           "autonomy": {
             "type": "string",
-            "enum": [
-              "L0",
-              "L1",
-              "L2"
-            ]
+            "enum": ["L0", "L1", "L2"]
           },
           "workspaceDailyCapMinor": {
             "type": "string",
@@ -8612,11 +8657,7 @@
           },
           "currency": {
             "type": "string",
-            "enum": [
-              "BRL",
-              "USD",
-              "EUR"
-            ]
+            "enum": ["BRL", "USD", "EUR"]
           },
           "maxBudgetChangePercent": {
             "type": "integer",
@@ -8647,11 +8688,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "enum": [
-                "pause",
-                "resume",
-                "change_budget"
-              ]
+              "enum": ["pause", "resume", "change_budget"]
             },
             "minItems": 0,
             "maxItems": 3
@@ -8723,11 +8760,7 @@
           },
           "autonomy": {
             "type": "string",
-            "enum": [
-              "L0",
-              "L1",
-              "L2"
-            ]
+            "enum": ["L0", "L1", "L2"]
           },
           "workspaceDailyCapMinor": {
             "type": "string",
@@ -8743,11 +8776,7 @@
           },
           "currency": {
             "type": "string",
-            "enum": [
-              "BRL",
-              "USD",
-              "EUR"
-            ]
+            "enum": ["BRL", "USD", "EUR"]
           },
           "maxBudgetChangePercent": {
             "type": "integer",
@@ -8778,11 +8807,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "enum": [
-                "pause",
-                "resume",
-                "change_budget"
-              ]
+              "enum": ["pause", "resume", "change_budget"]
             },
             "minItems": 0,
             "maxItems": 3
@@ -8852,10 +8877,7 @@
             "writeOnly": true
           }
         },
-        "required": [
-          "enabled",
-          "password"
-        ]
+        "required": ["enabled", "password"]
       },
       "MetricDay": {
         "type": "object",
@@ -8867,10 +8889,7 @@
           },
           "provider": {
             "type": "string",
-            "enum": [
-              "meta",
-              "google_ads"
-            ]
+            "enum": ["meta", "google_ads"]
           },
           "impressions": {
             "type": "string",
@@ -8973,11 +8992,7 @@
           },
           "currency": {
             "type": "string",
-            "enum": [
-              "BRL",
-              "USD",
-              "EUR"
-            ]
+            "enum": ["BRL", "USD", "EUR"]
           },
           "from": {
             "type": "string",
@@ -9096,19 +9111,13 @@
           },
           "conversionComparability": {
             "type": "string",
-            "enum": [
-              "unknown",
-              "not_comparable"
-            ]
+            "enum": ["unknown", "not_comparable"]
           },
           "providerFilter": {
             "anyOf": [
               {
                 "type": "string",
-                "enum": [
-                  "meta",
-                  "google_ads"
-                ]
+                "enum": ["meta", "google_ads"]
               },
               {
                 "type": "null"
@@ -9149,12 +9158,7 @@
           },
           "action": {
             "type": "string",
-            "enum": [
-              "pause",
-              "resume",
-              "change_budget",
-              "no_action"
-            ]
+            "enum": ["pause", "resume", "change_budget", "no_action"]
           },
           "dailyBudgetMinor": {
             "anyOf": [
@@ -9258,9 +9262,7 @@
             "maxItems": 100
           }
         },
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       },
       "DecisionOutput": {
         "type": "object",
@@ -9268,12 +9270,7 @@
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "pause",
-              "resume",
-              "change_budget",
-              "no_action"
-            ]
+            "enum": ["pause", "resume", "change_budget", "no_action"]
           },
           "dailyBudgetMinor": {
             "anyOf": [
@@ -9299,12 +9296,7 @@
             "maximum": 1
           }
         },
-        "required": [
-          "action",
-          "dailyBudgetMinor",
-          "reason",
-          "confidence"
-        ]
+        "required": ["action", "dailyBudgetMinor", "reason", "confidence"]
       },
       "DecisionRequest": {
         "type": "object",
@@ -9320,10 +9312,7 @@
             "maximum": 2147483647
           }
         },
-        "required": [
-          "integrationId",
-          "version"
-        ]
+        "required": ["integrationId", "version"]
       },
       "DecisionApproval": {
         "type": "object",
@@ -9338,10 +9327,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "version",
-          "approve"
-        ]
+        "required": ["version", "approve"]
       },
       "RecoveryAuthorize": {
         "type": "object",
@@ -9355,16 +9341,10 @@
           },
           "operation": {
             "type": "string",
-            "enum": [
-              "export",
-              "restore"
-            ]
+            "enum": ["export", "restore"]
           }
         },
-        "required": [
-          "password",
-          "operation"
-        ]
+        "required": ["password", "operation"]
       },
       "RecoveryGrant": {
         "type": "object",
@@ -9380,10 +9360,7 @@
             "format": "date-time"
           }
         },
-        "required": [
-          "grant",
-          "expiresAt"
-        ]
+        "required": ["grant", "expiresAt"]
       },
       "RecoveryExport": {
         "type": "object",
@@ -9401,10 +9378,7 @@
             "writeOnly": true
           }
         },
-        "required": [
-          "grant",
-          "passphrase"
-        ]
+        "required": ["grant", "passphrase"]
       },
       "RecoveryResult": {
         "type": "object",
@@ -9419,10 +9393,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "restored",
-          "restartRequired"
-        ]
+        "required": ["restored", "restartRequired"]
       },
       "VoiceTranscript": {
         "type": "object",
@@ -9434,9 +9405,7 @@
             "maxLength": 8000
           }
         },
-        "required": [
-          "text"
-        ]
+        "required": ["text"]
       },
       "WhatsAppConnection": {
         "type": "object",
@@ -9713,9 +9682,7 @@
             "maxItems": 100
           }
         },
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       },
       "MessageTemplate": {
         "type": "object",
@@ -9747,13 +9714,7 @@
             "maximum": 10
           }
         },
-        "required": [
-          "id",
-          "name",
-          "language",
-          "body",
-          "parameterCount"
-        ]
+        "required": ["id", "name", "language", "body", "parameterCount"]
       },
       "MessageTemplateList": {
         "type": "object",
@@ -9771,10 +9732,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "items",
-          "hasMore"
-        ]
+        "required": ["items", "hasMore"]
       },
       "MessageReviewRequest": {
         "type": "object",
@@ -9890,10 +9848,7 @@
             "maxLength": 43
           }
         },
-        "required": [
-          "approvalId",
-          "confirmation"
-        ]
+        "required": ["approvalId", "confirmation"]
       },
       "Notification": {
         "type": "object",
@@ -9982,9 +9937,7 @@
             "maxItems": 100
           }
         },
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       },
       "AutomaticBackupList": {
         "type": "object",
@@ -10016,18 +9969,11 @@
                   "type": "boolean"
                 }
               },
-              "required": [
-                "id",
-                "createdAt",
-                "bytes",
-                "restoreVerified"
-              ]
+              "required": ["id", "createdAt", "bytes", "restoreVerified"]
             }
           }
         },
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       },
       "AutomaticRestore": {
         "type": "object",
@@ -10039,9 +9985,7 @@
             "maxLength": 43
           }
         },
-        "required": [
-          "grant"
-        ]
+        "required": ["grant"]
       },
       "PlanDuplicate": {
         "type": "object",
@@ -10053,9 +9997,7 @@
             "maxLength": 100
           }
         },
-        "required": [
-          "name"
-        ]
+        "required": ["name"]
       },
       "CommandReportSummary": {
         "type": "object",
@@ -10074,11 +10016,7 @@
           },
           "currency": {
             "type": "string",
-            "enum": [
-              "BRL",
-              "USD",
-              "EUR"
-            ]
+            "enum": ["BRL", "USD", "EUR"]
           },
           "from": {
             "type": "string",
@@ -10189,19 +10127,13 @@
           },
           "conversionComparability": {
             "type": "string",
-            "enum": [
-              "unknown",
-              "not_comparable"
-            ]
+            "enum": ["unknown", "not_comparable"]
           },
           "providerFilter": {
             "anyOf": [
               {
                 "type": "string",
-                "enum": [
-                  "meta",
-                  "google_ads"
-                ]
+                "enum": ["meta", "google_ads"]
               },
               {
                 "type": "null"
@@ -10236,9 +10168,7 @@
             "const": true
           }
         },
-        "required": [
-          "received"
-        ]
+        "required": ["received"]
       },
       "MetricsComparison": {
         "type": "object",
@@ -10328,11 +10258,7 @@
             "maxLength": 150
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "apiKey"
-        ]
+        "required": ["provider", "label", "apiKey"]
       },
       "OpenAiConnectionUpdate": {
         "type": "object",
@@ -10364,12 +10290,7 @@
             "maximum": 2147483647
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "apiKey",
-          "version"
-        ]
+        "required": ["provider", "label", "apiKey", "version"]
       },
       "AnthropicConnection": {
         "type": "object",
@@ -10396,11 +10317,7 @@
             "maxLength": 150
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "apiKey"
-        ]
+        "required": ["provider", "label", "apiKey"]
       },
       "AnthropicConnectionUpdate": {
         "type": "object",
@@ -10432,12 +10349,7 @@
             "maximum": 2147483647
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "apiKey",
-          "version"
-        ]
+        "required": ["provider", "label", "apiKey", "version"]
       },
       "AdPlatformCapability": {
         "type": "object",
@@ -10459,23 +10371,14 @@
           },
           "implementation": {
             "type": "string",
-            "enum": [
-              "implemented",
-              "not_implemented"
-            ]
+            "enum": ["implemented", "not_implemented"]
           },
           "eligibility": {
             "type": "string",
-            "enum": [
-              "requires_separate_review"
-            ]
+            "enum": ["requires_separate_review"]
           }
         },
-        "required": [
-          "operation",
-          "implementation",
-          "eligibility"
-        ]
+        "required": ["operation", "implementation", "eligibility"]
       },
       "AdPlatform": {
         "type": "object",
@@ -10507,16 +10410,11 @@
           },
           "implementation": {
             "type": "string",
-            "enum": [
-              "partial",
-              "not_implemented"
-            ]
+            "enum": ["partial", "not_implemented"]
           },
           "documentation": {
             "type": "string",
-            "enum": [
-              "sdk_evidence_live_pending"
-            ]
+            "enum": ["sdk_evidence_live_pending"]
           },
           "evidenceUrl": {
             "type": "string",
@@ -10603,11 +10501,7 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "format",
-                "operations",
-                "limitation"
-              ]
+              "required": ["format", "operations", "limitation"]
             }
           }
         },
@@ -10641,9 +10535,7 @@
             "maxItems": 20
           }
         },
-        "required": [
-          "items"
-        ]
+        "required": ["items"]
       },
       "LegacyDestinationOperation": {
         "type": "object",
@@ -10693,19 +10585,10 @@
           },
           "scope": {
             "type": "string",
-            "enum": [
-              "legacy_shared"
-            ]
+            "enum": ["legacy_shared"]
           }
         },
-        "required": [
-          "id",
-          "operation",
-          "state",
-          "code",
-          "updatedAt",
-          "scope"
-        ]
+        "required": ["id", "operation", "state", "code", "updatedAt", "scope"]
       },
       "CampaignDestination": {
         "type": "object",
@@ -10717,10 +10600,7 @@
           },
           "provider": {
             "type": "string",
-            "enum": [
-              "meta",
-              "google_ads"
-            ]
+            "enum": ["meta", "google_ads"]
           },
           "createdAt": {
             "type": "string",
@@ -10737,25 +10617,15 @@
           },
           "configuration": {
             "type": "string",
-            "enum": [
-              "paused",
-              "active",
-              "completed",
-              "unknown",
-              "not_observed"
-            ]
+            "enum": ["paused", "active", "completed", "unknown", "not_observed"]
           },
           "moderation": {
             "type": "string",
-            "enum": [
-              "not_reported"
-            ]
+            "enum": ["not_reported"]
           },
           "delivery": {
             "type": "string",
-            "enum": [
-              "not_reported"
-            ]
+            "enum": ["not_reported"]
           },
           "externalCampaignId": {
             "anyOf": [
@@ -10864,11 +10734,7 @@
             "maxItems": 2
           }
         },
-        "required": [
-          "planId",
-          "planVersion",
-          "items"
-        ]
+        "required": ["planId", "planVersion", "items"]
       },
       "AccountDailyCap": {
         "type": "object",
@@ -10895,11 +10761,7 @@
           },
           "currency": {
             "type": "string",
-            "enum": [
-              "BRL",
-              "USD",
-              "EUR"
-            ]
+            "enum": ["BRL", "USD", "EUR"]
           },
           "dailyCapMinor": {
             "type": "string",
@@ -10908,12 +10770,7 @@
             "pattern": "^[0-9]{1,12}$"
           }
         },
-        "required": [
-          "provider",
-          "accountId",
-          "currency",
-          "dailyCapMinor"
-        ]
+        "required": ["provider", "accountId", "currency", "dailyCapMinor"]
       },
       "TiktokAdsConnection": {
         "type": "object",
@@ -10941,12 +10798,7 @@
             "pattern": "^[0-9]{1,30}$"
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "accessToken",
-          "accountId"
-        ]
+        "required": ["provider", "label", "accessToken", "accountId"]
       },
       "TiktokAdsConnectionUpdate": {
         "type": "object",
@@ -10979,13 +10831,7 @@
             "maximum": 2147483647
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "accessToken",
-          "accountId",
-          "version"
-        ]
+        "required": ["provider", "label", "accessToken", "accountId", "version"]
       },
       "SpotifyAdsConnection": {
         "type": "object",
@@ -11013,12 +10859,7 @@
             "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "accessToken",
-          "accountId"
-        ]
+        "required": ["provider", "label", "accessToken", "accountId"]
       },
       "SpotifyAdsConnectionUpdate": {
         "type": "object",
@@ -11051,13 +10892,7 @@
             "maximum": 2147483647
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "accessToken",
-          "accountId",
-          "version"
-        ]
+        "required": ["provider", "label", "accessToken", "accountId", "version"]
       },
       "PinterestAdsConnection": {
         "type": "object",
@@ -11079,11 +10914,7 @@
             "writeOnly": true
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "accessToken"
-        ]
+        "required": ["provider", "label", "accessToken"]
       },
       "PinterestAdsConnectionUpdate": {
         "type": "object",
@@ -11110,12 +10941,7 @@
             "maximum": 2147483647
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "accessToken",
-          "version"
-        ]
+        "required": ["provider", "label", "accessToken", "version"]
       },
       "MicrosoftAdsConnection": {
         "type": "object",
@@ -11143,12 +10969,7 @@
             "writeOnly": true
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "accessToken",
-          "developerToken"
-        ]
+        "required": ["provider", "label", "accessToken", "developerToken"]
       },
       "MicrosoftAdsConnectionUpdate": {
         "type": "object",
@@ -11209,11 +11030,7 @@
             "writeOnly": true
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "accessToken"
-        ]
+        "required": ["provider", "label", "accessToken"]
       },
       "LinkedinAdsConnectionUpdate": {
         "type": "object",
@@ -11240,12 +11057,7 @@
             "maximum": 2147483647
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "accessToken",
-          "version"
-        ]
+        "required": ["provider", "label", "accessToken", "version"]
       },
       "SnapchatAdsConnection": {
         "type": "object",
@@ -11273,12 +11085,7 @@
             "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "accessToken",
-          "accountId"
-        ]
+        "required": ["provider", "label", "accessToken", "accountId"]
       },
       "SnapchatAdsConnectionUpdate": {
         "type": "object",
@@ -11311,13 +11118,7 @@
             "maximum": 2147483647
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "accessToken",
-          "accountId",
-          "version"
-        ]
+        "required": ["provider", "label", "accessToken", "accountId", "version"]
       },
       "AmazonAdsConnection": {
         "type": "object",
@@ -11345,20 +11146,10 @@
           },
           "region": {
             "type": "string",
-            "enum": [
-              "na",
-              "eu",
-              "fe"
-            ]
+            "enum": ["na", "eu", "fe"]
           }
         },
-        "required": [
-          "provider",
-          "label",
-          "accessToken",
-          "clientId",
-          "region"
-        ]
+        "required": ["provider", "label", "accessToken", "clientId", "region"]
       },
       "AmazonAdsConnectionUpdate": {
         "type": "object",
@@ -11386,11 +11177,7 @@
           },
           "region": {
             "type": "string",
-            "enum": [
-              "na",
-              "eu",
-              "fe"
-            ]
+            "enum": ["na", "eu", "fe"]
           },
           "version": {
             "type": "integer",
@@ -11425,65 +11212,36 @@
         "properties": {
           "availability": {
             "type": "string",
-            "enum": [
-              "available",
-              "partial",
-              "not_collected",
-              "unsupported"
-            ]
+            "enum": ["available", "partial", "not_collected", "unsupported"]
           },
           "impressions": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "pattern": "^[0-9]+$"
           },
           "clicks": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "pattern": "^[0-9]+$"
           },
           "costMicros": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "pattern": "^[0-9]+$"
           },
           "currency": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "timeZone": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "collectionStartedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time"
           },
           "lastCollectedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time"
           },
           "sourceDataAsOf": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time"
           },
           "complete": {
@@ -11654,10 +11412,7 @@
         "properties": {
           "provider": {
             "type": "string",
-            "enum": [
-              "meta",
-              "google_ads"
-            ]
+            "enum": ["meta", "google_ads"]
           },
           "accountId": {
             "type": "string"
@@ -11709,17 +11464,11 @@
             "format": "date"
           },
           "knownSubtotalMicros": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "pattern": "^[0-9]+$"
           },
           "totalMicros": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "pattern": "^[0-9]+$"
           },
           "observedCampaigns": {
@@ -11730,36 +11479,23 @@
             "type": "boolean"
           },
           "lastCollectedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time"
           },
           "sourceDataAsOf": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time"
           }
         }
       },
       "InventoryProvider": {
         "type": "string",
-        "enum": [
-          "meta",
-          "google_ads",
-          "pinterest_ads"
-        ]
+        "enum": ["meta", "google_ads", "pinterest_ads"]
       },
       "InventorySyncRequest": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "integrationId",
-          "accountId"
-        ],
+        "required": ["integrationId", "accountId"],
         "properties": {
           "integrationId": {
             "type": "string",
@@ -11808,19 +11544,10 @@
           },
           "state": {
             "type": "string",
-            "enum": [
-              "queued",
-              "running",
-              "complete",
-              "failed",
-              "limited"
-            ]
+            "enum": ["queued", "running", "complete", "failed", "limited"]
           },
           "code": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "pages": {
             "type": "integer",
@@ -11834,10 +11561,7 @@
           },
           "scope": {
             "type": "string",
-            "enum": [
-              "not_removed",
-              "provider_default_listing"
-            ]
+            "enum": ["not_removed", "provider_default_listing"]
           },
           "complete": {
             "type": "boolean"
@@ -11851,10 +11575,7 @@
             "format": "date-time"
           },
           "completedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time"
           }
         }
@@ -11887,22 +11608,13 @@
             "type": "string"
           },
           "currency": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "timeZone": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "lastCheckedAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time"
           },
           "availableGrants": {
@@ -11945,13 +11657,7 @@
           },
           "configuration": {
             "type": "string",
-            "enum": [
-              "active",
-              "paused",
-              "completed",
-              "removed",
-              "unknown"
-            ]
+            "enum": ["active", "paused", "completed", "removed", "unknown"]
           },
           "nativeStatus": {
             "type": "string"
@@ -11976,10 +11682,7 @@
           },
           "origin": {
             "type": "string",
-            "enum": [
-              "external_discovered",
-              "gaia_linked"
-            ]
+            "enum": ["external_discovered", "gaia_linked"]
           },
           "control": {
             "const": "read_only",
@@ -12022,10 +11725,7 @@
             "maxItems": 100
           },
           "nextCursor": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid"
           },
           "jobs": {
@@ -12114,19 +11814,11 @@
       "OperationReviewRequest": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "action",
-          "items"
-        ],
+        "required": ["action", "items"],
         "properties": {
           "action": {
             "type": "string",
-            "enum": [
-              "pause",
-              "resume",
-              "change_budget",
-              "sync_metrics"
-            ]
+            "enum": ["pause", "resume", "change_budget", "sync_metrics"]
           },
           "items": {
             "type": "array",
@@ -12169,16 +11861,10 @@
           },
           "status": {
             "type": "string",
-            "enum": [
-              "ready",
-              "blocked"
-            ]
+            "enum": ["ready", "blocked"]
           },
           "code": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "summary": {
             "type": "string"
@@ -12203,23 +11889,14 @@
             "const": "managed_plans_legacy_jobs"
           },
           "approvalId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid"
           },
           "confirmation": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "expiresAt": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "date-time"
           },
           "canApprove": {
@@ -12227,12 +11904,7 @@
           },
           "action": {
             "type": "string",
-            "enum": [
-              "pause",
-              "resume",
-              "change_budget",
-              "sync_metrics"
-            ]
+            "enum": ["pause", "resume", "change_budget", "sync_metrics"]
           },
           "items": {
             "type": "array",
@@ -12246,10 +11918,7 @@
       "OperationApproveRequest": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "approvalId",
-          "confirmation"
-        ],
+        "required": ["approvalId", "confirmation"],
         "properties": {
           "approvalId": {
             "type": "string",
@@ -12293,10 +11962,7 @@
             }
           },
           "jobId": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "format": "uuid"
           },
           "state": {
@@ -12312,30 +11978,17 @@
             ]
           },
           "code": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           },
           "cancelCode": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": ["string", "null"]
           }
         }
       },
       "UnifiedOperation": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "id",
-          "scope",
-          "action",
-          "state",
-          "createdAt",
-          "items"
-        ],
+        "required": ["id", "scope", "action", "state", "createdAt", "items"],
         "properties": {
           "id": {
             "type": "string",
@@ -12347,12 +12000,7 @@
           },
           "action": {
             "type": "string",
-            "enum": [
-              "pause",
-              "resume",
-              "change_budget",
-              "sync_metrics"
-            ]
+            "enum": ["pause", "resume", "change_budget", "sync_metrics"]
           },
           "state": {
             "type": "string",
@@ -12382,9 +12030,7 @@
       "OperationList": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "items"
-        ],
+        "required": ["items"],
         "properties": {
           "items": {
             "type": "array",
@@ -12398,10 +12044,7 @@
       "OperationPlanList": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "items",
-          "possiblyTruncated"
-        ],
+        "required": ["items", "possiblyTruncated"],
         "properties": {
           "items": {
             "type": "array",
@@ -12409,10 +12052,7 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "plan",
-                "destinations"
-              ],
+              "required": ["plan", "destinations"],
               "properties": {
                 "plan": {
                   "$ref": "#/components/schemas/Plan"
@@ -12554,17 +12194,10 @@
           },
           "configuredState": {
             "type": "string",
-            "enum": [
-              "paused",
-              "active",
-              "unknown"
-            ]
+            "enum": ["paused", "active", "unknown"]
           }
         },
-        "required": [
-          "externalId",
-          "kind"
-        ]
+        "required": ["externalId", "kind"]
       },
       "NativePublication": {
         "type": "object",
@@ -12581,10 +12214,7 @@
             "maxItems": 100
           }
         },
-        "required": [
-          "campaignId",
-          "resources"
-        ]
+        "required": ["campaignId", "resources"]
       },
       "NativeDestination": {
         "type": "object",
@@ -12607,13 +12237,7 @@
           },
           "configuration": {
             "type": "string",
-            "enum": [
-              "not_observed",
-              "paused",
-              "active",
-              "completed",
-              "unknown"
-            ]
+            "enum": ["not_observed", "paused", "active", "completed", "unknown"]
           },
           "publication": {
             "anyOf": [
@@ -12707,11 +12331,7 @@
                 },
                 "state": {
                   "type": "string",
-                  "enum": [
-                    "sending",
-                    "confirmed",
-                    "uncertain"
-                  ]
+                  "enum": ["sending", "confirmed", "uncertain"]
                 },
                 "receipt": {
                   "anyOf": [
@@ -12724,11 +12344,7 @@
                   ]
                 }
               },
-              "required": [
-                "key",
-                "state",
-                "receipt"
-              ]
+              "required": ["key", "state", "receipt"]
             },
             "maxItems": 200
           },
@@ -12817,12 +12433,7 @@
                   "type": "string"
                 }
               },
-              "required": [
-                "provider",
-                "format",
-                "operations",
-                "limitation"
-              ]
+              "required": ["provider", "format", "operations", "limitation"]
             },
             "maxItems": 7
           },
@@ -12842,11 +12453,7 @@
                 },
                 "kind": {
                   "type": "string",
-                  "enum": [
-                    "configuration",
-                    "metrics",
-                    "late_receipt"
-                  ]
+                  "enum": ["configuration", "metrics", "late_receipt"]
                 },
                 "context": {
                   "type": "object",
@@ -12873,12 +12480,7 @@
             "maxItems": 100
           }
         },
-        "required": [
-          "items",
-          "jobs",
-          "catalog",
-          "observations"
-        ]
+        "required": ["items", "jobs", "catalog", "observations"]
       },
       "NativeCampaignCreate": {
         "type": "object",
@@ -12892,10 +12494,7 @@
             "$ref": "#/components/schemas/NativeDraftInput"
           }
         },
-        "required": [
-          "integrationId",
-          "draft"
-        ]
+        "required": ["integrationId", "draft"]
       },
       "NativeActionRequest": {
         "type": "object",
@@ -12949,13 +12548,7 @@
             ]
           }
         },
-        "required": [
-          "version",
-          "action",
-          "budgetMinor",
-          "from",
-          "to"
-        ]
+        "required": ["version", "action", "budgetMinor", "from", "to"]
       },
       "NativeReview": {
         "type": "object",
@@ -12989,11 +12582,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "id",
-              "currency",
-              "timeZone"
-            ]
+            "required": ["id", "currency", "timeZone"]
           }
         },
         "required": [
@@ -13016,21 +12605,12 @@
             "type": "string"
           }
         },
-        "required": [
-          "approvalId",
-          "confirmation"
-        ]
+        "required": ["approvalId", "confirmation"]
       },
       "NativeResourceRequest": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "integrationId",
-          "accountId",
-          "format",
-          "kind",
-          "query"
-        ],
+        "required": ["integrationId", "accountId", "format", "kind", "query"],
         "properties": {
           "integrationId": {
             "type": "string",
@@ -13061,10 +12641,7 @@
             ]
           },
           "query": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": ["string", "null"],
             "maxLength": 255
           }
         }
@@ -13072,10 +12649,7 @@
       "NativeResourceList": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "items",
-          "truncated"
-        ],
+        "required": ["items", "truncated"],
         "properties": {
           "truncated": {
             "type": "boolean"
@@ -13086,12 +12660,7 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "id",
-                "name",
-                "type",
-                "attributes"
-              ],
+              "required": ["id", "name", "type", "attributes"],
               "properties": {
                 "id": {
                   "type": "string",
@@ -13118,6 +12687,199 @@
                 }
               }
             }
+          }
+        }
+      },
+      "BillingSnapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mode",
+          "configured",
+          "amountMinor",
+          "currency",
+          "interval",
+          "unit",
+          "includesAdvertising",
+          "status",
+          "reason",
+          "paid",
+          "publishingAllowed",
+          "periodEnd",
+          "paidThrough",
+          "cancelAtPeriodEnd",
+          "paymentState",
+          "canManage",
+          "verifiedAt"
+        ],
+        "properties": {
+          "mode": {
+            "enum": ["disabled", "unconfigured", "test", "live"]
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "amountMinor": {
+            "const": "7990"
+          },
+          "currency": {
+            "const": "BRL"
+          },
+          "interval": {
+            "const": "month"
+          },
+          "unit": {
+            "const": "workspace"
+          },
+          "includesAdvertising": {
+            "const": true
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "paid": {
+            "type": "boolean"
+          },
+          "publishingAllowed": {
+            "type": "boolean"
+          },
+          "periodEnd": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "paidThrough": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          },
+          "cancelAtPeriodEnd": {
+            "type": "boolean"
+          },
+          "paymentState": {
+            "enum": [
+              "paid",
+              "pending",
+              "action_required",
+              "refunded",
+              "disputed",
+              "unverified"
+            ]
+          },
+          "canManage": {
+            "type": "boolean"
+          },
+          "verifiedAt": {
+            "type": ["string", "null"],
+            "format": "date-time"
+          }
+        }
+      },
+      "BillingLink": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["url"],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://(checkout|billing)\\.stripe\\.com/",
+            "maxLength": 4096
+          }
+        }
+      },
+      "BillingProfile": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["personType", "verified"],
+        "properties": {
+          "personType": {
+            "enum": ["individual", "company"]
+          },
+          "verified": {
+            "const": false
+          }
+        }
+      },
+      "BillingProfileInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["personType"],
+        "properties": {
+          "personType": {
+            "enum": ["individual", "company"]
+          }
+        }
+      },
+      "BillingInvoices": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["items", "hasMore"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "status",
+                "currency",
+                "amountDueMinor",
+                "amountPaidMinor",
+                "createdAt",
+                "url"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "status": {
+                  "type": "string",
+                  "maxLength": 30
+                },
+                "currency": {
+                  "type": "string",
+                  "maxLength": 10
+                },
+                "amountDueMinor": {
+                  "type": "string",
+                  "pattern": "^-?[0-9]+$"
+                },
+                "amountPaidMinor": {
+                  "type": "string",
+                  "pattern": "^[0-9]+$"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "url": {
+                  "type": ["string", "null"],
+                  "format": "uri",
+                  "pattern": "^https://(invoice|pay)\\.stripe\\.com/",
+                  "maxLength": 4096
+                }
+              }
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BillingWebhookReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["received"],
+        "properties": {
+          "received": {
+            "const": true
           }
         }
       }

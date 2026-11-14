@@ -1248,6 +1248,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{workspaceId}/billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["billing_get_snapshot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/billing/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["billing_post__checkout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/billing/portal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["billing_post__portal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/billing/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["billing_post__sync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/billing/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["billing_get__invoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{workspaceId}/billing/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["billing_get__profile"];
+        put: operations["billing_put__profile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/webhooks/stripe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["stripe_webhook"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1276,9 +1388,9 @@ export interface components {
             type: string;
             title: string;
             /** @enum {integer} */
-            status: 400 | 401 | 403 | 404 | 405 | 409 | 412 | 413 | 422 | 423 | 429 | 500 | 502 | 503 | 504;
+            status: 400 | 401 | 402 | 403 | 404 | 405 | 409 | 412 | 413 | 422 | 423 | 429 | 500 | 502 | 503 | 504;
             /** @enum {string} */
-            code: "INVALID_JSON" | "BODY_TOO_LARGE" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "INTERNAL_ERROR" | "DEPENDENCY_UNAVAILABLE" | "INVALID_INPUT" | "UNAUTHENTICATED" | "SESSION_EXPIRED" | "LOGIN_INVALID" | "CSRF_INVALID" | "PERMISSION_MISSING" | "BOOTSTRAP_REQUIRED" | "REGISTRATION_CLOSED" | "INVITATION_INVALID" | "LAST_OWNER_REQUIRED" | "SELF_ROLE_CHANGE" | "WORKSPACE_LIMIT" | "CONFLICT" | "IDEMPOTENCY_CONFLICT" | "RATE_LIMITED" | "INTEGRATION_NOT_CONFIGURED" | "PROVIDER_UNAVAILABLE" | "PROVIDER_CREDENTIAL_INVALID" | "PROVIDER_PERMISSION_MISSING" | "CAPABILITY_NOT_SUPPORTED" | "POLICY_BLOCKED" | "APPROVAL_EXPIRED" | "AI_OUTPUT_INVALID" | "REMOTE_OUTCOME_UNKNOWN" | "RESOURCE_NOT_VERIFIED" | "MEDIA_INVALID" | "QUEUE_FULL" | "ACTION_NOT_ALLOWED" | "PROVIDER_REJECTED" | "RESTART_REQUIRED" | "BACKUP_INVALID" | "AI_WORKSPACE_DAILY_LIMIT" | "AI_USER_DAILY_LIMIT" | "PROVIDER_QUOTA_EXCEEDED" | "PROVIDER_RATE_LIMITED" | "PROVIDER_USAGE_LIMIT" | "JOB_ALREADY_STARTED" | "ACCOUNT_LIMIT_REQUIRED" | "DESTINATION_SELECTION_REQUIRED";
+            code: "INVALID_JSON" | "BODY_TOO_LARGE" | "NOT_FOUND" | "METHOD_NOT_ALLOWED" | "INTERNAL_ERROR" | "DEPENDENCY_UNAVAILABLE" | "INVALID_INPUT" | "UNAUTHENTICATED" | "SESSION_EXPIRED" | "LOGIN_INVALID" | "CSRF_INVALID" | "PERMISSION_MISSING" | "BOOTSTRAP_REQUIRED" | "REGISTRATION_CLOSED" | "INVITATION_INVALID" | "LAST_OWNER_REQUIRED" | "SELF_ROLE_CHANGE" | "WORKSPACE_LIMIT" | "CONFLICT" | "IDEMPOTENCY_CONFLICT" | "RATE_LIMITED" | "INTEGRATION_NOT_CONFIGURED" | "PROVIDER_UNAVAILABLE" | "PROVIDER_CREDENTIAL_INVALID" | "PROVIDER_PERMISSION_MISSING" | "CAPABILITY_NOT_SUPPORTED" | "POLICY_BLOCKED" | "APPROVAL_EXPIRED" | "AI_OUTPUT_INVALID" | "REMOTE_OUTCOME_UNKNOWN" | "RESOURCE_NOT_VERIFIED" | "MEDIA_INVALID" | "QUEUE_FULL" | "ACTION_NOT_ALLOWED" | "PROVIDER_REJECTED" | "RESTART_REQUIRED" | "BACKUP_INVALID" | "AI_WORKSPACE_DAILY_LIMIT" | "AI_USER_DAILY_LIMIT" | "PROVIDER_QUOTA_EXCEEDED" | "PROVIDER_RATE_LIMITED" | "PROVIDER_USAGE_LIMIT" | "JOB_ALREADY_STARTED" | "ACCOUNT_LIMIT_REQUIRED" | "DESTINATION_SELECTION_REQUIRED" | "BILLING_NOT_CONFIGURED" | "BILLING_ACCESS_REQUIRED" | "BILLING_SYNC_PENDING" | "BILLING_PROVIDER_UNAVAILABLE" | "BILLING_RECONCILIATION_REQUIRED" | "BILLING_WEBHOOK_INVALID" | "BILLING_PRICE_UNAVAILABLE" | "BILLING_SUBSCRIPTION_EXISTS";
             instance: string;
             /** Format: uuid */
             request_id: string;
@@ -2788,6 +2900,67 @@ export interface components {
                     [key: string]: string;
                 };
             }[];
+        };
+        BillingSnapshot: {
+            /** @enum {unknown} */
+            mode: "disabled" | "unconfigured" | "test" | "live";
+            configured: boolean;
+            /** @constant */
+            amountMinor: "7990";
+            /** @constant */
+            currency: "BRL";
+            /** @constant */
+            interval: "month";
+            /** @constant */
+            unit: "workspace";
+            /** @constant */
+            includesAdvertising: true;
+            status: string;
+            reason: string;
+            paid: boolean;
+            publishingAllowed: boolean;
+            /** Format: date-time */
+            periodEnd: string | null;
+            /** Format: date-time */
+            paidThrough: string | null;
+            cancelAtPeriodEnd: boolean;
+            /** @enum {unknown} */
+            paymentState: "paid" | "pending" | "action_required" | "refunded" | "disputed" | "unverified";
+            canManage: boolean;
+            /** Format: date-time */
+            verifiedAt: string | null;
+        };
+        BillingLink: {
+            /** Format: uri */
+            url: string;
+        };
+        BillingProfile: {
+            /** @enum {unknown} */
+            personType: "individual" | "company";
+            /** @constant */
+            verified: false;
+        };
+        BillingProfileInput: {
+            /** @enum {unknown} */
+            personType: "individual" | "company";
+        };
+        BillingInvoices: {
+            items: {
+                id: string;
+                status: string;
+                currency: string;
+                amountDueMinor: string;
+                amountPaidMinor: string;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: uri */
+                url: string | null;
+            }[];
+            hasMore: boolean;
+        };
+        BillingWebhookReceipt: {
+            /** @constant */
+            received: true;
         };
     };
     responses: never;
@@ -5978,6 +6151,280 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NativeResourceList"];
+                };
+            };
+        };
+    };
+    billing_get_snapshot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resposta de cobrança autorizada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingSnapshot"];
+                };
+            };
+            /** @description Erro de cobrança ou autorização */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    billing_post__checkout: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Empty"];
+            };
+        };
+        responses: {
+            /** @description Resposta de cobrança autorizada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingLink"];
+                };
+            };
+            /** @description Erro de cobrança ou autorização */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    billing_post__portal: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Empty"];
+            };
+        };
+        responses: {
+            /** @description Resposta de cobrança autorizada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingLink"];
+                };
+            };
+            /** @description Erro de cobrança ou autorização */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    billing_post__sync: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Empty"];
+            };
+        };
+        responses: {
+            /** @description Resposta de cobrança autorizada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingSnapshot"];
+                };
+            };
+            /** @description Erro de cobrança ou autorização */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    billing_get__invoices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resposta de cobrança autorizada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingInvoices"];
+                };
+            };
+            /** @description Erro de cobrança ou autorização */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    billing_get__profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resposta de cobrança autorizada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingProfile"];
+                };
+            };
+            /** @description Erro de cobrança ou autorização */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    billing_put__profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workspaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BillingProfileInput"];
+            };
+        };
+        responses: {
+            /** @description Resposta de cobrança autorizada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingProfile"];
+                };
+            };
+            /** @description Erro de cobrança ou autorização */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    stripe_webhook: {
+        parameters: {
+            query?: never;
+            header: {
+                "Stripe-Signature": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Resposta de cobrança autorizada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingWebhookReceipt"];
+                };
+            };
+            /** @description Erro de cobrança ou autorização */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
         };

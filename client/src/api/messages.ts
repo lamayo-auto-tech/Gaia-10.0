@@ -1,5 +1,21 @@
 // Only controlled product messages are displayed; provider/server text stays private.
 const messages: Record<string, string> = {
+  BILLING_NOT_CONFIGURED:
+    "A assinatura web ainda não está disponível nesta instalação. Contate o responsável.",
+  BILLING_ACCESS_REQUIRED:
+    "Este recurso requer uma assinatura confirmada. Confira Assinatura e cobrança.",
+  BILLING_SYNC_PENDING:
+    "A confirmação da assinatura está sendo atualizada. Aguarde e tente novamente.",
+  BILLING_PROVIDER_UNAVAILABLE:
+    "Não foi possível confirmar os dados de cobrança no Stripe. Tente novamente mais tarde.",
+  BILLING_RECONCILIATION_REQUIRED:
+    "A cobrança precisa de conferência antes de outra contratação. Contate o responsável.",
+  BILLING_WEBHOOK_INVALID:
+    "Não foi possível validar a notificação de cobrança.",
+  BILLING_PRICE_UNAVAILABLE:
+    "A oferta está indisponível ou precisa de conferência pelo responsável.",
+  BILLING_SUBSCRIPTION_EXISTS:
+    "Este espaço já possui uma assinatura em andamento. Use Gerenciar assinatura.",
   CANCELLED_BEFORE_SEND: "Cancelado antes de enviar à plataforma.",
   DESTINATION_SELECTION_REQUIRED:
     "Selecione explicitamente os destinos desta ação. A seleção não altera outras plataformas.",

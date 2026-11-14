@@ -1,6 +1,7 @@
 import { MetricObservations } from "./metric-observations.js";
 import { enforceAccountLimits } from "./account-limits.js";
 import { financialExposure } from "./exposure.js";
+import { requireBillingAccess } from "../billing/guard.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import type { components } from "../../../../shared/contracts/generated/schema.js";
@@ -434,6 +435,23 @@ export class Execution {
         .map(r => r.last_budget_changed_at)
         .filter((d): d is Date => !!d)
         .sort((a, b) => b.getTime() - a.getTime())[0];
+    if (
+      payload.action === "publish" ||
+      payload.action === "resume" ||
+      (payload.action === "change_budget" &&
+        payload.targets.some(target => {
+          const before = existing.find(r => r.provider === target.provider);
+          const after = payload.blueprint.platforms.find(
+            p => p.provider === target.provider
+          );
+          return (
+            !before ||
+            !after ||
+            BigInt(after.dailyBudgetMinor) > BigInt(before.daily_budget_minor)
+          );
+        }))
+    )
+      await requireBillingAccess(t);
     if (payload.action === "change_budget")
       for (const target of payload.targets) {
         const remote = existing.find(r => r.provider === target.provider);

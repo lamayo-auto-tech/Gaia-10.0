@@ -1,3 +1,14 @@
+export const billingTables = [
+  "billing_installation",
+  "billing_accounts",
+  "billing_operations",
+  "billing_events",
+];
+export const dropBillingSql =
+  "DROP FUNCTION IF EXISTS gaia_business.billing_projection(uuid); DROP TABLE IF EXISTS gaia_business.billing_events,gaia_business.billing_operations,gaia_business.billing_accounts,gaia_business.billing_installation CASCADE; ";
+export function stripBilling(data) {
+  for (const name of billingTables) delete data["gaia_business." + name];
+}
 export const nativeTables = [
   "native_destinations",
   "native_reviews",
@@ -6,8 +17,10 @@ export const nativeTables = [
   "native_observations",
 ];
 export const dropNativeSql =
+  dropBillingSql +
   "DROP VIEW IF EXISTS gaia_business.native_exposure; DROP FUNCTION IF EXISTS gaia_business.claim_native_job(),gaia_business.finish_native_failure(uuid,uuid,uuid,text),gaia_business.native_receipt(uuid,uuid,text,text,jsonb,uuid); DROP TABLE IF EXISTS gaia_business.native_observations,gaia_business.native_steps,gaia_business.native_jobs,gaia_business.native_reviews,gaia_business.native_destinations CASCADE; ";
 export function stripNative(data) {
+  stripBilling(data);
   for (const name of nativeTables) delete data["gaia_business." + name];
 }
 export const inventoryTables = [

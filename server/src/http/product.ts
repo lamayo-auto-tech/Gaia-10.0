@@ -212,6 +212,94 @@ export function productRouter(p: Product, web = false) {
     actor(req).then(a =>
       p.store.run(a, String(req.params.workspaceId), access, fn)
     );
+  const billingWorkspace = (req: Request) =>
+    uuid(String(req.params.workspaceId));
+  router.get(
+    "/workspaces/:workspaceId/billing",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "BillingSnapshot",
+        await p.billing.snapshot(await actor(req), billingWorkspace(req))
+      )
+    )
+  );
+  router.post(
+    "/workspaces/:workspaceId/billing/checkout",
+    wrap(async (req, res) => {
+      input("Empty", req.body);
+      return send(
+        res,
+        "BillingLink",
+        await p.billing.checkout(
+          await actor(req),
+          billingWorkspace(req),
+          key(req)
+        )
+      );
+    })
+  );
+  router.post(
+    "/workspaces/:workspaceId/billing/portal",
+    wrap(async (req, res) => {
+      input("Empty", req.body);
+      return send(
+        res,
+        "BillingLink",
+        await p.billing.portal(
+          await actor(req),
+          billingWorkspace(req),
+          key(req)
+        )
+      );
+    })
+  );
+  router.post(
+    "/workspaces/:workspaceId/billing/sync",
+    wrap(async (req, res) => {
+      input("Empty", req.body);
+      return send(
+        res,
+        "BillingSnapshot",
+        await p.billing.sync(await actor(req), billingWorkspace(req))
+      );
+    })
+  );
+  router.get(
+    "/workspaces/:workspaceId/billing/invoices",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "BillingInvoices",
+        await p.billing.invoices(await actor(req), billingWorkspace(req))
+      )
+    )
+  );
+  router.get(
+    "/workspaces/:workspaceId/billing/profile",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "BillingProfile",
+        await p.billing.getProfile(await actor(req), billingWorkspace(req))
+      )
+    )
+  );
+  router.put(
+    "/workspaces/:workspaceId/billing/profile",
+    wrap(async (req, res) => {
+      const b = input("BillingProfileInput", req.body);
+      return send(
+        res,
+        "BillingProfile",
+        await p.billing.profile(
+          await actor(req),
+          billingWorkspace(req),
+          b.personType
+        )
+      );
+    })
+  );
   router.get(
     "/workspaces/:workspaceId/members",
     wrap(async (req, res) =>

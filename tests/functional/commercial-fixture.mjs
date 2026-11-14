@@ -26,7 +26,7 @@ async function drainPool(pool) {
     pool.off("remove", removed);
   }
 }
-export async function commercialFixture(transport) {
+export async function commercialFixture(transport, billingOptions = {}) {
   const native = await legacyInstallation(),
     security = await nativeSecurity(native.dataRoot, native.secretStore, false);
   await migrateAll(
@@ -45,11 +45,15 @@ export async function commercialFixture(transport) {
     authUrl.href,
     security,
     transport,
-    join(native.dataRoot, "media")
+    join(native.dataRoot, "media"),
+    undefined,
+    false,
+    billingOptions
   );
   await product.nativeWorker.stop();
   await product.inventoryWorker.stop();
   await product.worker.stop();
+  await product.billing.stop();
   const password = "A-commercial-isolated-password-2026!",
     registration = await product.auth.register(
       {

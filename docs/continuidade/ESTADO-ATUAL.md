@@ -1,3 +1,9 @@
+# Stripe — fluxo ligado, testes financeiros/recuperação em preparação
+
+- Configuração web exige plano mensal/inclusão de Ads confirmados; web sem Stripe bloqueia escritas pagas, desktop local permanece sem assinatura. Migration0017 já aplicada em banco PostgreSQL real; roles/projeção e preservação do acesso nativo passaram ensaio inicial. Contratos gerados/tipos/lint passaram antes dos últimos ajustes de duplicidade.
+- Serviço durável de Customer/Checkout com intenção+recibo, leases, limite seguro de23h para repetir chave; webhook bruto/inbox mínimo e reconciliação canônica com geração/epoch/frescor. Guards comuns dos motores impedem publish/resume/aumentos sem direito; pausa e redução manual não exigem pagamento. UI cobrança/Portal/faturas/PF-PJ adicionada. Ainda faltam testes completos, validação financeira adicional e configuração opcional dos segredos AWS.
+- Backups portáteis passam a aceitar prefixes7..16 e invalidar cache financeiro; fixtures históricas atualizadas. Compatibilidade/restauração ainda não reensaiada neste checkpoint. Não anunciar integração testada nem entregar pacote ampliado até concluir.
+
 # Stripe web mensal — implementação em andamento; Windows base aprovado
 
 - Usuário confirmou: assinatura apenas da web nesta etapa, R$79,90 mensais incluindo ferramentas de gestão/publicação de anúncios. Verba de mídia paga diretamente aos provedores. Windows local preservado, sem chaves Stripe. Ativação live/conta test/AWS ainda dependem de conexão, nenhuma cobrança/preço live criado.

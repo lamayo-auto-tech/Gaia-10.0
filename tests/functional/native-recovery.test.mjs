@@ -10,7 +10,7 @@ import {
   decryptPortable,
   encryptPortable,
 } from "../../desktop/portable-backup.mjs";
-import { stripNative } from "./inventory-fixture.mjs";
+import { stripNative, stripBilling } from "./inventory-fixture.mjs";
 import { migrateAll } from "../../scripts/migrate-all.mjs";
 import { dropNativeSql } from "./inventory-fixture.mjs";
 
@@ -58,7 +58,7 @@ test(
         });
       const bytes = await recovery(f.native.dataRoot).export(password);
       const payload = await decryptPortable(bytes, password);
-      assert.equal(payload.ledger.at(-1).version, "0016");
+      assert.equal(payload.ledger.at(-1).version, "0017");
       const inspect = async (bytes, label, expected) => {
         const root = join(f.native.root, label);
         await recovery(root).restore(bytes, password);
@@ -133,6 +133,7 @@ test(
       await inspect(bytes, "native-current-restore", 3);
       const prefix15 = structuredClone(payload);
       prefix15.ledger = prefix15.ledger.slice(0, 15);
+      stripBilling(prefix15.data);
       for (const job of prefix15.data["gaia_business.native_jobs"]) {
         delete job.available_at;
         delete job.report_deadline_at;
@@ -169,7 +170,7 @@ test(
       );
       await f.admin.query(
         dropNativeSql +
-          "DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0015','0016')"
+          "DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0015','0016','0017')"
       );
       await migrateAll(
         f.native.adminUrl,

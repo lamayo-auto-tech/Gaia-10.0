@@ -1,6 +1,6 @@
 export const STRIPE_API_VERSION = "2026-10-28.endive" as const;
 export const ACCESS_AMOUNT_MINOR = 7990;
-export type BillingMode = "disabled" | "test" | "live";
+export type BillingMode = "disabled" | "unconfigured" | "test" | "live";
 export interface StripeBillingConfig {
   mode: "test" | "live";
   secretKey: string;
@@ -49,6 +49,13 @@ export function billingAccess(p: BillingProjection, now = Date.now()) {
       autonomy: true,
       reason: "billing_disabled",
     };
+  if (p.mode === "unconfigured")
+    return {
+      paid: false,
+      publishing: false,
+      autonomy: false,
+      reason: "not_configured",
+    };
   const f = p.financial;
   let reason = "subscription_required";
   const verified = p.verifiedAt ? Date.parse(p.verifiedAt) : NaN;
@@ -66,6 +73,7 @@ export function billingAccess(p: BillingProjection, now = Date.now()) {
     reason = f.paymentState;
   else if (
     f?.status === "active" &&
+    f.paymentState === "paid" &&
     f.priceId === p.configuredPriceId &&
     f.paidThrough &&
     Date.parse(f.paidThrough) > now &&

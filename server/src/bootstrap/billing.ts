@@ -31,9 +31,8 @@ export function loadBillingConfig(
   )
     throw new Error("CONFIG_STRIPE_CATALOG_INVALID");
   const interval = env.STRIPE_ACCESS_INTERVAL;
-  if (interval !== "month" && interval !== "year")
-    throw new Error("CONFIG_STRIPE_INTERVAL_REQUIRED");
-  if (!["true", "false"].includes(env.GAIA_ACCESS_INCLUDES_ADVERTISING ?? ""))
+  if (interval !== "month") throw new Error("CONFIG_STRIPE_INTERVAL_REQUIRED");
+  if (env.GAIA_ACCESS_INCLUDES_ADVERTISING !== "true")
     throw new Error("CONFIG_BILLING_MODEL_REQUIRED");
   const seconds = Number(env.STRIPE_ENTITLEMENT_FRESH_SECONDS ?? "300");
   if (!Number.isInteger(seconds) || seconds < 60 || seconds > 900)
