@@ -67,7 +67,9 @@ export class ProviderGateway {
   async requestValue(
     url: string,
     init: RequestInit,
-    timeoutMs: 20000 | 55000 = 20000
+    timeoutMs: 20000 | 55000 = 20000,
+    expectNoContent = false,
+    exactNumbers = false
   ) {
     const parsed = new URL(url);
     if (
@@ -102,6 +104,11 @@ export class ProviderGateway {
         redirect: "error",
         signal: AbortSignal.timeout(timeoutMs),
       });
+      if (expectNoContent && response.ok) {
+        if (response.status !== 204)
+          throw new ProviderFailure("PROVIDER_UNAVAILABLE", "unknown");
+        return null;
+      }
       const reader = response.body?.getReader();
       const chunks: Uint8Array[] = [];
       let length = 0;
@@ -122,19 +129,24 @@ export class ProviderGateway {
         decoded = JSON.parse(
           Buffer.concat(chunks).toString("utf8"),
           (_key: string, value: unknown, context?: { source?: string }) =>
-            typeof value === "number" &&
-            parsed.hostname.endsWith(".bingads.microsoft.com") &&
-            ["DailyBudget", "Amount", "BillingThresholdAmount"].includes(
-              _key
-            ) &&
-            /^-?\d+(?:\.\d+)?$/.test(context?.source ?? "")
-              ? context!.source
+            typeof value === "number" && exactNumbers
+              ? (context?.source ??
+                (() => {
+                  throw new ProviderFailure("PROVIDER_UNAVAILABLE", "unknown");
+                })())
               : typeof value === "number" &&
-                  parsed.hostname !== "api.pinterest.com" &&
-                  !Number.isSafeInteger(value) &&
-                  /^-?\d+$/.test(context?.source ?? "")
+                  parsed.hostname.endsWith(".bingads.microsoft.com") &&
+                  ["DailyBudget", "Amount", "BillingThresholdAmount"].includes(
+                    _key
+                  ) &&
+                  /^-?\d+(?:\.\d+)?$/.test(context?.source ?? "")
                 ? context!.source
-                : value
+                : typeof value === "number" &&
+                    parsed.hostname !== "api.pinterest.com" &&
+                    !Number.isSafeInteger(value) &&
+                    /^-?\d+$/.test(context?.source ?? "")
+                  ? context!.source
+                  : value
         );
         payload = object(decoded);
       } catch {
@@ -216,6 +228,12 @@ export class ProviderGateway {
     timeoutMs: 20000 | 55000 = 20000
   ) {
     return object(await this.requestValue(url, init, timeoutMs));
+  }
+  async requestExact(url: string, init: RequestInit) {
+    return object(await this.requestValue(url, init, 20000, false, true));
+  }
+  async requestNoContent(url: string, init: RequestInit): Promise<void> {
+    await this.requestValue(url, init, 20000, true);
   }
   async googleHeaders(s: ProviderSecret) {
     const token = await this.request("https://oauth2.googleapis.com/token", {

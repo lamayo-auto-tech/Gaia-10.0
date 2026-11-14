@@ -42,7 +42,7 @@ export function nativeText(value: unknown, max = 255): string {
     typeof value !== "string" ||
     !value.trim() ||
     value.length > max ||
-    /[\u0000-\u001f]/.test(value)
+    Array.from(value).some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)
   )
     return nativeFail();
   return value;

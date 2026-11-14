@@ -1,203 +1,89 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ProviderGateway } from "../../server/dist/adapters/providers/gateway.js";
-import {
-  SnapchatPublisher,
-  snapchatNativeContractBlocker,
-} from "../../server/dist/adapters/providers/snapchat-publisher.js";
-
-const draft = {
-  provider: "snapchat_ads",
-  format: "unsupported",
-  accountId: "d2563a35-5d86-4999-b137-634f110d98ef",
-  name: "Explicit native draft",
-  currency: "USD",
-  dailyBudgetMinor: "2500",
-  configuration: {},
-};
-
-function fixture() {
-  const calls = { gateway: 0, send: 0 };
-  const publisher = new SnapchatPublisher(
-    new ProviderGateway(async () => {
-      calls.gateway++;
-      throw new Error("unexpected gateway call with secret-provider-detail");
-    })
-  );
-  const send = async () => {
-    calls.send++;
-    throw new Error("unexpected write intent with secret-provider-detail");
-  };
-  return { publisher, calls, send };
-}
-
-test("Snapchat rejects malformed unknown envelopes and lossy minor units without transport", () => {
-  const { publisher, calls } = fixture();
-  const malformed = [
-    undefined,
-    null,
-    [],
-    "draft",
-    1,
-    new Date(),
-    Object.create({ provider: draft.provider }),
-    ...Object.keys(draft).map(key => {
-      const missing = { ...draft };
-      delete missing[key];
-      return missing;
-    }),
-    ...[
-      { provider: "meta" },
-      { format: "" },
-      { format: "native format" },
-      { accountId: 123 },
-      { accountId: "../another-account" },
-      { accountId: "" },
-      { name: " " },
-      { name: "x".repeat(256) },
-      { currency: "usd" },
-      { currency: "US" },
-      { dailyBudgetMinor: 2500 },
-      { dailyBudgetMinor: 9007199254740992 },
-      { dailyBudgetMinor: "0" },
-      { dailyBudgetMinor: "01" },
-      { dailyBudgetMinor: "-1" },
-      { dailyBudgetMinor: "+1" },
-      { dailyBudgetMinor: "2.5" },
-      { dailyBudgetMinor: "1e3" },
-      { dailyBudgetMinor: " 2500" },
-      { dailyBudgetMinor: "1".repeat(31) },
-      { configuration: null },
-      { configuration: [] },
-      { configuration: new Date() },
-      { authorization: "secret-provider-detail" },
-    ].map(update => ({ ...draft, ...update })),
-  ];
-  for (const input of malformed)
-    assert.throws(() => publisher.validate(input), { code: "INVALID_INPUT" });
-  let getterCalls = 0;
-  const accessor = Object.defineProperty({ ...draft }, "accountId", {
-    enumerable: true,
-    get() {
-      getterCalls++;
-      return draft.accountId;
-    },
-  });
-  assert.throws(() => publisher.validate(accessor), { code: "INVALID_INPUT" });
-  assert.equal(getterCalls, 0);
-  assert.deepEqual(calls, { gateway: 0, send: 0 });
-});
-
-test("Snapchat blocks well-shaped envelopes, exact large budgets and guessed foreign payloads", () => {
-  const { publisher, calls } = fixture();
-  assert.equal(publisher.provider, "snapchat_ads");
-  assert.equal(publisher.format, "unsupported");
-  for (const input of [
-    draft,
-    { ...draft, dailyBudgetMinor: "9007199254740993" },
-    { ...draft, dailyBudgetMinor: "999999999999999999999999999999" },
-    {
-      ...draft,
-      format: "image",
-      configuration: {
-        campaign: { status: "PAUSED", objective: "TRAFFIC" },
-        body: "secret-provider-detail",
-        endpoint: "https://untrusted.invalid",
-      },
-    },
-  ]) {
-    assert.throws(
-      () => publisher.validate(input),
-      error => {
-        assert.equal(error.code, "CAPABILITY_NOT_SUPPORTED");
-        assert.deepEqual(error.fields, {
-          provider: "snapchat_ads",
-          reason: "NATIVE_CONTRACT_UNVERIFIED",
-        });
-        assert(!JSON.stringify(error).includes("secret-provider-detail"));
-        return true;
-      }
-    );
-  }
-  assert.deepEqual(calls, { gateway: 0, send: 0 });
-});
-
-test("Snapchat blocks every native operation before account queries, write intents or fabricated metrics", async () => {
-  const { publisher, calls, send } = fixture();
-  const secret = {
-    provider: "snapchat_ads",
-    accountId: draft.accountId,
-    accessToken: "secret-provider-detail",
-  };
-  const publication = {
-    campaignId: "forged-campaign",
-    resources: [
-      {
-        externalId: "forged-ad",
-        kind: "ad",
-        parentId: "unverified-parent",
-        configuredState: "paused",
-      },
-    ],
-  };
-  const operations = [
-    () => publisher.preflight(secret, draft),
-    () => publisher.publish(secret, draft, send),
-    ...["pause", "resume", "change_budget"].map(
-      action => () =>
-        publisher.control(secret, draft, publication, action, "2500", send)
-    ),
-    () => publisher.observe(secret, draft, publication),
-    () =>
-      publisher.metrics(secret, draft, publication, "2026-11-01", "2026-11-02"),
-  ];
-  for (const operation of operations)
-    await assert.rejects(operation, error => {
-      assert.equal(error.code, "CAPABILITY_NOT_SUPPORTED");
-      assert.equal(error.fields.reason, "NATIVE_CONTRACT_UNVERIFIED");
-      assert(!JSON.stringify(error).includes("secret-provider-detail"));
-      return true;
-    });
-  assert.deepEqual(calls, { gateway: 0, send: 0 });
-});
-
-test("Snapchat diagnostics identify missing native schemas and semantic contracts", () => {
-  const diagnostic = snapchatNativeContractBlocker;
-  assert.equal(diagnostic.state, "blocked");
-  assert.equal(diagnostic.reason, "NATIVE_CONTRACT_UNVERIFIED");
+import { additionalFixture } from "./additional-native-fixtures.mjs";
+const provider = "snapchat_ads";
+test("Snapchat validates owned READY media, creates the native paused hierarchy, controls exact budgets and collects scoped swipe/spend metrics", async () => {
+  const f = additionalFixture(provider),
+    d = f.publisher.validate(f.input);
+  assert.equal(d.dailyBudgetMinor, "2500");
+  await f.publisher.preflight(f.secret, d);
+  const p = await f.publisher.publish(f.secret, d, f.send);
+  assert.equal(f.acks.length, 3);
   assert.equal(
-    diagnostic.source,
-    "https://developers.snap.com/api/marketing-api/Ads-API/campaigns"
+    (await f.publisher.observe(f.secret, d, p)).configuration,
+    "paused"
   );
-  assert.equal(diagnostic.sourceAccess, "CONNECT_403_BEFORE_DOCUMENT_RESPONSE");
-  assert(
-    diagnostic.missingContracts.some(value =>
-      value.includes("request/response schemas")
-    )
+  await f.publisher.control(f.secret, d, p, "resume", null, f.send);
+  assert.equal(
+    (await f.publisher.observe(f.secret, d, p)).configuration,
+    "active"
   );
-  assert(
-    diagnostic.missingContracts.some(value => value.includes("currency units"))
+  const active = f.calls.filter(
+    c => c.method === "PUT" && JSON.stringify(c.body).includes("ACTIVE")
   );
-  assert(
-    diagnostic.missingContracts.some(value => value.includes("ownership"))
+  assert(active.at(-1).path.endsWith("/campaigns"));
+  await f.publisher.control(f.secret, d, p, "pause", null, f.send);
+  await f.publisher.control(f.secret, d, p, "change_budget", "3001", f.send);
+  assert.equal(
+    (await f.publisher.observe(f.secret, d, p)).dailyBudgetMinor,
+    "3001"
   );
-  assert(
-    diagnostic.missingContracts.some(value => value.includes("reconciliation"))
+  const m = await f.publisher.metrics(
+    f.secret,
+    d,
+    p,
+    "2026-01-01",
+    "2026-01-03"
   );
-  assert(
-    diagnostic.missingContracts.some(value => value.includes("reporting"))
-  );
-  for (const operation of [
-    "preflight",
-    "campaigns",
-    "groups",
-    "ads",
-    "resources",
-    "pause",
-    "resume",
-    "change_budget",
-    "observe",
-    "metrics",
+  assert.equal(m.impressions, "9007199254740993");
+  assert.equal(m.clicks, "13");
+  assert.equal(m.costMicros, "17482913");
+  assert.equal(m.complete, false);
+  assert(!JSON.stringify(f.intents).includes(f.secret.accessToken));
+  assert(!JSON.stringify(f.intents).includes("Authorization"));
+});
+test("Snapchat refuses foreign resources, processing media, unknown countries, forged parents and malformed money before publication", async () => {
+  for (const mode of [
+    "foreign_asset",
+    "processing",
+    "foreign_geo",
+    "foreign_account",
+  ]) {
+    const f = additionalFixture(provider);
+    f.setMode(mode);
+    await assert.rejects(
+      f.publisher.preflight(f.secret, f.publisher.validate(f.input))
+    );
+    assert.equal(f.intents.length, 0);
+  }
+  const f = additionalFixture(provider);
+  for (const patch of [
+    { dailyBudgetMicros: 25000000 },
+    { dailyBudgetMicros: "5000001" },
+    { countryCode: "US" },
+    { minAge: 12 },
+    { startTime: "invalid" },
+    { extra: true },
   ])
-    assert(diagnostic.blockedOperations.includes(operation));
+    assert.throws(() =>
+      f.publisher.validate({
+        ...f.input,
+        configuration: { ...f.input.configuration, ...patch },
+      })
+    );
+  const d = f.publisher.validate(f.input),
+    p = await f.publisher.publish(f.secret, d, f.send);
+  f.setMode("foreign_hierarchy");
+  await assert.rejects(f.publisher.observe(f.secret, d, p));
+});
+test("Snapchat lost and per-item failed write responses never trigger another submission", async () => {
+  for (const mode of ["lost_write", "partial_error"]) {
+    const f = additionalFixture(provider);
+    f.setMode(mode);
+    await assert.rejects(
+      f.publisher.publish(f.secret, f.publisher.validate(f.input), f.send)
+    );
+    assert.equal(f.calls.filter(c => c.method === "POST").length, 1);
+    assert.equal(f.stores.campaigns.size, 1);
+  }
 });

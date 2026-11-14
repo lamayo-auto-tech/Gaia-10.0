@@ -1,3 +1,9 @@
+# Spotify/Snapchat — adaptadores implementados, integração em andamento
+
+- Spotify áudio com assets existentes READY; campanha vazia é pausada antes de criar ad set/anúncio OFF. Snapchat WEB_VIEW com criativo/mídia reais da conta; campanha/squad/ad PAUSED. Ambos têm controle financeiro/estado e relatórios exatos. Seis testes compilados de transporte controlado passaram; não são homologação real.
+- Gateway passou a oferecer ACK204 explícito para Rest.li e leitura lexical de números para relatórios; não aceita HTTP200 como ACK204. Integração de catálogo, alteração de orçamento, descoberta de recursos, UI e testes reais do worker ainda em andamento; não anunciar as redes habilitadas neste checkpoint.
+- Próximos: LinkedIn e TikTok, normalização Amazon, recursos/UI e regressão completa. Rede atual funciona; manter histórico dos bloqueios antigos apenas como histórico. Nenhum ambiente foi publicado novamente.
+
 # Retomada após publicação do ambiente — contratos acessíveis
 
 O ambiente publicado foi recuperado no checkpoint725dd1c. A política atual é unrestricted/enforced; os seis portais responderam HTTP200. OpenAPI Spotify v3 completo e referências Snapchat/LinkedIn obtidos com hashes em providers/CONTRACTS-ACCESS-2026-11-13.json. Amazon/TikTok exigem leitura dos portais dinâmicos. Nenhuma configuração anterior foi reaplicada e o ambiente não foi publicado novamente. Implementação das quatro redes e normalização Amazon em andamento; não anunciar conclusão nem novo instalador neste checkpoint.
