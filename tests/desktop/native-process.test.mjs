@@ -69,7 +69,10 @@ test("native launcher does not wait on inherited output from a server descendant
       error ? reject(error) : resolve()
     )
   );
-  assert(Date.now() - oldStart >= 1400);
+  // Windows closes the captured pipe with the parent; POSIX keeps the
+  // descendant's inherited descriptors open. Both must keep nativeCommand fast.
+  if (process.platform !== "win32") assert(Date.now() - oldStart >= 1400);
+  else assert(Date.now() - oldStart < 1400);
 });
 test("native environment removes PostgreSQL overrides and chooses the Windows command interpreter", () => {
   const original = {

@@ -29,6 +29,11 @@ jobs:
       - run: npm run type-check
       - run: npm run lint
       - run: npm test
+      - run: npm run functional:prepare
+      - run: python desktop/verify-windows-runtime.py
+      - run: npx playwright install chromium
+      - run: npm run desktop:test
+      - run: npm run test:functional
       - run: npm run desktop:build
       - run: pwsh -File desktop/windows-trust.ps1
       - uses: actions/upload-artifact@v4
@@ -36,9 +41,6 @@ jobs:
         with:
           name: windows-package-trust
           path: artifacts/windows-trust/
-      - run: npx playwright install chromium
-      - run: npm run desktop:test
-      - run: npm run test:functional
       - name: Install the actual package silently
         shell: pwsh
         run: |

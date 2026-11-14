@@ -98,13 +98,26 @@ def extract_all():
         prepare(DOWNLOADS / ("postgres-" + platform), inputs, extract_postgres)
     for platform, target in [("windows", "x86_64-pc-windows-msvc"), ("linux", "x86_64-unknown-linux-gnu")]:
         source = DOWNLOADS / ("postgresql-15.19.0-" + target + ".tar.gz")
+        tool_inputs = [source]
+        if platform == "windows":
+            tool_inputs += [DOWNLOADS / (name + ".nupkg") for name in ["vcruntime140", "vcruntime140_1", "msvcp140"]]
         def extract_tools(stage):
             with tarfile.open(source) as archive:
                 for member in archive.getmembers():
                     member.name = "/".join(member.name.split("/")[1:])
                     if member.name:
                         archive.extract(member, stage, filter="data")
-        prepare(DOWNLOADS / ("postgres-tools-" + platform), [source], extract_tools)
+            if platform == "windows":
+                notices = stage / "licenses"
+                notices.mkdir(exist_ok=True)
+                for runtime in tool_inputs[1:]:
+                    with zipfile.ZipFile(runtime) as package:
+                        for notice in ["LICENSE.txt", "ThirdPartyNotices.txt", "README.md"]:
+                            (notices / (runtime.stem + "-" + notice)).write_bytes(package.read(notice))
+                        for member in package.namelist():
+                            if member.lower().endswith(".dll"):
+                                (stage / "bin" / Path(member).name).write_bytes(package.read(member))
+        prepare(DOWNLOADS / ("postgres-tools-" + platform), tool_inputs, extract_tools)
     for platform in ["win32", "linux"]:
         source = DOWNLOADS / ("electron-v" + versions["electron"] + "-" + platform + "-x64.zip")
         prepare(DOWNLOADS / ("electron-" + platform), [source], lambda stage: safe_zip(source, stage))
