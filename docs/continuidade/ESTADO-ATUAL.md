@@ -1,3 +1,11 @@
+# Windows — loader corrigido, identidade da pasta em validação
+
+-98105cf: preflight Windows executou initdb/pg_ctl/postgres/pg_dump/pg_restore --version e criou cluster temporário com status0. A causa do0xC0000135 era acesso às bibliotecas após PostgreSQL descartar privilégios dos grupos Administrators/Power Users. Extração agora concede RX somente ao SID do usuário atual, preservando token restrito; identidade do cache inclui revisão de ACL/SID. Ferramentas Windows também recebem os três CRTs fixados e licenças. Não foi usado PG_RESTRICT_EXEC para contornar a proteção.
+
+- Desktop Windows avançou além do loader e apontou DESKTOP_DATABASE_VERSION_OR_OWNER_MISMATCH.7cc1c73414a64375344398a66b2482e397dd0c1f substitui comparação textual/lowercase por realpath+identidade dev/ino de diretórios, reconhecendo aliases/8.3/junctions e recusando outro diretório/arquivo.15 desktop Linux e lint passaram; teste novo exercita alias e diretórios realmente distintos/case-sensitive. Suíte Windows/funcional do novo checkpoint ainda em andamento; consultar run43547876211 e checks43547876265.
+- Logs de diagnóstico: /workspace/gaia-env/windows-restricted-diagnosis-304db46.log e windows-acl-validation-98105cf.log. A extração Windows tools anterior foi movida para /workspace/gaia-env/pgtools-win-before-CRT-c11fb77 e a nova foi criada/verificada com testes parados; DLLs CRT iguais byte a byte às fontes fixadas, licenças presentes. Não remover bases do usuário.
+- Candidato1.4.0 continua retirado da ponta da branch; não gerar/entregar substituto antes de passar Windows real. Master README31f1d7b aponta para o estado atual da branch, sem merge de código. AWS sem ferramenta/identidade/conexão; pergunta pendente, ambiente publicado preservado.
+
 # Windows real — candidato retirado, diagnóstico em andamento
 
 - CI6b6ec20: build Windows passou após corrigir separadores NSIS e charset. Defender do candidato nativo retornou completed-with-no-recorded-detection, assinatura NotSigned. Desktop Windows terminou11/14: initdb falhou0xC0000135 em duas fixtures, e um teste assumia herança de pipes POSIX. Não houve instalação/smoke do produto; não anunciar validação Windows.
