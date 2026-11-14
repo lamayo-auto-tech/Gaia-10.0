@@ -1,6 +1,7 @@
 # Regressão1.4.0 aprovada — revisão do pacote/CI
 
 -205 funcionais na suíte completa sob c8,14 desktop Linux e15 unidade/contrato passaram, nenhum falho/pulado/cancelado. Cobertura95,84% linhas/84,37% ramos; check central passou. Arquivos de aplicação inalterados após a regressão, ajustes seguintes restritos a CI/empacotamento/documentação.
+
 - CI remoto consultável via REST GitHub: imagem web/templates passou também no runner novo, run43543502416. Windows workflow não criava jobs por usar runner.temp em env de job; movido para etapa PowerShell. Foundation falhava no build Compose/Bake por fs.read=/dev/null; CA pública opcional agora é materializada em arquivo dentro do workspace, sem desativar TLS nem incluir CA nas camadas. Credenciais/dados existentes não são substituídos.
 - Empacotamento agora inclui migration-database.mjs/cloud-privileges.mjs, dependências novas dos migradores, e importa service.mjs a partir do stage para impedir instalador com módulo ausente. CI Windows passa a executar a suíte funcional completa. Validação do pacote será feita de checkpoint limpo; nenhuma URL nova entregue.
 

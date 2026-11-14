@@ -1,0 +1,128 @@
+{
+  "version": "1.4.0",
+  "applicationSourceCheckpoint": "aa920ded33b7b04f619d7bd155220eaa8ea29459",
+  "testedSchemaVersion": "0016",
+  "status": "Local regression and Linux-built Windows installer inspected; Windows CI packaging fix under validation; AWS deployment blocked by missing connection",
+  "validation": {
+    "centralCheckPassed": true,
+    "unitContract": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "functionalCompleteCoverageRun": {
+      "passed": 205,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "desktopLinux": {
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "guidedWebBrowserRetest": {
+      "passed": 6,
+      "failed": 0
+    },
+    "productionImageTlsAndPersistentVolume": {
+      "passed": 1,
+      "failed": 0
+    },
+    "cloudFormationLint": {
+      "version": "1.60.1",
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "coverage": {
+    "lines": {
+      "total": 19619,
+      "covered": 18803,
+      "skipped": 0,
+      "pct": 95.84
+    },
+    "statements": {
+      "total": 19619,
+      "covered": 18803,
+      "skipped": 0,
+      "pct": 95.84
+    },
+    "functions": {
+      "total": 627,
+      "covered": 615,
+      "skipped": 0,
+      "pct": 98.08
+    },
+    "branches": {
+      "total": 4743,
+      "covered": 4002,
+      "skipped": 0,
+      "pct": 84.37
+    },
+    "branchesTrue": {
+      "total": 0,
+      "covered": 0,
+      "skipped": 0,
+      "pct": 100
+    }
+  },
+  "boundaries": {
+    "liveProviderAccountsUsed": false,
+    "adsPublished": false,
+    "providerTransports": "Controlled fixtures in tests only; no production simulation",
+    "awsDeploymentPerformed": false,
+    "awsCoreOrAnalyticsToolsExposed": false,
+    "cloudEnvironmentReconfiguredOrPublished": false,
+    "newInstallerDelivered": false,
+    "desktopAndWebAutoSync": false
+  },
+  "evidence": {
+    "centralCheck": {
+      "file": "final-140-check.log",
+      "sha256": "7cc69017ff45a8f588a7820dc943f87f98f605f5633dc76042f113180c25e39e",
+      "bytes": 25305
+    },
+    "functionalCoverage": {
+      "file": "final-140-coverage.log",
+      "sha256": "dd8930afbe1897f8a245229b3f1ac1f786b1bdd8bcb15a9ed9daa856f1150616",
+      "bytes": 3913174
+    },
+    "desktopLinux": {
+      "file": "final-140-desktop.log",
+      "sha256": "5be50d8fc6bf613d058efd24c98f255e1c8e941a298c6779aa9e867305499730",
+      "bytes": 4709
+    },
+    "unitAfterWindowsExpectationFix": {
+      "file": "final-140-unit2.log",
+      "sha256": "830039a1be937b2f973d2b89d45b4e1f403d8a3ccb3caa5a54932f3d540ea48a",
+      "bytes": 22197
+    },
+    "guidedAndWebBrowserRetest": {
+      "file": "final-140-browser-portability.log",
+      "sha256": "58b03d83f8a5d1b273e3fec72d4c428f230cbeef0fe25b50d4e2947ab7f771da",
+      "bytes": 15256
+    },
+    "productionImageTlsAndPersistence": {
+      "file": "cloud-image-tls2.log",
+      "sha256": "8784f5aadb0dd0fd4def01725b861c4358b40f61cf1a9a17154679ee2eb8820e",
+      "bytes": 236
+    },
+    "cloudFormationLint": {
+      "file": "cfn-lint2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "installerCandidate": {
+    "sourceCommit": "2045d818f080e59a3c8983b4921c82a4a6d6673d",
+    "sha256": "760ab052f9ff089fdbaf12a8cceb8c02666dd03dc77c481f9eef7504fdb3b710",
+    "sizeBytes": 154629702,
+    "buildPlatform": "linux",
+    "nsisIntegrityAndSelectedPayloadsVerified": true,
+    "windowsExecutionValidated": false,
+    "delivered": false
+  }
+}

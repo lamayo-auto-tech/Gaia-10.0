@@ -57,7 +57,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: gaia-1.4.0-windows-x64
-          path: gaia-1.4.0-windows-x64.exe
+          path: |
+            gaia-1.4.0-windows-x64.exe
+            gaia-1.4.0-windows-x64.exe.sha256
+            gaia-1.4.0-windows-x64.exe.build.json
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

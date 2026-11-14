@@ -45,7 +45,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run functional:prepare
-      - run: npm run test:functional
+      - run: npm run build --workspace=client
       - run: npm run test:coverage
       - uses: actions/upload-artifact@v4
         if: always()

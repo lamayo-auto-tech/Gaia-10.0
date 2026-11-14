@@ -1,0 +1,23 @@
+{
+  "version": "1.4.0",
+  "sourceCommit": "2045d818f080e59a3c8983b4921c82a4a6d6673d",
+  "sha256": "760ab052f9ff089fdbaf12a8cceb8c02666dd03dc77c481f9eef7504fdb3b710",
+  "builtAt": "2026-11-14T02:10:25.471Z",
+  "buildPlatform": "linux",
+  "signed": false,
+  "windowsExecutionValidated": false,
+  "artifact": "gaia-1.4.0-windows-x64.exe",
+  "sizeBytes": 154629702,
+  "productName": "GAIA",
+  "schemaVersion": "0016",
+  "deliveryStatus": "Held until Windows CI and AWS deployment are finished, per user instruction",
+  "nsisArchiveIntegrityVerified": true,
+  "selectedPeX64AndPayloadHashesVerified": true,
+  "publicHttpDownloadConfirmed": false,
+  "awsDeploymentPerformed": false,
+  "liveProviderAccountValidationPerformed": false,
+  "remoteLfsUploadConfirmed": false,
+  "freshRemoteLfsDownloadHashVerified": false,
+  "validationRecord": "docs/ads/VALIDACAO-1.4.0.json",
+  "scope": "Seven initial native formats, guided resources/review/pause/resume/budget/metrics, exact reporting and cloud product composition; other formats/uploads and broader reconciliation remain roadmap."
+}

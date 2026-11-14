@@ -2,133 +2,87 @@
 
 # GAIA
 
-Seu centro de campanhas, conexões e inteligência para marketing digital.
-Criado por **David Cruner** para Windows 10/11 de 64 bits.
+Campanhas, conexões e inteligência para marketing digital. Criado por **David Cruner**.
 
-## Download
+## Estado atual
 
-**Versão atual: GAIA 1.3.1** · Windows 10/11 x64
+O código1.4.0 implementa um formato nativo inicial para cada uma das sete integrações adicionais, com revisão/aprovação, publicação pausada, controles e relatórios. As novas funções ainda não estão no instalador1.3.1. A aplicação web e a infraestrutura AWS estão preparadas; o deploy real aguarda uma conexão AWS habilitada nesta conversa. Publicar o ambiente de desenvolvimento não publica a aplicação na AWS.
 
-[**Baixar GAIA 1.3.1 para Windows**](https://github.com/keday49c/Gaia-10.0/blob/4d09ece3f6435de9ae4ab0d383c8f3f9d8978f07/gaia-1.3.1-windows-x64.exe)
+As ferramentas AWS Core/AWS Data Analytics não foram disponibilizadas ao executor e não há identidade AWS configurada. Nenhuma URL web ou download AWS será apresentada como existente antes da implantação e verificação. O usuário pediu receber o instalador atualizado somente ao concluir tudo; o pacote novo não está disponibilizado para entrega neste checkpoint.
 
-[SHA-256](gaia-1.3.1-windows-x64.exe.sha256) · [Origem e verificações](docs/installer-gaia-1.3.1.json)
+## Validação do código1.4.0
 
-Abra o arquivo com sua conta GitHub e use **Download**. Upload e download LFS em armazenamento vazio foram conferidos por tamanho e SHA-256. O instalador inclui os componentes necessários. Feche o GAIA antes de atualizar; os dados ficam separados da instalação e são preservados.
+-205 testes funcionais completos passaram com PostgreSQL real, API compilada, Chromium e transportes de provedor controlados. Cobertura95,84% de linhas e84,37% de ramos.
+-14 testes desktop Linux e15 de unidade/contrato passaram. Check central e formatação aprovados nos checkpoints registrados; CI adicional acompanha os ajustes de empacotamento.
 
-Pacote sem assinatura digital. A execução do instalador no Windows e a homologação com contas Ads reais ainda não foram validadas nesta entrega.
+- Imagem web de produção ensaiada com TLS verificado no PostgreSQL, primeiro cadastro protegido e dados de mídia preservados após reinício. Templates CloudFormation validados; imagem/templates passaram também no GitHub Actions.
 
-## Continuação no código de desenvolvimento
+Esses resultados não constituem homologação em contas Ads reais. Estado da execução Windows e do pacote novo fica no [registro de validação1.4.0](docs/ads/VALIDACAO-1.4.0.json).
 
-Após o instalador 1.3.1, a branch de desenvolvimento recebeu coleta nativa de relatórios Microsoft e Amazon:
+## Sete formatos nativos no código1.4.0
 
-- Microsoft Reporting v13: impressões, cliques e gasto exato em micros/UTC, com pedido durável, consultas agendadas e validação CSV/ZIP.
-- Amazon SPv3: impressões/cliques por campanha com GZIP_JSON regional; custo e fuso continuam indisponíveis até comprovar seus contratos oficiais.
-- Interface mostra espera/próxima consulta e permite encerrar a coleta localmente; pausa financeira permanece disponível. Resultado incerto não gera reenvio automático.
-- Schema 0016 e restauração do prefixo 0015 preservam os recibos e invalidam autorizações restauradas.
-- Validação do código: 182 funcionais completos, 14 desktop Linux e 13 unidade/contrato passaram, sem falhas. Não substitui homologação Ads/Windows.
+| Rede                  | Formato inicial             | Recursos e limites                                                                                                  |
+| --------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| TikTok                | TRAFFIC/SINGLE_VIDEO manual | Vídeo, capa e identidade existentes, regiões disponíveis; USD/BRL, mínimo diário50; Smart+ continua indisponível    |
+| Spotify               | Áudio de até30s             | Áudio, imagem e logo READY existentes; relatórios UTC                                                               |
+| LinkedIn              | Post patrocinado existente  | Post público da organização, geografia/idioma; reserva de até150% do orçamento diário; relatórios UTC               |
+| Snapchat              | WEB_VIEW existente          | Criativo/mídia READY da conta; swipe-ups identificados na interface; relatórios UTC                                 |
+| Pinterest             | CONSIDERATION               | Pin existente pertencente à conta e localização; relatórios UTC                                                     |
+| Microsoft Advertising | Search RSA                  | Texto e segmentação nativos; Reporting v13 assíncrono, gasto exato em micros/UTC                                    |
+| Amazon Ads            | Sponsored Products manual   | Perfil regional e produto já observado no perfil; Reporting SPv3 por campanha, custo decimal exato e fuso do perfil |
 
-Essas alterações ainda não estão no executável 1.3.1. Publicação TikTok/Spotify/LinkedIn/Snapchat, mídia/públicos ampliados, reconciliação completa e normalização financeira Amazon permanecem pendentes. Os portais oficiais continuam bloqueados pela política de rede ativa da nuvem; os seis domínios foram salvos no rascunho, mas precisam ser aplicados/publicados pela plataforma. Não houve deploy público nem homologação com contas Ads reais.
+Cada formato acima cria a hierarquia em estado pausado/desabilitado, confirma os recursos recebidos e oferece pausa, retomada, alteração de orçamento e coleta de métricas. A interface tem editor guiado, consulta de recursos da conta e valores monetários exatos. Retomada e demais ações exigem revisão/aprovação separadas e respeitam limites configurados.
 
-[Escopo e bloqueios atuais](docs/ads/REPORTING-NATIVO.md) · [Validação do código](docs/ads/VALIDACAO-REPORTING-NATIVO.json)
+IDs recebidos são preservados antes de leituras posteriores. Resposta perdida ou contraditória permanece incerta e impede reenvio automático. Métricas mostram moeda, fuso e limitações de completude; ausência de dados não vira gasto zero. Relatórios conhecidos não são submetidos novamente após um upgrade.
 
-## Novidades da atualização 1.3.1
+Outros formatos/objetivos, uploads adicionais e públicos avançados continuam no roadmap. [Escopo atual e fontes oficiais](docs/ads/REPORTING-NATIVO.md) · [Operação AWS](docs/operations-aws.md) · [Progresso técnico](docs/planejamento/PROGRESSO-OPERACAO-ADS.md).
 
-- **Publicadores nativos iniciais:** Pinterest CONSIDERATION com Pin existente, Microsoft Search RSA e Amazon Sponsored Products manual criam hierarquias pausadas e permitem controles nos formatos implementados. Pinterest inclui métricas UTC; Microsoft e Amazon ainda não incluem reporting.
-- **Recibos preservados:** IDs recebidos são registrados antes das consultas posteriores. Uma falha de confirmação conserva o resultado incerto e impede repetição automática.
-- **Orçamento e pausa:** execução usa o orçamento aprovado atualizado e permite verificar pausa sem exigir novamente acesso ao Pin original.
-- **Recuperação:** schema0015 preserva destinos, execuções e recibos; restauração invalida aprovações/sessões, cancela fila e mantém execuções iniciadas como incertas.
-- **Interface e validação:** limites por conta incluem as sete redes;171 testes funcionais,14 desktop Linux e 13 unidade/contrato passaram. Cobertura96,59% de linhas/84,90% de ramos. Isso não homologa Windows nem contas Ads reais.
+## Recursos preservados
 
-**Escopo do instalador 1.3.1:** TikTok ainda não publica; Spotify, LinkedIn e Snapchat continuam sem publicação/controle/relatórios. Reporting Microsoft/Amazon, mídia/públicos ampliados e reconciliação completa permanecem pendentes. Os sete publicadores não estão completos. A atualização não inclui deploy público.
+- Google/Meta: campanhas nos formatos existentes, publicação pausada, controle, métricas, inventário externo e operações em lote de destinos selecionados.
+- IA: Gemini, OpenAI e Anthropic com chave/modelo do usuário, revisão de envios, propostas e análises.
+- WhatsApp Business: contatos, templates, fila e atualizações por webhook configurado.
+- Contas/equipe/permissões, cofre criptografado, auditoria, limites financeiros e proteção de aprovações.
+- Desktop Windows: PostgreSQL/Electron incluídos, dados separados do aplicativo, cópias automáticas e exportação/restauração portátil protegida por senha.
 
-[Validação1.3.1](docs/ads/VALIDACAO-1.3.1.json) · [Escopo1.3.1](docs/ads/ENTREGA-1.3.1.md)
+Cada usuário precisa ter acesso à API e às contas escolhidas. A conexão manual não inclui um assistente OAuth automático. Publicação e gastos dependem de recursos/credenciais verificados, limites definidos e aprovação no produto; esta atualização não executou anúncios reais.
 
-## Recursos da atualização 1.3.0 preservados
+## Instalação Windows anterior
 
-- **Inventário externo:** consultas de campanhas Meta, Google e Pinterest, com paginação durável, cobertura explícita e preservação de registros em falhas. Contas e credenciais têm vínculos separados.
-- **Operações em lote:** seleção dos destinos de até 20 planos gerenciados Meta/Google para pausa, retomada, orçamento e métricas, com revisão e resultado por plano.
-- **Aprovações protegidas:** confirmação de uso único, vínculo à sessão, idempotência após perda de resposta e revalidação de versões, credenciais e limites financeiros.
-- **Cancelamento com resultado claro:** interrompe apenas itens que o motor comprova ainda não terem sido enviados. Resultados incertos e etapas já executadas permanecem visíveis.
-- **Recuperação preservada:** migrations aditivas 0013/0014 e backup/restore compatíveis com os prefixes legados exatos. Inventário e operações permanecem registrados; sessões e aprovações restauradas são invalidadas.
-- **Interface técnica:** novas telas Inventário externo e Operações unificadas, detalhes expansíveis, foco e layout responsivo. Dashboard financeiro, proveniência, temas e contraste da atualização anterior preservados.
+**GAIA1.3.1** continua sendo o pacote anterior preservado. Ele contém somente os publicadores iniciais Pinterest/Microsoft/Amazon e não contém as novas funções1.4.0.
 
-O inventário externo é de leitura. Cada item do lote usa o job existente de um plano; seus destinos internos ainda compartilham execução. Os sete publicadores completos, inventário das demais redes, adoção externa, independência entre destinos legados e SSE continuam pendentes. As sete conexões de consulta não equivalem a publicação.
+[Arquivo histórico1.3.1](https://github.com/keday49c/Gaia-10.0/blob/4d09ece3f6435de9ae4ab0d383c8f3f9d8978f07/gaia-1.3.1-windows-x64.exe) · [Origem/hash/limites](docs/installer-gaia-1.3.1.json)
 
-[Validação da atualização](docs/ads/VALIDACAO-1.3.0.json) · [Escopo e limites](docs/ads/ENTREGA-1.3.0.md) · [Progresso do plano](docs/planejamento/PROGRESSO-OPERACAO-ADS.md) · [Entrega anterior 1.2.0](docs/installer-gaia-1.2.0.json)
+Windows10/11 x64, sem Docker/Node separados. O pacote anterior é sem assinatura; download LFS foi conferido por tamanho/SHA-256. Use sua conta GitHub e Download. Feche o GAIA antes de atualizar; preserve cópias dos seus dados. Não tratar esse arquivo histórico como o executável atualizado solicitado.
 
-## Conexões disponíveis desde a 1.1.0
+## Dados na web e no computador
 
-- **Mais conexões de anúncios:** TikTok, Spotify, Pinterest, Microsoft Advertising, LinkedIn, Snapchat e Amazon Ads, além de Google e Meta.
-- **Credenciais de cada usuário:** formulários próprios para salvar, substituir, verificar e desconectar contas, com armazenamento criptografado.
-- **Consulta real de contas:** o botão de verificação consulta a API do serviço e mostra somente recursos retornados por ela. Não são usadas contas ou resultados de demonstração no produto.
-- **Experiência mais clara:** instalador e interface usam o nome GAIA, mensagens compreensíveis e informações de suporte separadas do uso cotidiano.
+Windows salva dados em `%APPDATA%\GAIA`, com chaves protegidas pelo Windows. A versão web usa RDS/EFS e segredos da mesma instalação na AWS. Bancos são separados e não há sincronização automática. Na web, cópias/restauração são administradas na infraestrutura; os controles de recuperação desktop não são apresentados como se fossem backups AWS.
 
-As novas conexões da 1.1.0 permitem verificar credenciais e consultar contas autorizadas. No instalador 1.3.1, as campanhas usam os fluxos Google/Meta e os formatos nativos Pinterest/Microsoft/Amazon descritos acima. Consultar uma conta não publica anúncios.
+[Operação desktop e recuperação](docs/commercial/operations.md) · [Privacidade das credenciais](docs/ads/adr/005-credenciais.md) · [Operação AWS](docs/operations-aws.md)
 
-## Serviços no instalador 1.3.1
+## Roadmap
 
-| Serviço                    | Configuração pelo usuário                   | Recursos no GAIA                                                                                        |
-| -------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Google Ads                 | OAuth e token de desenvolvedor próprios     | Contas, pesquisa, publicação pausada, controle, métricas, inventário e lote                             |
-| Meta Ads                   | Token autorizado da própria conta           | Contas, campanhas de imagem para site, publicação pausada, controle, métricas, inventário e lote        |
-| TikTok Ads                 | Token autorizado e ID do anunciante         | Conexão e consulta da conta                                                                             |
-| Spotify Ads                | Token autorizado e ID da conta              | Conexão e consulta da conta                                                                             |
-| Pinterest Ads              | Token autorizado                            | Contas, inventário, publicação nativa CONSIDERATION pausada com Pin existente, controles e métricas UTC |
-| Microsoft Advertising      | Token autorizado e token de desenvolvedor   | Contas, publicação nativa Search RSA pausada e controles; reporting pendente                            |
-| LinkedIn Ads               | Token autorizado para Marketing API         | Conexão e consulta de contas                                                                            |
-| Snapchat Ads               | Token autorizado e ID da conta              | Conexão e consulta da conta                                                                             |
-| Amazon Ads                 | Token autorizado, ID do aplicativo e região | Perfis, Sponsored Products manual pausado e controles; reporting pendente                               |
-| Gemini, OpenAI e Anthropic | Chave e modelo do próprio usuário           | Assistente, propostas e análises conforme o serviço                                                     |
-| WhatsApp Business          | Credenciais da própria conta Cloud API      | Contatos, templates, fila e atualizações por webhook configurado                                        |
+- Homologar com contas Ads reais autorizadas e limites explícitos.
+- Concluir o deploy AWS real e verificar o link web/download integral do instalador.
+- Ampliar formatos, uploads, públicos e inventário das demais redes.
+- Ampliar reconciliação de hierarquias parcialmente criadas e adoção explícita de campanhas externas.
+- Evoluir fatos financeiros unificados, SSE/outbox e independência dos destinos legados conforme o plano técnico.
+- Assinatura digital e validação de instalação/atualização Windows permanecem registradas por pacote, sem presumir aprovação.
 
-Cada serviço exige que o usuário tenha acesso à API e às contas escolhidas. Tokens temporários precisam ser substituídos quando expiram. Conexões manuais não incluem um novo assistente OAuth automático. O acesso e os custos seguem as condições de cada plataforma.
+[Plano de operação unificada](docs/planejamento/PLANO-OPERACAO-UNIFICADA-ADS.md) · [Retomar em outro chat](docs/continuidade/RETOMAR-OPERACAO-ADS.md)
 
-## Começar
+## Desenvolvimento
 
-1. Instale e abra o GAIA. Crie sua conta e seu espaço na primeira abertura.
-2. Em **Conexões**, escolha o serviço, informe suas credenciais e selecione **Verificar conexão**.
-3. Para usar IA, conecte um provedor e selecione um modelo disponível para sua chave.
-4. Em **Campanhas**, prepare e revise seus rascunhos. As ações disponíveis dependem da plataforma.
-5. Configure seus limites e aprove cada ação que possa publicar ou alterar anúncios.
-6. Em **Inventário externo**, selecione uma conexão verificada e uma conta para consultar campanhas.
-7. Em **Operações unificadas**, selecione planos e destinos Meta/Google, revise o lote e confirme os itens elegíveis.
-
-8. Em **Publicadores nativos**, escolha uma conta verificada e um formato disponível; salve o rascunho, revise e confirme antes do envio. Retomar exige aprovação separada.
-
-## Dados e recuperação
-
-Contas locais, equipe, permissões, cofre criptografado, auditoria, cópias automáticas e exportação protegida por senha fazem parte do produto. Os dados ficam em `%APPDATA%\GAIA`. Preserve suas cópias em outro dispositivo e feche o aplicativo antes de atualizar.
-
-[Operação e recuperação](docs/commercial/operations.md) · [Privacidade das credenciais](docs/ads/adr/005-credenciais.md)
-
-## Próximos upgrades
-
-- Ampliar os novos conectores com campanhas, criativos, métricas e controles específicos de cada plataforma.
-- Ampliar o inventário para as demais redes e oferecer adoção explícita de campanhas externas.
-- Ampliar o dashboard com SSE, fatos das demais redes e execução independente por destino.
-- Acrescentar autorização guiada onde o provedor oferecer um fluxo seguro para aplicativos desktop.
-- Avaliar outras redes, como Reddit, X e serviços de mídia programática, conforme os contratos oficiais disponíveis.
-- Concluir os requisitos de reconciliação e coordenação por destino registrados na [matriz de evolução](docs/retomada/MATRIZ-0.7.md).
-
-Este roadmap descreve trabalho futuro e não funções já entregues.
-
-[**Plano técnico de campanhas e dashboard unificado**](docs/planejamento/PLANO-OPERACAO-UNIFICADA-ADS.md) · [**Roteiro para continuar em outro chat**](docs/continuidade/RETOMAR-OPERACAO-ADS.md)
-
-O plano registra a implementação existente, as lacunas, a arquitetura proposta, as fases, o backlog e os critérios de aceite. Exige APIs e dados reais, com origem e atualização explícitas; a latência das plataformas limita o acompanhamento e o controle de gastos. A 1.3.0 inclui o dashboard, o inventário de três redes e os lotes Meta/Google no escopo acima. A operação unificada completa e os sete publicadores adicionais continuam pendentes.
-
-## Desenvolvimento e registros
-
-React, TypeScript, Express, PostgreSQL e Electron. Node 24 e npm 11; dependências fixadas no lockfile. Use o checkout isolado existente, sem criar worktrees automaticamente. O desenvolvimento atual está na [branch `feature/gaia-0.7-reconstrucao`](https://github.com/keday49c/Gaia-10.0/tree/feature/gaia-0.7-reconstrucao); selecione essa branch antes dos comandos abaixo.
+React, TypeScript, Express, PostgreSQL e Electron. Node24/npm11; dependências fixadas no lockfile. Use o checkout isolado e a [branch de desenvolvimento](https://github.com/keday49c/Gaia-10.0/tree/feature/gaia-0.7-reconstrucao).
 
 ```sh
 npm ci
 npm run check
 npm run format:check
 npm run functional:prepare
-npm run test:functional
+npm run test:coverage
 npm run desktop:test
 ```
 
-[Ambiente na nuvem](docs/cloud-environment.md) · [Continuidade e validações](docs/continuidade/ESTADO-ATUAL.md) · [Histórico da entrega anterior](https://github.com/keday49c/Gaia-10.0/blob/057c6c5f2ec2c1bf627ce703141e44ddb13a49ff/README.md)
-
-Build e testes automáticos não constituem homologação com contas reais. Instalação e execução no Windows serão verificadas pelo usuário. Assinatura digital e operação pública na AWS permanecem etapas separadas.
+Execute build/preparação/testes de forma sequencial, sem substituir runtimes ou dist durante testes ativos. A composição DockerM0 é laboratório; a imagem web inicia o produto completo. [Ambiente na nuvem](docs/cloud-environment.md) · [Continuidade](docs/continuidade/ESTADO-ATUAL.md) · [Changelog](CHANGELOG.md)

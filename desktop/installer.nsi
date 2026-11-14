@@ -19,12 +19,12 @@ VIAddVersionKey "CompanyName" "David Cruner"
 ManifestDPIAware true
 ShowInstDetails hide
 BrandingText "GAIA - David Cruner"
-!define MUI_ICON "${BRAND_DIRECTORY}/gaia.ico"
-!define MUI_UNICON "${BRAND_DIRECTORY}/gaia.ico"
+!define MUI_ICON "${BRAND_DIRECTORY}${SOURCE_SEPARATOR}gaia.ico"
+!define MUI_UNICON "${BRAND_DIRECTORY}${SOURCE_SEPARATOR}gaia.ico"
 !define MUI_HEADERIMAGE
 !define MUI_HEADERIMAGE_RIGHT
-!define MUI_HEADERIMAGE_BITMAP "${BRAND_DIRECTORY}/header.bmp"
-!define MUI_WELCOMEFINISHPAGE_BITMAP "${BRAND_DIRECTORY}/welcome.bmp"
+!define MUI_HEADERIMAGE_BITMAP "${BRAND_DIRECTORY}${SOURCE_SEPARATOR}header.bmp"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "${BRAND_DIRECTORY}${SOURCE_SEPARATOR}welcome.bmp"
 !define MUI_WELCOMEPAGE_TITLE "Bem-vindo ao GAIA"
 !define MUI_WELCOMEPAGE_TEXT "Seu centro de campanhas, ideias e resultados.$\r$\n$\r$\nCriado por David Cruner.$\r$\n$\r$\nO instalador inclui os componentes necessarios. Feche o GAIA antes de atualizar. Seus dados serao preservados."
 !define MUI_ABORTWARNING
@@ -68,7 +68,7 @@ Section "GAIA"
   SetDetailsPrint listonly
   SetOutPath "$INSTDIR"
   ClearErrors
-  File /r "${APP_DIRECTORY}/*"
+  File /r "${APP_DIRECTORY}${SOURCE_SEPARATOR}*"
   IfErrors 0 files_ok
     MessageBox MB_OK "A copia dos arquivos falhou. Feche o GAIA e execute o instalador novamente."
     Abort
