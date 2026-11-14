@@ -1,4 +1,5 @@
 import { uuid } from "../auth/domain.js";
+import { requireBillingAccess } from "../billing/guard.js";
 import { randomUUID } from "node:crypto";
 import type { Tenant } from "../../adapters/postgres/transactions.js";
 import { ApplicationError } from "../../domain/errors.js";
@@ -98,6 +99,7 @@ export class Campaigns {
     id?: string,
     version?: number
   ) {
+    if (!id) await requireBillingAccess(t);
     if (
       id &&
       (

@@ -48,12 +48,27 @@ export async function command(program, args, input) {
     child.stdin.end(input);
   });
 }
-export function validateOptions({ region, stack }) {
+export function validateOptions({ region, stack, billing }) {
   if (
     !/^(us|eu|ap|sa|ca|me|af|il|mx)-[a-z]+-\d$/.test(region ?? "") ||
     !/^[a-z][a-z0-9-]{2,40}$/.test(stack ?? "")
   )
     throw new Error("DEPLOY_OPTIONS_INVALID");
+  if (billing) {
+    if (!["disabled", "test", "live"].includes(billing.mode))
+      throw new Error("DEPLOY_BILLING_OPTIONS_INVALID");
+    if (billing.mode === "live" && billing.liveApproved !== true)
+      throw new Error("DEPLOY_BILLING_LIVE_NOT_APPROVED");
+    if (
+      billing.mode !== "disabled" &&
+      (!/^arn:aws:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+$/.test(
+        billing.secretArn ?? ""
+      ) ||
+        !/^price_[A-Za-z0-9]{6,200}$/.test(billing.priceId ?? "") ||
+        !/^bpc_[A-Za-z0-9]{6,200}$/.test(billing.portalConfigurationId ?? ""))
+    )
+      throw new Error("DEPLOY_BILLING_OPTIONS_INVALID");
+  }
 }
 
 /** User-authorized AWS deployment. Never creates resources before verifying a real identity. */
@@ -90,6 +105,14 @@ export async function deploy(
   const identity = await aws(["sts", "get-caller-identity"]);
   if (!/^\d{12}$/.test(identity.Account ?? "") || !identity.Arn)
     throw new Error("AWS_IDENTITY_UNAVAILABLE");
+  if (
+    options.billing?.mode !== "disabled" &&
+    options.billing?.secretArn &&
+    !options.billing.secretArn.startsWith(
+      `arn:aws:secretsmanager:${region}:${identity.Account}:secret:`
+    )
+  )
+    throw new Error("DEPLOY_BILLING_SECRET_BOUNDARY_INVALID");
   const dirty = await run("git", [
     "status",
     "--porcelain",
@@ -219,6 +242,21 @@ export async function deploy(
     "ImageRepositoryArn=" + repositoryArn,
     "CloudFrontPrefixListId=" + prefixId,
     "PostgresVersion=" + postgresVersion,
+    ...(options.billing
+      ? [
+          "BillingMode=" + options.billing.mode,
+          "BillingLiveApproved=" +
+            (options.billing.liveApproved === true ? "true" : "false"),
+          ...(options.billing.mode !== "disabled"
+            ? [
+                "StripeSecretArn=" + options.billing.secretArn,
+                "StripeAccessPriceId=" + options.billing.priceId,
+                "StripePortalConfigurationId=" +
+                  options.billing.portalConfigurationId,
+              ]
+            : []),
+        ]
+      : []),
     "DesiredCount=0",
   ];
   await aws([
@@ -379,21 +417,44 @@ if (
 ) {
   try {
     const args = process.argv.slice(2),
-      region = args[args.indexOf("--region") + 1],
-      stack = args[args.indexOf("--stack") + 1];
+      values = new Map(),
+      allowed = [
+        "--region",
+        "--stack",
+        "--billing-mode",
+        "--stripe-secret-arn",
+        "--stripe-price-id",
+        "--stripe-portal-configuration-id",
+        "--billing-live-approved",
+      ];
+    for (let i = 0; i < args.length; i += 2) {
+      if (!allowed.includes(args[i]) || !args[i + 1] || values.has(args[i]))
+        throw new Error("DEPLOY_OPTIONS_INVALID");
+      values.set(args[i], args[i + 1]);
+    }
+    const region = values.get("--region"),
+      stack = values.get("--stack");
     if (
-      !args.includes("--region") ||
-      !args.includes("--stack") ||
-      args.length !== 4
+      !values.has("--billing-mode") &&
+      allowed.slice(3).some(k => values.has(k))
     )
-      throw new Error("DEPLOY_OPTIONS_INVALID");
+      throw new Error("DEPLOY_BILLING_OPTIONS_INVALID");
+    const billing = values.has("--billing-mode")
+      ? {
+          mode: values.get("--billing-mode"),
+          secretArn: values.get("--stripe-secret-arn"),
+          priceId: values.get("--stripe-price-id"),
+          portalConfigurationId: values.get("--stripe-portal-configuration-id"),
+          liveApproved: values.get("--billing-live-approved") === "true",
+        }
+      : undefined;
     // Refuse stale/missing templates before any AWS mutation.
     for (const file of [
       "infra/aws/registry.json",
       "infra/aws/cloudformation.json",
     ])
       JSON.parse(await readFile(file, "utf8"));
-    console.log(JSON.stringify(await deploy({ region, stack })));
+    console.log(JSON.stringify(await deploy({ region, stack, billing })));
   } catch (error) {
     const code =
       error instanceof Error && /^[A-Z_]+$/.test(error.message)

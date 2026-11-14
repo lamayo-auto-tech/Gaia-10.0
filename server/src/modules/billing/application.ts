@@ -279,11 +279,18 @@ export class Billing {
       if (!op.sending && op.stripe_id) customer = op.stripe_id;
       else
         try {
-          customer = await gateway.createCustomer(
+          const existing = await gateway.existingCustomers(
             this.instance,
-            workspace,
-            op.id
+            workspace
           );
+          if (
+            existing.length > 1 ||
+            (existing.length === 1 && existing[0]!.operation !== op.id)
+          )
+            throw new ApplicationError("BILLING_RECONCILIATION_REQUIRED");
+          customer =
+            existing[0]?.id ??
+            (await gateway.createCustomer(this.instance, workspace, op.id));
           await this.receipt(workspace, op, customer, true);
         } catch (e) {
           await this.uncertain(workspace, op);
@@ -489,39 +496,32 @@ export class Billing {
         : undefined;
       if (!account && customer) {
         // Recover a lost createCustomer ACK only from official metadata matching our persisted intent.
-        const candidates = (
-          await this.pool.query<Account>(
-            "SELECT * FROM gaia_business.billing_accounts WHERE mode=$1 AND customer_id IS NULL AND customer_operation IS NOT NULL",
-            [config.mode]
-          )
-        ).rows;
-        for (const a of candidates) {
-          try {
-            const c = await gateway.customer(
-              customer,
-              this.instance,
-              a.workspace_id
+        const identity = await gateway.customerIdentity(
+          customer,
+          this.instance
+        );
+        const a = identity
+          ? (
+              await this.pool.query<Account>(
+                "SELECT * FROM gaia_business.billing_accounts WHERE mode=$1 AND workspace_id=$2 AND customer_id IS NULL AND customer_operation=$3",
+                [config.mode, identity.workspace, identity.operation]
+              )
+            ).rows[0]
+          : undefined;
+        if (a) {
+          await transaction(this.pool, async db => {
+            const bound = await db.query(
+              "UPDATE gaia_business.billing_accounts SET customer_id=$3 WHERE workspace_id=$1 AND mode=$2 AND customer_operation=$4 AND customer_id IS NULL",
+              [a.workspace_id, config.mode, customer, a.customer_operation]
             );
-            if (c.metadata.gaia_operation !== a.customer_operation) continue;
-            await transaction(this.pool, async db => {
-              await db.query(
-                "UPDATE gaia_business.billing_accounts SET customer_id=$3 WHERE workspace_id=$1 AND mode=$2 AND customer_operation=$4 AND customer_id IS NULL",
-                [a.workspace_id, config.mode, customer, a.customer_operation]
-              );
-              await db.query(
-                "UPDATE gaia_business.billing_operations SET state='confirmed',stripe_id=$4,lease_token=NULL,lease_until=NULL WHERE workspace_id=$1 AND mode=$2 AND id=$3 AND kind='customer' AND (stripe_id IS NULL OR stripe_id=$4)",
-                [a.workspace_id, config.mode, a.customer_operation, customer]
-              );
-            });
-            account = a;
-            break;
-          } catch (error) {
-            if (
-              !(error instanceof ApplicationError) ||
-              error.code !== "BILLING_RECONCILIATION_REQUIRED"
-            )
-              throw error;
-          }
+            if (bound.rowCount !== 1)
+              throw new ApplicationError("BILLING_SYNC_PENDING");
+            await db.query(
+              "UPDATE gaia_business.billing_operations SET state='confirmed',stripe_id=$4,lease_token=NULL,lease_until=NULL WHERE workspace_id=$1 AND mode=$2 AND id=$3 AND kind='customer' AND (stripe_id IS NULL OR stripe_id=$4)",
+              [a.workspace_id, config.mode, a.customer_operation, customer]
+            );
+          });
+          account = a;
         }
       }
       if (account) await this.queueSync(account.workspace_id);
@@ -560,7 +560,7 @@ export class Billing {
         a.financial
       );
       await this.pool.query(
-        "UPDATE gaia_business.billing_accounts SET financial=$5,needs_sync=false,snapshot_epoch=$6,verified_at=clock_timestamp(),attempts=0,last_error=NULL,next_sync_at=clock_timestamp()+$7*interval '1 second',lease_token=NULL,lease_until=NULL WHERE workspace_id=$1 AND mode=$2 AND lease_token=$3 AND generation=$4 AND EXISTS(SELECT 1 FROM gaia_business.billing_installation WHERE id=1 AND epoch=$6)",
+        "UPDATE gaia_business.billing_accounts SET financial=$5,needs_sync=false,snapshot_epoch=$6,verified_at=clock_timestamp(),attempts=0,last_error=NULL,next_sync_at=clock_timestamp()+$7*interval '1 second',lease_token=NULL,lease_until=NULL WHERE workspace_id=$1 AND mode=$2 AND lease_token=$3 AND lease_until>clock_timestamp() AND generation=$4 AND EXISTS(SELECT 1 FROM gaia_business.billing_installation WHERE id=1 AND epoch=$6)",
         [
           a.workspace_id,
           config.mode,

@@ -2,6 +2,7 @@ import { validAiModel } from "../../adapters/providers/ai.js";
 import { randomUUID, createHash } from "node:crypto";
 import type { Actor } from "../../adapters/postgres/transactions.js";
 import { ApplicationError } from "../../domain/errors.js";
+import { requireBillingAccess } from "../billing/guard.js";
 import { Vault, type Envelope } from "../../adapters/security/vault.js";
 import { Integrations } from "../integrations/application.js";
 import { Workspaces } from "../workspaces/application.js";
@@ -59,6 +60,7 @@ export class Voice {
             ),
           };
         }
+        await requireBillingAccess(t);
         await enforceAiQuota(t, 50);
         const integration = await this.connections.row(t, integrationId);
         if (

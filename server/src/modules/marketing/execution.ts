@@ -438,6 +438,7 @@ export class Execution {
     if (
       payload.action === "publish" ||
       payload.action === "resume" ||
+      (payload.automatic && payload.action === "change_budget") ||
       (payload.action === "change_budget" &&
         payload.targets.some(target => {
           const before = existing.find(r => r.provider === target.provider);

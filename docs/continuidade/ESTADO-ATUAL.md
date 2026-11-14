@@ -1,3 +1,9 @@
+# Stripe — primeiros9 testes financeiros/recuperação passaram
+
+- Nove testes focados passaram: Checkout server-priced/card-only sem acesso por retorno, evento repetido/fora de ordem, cancelamento no fim do período, reembolso/contestação, isolamento, ACK perdido/replay seguro, indisponibilidade/frescor/epoch e restauração atual/prefixes7/8/14/15. Log /workspace/gaia-env/billing-and-recovery.log. São transportes controlados com SDK/assinatura oficial; não houve pagamento em conta Stripe test real.
+- Após esse ensaio, adicionados validação de período/linha da fatura, ações SCA pendentes, proteção contra Customer duplicado após snapshot antigo, lease financeiro e gates de criação/IA/automação. Testes adicionais/preço/HTTP/UI e regressão ainda pendentes.16 unidade/contrato passaram com configuração mensal/web+Ads e separação test/live.
+- Template AWS recebe segredos Stripe existentes pelo ECS/Secrets Manager, sem segredo no instalador ou tarefa de migração; live exige aprovação explícita. Deploy preserva parâmetros de cobrança ao atualizar sem novas opções. Validação e documentação desses parâmetros em andamento. Ferramentas/conexões AWS/Stripe continuam ausentes mesmo após nova procura; nada foi implantado/cobrado. Ambiente publicado preservado.
+
 # Stripe — fluxo ligado, testes financeiros/recuperação em preparação
 
 - Configuração web exige plano mensal/inclusão de Ads confirmados; web sem Stripe bloqueia escritas pagas, desktop local permanece sem assinatura. Migration0017 já aplicada em banco PostgreSQL real; roles/projeção e preservação do acesso nativo passaram ensaio inicial. Contratos gerados/tipos/lint passaram antes dos últimos ajustes de duplicidade.

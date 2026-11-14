@@ -11,6 +11,7 @@ import { Integrations } from "../integrations/application.js";
 import { Campaigns } from "../campaigns/application.js";
 import { Audit } from "../audit/application.js";
 import { uuid } from "../auth/domain.js";
+import { requireBillingAccess } from "../billing/guard.js";
 export class Assistant {
   constructor(
     private readonly store: TenantStore,
@@ -55,6 +56,7 @@ export class Assistant {
             ) as Awaited<ReturnType<Integrations["gateway"]["chat"]>>,
           };
         }
+        await requireBillingAccess(t);
         await enforceAiQuota(t, input.maxRequests);
         const connection = await this.connections.row(t, input.integrationId);
         if (

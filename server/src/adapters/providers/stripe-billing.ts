@@ -147,6 +147,50 @@ export class StripeBillingGateway {
     this.mode(c);
     return c.id;
   }
+  async existingCustomers(instance: string, workspace: string) {
+    const matches: { id: string; operation: string | null }[] = [];
+    let after: string | undefined;
+    // A restored snapshot may predate a sent operation. Scan authoritative listings,
+    // not eventually-consistent Search or email, before creating another customer.
+    for (let page = 0; page < 10; page++) {
+      const list = await this.call(() =>
+        this.sdk.customers.list({
+          limit: 100,
+          ...(after ? { starting_after: after } : {}),
+        })
+      );
+      for (const c of list.data) {
+        this.mode(c);
+        if (
+          c.metadata.gaia_instance === instance &&
+          c.metadata.gaia_workspace === workspace
+        )
+          matches.push({
+            id: c.id,
+            operation: c.metadata.gaia_operation ?? null,
+          });
+      }
+      if (!list.has_more) return matches;
+      after = list.data.at(-1)?.id;
+      if (!after) break;
+    }
+    throw new ApplicationError("BILLING_RECONCILIATION_REQUIRED");
+  }
+  async customerIdentity(customerId: string, instance: string) {
+    const c = await this.call(() => this.sdk.customers.retrieve(customerId));
+    if (c.deleted)
+      throw new ApplicationError("BILLING_RECONCILIATION_REQUIRED");
+    this.mode(c);
+    const workspace = c.metadata.gaia_workspace,
+      operation = c.metadata.gaia_operation;
+    if (
+      c.metadata.gaia_instance !== instance ||
+      !/^[a-f0-9-]{36}$/.test(workspace ?? "") ||
+      !/^[a-f0-9-]{36}$/.test(operation ?? "")
+    )
+      return null;
+    return { workspace: workspace!, operation: operation! };
+  }
   async createCheckout(
     customer: string,
     instance: string,
@@ -267,8 +311,9 @@ export class StripeBillingGateway {
   private async paidInvoice(
     invoiceId: string,
     customer: string,
-    subscription: string
-  ): Promise<"paid" | "pending" | "refunded" | "disputed"> {
+    subscription: string,
+    periodEnd: string
+  ): Promise<"paid" | "pending" | "action_required" | "refunded" | "disputed"> {
     const invoice = await this.call(() =>
       this.sdk.invoices.retrieve(invoiceId)
     );
@@ -284,8 +329,68 @@ export class StripeBillingGateway {
       invoice.status !== "paid" ||
       amount(invoice.amount_paid) < BigInt(ACCESS_AMOUNT_MINOR) ||
       invoice.amount_remaining !== 0
-    )
+    ) {
+      const payments = await this.call(() =>
+        this.sdk.invoicePayments.list({ invoice: invoiceId, limit: 100 })
+      );
+      if (payments.has_more)
+        throw new ApplicationError("BILLING_RECONCILIATION_REQUIRED");
+      for (const payment of payments.data) {
+        this.mode(payment);
+        const piId =
+          payment.payment.type === "payment_intent"
+            ? id(payment.payment.payment_intent)
+            : null;
+        if (piId) {
+          const pi = await this.call(() =>
+            this.sdk.paymentIntents.retrieve(piId)
+          );
+          this.mode(pi);
+          if (id(pi.customer) !== customer)
+            throw new ApplicationError("BILLING_RECONCILIATION_REQUIRED");
+          if (pi.status === "requires_action") return "action_required";
+        }
+      }
       return "pending";
+    }
+    // A payment for an earlier/prorated period cannot grant a later full month.
+    let linesAfter: string | undefined,
+      periodCovered = false,
+      linesComplete = false;
+    for (let page = 0; page < 10; page++) {
+      const lines = await this.call(() =>
+        this.sdk.invoices.listLineItems(invoiceId, {
+          limit: 100,
+          ...(linesAfter ? { starting_after: linesAfter } : {}),
+        })
+      );
+      for (const line of lines.data) {
+        const details = line.parent?.subscription_item_details;
+        if (
+          line.parent?.type === "subscription_item_details" &&
+          details?.subscription === subscription &&
+          !details.proration &&
+          line.pricing?.type === "price_details" &&
+          line.pricing.price_details?.price === this.config.priceId &&
+          line.currency === "brl" &&
+          line.quantity === 1 &&
+          line.amount === ACCESS_AMOUNT_MINOR &&
+          iso(line.period.end) === periodEnd &&
+          line.period.start * 1000 <= Date.now()
+        )
+          periodCovered = true;
+      }
+      if (!lines.has_more) {
+        linesComplete = true;
+        break;
+      }
+      linesAfter = lines.data.at(-1)?.id;
+      if (!linesAfter) break;
+    }
+    if (!linesComplete)
+      throw new ApplicationError("BILLING_RECONCILIATION_REQUIRED");
+    if (!periodCovered) return "pending";
+    const usedCharges = new Set<string>();
     let after: string | undefined,
       funds = 0n,
       refunded = false;
@@ -326,6 +431,9 @@ export class StripeBillingGateway {
           chargeId = id(payment.payment.charge);
         if (!chargeId)
           throw new ApplicationError("BILLING_RECONCILIATION_REQUIRED"); // No offline mark-as-paid entitlement.
+        if (usedCharges.has(chargeId))
+          throw new ApplicationError("BILLING_RECONCILIATION_REQUIRED");
+        usedCharges.add(chargeId);
         const charge = await this.call(() =>
           this.sdk.charges.retrieve(chargeId)
         );
@@ -355,9 +463,14 @@ export class StripeBillingGateway {
         if (net < 0n)
           throw new ApplicationError("BILLING_RECONCILIATION_REQUIRED");
         refunded ||= charge.amount_refunded > 0;
-        // An allocated payment cannot grant more than either its invoice share or the actual captured funds.
+        // Refund attribution is conservative when one charge covers multiple invoices.
         const allocated = amount(payment.amount_paid);
-        funds += net < allocated ? net : allocated;
+        const share =
+          allocated -
+          (amount(charge.amount_refunded) < allocated
+            ? amount(charge.amount_refunded)
+            : allocated);
+        funds += net < share ? net : share;
       }
       if (!list.has_more)
         return funds >= BigInt(ACCESS_AMOUNT_MINOR)
@@ -426,8 +539,18 @@ export class StripeBillingGateway {
       cancelAtPeriodEnd: s.cancel_at_period_end,
       invoiceId: id(s.latest_invoice),
     };
-    if (result.status !== "active" || !result.invoiceId) return result;
-    const payment = await this.paidInvoice(result.invoiceId, customer, s.id);
+    if (
+      !["active", "past_due", "unpaid", "incomplete"].includes(result.status) ||
+      !result.invoiceId
+    )
+      return result;
+    const payment = await this.paidInvoice(
+      result.invoiceId,
+      customer,
+      s.id,
+      result.periodEnd
+    );
+    if (result.status !== "active") return { ...result, paymentState: payment };
     if (payment === "paid")
       return {
         ...result,
@@ -436,14 +559,19 @@ export class StripeBillingGateway {
       };
     // A pending update may leave a previously paid period running. Revalidate that payment, never trust its old snapshot.
     if (
-      payment === "pending" &&
+      ["pending", "action_required"].includes(payment) &&
       previous?.subscriptionId === s.id &&
       previous.priceId === item.price.id &&
       previous.invoiceId &&
       previous.paidThrough &&
       Date.parse(previous.paidThrough) > Date.now() &&
       previous.invoiceId !== result.invoiceId &&
-      (await this.paidInvoice(previous.invoiceId, customer, s.id)) === "paid"
+      (await this.paidInvoice(
+        previous.invoiceId,
+        customer,
+        s.id,
+        previous.paidThrough
+      )) === "paid"
     )
       return {
         ...result,

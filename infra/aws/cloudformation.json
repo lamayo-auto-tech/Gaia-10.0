@@ -33,6 +33,34 @@
       "Type": "String",
       "AllowedPattern": "15\\.[0-9]+",
       "Description": "Available PostgreSQL 15 minor version resolved by deploy script in the selected region."
+    },
+    "BillingMode": {
+      "Type": "String",
+      "Default": "disabled",
+      "AllowedValues": ["disabled", "test", "live"],
+      "Description": "disabled keeps paid web writes blocked until merchant billing is configured."
+    },
+    "BillingLiveApproved": {
+      "Type": "String",
+      "Default": "false",
+      "AllowedValues": ["false", "true"],
+      "Description": "Explicit merchant approval is required after staging validation; never enable implicitly."
+    },
+    "StripeSecretArn": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "(|arn:aws:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+)",
+      "Description": "Existing same-account/region secret JSON with secretKey and webhookSecret. No secret values in parameters."
+    },
+    "StripeAccessPriceId": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "(|price_[A-Za-z0-9]{6,200})"
+    },
+    "StripePortalConfigurationId": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "(|bpc_[A-Za-z0-9]{6,200})"
     }
   },
   "Resources": {
@@ -790,6 +818,17 @@
                     },
                     {
                       "Ref": "OriginSecret"
+                    },
+                    {
+                      "Fn::If": [
+                        "StripeEnabled",
+                        {
+                          "Ref": "StripeSecretArn"
+                        },
+                        {
+                          "Ref": "AWS::NoValue"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -1013,6 +1052,42 @@
               {
                 "Name": "NODE_ENV",
                 "Value": "production"
+              },
+              {
+                "Name": "GAIA_BILLING_MODE",
+                "Value": {
+                  "Ref": "BillingMode"
+                }
+              },
+              {
+                "Name": "GAIA_BILLING_LIVE_APPROVED",
+                "Value": {
+                  "Ref": "BillingLiveApproved"
+                }
+              },
+              {
+                "Name": "STRIPE_ACCESS_PRICE_ID",
+                "Value": {
+                  "Ref": "StripeAccessPriceId"
+                }
+              },
+              {
+                "Name": "STRIPE_PORTAL_CONFIGURATION_ID",
+                "Value": {
+                  "Ref": "StripePortalConfigurationId"
+                }
+              },
+              {
+                "Name": "STRIPE_ACCESS_INTERVAL",
+                "Value": "month"
+              },
+              {
+                "Name": "GAIA_ACCESS_INCLUDES_ADVERTISING",
+                "Value": "true"
+              },
+              {
+                "Name": "STRIPE_API_VERSION",
+                "Value": "2026-10-28.endive"
               }
             ],
             "Secrets": [
@@ -1033,6 +1108,34 @@
                 "ValueFrom": {
                   "Ref": "OriginSecret"
                 }
+              },
+              {
+                "Fn::If": [
+                  "StripeEnabled",
+                  {
+                    "Name": "STRIPE_SECRET_KEY",
+                    "ValueFrom": {
+                      "Fn::Sub": "${StripeSecretArn}:secretKey::"
+                    }
+                  },
+                  {
+                    "Ref": "AWS::NoValue"
+                  }
+                ]
+              },
+              {
+                "Fn::If": [
+                  "StripeEnabled",
+                  {
+                    "Name": "STRIPE_WEBHOOK_SECRET",
+                    "ValueFrom": {
+                      "Fn::Sub": "${StripeSecretArn}:webhookSecret::"
+                    }
+                  },
+                  {
+                    "Ref": "AWS::NoValue"
+                  }
+                ]
               }
             ],
             "LogConfiguration": {
@@ -1326,6 +1429,111 @@
       "Value": {
         "Ref": "BootstrapSecret"
       }
+    },
+    "BillingMode": {
+      "Value": {
+        "Ref": "BillingMode"
+      }
+    }
+  },
+  "Conditions": {
+    "StripeEnabled": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "BillingMode"
+            },
+            "disabled"
+          ]
+        }
+      ]
+    }
+  },
+  "Rules": {
+    "StripeConfigurationRequired": {
+      "RuleCondition": {
+        "Fn::Not": [
+          {
+            "Fn::Equals": [
+              {
+                "Ref": "BillingMode"
+              },
+              "disabled"
+            ]
+          }
+        ]
+      },
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Equals": [
+                  {
+                    "Ref": "StripeSecretArn"
+                  },
+                  ""
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "StripeSecretArn is required when billing is enabled."
+        },
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Equals": [
+                  {
+                    "Ref": "StripeAccessPriceId"
+                  },
+                  ""
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "StripeAccessPriceId is required when billing is enabled."
+        },
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Equals": [
+                  {
+                    "Ref": "StripePortalConfigurationId"
+                  },
+                  ""
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "StripePortalConfigurationId is required when billing is enabled."
+        }
+      ]
+    },
+    "LiveApprovalRequired": {
+      "RuleCondition": {
+        "Fn::Equals": [
+          {
+            "Ref": "BillingMode"
+          },
+          "live"
+        ]
+      },
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Equals": [
+              {
+                "Ref": "BillingLiveApproved"
+              },
+              "true"
+            ]
+          },
+          "AssertDescription": "Live billing requires explicit approval after Stripe test and AWS staging validation."
+        }
+      ]
     }
   }
 }

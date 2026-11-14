@@ -4,6 +4,7 @@ import type { components } from "../../../../shared/contracts/generated/schema.j
 import type { Actor, Tenant } from "../../adapters/postgres/transactions.js";
 import { contract, input } from "../../adapters/contracts/schema.js";
 import { ApplicationError } from "../../domain/errors.js";
+import { requireBillingAccess } from "../billing/guard.js";
 import { Execution } from "./execution.js";
 import { Metrics } from "./metrics.js";
 import { enforceAiQuota } from "../commands/quota.js";
@@ -82,6 +83,7 @@ export class Decisions {
           throw new ApplicationError("IDEMPOTENCY_CONFLICT");
         return { cached: dto(old) };
       }
+      await requireBillingAccess(t);
       const plan = await plans.row(t, id),
         policy = await policies.get(t);
       if (

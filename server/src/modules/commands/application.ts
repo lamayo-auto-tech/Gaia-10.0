@@ -5,6 +5,7 @@ import type { Actor, Tenant } from "../../adapters/postgres/transactions.js";
 import { Vault, type Envelope } from "../../adapters/security/vault.js";
 import { contract, input } from "../../adapters/contracts/schema.js";
 import { ApplicationError } from "../../domain/errors.js";
+import { requireBillingAccess } from "../billing/guard.js";
 import { Metrics } from "../marketing/metrics.js";
 import { dateRange } from "../marketing/domain.js";
 import { Plans } from "../marketing/plans.js";
@@ -78,6 +79,7 @@ export class Commands {
             ) as components["schemas"]["CommandResult"],
           };
         }
+        await requireBillingAccess(t);
         const policy = await this.policies.get(t),
           connection = await this.connections.row(t, body.integrationId);
         if (

@@ -196,6 +196,7 @@ export class NativeExecution {
     key: string
   ) {
     await this.active(t.actor);
+    await requireBillingAccess(t);
     return this.workspaces.mutation(t, "native.create", key, body, async () => {
       const v = body.draft as { provider?: string; format?: string };
       const publisher = this.registry.get(
@@ -333,8 +334,13 @@ export class NativeExecution {
     reportPoll = false
   ) {
     await this.active(t.actor);
-    if (p.action === "publish" || p.action === "resume" ||
-      (p.action === "change_budget" && BigInt(p.budgetMinor ?? p.draft.dailyBudgetMinor) > BigInt(d.nominal_minor)))
+    if (
+      p.action === "publish" ||
+      p.action === "resume" ||
+      (p.action === "change_budget" &&
+        BigInt(p.budgetMinor ?? p.draft.dailyBudgetMinor) >
+          BigInt(d.nominal_minor))
+    )
       await requireBillingAccess(t);
     const c = await this.connections.row(t, d.integration_id),
       policy = await this.policies.get(t);

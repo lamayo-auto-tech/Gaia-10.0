@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Tenant } from "../../adapters/postgres/transactions.js";
 import { ApplicationError } from "../../domain/errors.js";
 import { Workspaces } from "../workspaces/application.js";
+import { requireBillingAccess } from "../billing/guard.js";
 import {
   validateBlueprint,
   budgetOf,
@@ -57,6 +58,7 @@ export class Plans {
     origin: "manual" | "gemini" | "openai" | "anthropic" = "manual"
   ) {
     validateBlueprint(blueprint);
+    await requireBillingAccess(t);
     return this.workspaces.mutation(
       t,
       "plan.create",
