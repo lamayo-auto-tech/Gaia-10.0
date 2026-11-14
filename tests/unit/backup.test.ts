@@ -37,7 +37,12 @@ test("recovery keys must have restrictive permissions and correct size", async (
     await assert.rejects(readKey(key), /PERMISSIONS/);
     const short = join(dir, "short");
     await writeFile(short, randomBytes(16), { mode: 0o600 });
-    await assert.rejects(readKey(short), /INVALID/);
+    // M0's POSIX key-file reader fails closed on Windows: chmod does not
+    // establish restrictive ACLs. Desktop recovery uses DPAPI instead.
+    await assert.rejects(
+      readKey(short),
+      process.platform === "win32" ? /PERMISSIONS/ : /INVALID/
+    );
   } finally {
     await rm(dir, { recursive: true });
   }
