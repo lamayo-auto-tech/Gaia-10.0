@@ -1,0 +1,113 @@
+{
+  "sdk": {
+    "package": "stripe",
+    "version": "23.1.0",
+    "integrity": "sha512-fVUfMSfTPoukfoV//MUKAx2+YxyKmYaYtnAL9VkfnHfaPNQylFdWZMD+zgUFerI8rjbaiER8Vzj2XEUQ2AhAsQ==",
+    "defaultApiVersion": "2026-10-28.endive"
+  },
+  "specification": {
+    "file": "prompt_monetizacao_gaia_stripe.pdf",
+    "sha256": "ac6c3e2a7ba2554b456b23620c55d258bd23bb58445ae6a4eb4f6f5ba10e354e"
+  },
+  "sources": [
+    {
+      "name": "checkout",
+      "url": "https://docs.stripe.com/payments/checkout/build-subscriptions.md",
+      "status": 200,
+      "contentType": "text/markdown; charset=utf-8",
+      "bytes": 756,
+      "sha256": "b07383011ef9e371a5abea8184adce91b2e3eb015f18e047b887558f76c0f37c"
+    },
+    {
+      "name": "webhooks",
+      "url": "https://docs.stripe.com/webhooks/signature.md",
+      "status": 200,
+      "contentType": "text/markdown; charset=utf-8",
+      "bytes": 30642,
+      "sha256": "435d0b42ae9c58aed4e29691bb872ba41d77147e275510fbbead9e036a70ec98"
+    },
+    {
+      "name": "portal",
+      "url": "https://docs.stripe.com/customer-management/integrate-customer-portal.md",
+      "status": 200,
+      "contentType": "text/markdown; charset=utf-8",
+      "bytes": 18322,
+      "sha256": "bbd8f7dfb3bdda4572448dd027e2ab1009785355be088308e79793e3ea366fae"
+    },
+    {
+      "name": "brazil",
+      "url": "https://docs.stripe.com/payments/payment-methods/payment-method-support.md",
+      "status": 200,
+      "contentType": "text/markdown; charset=utf-8",
+      "bytes": 53797,
+      "sha256": "b1cf6df5a6013ec4b575acb7fefcfb64069b371c1aa271c0306e53002f2a0097"
+    },
+    {
+      "name": "idempotency",
+      "url": "https://docs.stripe.com/api/idempotent_requests.md",
+      "status": 200,
+      "contentType": "text/markdown; charset=utf-8",
+      "bytes": 2587,
+      "sha256": "fd3d6f889a557f5535d7ac5e5e79c1898ac378b287c45e56a67880b5e5318ee3"
+    },
+    {
+      "name": "invoice-payments",
+      "url": "https://docs.stripe.com/api/invoice-payment.md",
+      "status": 200,
+      "contentType": "text/markdown; charset=utf-8",
+      "bytes": 917,
+      "sha256": "edac43ac1902e47b05bff0342920eecc80ea2d2902864801b0bcab6f15f5425c"
+    },
+    {
+      "name": "prices",
+      "url": "https://docs.stripe.com/products-prices/manage-prices.md",
+      "status": 200,
+      "contentType": "text/markdown; charset=utf-8",
+      "bytes": 37000,
+      "sha256": "7631c8b598c7cf051d39e271fc46bc3f62a0ae25dbfa88cccffe8cf8feeb1b4c"
+    },
+    {
+      "name": "checkout-hosted",
+      "url": "https://docs.stripe.com/payments/checkout/build-subscriptions.md?payment-ui=stripe-hosted&platform=web&ui=stripe-hosted",
+      "status": 200,
+      "bytes": 26437,
+      "sha256": "1c829163e932291c5d0deb7318ec432d869ad71275bf9758a1dd3342ef82eefa"
+    },
+    {
+      "name": "invoice-payment-list",
+      "url": "https://docs.stripe.com/api/invoice-payment/list.md",
+      "status": 200,
+      "bytes": 3464,
+      "sha256": "2acd57f1a5abd71a4910099a17a3d24f5f09caca5f12d0a33f56787debd9d117"
+    },
+    {
+      "name": "subscriptions-webhooks",
+      "url": "https://docs.stripe.com/billing/subscriptions/webhooks.md",
+      "status": 200,
+      "bytes": 35140,
+      "sha256": "3bd464ce0e4bbd47a851c1f3f644b624c9a7a3c48e40adce9bd59523532d6042"
+    },
+    {
+      "name": "pix",
+      "url": "https://docs.stripe.com/payments/pix.md",
+      "status": 200,
+      "bytes": 17377,
+      "sha256": "500725182bc3fed4c8e3b5a254d43791343f55e34c53e4af1c2ed6be0568c59d"
+    },
+    {
+      "name": "boleto",
+      "url": "https://docs.stripe.com/payments/boleto.md",
+      "status": 200,
+      "bytes": 5991,
+      "sha256": "d59493ebd442ddb5bfe20f2c6f07f119093a359c767b66ed3a589822424cce2b"
+    },
+    {
+      "name": "api-versioning",
+      "url": "https://docs.stripe.com/api/versioning.md",
+      "status": 200,
+      "bytes": 8681,
+      "sha256": "2fa4b161915805102796aed22cfed1b19339122563b1b55cca7a5948053e3eea"
+    }
+  ],
+  "externalStripeAccountUsed": false
+}
