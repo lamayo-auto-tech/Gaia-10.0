@@ -10,7 +10,7 @@ import {
 } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { resolve, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 process.chdir(root);
@@ -98,7 +98,13 @@ for (const file of ["gaia.png", "gaia.ico"])
     join(app, "desktop/branding", file)
   );
 await mkdir(join(app, "scripts"), { recursive: true });
-for (const file of ["migrate.mjs", "migrate-all.mjs", "backup-lib.mjs"])
+for (const file of [
+  "migrate.mjs",
+  "migrate-all.mjs",
+  "migration-database.mjs",
+  "cloud-privileges.mjs",
+  "backup-lib.mjs",
+])
   await cp(join(root, "scripts", file), join(app, "scripts", file));
 await mkdir(join(app, "desktop"), { recursive: true });
 for (const file of [
@@ -118,6 +124,18 @@ const pkg = JSON.parse(await readFile(join(app, "package.json"), "utf8"));
 pkg.name = "gaia-desktop";
 pkg.main = "desktop/main.mjs";
 await writeFile(join(app, "package.json"), JSON.stringify(pkg, null, 2));
+// Import from the staged package, so missing transitive runtime files stop the
+// build before NSIS produces an installer that cannot open.
+execFileSync(
+  process.execPath,
+  [
+    "--input-type=module",
+    "-e",
+    "await import(process.argv[1]);",
+    pathToFileURL(join(app, "desktop/service.mjs")).href,
+  ],
+  { stdio: "inherit" }
+);
 await cp(
   join(downloads, "postgres-windows"),
   join(distribution, "resources/postgres"),

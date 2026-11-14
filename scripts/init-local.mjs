@@ -1,6 +1,7 @@
 import { mkdir, writeFile, stat } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import { resolve } from "node:path";
+import { buildCAFile } from "./build-ca.mjs";
 
 const dir = resolve(".local");
 await mkdir(dir, { recursive: true, mode: 0o700 });
@@ -12,7 +13,7 @@ try {
   );
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
-  const ca = process.env.CODEX_PROXY_CERT || "/dev/null";
+  const ca = await buildCAFile();
   if (/[\r\n]/.test(ca))
     throw new Error("INVALID_CERTIFICATE_PATH", { cause: error });
   const content = `COMPOSE_PROJECT_NAME=gaia-m0\nGAIA_HTTPS_PORT=8443\nGAIA_MIGRATOR_PASSWORD=${randomBytes(32).toString("hex")}\nGAIA_APP_PASSWORD=${randomBytes(32).toString("hex")}\nGAIA_BUILD_CA_FILE=${ca}\n`;

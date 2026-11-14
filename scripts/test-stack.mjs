@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { resolve } from "node:path";
 import { parse } from "dotenv";
 import { trustLocalCertificate } from "./trust-local.mjs";
+import { buildCAFile } from "./build-ca.mjs";
 
 await mkdir(".local", { recursive: true, mode: 0o700 });
 const envFile = resolve(".local/test.env");
@@ -12,7 +13,7 @@ try {
 } catch {
   await writeFile(
     envFile,
-    `COMPOSE_PROJECT_NAME=gaia-m0-test\nGAIA_HTTPS_PORT=8444\nGAIA_MIGRATOR_PASSWORD=${randomBytes(32).toString("hex")}\nGAIA_APP_PASSWORD=${randomBytes(32).toString("hex")}\nGAIA_BUILD_CA_FILE=${process.env.CODEX_PROXY_CERT || "/dev/null"}\n`,
+    `COMPOSE_PROJECT_NAME=gaia-m0-test\nGAIA_HTTPS_PORT=8444\nGAIA_MIGRATOR_PASSWORD=${randomBytes(32).toString("hex")}\nGAIA_APP_PASSWORD=${randomBytes(32).toString("hex")}\nGAIA_BUILD_CA_FILE=${await buildCAFile()}\n`,
     { flag: "wx", mode: 0o600 }
   );
 }
