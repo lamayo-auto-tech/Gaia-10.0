@@ -10,7 +10,15 @@ O código1.4.0 implementa um formato nativo inicial para cada uma das sete integ
 
 A assinatura web está implementada no código: **R$79,90 por mês**, com ferramentas de gestão/publicação de anúncios, por espaço de trabalho apresentado antes da contratação. Windows mantém uso local sem assinatura; a verba de mídia é paga diretamente às redes. Checkout, Customer Portal, faturas e confirmação por webhook usam o SDK oficial Stripe.
 
-As ferramentas AWS Core/AWS Data Analytics/Stripe não foram disponibilizadas ao executor e não há identidade AWS ou chave Stripe configurada. Nenhuma URL web ou download AWS será apresentada como existente antes da implantação e verificação. O usuário pediu receber o instalador atualizado somente ao concluir tudo; o pacote novo não está disponibilizado para entrega neste checkpoint.
+As ferramentas AWS Core/AWS Data Analytics/Stripe não foram disponibilizadas ao executor e não há identidade AWS ou chave Stripe configurada. Nenhuma URL web ou download AWS será apresentada como existente antes da implantação e verificação. O usuário solicitou explicitamente o link1.4.0; o pacote Windows corrigido e validado está disponível no GitHub. As tarefas web AWS/Stripe continuam pendentes.
+
+## Windows1.4.0
+
+[Baixar GAIA1.4.0 para Windows x64 (.exe)](https://github.com/keday49c/Gaia-10.0/blob/45afff821f573a7b9b52b2b24a29d6460af78336/gaia-1.4.0-windows-x64.exe)
+
+Repositório privado: entre na sua conta GitHub e clique em **Download** na página do arquivo. Windows10/11 x64, sem Docker/Node separados. Feche o GAIA e preserve uma cópia dos dados antes de atualizar. Instalador sem assinatura digital; a execução de instalação/reabertura/desinstalação passou no Windows e o Defender do CI não registrou detecções.
+
+SHA-256: `38c93bc05512d785ffdce0a4f692cadf28886ed74907818c50da96fbbea32c11`. Upload LFS e download integral em armazenamento vazio conferidos por tamanho/hash. [Origem e validação do pacote](docs/installer-gaia-1.4.0-windows-validated.json). Este instalador usa dados locais; deploy web AWS e ensaio Stripe em conta real permanecem pendentes.
 
 ## Validação do código1.4.0
 

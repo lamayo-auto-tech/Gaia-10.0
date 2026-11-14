@@ -2,7 +2,7 @@
   "version": "1.4.0",
   "applicationSourceCheckpoint": "be2ebf0188c15b38a8fef0ea845d021079f1994d",
   "testedSchemaVersion": "0017",
-  "status": "Corrected Windows1.4.0 passed complete CI and independent raw migration byte inspection; repository distribution upload in progress. AWS deployment and real Stripe staging remain pending.",
+  "status": "Windows1.4.0 validated, uploaded to the repository and freshly downloaded with matching size/SHA-256. Web AWS deployment and real Stripe staging remain pending.",
   "commercialModel": {
     "confirmedByUser": {
       "webOnly": true,
@@ -149,8 +149,8 @@
       "sourceCommit": "9853718321508ed539070581be705cc6c9191774",
       "run": 43573288518,
       "job": 132382048118,
-      "status": "validated_ready_for_repository_upload",
-      "delivered": false,
+      "status": "available_in_repository_git_lfs",
+      "delivered": true,
       "conclusion": "success",
       "sha256": "38c93bc05512d785ffdce0a4f692cadf28886ed74907818c50da96fbbea32c11",
       "sizeBytes": 156732334,
@@ -163,7 +163,12 @@
       "migrationSqlAndManifestByteExact": 18,
       "peX64Verified": 5,
       "signatureStatus": "NotSigned",
-      "defenderScan": "completed-with-no-recorded-detection"
+      "defenderScan": "completed-with-no-recorded-detection",
+      "distributionCommit": "45afff821f573a7b9b52b2b24a29d6460af78336",
+      "downloadUrl": "https://github.com/keday49c/Gaia-10.0/blob/45afff821f573a7b9b52b2b24a29d6460af78336/gaia-1.4.0-windows-x64.exe",
+      "remoteLfsUploadConfirmed": true,
+      "freshRemoteLfsDownloadHashVerified": true,
+      "validatedManifest": "docs/installer-gaia-1.4.0-windows-validated.json"
     },
     "oldWithdrawnCandidateRecord": "docs/installer-gaia-1.4.0.json",
     "withdrawnCandidateHistory": [
@@ -231,6 +236,16 @@
       "file": "billing-production-audit.json",
       "bytes": 365,
       "sha256": "60e6f16002c5275bb8eba0fb96d9717235a85a7588f079085421be86cfff0bd2"
+    },
+    "windowsFixedLog": {
+      "file": "windows-9853718-job.log",
+      "bytes": 3600360,
+      "sha256": "b414777f1beca8bb1019d13eae7d248e8d37bdff6be0bd3cf66bf475e702b17d"
+    },
+    "freshLfsVerification": {
+      "file": "lf985-fresh-download-verification.json",
+      "bytes": 222,
+      "sha256": "9690ffc5fac3fcc1f63168714a70ee9174b6086a9414be3d50531d9572e42a9f"
     }
   },
   "remoteLinuxCi": {
@@ -240,5 +255,15 @@
     "foundationConclusion": "success",
     "webImageConclusion": "success"
   },
-  "packagingProtocolSourceCheckpoint": "9853718321508ed539070581be705cc6c9191774"
+  "packagingProtocolSourceCheckpoint": "9853718321508ed539070581be705cc6c9191774",
+  "delivery": {
+    "windowsAvailable": true,
+    "downloadUrl": "https://github.com/keday49c/Gaia-10.0/blob/45afff821f573a7b9b52b2b24a29d6460af78336/gaia-1.4.0-windows-x64.exe",
+    "repositoryPrivate": true,
+    "githubLoginRequired": true,
+    "signed": false,
+    "sha256": "38c93bc05512d785ffdce0a4f692cadf28886ed74907818c50da96fbbea32c11",
+    "awsWebAvailable": false,
+    "stripeActualSandboxPaymentExecuted": false
+  }
 }

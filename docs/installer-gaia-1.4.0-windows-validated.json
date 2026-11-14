@@ -113,7 +113,7 @@
   "migrationManifestAndSqlByteExact": 18,
   "peX64Verified": 5,
   "released131UpgradeBackupLoginCampaignPreservationPassed": true,
-  "deliveryStatus": "validated_awaiting_git_lfs_upload",
+  "deliveryStatus": "available_in_repository_git_lfs",
   "releaseId": 445138779,
   "releaseTag": "v1.4.0",
   "authenticatedReleaseDownloadHashVerified": false,
@@ -125,5 +125,10 @@
   "scope": "Seven initial native advertising formats and local Windows operations; web monthly billing code implemented. AWS deployment and Stripe account-level staging remain pending.",
   "validationRecord": "docs/VALIDACAO-1.4.0.json",
   "distributionMethod": "Git LFS",
-  "releaseAssetUploadStatus": "GitHub uploads endpoint refused authentication; using the already authorized repository LFS channel"
+  "releaseAssetUploadStatus": "GitHub uploads endpoint refused authentication; using the already authorized repository LFS channel",
+  "distributionCommit": "45afff821f573a7b9b52b2b24a29d6460af78336",
+  "downloadUrl": "https://github.com/keday49c/Gaia-10.0/blob/45afff821f573a7b9b52b2b24a29d6460af78336/gaia-1.4.0-windows-x64.exe",
+  "remoteLfsUploadConfirmed": true,
+  "freshRemoteLfsDownloadHashVerified": true,
+  "releaseUrl": "https://github.com/keday49c/Gaia-10.0/releases/tag/v1.4.0"
 }
