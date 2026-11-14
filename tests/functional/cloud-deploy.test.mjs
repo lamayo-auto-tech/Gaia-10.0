@@ -181,3 +181,94 @@ test("AWS template keeps runtime secrets scoped and storage private", async () =
   ])
     assert.throws(() => validateOptions(options));
 });
+
+test("AWS billing options are explicit, isolated by account/region and preserve the same config during activation", async () => {
+  const billing = {
+    mode: "test",
+    secretArn:
+      "arn:aws:secretsmanager:us-east-1:123456789012:secret:gaia/stripe-test-AbCdEf",
+    priceId: "price_gaia7990",
+    portalConfigurationId: "bpc_gaiafixture",
+  };
+  for (const patch of [
+    { mode: "live" },
+    { mode: "preview" },
+    { secretArn: "sk_test_private_value" },
+    { priceId: "7990" },
+    { portalConfigurationId: "invalid" },
+  ])
+    assert.throws(() =>
+      validateOptions({
+        region: "us-east-1",
+        stack: "gaia-fixture",
+        billing: { ...billing, ...patch },
+      })
+    );
+  const f = fixture(),
+    prior = globalThis.fetch;
+  globalThis.fetch = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ status: "ready" }),
+  });
+  try {
+    const run = async (program, args) => {
+      if (program === "aws" && args[0] === "secretsmanager") {
+        f.calls.push({ program, args });
+        return JSON.stringify({ ARN: billing.secretArn });
+      }
+      return f.run(program, args);
+    };
+    await deploy(
+      { region: "us-east-1", stack: "gaia-fixture", billing },
+      run,
+      () => {}
+    );
+    const deploys = f.calls.filter(
+      c =>
+        c.args.includes("DesiredCount=0") || c.args.includes("DesiredCount=1")
+    );
+    assert.equal(deploys.length, 2);
+    for (const c of deploys) {
+      assert(c.args.includes("BillingMode=test"));
+      assert(c.args.includes("BillingLiveApproved=false"));
+      assert(c.args.includes("StripeSecretResource=gaia/stripe-test-AbCdEf"));
+      assert(c.args.includes("StripeAccessPriceId=price_gaia7990"));
+      assert(!c.args.some(x => x.includes("sk_test_")));
+    }
+    const foreign = fixture();
+    await assert.rejects(
+      deploy(
+        {
+          region: "us-east-1",
+          stack: "gaia-fixture",
+          billing: {
+            ...billing,
+            secretArn: billing.secretArn.replace(
+              "123456789012",
+              "111111111111"
+            ),
+          },
+        },
+        foreign.run,
+        () => {}
+      ),
+      /DEPLOY_BILLING_SECRET_BOUNDARY_INVALID/
+    );
+    assert(!foreign.calls.some(c => c.args.includes("deploy")));
+  } finally {
+    globalThis.fetch = prior;
+  }
+  const t = JSON.parse(await readFile("infra/aws/cloudformation.json", "utf8")),
+    r = t.Resources;
+  assert.equal(t.Parameters.BillingMode.Default, "disabled");
+  assert.equal(t.Parameters.BillingLiveApproved.Default, "false");
+  assert(t.Rules.LiveApprovalRequired);
+  assert.equal(r.StripeSecretsAccess.Condition, "StripeEnabled");
+  assert.deepEqual(
+    r.StripeSecretsAccess.Properties.PolicyDocument.Statement[0].Action,
+    ["secretsmanager:GetSecretValue"]
+  );
+  assert(!JSON.stringify(r.MigrationTask).includes("STRIPE_SECRET_KEY"));
+  assert(!JSON.stringify(r.MigrationExecutionRole).includes("StripeSecret"));
+});

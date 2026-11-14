@@ -3,9 +3,10 @@ export const billingTables = [
   "billing_accounts",
   "billing_operations",
   "billing_events",
+  "billing_audit",
 ];
 export const dropBillingSql =
-  "DROP FUNCTION IF EXISTS gaia_business.billing_projection(uuid); DROP TABLE IF EXISTS gaia_business.billing_events,gaia_business.billing_operations,gaia_business.billing_accounts,gaia_business.billing_installation CASCADE; ";
+  "DROP FUNCTION IF EXISTS gaia_business.billing_projection(uuid); DROP FUNCTION IF EXISTS gaia_business.billing_audit_immutable() CASCADE; DROP TABLE IF EXISTS gaia_business.billing_audit,gaia_business.billing_events,gaia_business.billing_operations,gaia_business.billing_accounts,gaia_business.billing_installation CASCADE; ";
 export function stripBilling(data) {
   for (const name of billingTables) delete data["gaia_business." + name];
 }

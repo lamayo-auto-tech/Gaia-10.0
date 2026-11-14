@@ -2929,6 +2929,7 @@ export interface components {
             canManage: boolean;
             /** Format: date-time */
             verifiedAt: string | null;
+            hasCustomer: boolean;
         };
         BillingLink: {
             /** Format: uri */

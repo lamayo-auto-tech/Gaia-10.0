@@ -33,6 +33,8 @@ const reasonLabels: Record<string, string> = {
   payment_pending:
     "O pagamento ainda não foi confirmado. Confira a fatura em Gerenciar assinatura.",
   refunded: "O pagamento foi reembolsado. Confira a situação da assinatura.",
+  action_required:
+    "O cartão precisa de confirmação adicional. Confira a fatura ou abra Gerenciar assinatura no Stripe.",
   disputed: "Há uma contestação de pagamento em conferência.",
   reconciliation_required:
     "A cobrança precisa de conferência pelo responsável antes de outra contratação.",
@@ -181,7 +183,9 @@ export default function Billing({
                 </button>
                 <button
                   className="secondary"
-                  disabled={action.busy || !snapshot.configured}
+                  disabled={
+                    action.busy || !snapshot.configured || !snapshot.hasCustomer
+                  }
                   onClick={() =>
                     void action.run(async () => {
                       setLink(undefined);
@@ -201,7 +205,9 @@ export default function Billing({
                 </button>
                 <button
                   className="secondary"
-                  disabled={action.busy || !snapshot.configured}
+                  disabled={
+                    action.busy || !snapshot.configured || !snapshot.hasCustomer
+                  }
                   onClick={() =>
                     void action.run(async () => {
                       setSnapshot(

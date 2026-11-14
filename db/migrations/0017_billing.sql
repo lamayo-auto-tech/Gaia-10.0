@@ -42,6 +42,20 @@ CREATE TABLE gaia_business.billing_events (
  PRIMARY KEY(mode,id)
 );
 CREATE INDEX billing_sync_due ON gaia_business.billing_accounts(next_sync_at) WHERE customer_id IS NOT NULL;
+CREATE TABLE gaia_business.billing_audit (
+ workspace_id uuid NOT NULL REFERENCES gaia_business.workspaces(id), id uuid NOT NULL PRIMARY KEY,
+ mode text NOT NULL CHECK(mode IN ('test','live')), actor_id uuid REFERENCES gaia_identity.users(id),
+ event text NOT NULL CHECK(event IN ('customer_bound','checkout_confirmed','portal_opened','profile_changed','access_reconciled','sync_failed')),
+ reference_id text CHECK(length(reference_id)<=255), code text NOT NULL CHECK(code ~ '^[a-zA-Z_]{1,100}$'),
+ created_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+ALTER TABLE gaia_business.billing_audit ENABLE ROW LEVEL SECURITY;
+ALTER TABLE gaia_business.billing_audit FORCE ROW LEVEL SECURITY;
+CREATE POLICY billing_audit_system ON gaia_business.billing_audit TO gaia_auth USING(true) WITH CHECK(true);
+CREATE FUNCTION gaia_business.billing_audit_immutable() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog AS $$ BEGIN RAISE EXCEPTION 'AUDIT_IMMUTABLE' USING ERRCODE='42501'; END $$;
+REVOKE ALL ON FUNCTION gaia_business.billing_audit_immutable() FROM PUBLIC;
+CREATE TRIGGER immutable_billing_audit BEFORE UPDATE OR DELETE ON gaia_business.billing_audit FOR EACH ROW EXECUTE FUNCTION gaia_business.billing_audit_immutable();
+GRANT SELECT,INSERT ON gaia_business.billing_audit TO gaia_auth;
 CREATE INDEX billing_events_due ON gaia_business.billing_events(next_at) WHERE state='pending';
 ALTER TABLE gaia_business.billing_installation ENABLE ROW LEVEL SECURITY;
 ALTER TABLE gaia_business.billing_installation FORCE ROW LEVEL SECURITY;
@@ -66,7 +80,7 @@ CREATE FUNCTION gaia_business.billing_projection(w uuid) RETURNS jsonb
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
  SELECT jsonb_build_object('mode',i.mode,'configuredPriceId',i.price_id,'accessIncludesAdvertising',i.includes_advertising,
  'epoch',i.epoch,'snapshotEpoch',a.snapshot_epoch,'needsSync',coalesce(a.needs_sync,true),
- 'verifiedAt',a.verified_at,'freshnessSeconds',i.freshness_seconds,'financial',a.financial)
+ 'verifiedAt',a.verified_at,'freshnessSeconds',i.freshness_seconds,'financial',a.financial,'hasCustomer',a.customer_id IS NOT NULL)
  FROM gaia_business.billing_installation i LEFT JOIN gaia_business.billing_accounts a ON a.workspace_id=w AND a.mode=i.mode
  WHERE i.id=1 AND gaia_business.member_allowed(w)
 $$;

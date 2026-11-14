@@ -61,3 +61,7 @@ As funções desktop de exportar/restaurar cópia portátil não são oferecidas
 `cfn-lint1.60.1` validou os dois templates. Testes controlados verificam ordem de snapshot/migração/ativação e falhas sem liberação do serviço. PostgreSQL real com role migradora sem superuser/BYPASSRLS verifica cadastro, isolamento e permissões; Chromium exercita o cadastro web. Esses ensaios não substituem um deploy real, restauração AWS ou homologação Ads.
 
 CA RDS pública: `https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem`, SHA-256 `90a6f1a7978a1b1b096dca6c57511ca48d3b8cf052f8e704baf358f34ea2f21b`. Para atualizar a CA, obter a fonte oficial, conferir validade/cadeia, atualizar o hash documentado, reexecutar testes de TLS e reconstruir a imagem. Nunca usar `rejectUnauthorized:false`.
+
+## Assinatura web via Stripe
+
+A versão web inclui o módulo de assinatura mensal de R$79,90 com ferramentas de anúncios, conforme decisão do usuário. Até configurar Stripe, recursos pagos ficam bloqueados. Windows continua local sem assinatura. Consulte [Operação Stripe](billing/OPERACAO-STRIPE.md) para catálogo, webhook, Secrets Manager, parâmetros do deploy, separação test/live e roteiro de staging. As permissões Stripe pertencem somente à execução da aplicação; o migrador não recebe as chaves. Não há pagamento ou deploy real validado nesta sessão.

@@ -1,3 +1,9 @@
+# Stripe — painel/preço/referências em testes; regressão ampliada a seguir
+
+- Cinco testes focados de gateway/HTTP/UI passaram: preço ativo mensal7990BRL, formas de cartão/URLs hospedadas, período da fatura/fundos capturados/SCA/reembolso/disputa, assinatura HMAC e roteamento das referências. UI compilada exercitada em desktop/mobile com Axe, owner/tenant/Origin e retorno após login corrigido. Sete outros cenários billing/nativo passaram; restauração financeira/prefix16 e histórico imutável foram acrescentados depois e ainda precisam do ensaio.
+- Check central16 unidade/contrato+tipos/lint/build/scanner e format passaram antes das últimas mudanças financeiras. SDK/contrato versão2026-10-28 confirmados por referência oficial versionada (allowed_payment_method_types/hosted_page); desativadas conversão Adaptive Pricing/promoções/impostos automáticos, resposta do Checkout validada em BRL7990 e cartão. Chaves/live nunca usados.
+- Template AWS/registro passou cfn-lint1.60.1 sem avisos e sem supressões; segredo restrito ao ARN exato por conta/região, campos via ECS, migrador excluído. Sete testes do orquestrador passaram, incluindo preservação do configtest nas duas fases do deploy e rejeição cross-account. Manual/limites/roteiro em docs/billing/OPERACAO-STRIPE.md. Nenhuma conexão real AWS/Stripe, nenhuma cobrança/deploy. Ambiente publicado preservado, instalador retido conforme usuário.
+
 # Stripe — primeiros9 testes financeiros/recuperação passaram
 
 - Nove testes focados passaram: Checkout server-priced/card-only sem acesso por retorno, evento repetido/fora de ordem, cancelamento no fim do período, reembolso/contestação, isolamento, ACK perdido/replay seguro, indisponibilidade/frescor/epoch e restauração atual/prefixes7/8/14/15. Log /workspace/gaia-env/billing-and-recovery.log. São transportes controlados com SDK/assinatura oficial; não houve pagamento em conta Stripe test real.

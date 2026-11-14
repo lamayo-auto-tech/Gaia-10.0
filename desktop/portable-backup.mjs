@@ -333,6 +333,7 @@ export function portableRecovery({
               "billing_accounts",
               "billing_operations",
               "billing_events",
+              "billing_audit",
             ],
           ]);
           const missing = new Set(
@@ -424,6 +425,12 @@ export function portableRecovery({
           );
           await client.query(
             "UPDATE gaia_business.billing_accounts SET snapshot_epoch=NULL,verified_at=NULL,needs_sync=true,generation=generation+1,lease_token=NULL,lease_until=NULL"
+          );
+          await client.query(
+            "UPDATE gaia_business.billing_operations SET state=CASE WHEN state='sending' THEN 'uncertain' ELSE state END,lease_token=NULL,lease_until=NULL"
+          );
+          await client.query(
+            "UPDATE gaia_business.billing_events SET lease_token=NULL,lease_until=NULL"
           );
           if (legacy)
             await client.query(

@@ -12710,7 +12710,8 @@
           "cancelAtPeriodEnd",
           "paymentState",
           "canManage",
-          "verifiedAt"
+          "verifiedAt",
+          "hasCustomer"
         ],
         "properties": {
           "mode": {
@@ -12775,6 +12776,9 @@
           "verifiedAt": {
             "type": ["string", "null"],
             "format": "date-time"
+          },
+          "hasCustomer": {
+            "type": "boolean"
           }
         }
       },

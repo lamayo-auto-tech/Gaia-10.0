@@ -176,6 +176,10 @@ export function stripeFixture() {
           livemode: false,
           customer: body.get("customer"),
           mode: body.get("mode"),
+          ui_mode: body.get("ui_mode"),
+          currency: body.get("currency"),
+          amount_total: 7990,
+          payment_method_types: ["card"],
           client_reference_id: body.get("client_reference_id"),
           metadata: {
             gaia_instance: body.get("metadata[gaia_instance]"),
@@ -310,7 +314,14 @@ export function stripeFixture() {
       });
     if (u.pathname === "/v1/disputes")
       return response(
-        list([{ id: "dp_fixture", status: state.disputeStatus }])
+        list([
+          {
+            id: "dp_fixture",
+            charge: "ch_fixture",
+            livemode: false,
+            status: state.disputeStatus,
+          },
+        ])
       );
     if (u.pathname === "/v1/disputes/dp_fixture")
       return response({ id: "dp_fixture", charge: "ch_fixture" });

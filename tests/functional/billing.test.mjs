@@ -455,3 +455,165 @@ test(
     }
   }
 );
+
+test(
+  "a financial restore keeps receipts, invalidates entitlement/session caches and reconciles current Stripe state before paid access",
+  { timeout: 90000 },
+  async () => {
+    const f = await fixture();
+    let restoredProduct, restoredApp, restoredAdmin;
+    try {
+      await f.product.billing.checkout(f.actor, f.workspace, randomUUID());
+      f.stripe.active(await customer(f));
+      assert((await sync(f)).paid);
+      const { portableRecovery } =
+          await import("../../desktop/portable-backup.mjs"),
+        { join } = await import("node:path"),
+        { readFile } = await import("node:fs/promises"),
+        { default: pg } = await import("pg"),
+        { createProduct } =
+          await import("../../server/dist/bootstrap/product.js");
+      const pending = randomUUID();
+      await f.admin.query(
+        "INSERT INTO gaia_business.billing_operations(workspace_id,mode,id,actor_id,kind,request_key,body_hash,state,lease_token,lease_until) VALUES($1,'test',$2,$3,'checkout',$4,$5,'sending',$6,clock_timestamp()+interval '1 minute')",
+        [
+          f.workspace,
+          pending,
+          f.actor.userId,
+          randomUUID(),
+          "0".repeat(64),
+          randomUUID(),
+        ]
+      );
+      const recovery = portableRecovery({
+          connectionString: f.native.adminUrl,
+          root: join(f.native.root, "billing-recovered"),
+          profileRoot: f.native.dataRoot,
+          security: f.security,
+          secretStore: f.native.secretStore,
+          appPassword: f.native.credentials.app,
+        }),
+        password = "A-financial-backup-isolated-password-2026!";
+      const bytes = await recovery.export(password);
+      await recovery.restore(bytes, password);
+      const profile = JSON.parse(
+          await readFile(
+            join(f.native.root, "billing-recovered", "active-profile.json"),
+            "utf8"
+          )
+        ),
+        url = new URL(f.native.adminUrl);
+      url.pathname = "/" + profile.database;
+      restoredAdmin = new pg.Pool({ connectionString: url.href });
+      const account = (
+        await restoredAdmin.query(
+          "SELECT * FROM gaia_business.billing_accounts"
+        )
+      ).rows[0];
+      assert.equal(account.financial.paymentState, "paid");
+      assert.equal(account.snapshot_epoch, null);
+      assert.equal(account.verified_at, null);
+      assert(account.needs_sync);
+      const unknown = (
+        await restoredAdmin.query(
+          "SELECT * FROM gaia_business.billing_operations WHERE id=$1",
+          [pending]
+        )
+      ).rows[0];
+      assert.equal(unknown.state, "uncertain");
+      assert.equal(unknown.lease_token, null);
+      assert.equal(
+        (
+          await restoredAdmin.query(
+            "SELECT count(*)::int n FROM gaia_business.billing_operations WHERE state='confirmed' AND stripe_id IS NOT NULL"
+          )
+        ).rows[0].n,
+        2
+      );
+      const appUrl = new URL(url);
+      appUrl.username = "gaia_app";
+      appUrl.password = f.native.credentials.app;
+      const authUrl = new URL(url);
+      authUrl.username = "gaia_auth";
+      authUrl.password = f.security.authPassword;
+      restoredApp = new pg.Pool({ connectionString: appUrl.href });
+      restoredProduct = await createProduct(
+        restoredApp,
+        authUrl.href,
+        f.security,
+        undefined,
+        join(f.native.root, "billing-recovered", "media"),
+        undefined,
+        false,
+        { required: true, config: billingConfig, fetcher: f.stripe.fetcher }
+      );
+      await restoredProduct.billing.stop();
+      await restoredProduct.nativeWorker.stop();
+      await restoredProduct.worker.stop();
+      await restoredProduct.inventoryWorker.stop();
+      await assert.rejects(
+        restoredProduct.auth.authenticate(f.login.body.accessToken),
+        { code: "SESSION_EXPIRED" }
+      );
+      const login = await restoredProduct.auth.login(
+          "fixture@example.invalid",
+          f.password,
+          "local"
+        ),
+        actor = await restoredProduct.auth.authenticate(login.body.accessToken);
+      assert(
+        !(await restoredProduct.billing.snapshot(actor, f.workspace)).paid
+      );
+      await restoredProduct.billing.reconcileNext();
+      assert((await restoredProduct.billing.snapshot(actor, f.workspace)).paid);
+      assert((await snapshot(f)).paid);
+    } finally {
+      await restoredProduct?.close();
+      await restoredApp?.end();
+      await restoredAdmin?.end();
+      await f.close();
+    }
+  }
+);
+
+test(
+  "a customer surviving an older snapshot blocks replacement unless its metadata matches the exact persisted intent",
+  { timeout: 90000 },
+  async () => {
+    const f = await fixture();
+    try {
+      const instance = (
+        await f.admin.query(
+          "SELECT instance_id FROM gaia_business.billing_installation"
+        )
+      ).rows[0].instance_id;
+      await f.product.billing.gateway.createCustomer(
+        instance,
+        f.workspace,
+        randomUUID()
+      );
+      await assert.rejects(
+        f.product.billing.checkout(f.actor, f.workspace, randomUUID()),
+        { code: "BILLING_RECONCILIATION_REQUIRED" }
+      );
+      assert.equal(f.stripe.customers.size, 1);
+      assert.equal(f.stripe.sessions.size, 0);
+      const other = await f.product.workspaces.create(
+        f.actor,
+        "Recover lost ACK by list",
+        randomUUID()
+      );
+      f.stripe.state.timeoutCustomer = true;
+      await assert.rejects(
+        f.product.billing.checkout(f.actor, other.id, randomUUID()),
+        { code: "BILLING_PROVIDER_UNAVAILABLE" }
+      );
+      const count = f.stripe.customers.size;
+      await f.product.billing.checkout(f.actor, other.id, randomUUID());
+      assert.equal(f.stripe.customers.size, count);
+      assert.equal(f.stripe.sessions.size, 1);
+    } finally {
+      await f.close();
+    }
+  }
+);

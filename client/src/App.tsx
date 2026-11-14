@@ -259,7 +259,14 @@ export default function App() {
                     );
                     updateSession(s);
                     await loadSpaces();
-                    setPage("home");
+                    setPage(
+                      web &&
+                        new URLSearchParams(window.location.search).has(
+                          "billing"
+                        )
+                        ? "billing"
+                        : "home"
+                    );
                   });
                 }}
               >
@@ -450,7 +457,7 @@ export default function App() {
               ))}
           </nav>
           <p className="sidebar-foot">
-            Dados locais
+            {web ? "Dados na nuvem" : "Dados locais"}
             <br />
             Aprovações e limites ativos
           </p>

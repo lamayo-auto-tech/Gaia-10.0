@@ -107,6 +107,22 @@
       "status": 200,
       "bytes": 8681,
       "sha256": "2fa4b161915805102796aed22cfed1b19339122563b1b55cca7a5948053e3eea"
+    },
+    {
+      "name": "checkout-create-versioned",
+      "url": "https://docs.stripe.com/api/checkout/sessions/create.md?api-version=2026-10-28.endive",
+      "status": 200,
+      "contentType": "text/markdown; charset=utf-8",
+      "bytes": 25458,
+      "sha256": "b2cd004f5d3e36d3bf16aa5fe975bce3228548f9363ec927037ec7906fdf1006"
+    },
+    {
+      "name": "testing",
+      "url": "https://docs.stripe.com/testing.md",
+      "status": 200,
+      "contentType": "text/markdown; charset=utf-8",
+      "bytes": 136019,
+      "sha256": "f15cd8cdaf3cc356d02515c768731858c157c071917cff5dd107fa0a5fd7b9cb"
     }
   ],
   "externalStripeAccountUsed": false

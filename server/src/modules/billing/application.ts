@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import type { Pool, PoolClient } from "pg";
 import { StripeBillingGateway } from "../../adapters/providers/stripe-billing.js";
 import {
@@ -27,6 +28,7 @@ interface Account {
   person_type: "individual" | "company";
   generation: string;
   lease_token: string | null;
+  last_error: string | null;
 }
 interface Operation {
   id: string;
@@ -36,6 +38,7 @@ interface Operation {
   created_at: Date;
   lease_token: string | null;
   lease_until: Date | null;
+  actor_id: string;
 }
 const hash = (value: unknown) =>
   createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -125,6 +128,7 @@ export class Billing {
       return {
         mode: projection.mode,
         configured: Boolean(this.config),
+        hasCustomer: Boolean(projection.hasCustomer),
         amountMinor: String(ACCESS_AMOUNT_MINOR),
         currency: "BRL" as const,
         interval: "month" as const,
@@ -170,6 +174,7 @@ export class Billing {
           kind === "customer" ? "customer_operation" : "checkout_operation";
       const bodyHash = hash([
         kind,
+        kind === "checkout" ? "hosted-brl-7990-v1" : "metadata-customer-v1",
         this.instance,
         workspace,
         customer,
@@ -249,6 +254,17 @@ export class Billing {
           "UPDATE gaia_business.billing_accounts SET customer_id=$3,needs_sync=true,generation=generation+1,next_sync_at=clock_timestamp() WHERE workspace_id=$1 AND mode=$2 AND customer_operation=$4 AND (customer_id IS NULL OR customer_id=$3)",
           [workspace, config.mode, stripeId, op.id]
         );
+      await c.query(
+        "INSERT INTO gaia_business.billing_audit(workspace_id,id,mode,actor_id,event,reference_id,code) VALUES($1,$2,$3,$4,$5,$6,'confirmed')",
+        [
+          workspace,
+          randomUUID(),
+          config.mode,
+          op.actor_id,
+          customer ? "customer_bound" : "checkout_confirmed",
+          op.id,
+        ]
+      );
     });
   }
   private async uncertain(workspace: string, op: Operation) {
@@ -377,7 +393,12 @@ export class Billing {
       customer,
       hash([this.instance, workspace, requestKey, "portal"])
     );
-    await this.owner(actor, workspace, async () => {});
+    await this.owner(actor, workspace, async c => {
+      await c.query(
+        "INSERT INTO gaia_business.billing_audit(workspace_id,id,mode,actor_id,event,code) VALUES($1,$2,$3,$4,'portal_opened','confirmed')",
+        [workspace, randomUUID(), this.config!.mode, actor.userId]
+      );
+    });
     return { url };
   }
   async invoices(actor: Actor, workspace: string) {
@@ -404,6 +425,10 @@ export class Billing {
       await c.query(
         "UPDATE gaia_business.billing_accounts SET person_type=$3 WHERE workspace_id=$1 AND mode=$2",
         [workspace, this.config!.mode, personType]
+      );
+      await c.query(
+        "INSERT INTO gaia_business.billing_audit(workspace_id,id,mode,actor_id,event,code) VALUES($1,$2,$3,$4,'profile_changed',$5)",
+        [workspace, randomUUID(), this.config!.mode, actor.userId, personType]
       );
     });
     return { personType, verified: false };
@@ -559,34 +584,73 @@ export class Billing {
         a.workspace_id,
         a.financial
       );
-      await this.pool.query(
-        "UPDATE gaia_business.billing_accounts SET financial=$5,needs_sync=false,snapshot_epoch=$6,verified_at=clock_timestamp(),attempts=0,last_error=NULL,next_sync_at=clock_timestamp()+$7*interval '1 second',lease_token=NULL,lease_until=NULL WHERE workspace_id=$1 AND mode=$2 AND lease_token=$3 AND lease_until>clock_timestamp() AND generation=$4 AND EXISTS(SELECT 1 FROM gaia_business.billing_installation WHERE id=1 AND epoch=$6)",
-        [
-          a.workspace_id,
-          config.mode,
-          lease,
-          a.generation,
-          financial,
-          this.epoch,
-          Math.floor(config.entitlementFreshSeconds / 2),
-        ]
-      );
+      await transaction(this.pool, async c => {
+        const applied = await c.query(
+          "UPDATE gaia_business.billing_accounts SET financial=$5,needs_sync=false,snapshot_epoch=$6,verified_at=clock_timestamp(),attempts=0,last_error=NULL,next_sync_at=clock_timestamp()+$7*interval '1 second',lease_token=NULL,lease_until=NULL WHERE workspace_id=$1 AND mode=$2 AND lease_token=$3 AND lease_until>clock_timestamp() AND generation=$4 AND EXISTS(SELECT 1 FROM gaia_business.billing_installation WHERE id=1 AND epoch=$6)",
+          [
+            a.workspace_id,
+            config.mode,
+            lease,
+            a.generation,
+            financial,
+            this.epoch,
+            Math.floor(config.entitlementFreshSeconds / 2),
+          ]
+        );
+        if (
+          applied.rowCount === 1 &&
+          !isDeepStrictEqual(a.financial, financial)
+        ) {
+          const status = [
+            "active",
+            "none",
+            "canceled",
+            "incomplete_expired",
+            "incomplete",
+            "past_due",
+            "unpaid",
+            "paused",
+            "trialing",
+            "unrecognized_plan",
+            "conflict",
+          ].includes(financial.status)
+            ? financial.status
+            : "unrecognized";
+          await c.query(
+            "INSERT INTO gaia_business.billing_audit(workspace_id,id,mode,event,reference_id,code) VALUES($1,$2,$3,'access_reconciled',$4,$5)",
+            [
+              a.workspace_id,
+              randomUUID(),
+              config.mode,
+              financial.subscriptionId,
+              status + "_" + financial.paymentState,
+            ]
+          );
+        }
+      });
       // A notification received during reads invalidates the generation. Release only our own lease and retry current state.
       await this.pool.query(
         "UPDATE gaia_business.billing_accounts SET lease_token=NULL,lease_until=NULL WHERE workspace_id=$1 AND mode=$2 AND lease_token=$3",
         [a.workspace_id, config.mode, lease]
       );
     } catch (error) {
-      await this.pool.query(
-        "UPDATE gaia_business.billing_accounts SET needs_sync=true,last_error=$4,attempts=attempts+1,next_sync_at=clock_timestamp()+$5*interval '1 second',lease_token=NULL,lease_until=NULL WHERE workspace_id=$1 AND mode=$2 AND lease_token=$3",
-        [
-          a.workspace_id,
-          config.mode,
-          lease,
-          safeError(error),
-          Math.min(300, 15 * 2 ** Math.min(a.attempts, 5)),
-        ]
-      );
+      await transaction(this.pool, async c => {
+        const failed = await c.query(
+          "UPDATE gaia_business.billing_accounts SET needs_sync=true,last_error=$4,attempts=attempts+1,next_sync_at=clock_timestamp()+$5*interval '1 second',lease_token=NULL,lease_until=NULL WHERE workspace_id=$1 AND mode=$2 AND lease_token=$3",
+          [
+            a.workspace_id,
+            config.mode,
+            lease,
+            safeError(error),
+            Math.min(300, 15 * 2 ** Math.min(a.attempts, 5)),
+          ]
+        );
+        if (failed.rowCount === 1 && a.last_error !== safeError(error))
+          await c.query(
+            "INSERT INTO gaia_business.billing_audit(workspace_id,id,mode,event,code) VALUES($1,$2,$3,'sync_failed',$4)",
+            [a.workspace_id, randomUUID(), config.mode, safeError(error)]
+          );
+      });
     }
     return true;
   }

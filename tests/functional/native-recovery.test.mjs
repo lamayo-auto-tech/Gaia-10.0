@@ -131,6 +131,14 @@ test(
         }
       };
       await inspect(bytes, "native-current-restore", 3);
+      const prefix16 = structuredClone(payload);
+      prefix16.ledger = prefix16.ledger.slice(0, 16);
+      stripBilling(prefix16.data);
+      await inspect(
+        await encryptPortable(prefix16, password),
+        "native-prefix16-restore",
+        3
+      );
       const prefix15 = structuredClone(payload);
       prefix15.ledger = prefix15.ledger.slice(0, 15);
       stripBilling(prefix15.data);

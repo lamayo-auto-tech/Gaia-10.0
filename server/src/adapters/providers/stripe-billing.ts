@@ -207,6 +207,11 @@ export class StripeBillingGateway {
       this.sdk.checkout.sessions.create(
         {
           mode: "subscription",
+          ui_mode: "hosted_page",
+          currency: "brl",
+          adaptive_pricing: { enabled: false },
+          automatic_tax: { enabled: false },
+          allow_promotion_codes: false,
           customer,
           client_reference_id: workspace,
           allowed_payment_method_types: ["card"],
@@ -234,6 +239,11 @@ export class StripeBillingGateway {
     if (
       id(s.customer) !== customer ||
       s.mode !== "subscription" ||
+      s.ui_mode !== "hosted_page" ||
+      s.currency !== "brl" ||
+      s.amount_total !== ACCESS_AMOUNT_MINOR ||
+      s.payment_method_types.length !== 1 ||
+      s.payment_method_types[0] !== "card" ||
       s.client_reference_id !== workspace ||
       s.metadata?.gaia_instance !== instance ||
       s.metadata.gaia_workspace !== workspace ||
@@ -449,6 +459,11 @@ export class StripeBillingGateway {
           const disputes = await this.call(() =>
             this.sdk.disputes.list({ charge: charge.id, limit: 100 })
           );
+          for (const dispute of disputes.data) {
+            this.mode(dispute);
+            if (id(dispute.charge) !== charge.id)
+              throw new ApplicationError("BILLING_RECONCILIATION_REQUIRED");
+          }
           if (
             disputes.has_more ||
             disputes.data.length === 0 ||

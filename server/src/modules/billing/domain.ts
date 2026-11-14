@@ -40,6 +40,7 @@ export interface BillingProjection {
   verifiedAt: string | null;
   freshnessSeconds: number;
   financial: BillingFinancialState | null;
+  hasCustomer?: boolean;
 }
 export function billingAccess(p: BillingProjection, now = Date.now()) {
   if (p.mode === "disabled")
@@ -71,6 +72,7 @@ export function billingAccess(p: BillingProjection, now = Date.now()) {
   else if (f?.conflict) reason = "reconciliation_required";
   else if (f?.paymentState === "refunded" || f?.paymentState === "disputed")
     reason = f.paymentState;
+  else if (f?.paymentState === "action_required") reason = "action_required";
   else if (
     f?.status === "active" &&
     f.paymentState === "paid" &&

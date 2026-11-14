@@ -61,7 +61,7 @@ export function validateOptions({ region, stack, billing }) {
       throw new Error("DEPLOY_BILLING_LIVE_NOT_APPROVED");
     if (
       billing.mode !== "disabled" &&
-      (!/^arn:aws:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+$/.test(
+      (!/^arn:aws:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+-[A-Za-z0-9]{6}$/.test(
         billing.secretArn ?? ""
       ) ||
         !/^price_[A-Za-z0-9]{6,200}$/.test(billing.priceId ?? "") ||
@@ -121,6 +121,18 @@ export async function deploy(
   if (dirty) throw new Error("DEPLOY_CLEAN_CHECKPOINT_REQUIRED");
   const source = await run("git", ["rev-parse", "HEAD"]);
   if (!/^[a-f0-9]{40}$/.test(source)) throw new Error("DEPLOY_SOURCE_INVALID");
+  if (options.billing?.mode !== "disabled" && options.billing?.secretArn) {
+    const secret = await aws([
+      "secretsmanager",
+      "describe-secret",
+      "--secret-id",
+      options.billing.secretArn,
+    ]);
+    if (secret.ARN !== options.billing.secretArn || secret.DeletedDate)
+      throw new Error("DEPLOY_BILLING_SECRET_INVALID");
+    if (secret.KmsKeyId && secret.KmsKeyId !== "alias/aws/secretsmanager")
+      throw new Error("DEPLOY_BILLING_CUSTOM_KMS_POLICY_REQUIRED");
+  }
   report("Identidade AWS verificada; preparando repositório de imagem.");
   await aws([
     "cloudformation",
@@ -249,7 +261,8 @@ export async function deploy(
             (options.billing.liveApproved === true ? "true" : "false"),
           ...(options.billing.mode !== "disabled"
             ? [
-                "StripeSecretArn=" + options.billing.secretArn,
+                "StripeSecretResource=" +
+                  options.billing.secretArn.split(":secret:")[1],
                 "StripeAccessPriceId=" + options.billing.priceId,
                 "StripePortalConfigurationId=" +
                   options.billing.portalConfigurationId,
