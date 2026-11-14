@@ -1,3 +1,10 @@
+# 1.4.0 — em validação, pacote ainda não gerado
+
+- Sete formatos nativos integrados: Microsoft Search RSA, Amazon Sponsored Products manual, Pinterest CONSIDERATION, TikTok TRAFFIC vídeo, Spotify áudio, LinkedIn post patrocinado e Snapchat WEB_VIEW. Recursos existentes são selecionados/validados na conta; revisão, recibos duráveis, publicação pausada e controles preservam limites e evitam reenvio automático de resultado incerto.
+- Relatórios Microsoft/Amazon assíncronos; Amazon normaliza custo exato, moeda explícita e fuso do perfil. Métricas dos novos formatos mostram custos/unidades, fuso e dados sujeitos a revisão. Não equivale a homologação em conta real ou faturamento final.
+- Editor guiado e descoberta de recursos da conta, orçamento em moeda, relatório estruturado e UI móvel/acessível nos cenários testados. JSON permanece avançado.
+- Produto web completo e composição AWS com banco/mídia persistentes e download do instalador preparados. Deploy depende da conexão AWS; não realizado. Não há novo instalador disponibilizado neste checkpoint.
+
 # 1.3.1
 
 - Motor nativo: orçamento aprovado canônico, preflight por ação e persistência de IDs reconhecidos antes da leitura de confirmação.

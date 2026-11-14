@@ -2,6 +2,7 @@ import pg from "pg";
 import { migrate } from "./migrate.mjs";
 import { migrations } from "../server/dist/bootstrap/migrations.js";
 import { migrationDatabase } from "./migration-database.mjs";
+import { configureCloudPrivileges } from "./cloud-privileges.mjs";
 
 /** Additive, checksum-validated upgrades; caller must protect pre-existing data. */
 export async function migrateAll(
@@ -55,8 +56,10 @@ export async function migrateAll(
       )
     )
       throw new Error("MIGRATION_DRIFT");
-    if (rows.length === expected.length)
+    if (rows.length === expected.length) {
+      if (cloud) await configureCloudPrivileges(client);
       return { version: expected.at(-1).version, applied: false };
+    }
     if (
       rows.length === 1 &&
       (
@@ -102,6 +105,7 @@ export async function migrateAll(
       await client.query("ROLLBACK");
       throw error;
     }
+    if (cloud) await configureCloudPrivileges(client);
     return { version: expected.at(-1).version, applied: true };
   } finally {
     if (client) {

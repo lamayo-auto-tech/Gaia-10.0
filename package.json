@@ -1,6 +1,6 @@
 {
   "name": "gaia-10",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -40,7 +40,9 @@
     "desktop:test": "npm run build && node --test --test-concurrency=1 tests/desktop/*.test.mjs",
     "functional:prepare": "node desktop/prepare.mjs",
     "test:functional": "npm run build && node --test --test-concurrency=1 tests/functional/*.test.mjs",
-    "test:coverage": "npm run build --workspace=server && c8 --all --include=\"server/dist/modules/**/*.js\" --include=\"server/dist/adapters/security/*.js\" --include=\"server/dist/adapters/providers/*.js\" --include=\"server/dist/adapters/media/*.js\" --check-coverage --lines=80 --branches=80 --reporter=text --reporter=json-summary --reports-dir=artifacts/functional/coverage node --test --test-concurrency=1 tests/functional/*.test.mjs"
+    "test:coverage": "npm run build --workspace=server && c8 --all --include=\"server/dist/modules/**/*.js\" --include=\"server/dist/adapters/security/*.js\" --include=\"server/dist/adapters/providers/*.js\" --include=\"server/dist/adapters/media/*.js\" --check-coverage --lines=80 --branches=80 --reporter=text --reporter=json-summary --reports-dir=artifacts/functional/coverage node --test --test-concurrency=1 tests/functional/*.test.mjs",
+    "aws:deploy": "node infra/aws/deploy.mjs",
+    "aws:publish-installer": "node infra/aws/publish-installer.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

@@ -1,9 +1,9 @@
 $ErrorActionPreference = 'Stop'
-$installer = Join-Path $PSScriptRoot '..\gaia-1.3.1-windows-x64.exe'
+$installer = Join-Path $PSScriptRoot '..\gaia-1.4.0-windows-x64.exe'
 $reportDir = Join-Path $PSScriptRoot '..\artifacts\windows-trust'
 New-Item -ItemType Directory -Force -Path $reportDir | Out-Null
 $signature = Get-AuthenticodeSignature -LiteralPath $installer
-$report = [ordered]@{ file='gaia-1.3.1-windows-x64.exe'; sha256=(Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLower(); signatureStatus=$signature.Status.ToString(); defenderScan='unavailable'; checkedAt=(Get-Date).ToUniversalTime().ToString('o') }
+$report = [ordered]@{ file='gaia-1.4.0-windows-x64.exe'; sha256=(Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLower(); signatureStatus=$signature.Status.ToString(); defenderScan='unavailable'; checkedAt=(Get-Date).ToUniversalTime().ToString('o') }
 try {
   $status = Get-MpComputerStatus -ErrorAction Stop
   if ($status.AntivirusEnabled) {

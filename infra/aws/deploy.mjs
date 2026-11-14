@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 // Output from AWS may contain secret material. Buffer it; expose only deliberate summaries.
-async function command(program, args, input) {
+export async function command(program, args, input) {
   return new Promise((done, reject) => {
     const env = { ...process.env, AWS_PAGER: "", AWS_CLI_AUTO_PROMPT: "off" };
     if (program === "docker")
@@ -358,7 +358,7 @@ export async function deploy(
   ]);
   report("Serviço estabilizado. Verificando HTTPS e readiness.");
   const health = await fetch(cloud.WebUrl + "/api/v1/health/ready", {
-    signal: AbortSignal.timeout(15000),
+    signal: globalThis.AbortSignal.timeout(15000),
   });
   if (!health.ok || (await health.json()).status !== "ready")
     throw new Error("DEPLOY_PUBLIC_READINESS_FAILED");

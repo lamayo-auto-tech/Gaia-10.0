@@ -1260,7 +1260,7 @@ export interface components {
             /** @enum {string} */
             milestone: "M0" | "M1";
             /** @constant */
-            version: "1.3.0";
+            version: "1.4.0";
         };
         Ready: {
             /** @constant */

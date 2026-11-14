@@ -1,3 +1,10 @@
+# Preparação1.4.0 — privilégios cloud e rollout testados
+
+- PostgreSQL real com gaia_migrator sem superuser/BYPASSRLS passou cadastro, campanha isolada por RLS, função de claim restrita a gaia_auth e rejeição de SET ROLE pelos dois usuários de runtime. Privilégio adicional do RDS é uma política explícita somente para a identidade de migração; drift falha fechado. Não foi removido FORCE RLS nem concedido administrador ao runtime.
+- Seis testes do rollout/template passaram: identidade, checkpoint limpo, snapshot disponível e exit0 são exigidos antes de iniciar o serviço. Fonte das falhas intermediárias do teste de privilégio foi corrigida: fixture usava método inexistente e role errada para claim; as proteções de produção foram mantidas.
+- Versão convencional1.4.0 preparada em pacotes/contrato/NSIS/CI, sem gerar pacote. Publicador S3/CloudFront verifica hash/proveniência local, criação condicional, metadados/checksum remoto e download público integral; ainda não executado. Operação documentada em operations-aws.md. Check central em andamento; regressão ampla/desktop a seguir.
+- Bloqueio externo permanece: ferramentas AWS Core/AWS Data Analytics não expostas e nenhuma identidade AWS. Nenhum deploy/installer novo entregue; usuário reiterou prosseguir e entregar executável somente ao concluir tudo. Ambiente já publicado não foi alterado.
+
 # Infraestrutura AWS preparada — sem aplicação remota
 
 - Template CloudFormation com40 recursos: CloudFront HTTPS, ALB restrito à prefix list CloudFront, ECS Fargate, PostgreSQL RDS privado/encriptado, EFS persistente com backup, Secrets Manager e S3 privado/OAC para downloads. Aplicação não recebe credencial administrativa. Template e registro ECR passaram cfn-lint1.60.1 sem avisos após trocar versão major inválida por minor15 disponível resolvida na região.
