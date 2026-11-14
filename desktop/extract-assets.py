@@ -8,10 +8,30 @@ import shutil
 import tarfile
 import tempfile
 import zipfile
+import subprocess
+import re
 
 ROOT = Path(__file__).resolve().parent.parent
 DOWNLOADS = ROOT / ".local" / "desktop-downloads"
 MARKER = ".gaia-extracted.json"
+
+def windows_user_sid():
+    executable = Path(os.environ.get("SystemRoot", "C:/Windows")) / "System32" / "whoami.exe"
+    identity = subprocess.check_output([str(executable), "/user", "/fo", "csv", "/nh"], text=True)
+    match = re.search(r"S-1-[0-9-]+", identity)
+    if not match:
+        raise RuntimeError("DESKTOP_WINDOWS_IDENTITY_INVALID")
+    return match.group(0)
+
+def windows_read_execute(directory, sid):
+    # PostgreSQL deliberately drops administrator group rights. Python's secure
+    # temporary directory can grant only that group when running elevated;
+    # explicitly allow the current user's SID, without granting other users.
+    executable = Path(os.environ.get("SystemRoot", "C:/Windows")) / "System32" / "icacls.exe"
+    result = subprocess.run([str(executable), str(directory), "/grant", "*" + sid + ":(OI)(CI)RX", "/T", "/C"],
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
+    if result.returncode:
+        raise RuntimeError("DESKTOP_WINDOWS_RUNTIME_PERMISSIONS_FAILED")
 
 
 def digest(path):
@@ -46,6 +66,9 @@ def safe_zip(source, destination):
 def prepare(destination, inputs, extract):
     # This function only owns extracted distributions, never a user's database.
     identity = {p.name: digest(p) for p in inputs}
+    sid = windows_user_sid() if os.name == "nt" else None
+    if sid:
+        identity["windows_current_user_rx_v1"] = sid
     marker = destination / MARKER
     if marker.is_file():
         cached = json.loads(marker.read_text())
@@ -56,6 +79,8 @@ def prepare(destination, inputs, extract):
     stage = Path(tempfile.mkdtemp(prefix=".extract-", dir=DOWNLOADS))
     try:
         extract(stage)
+        if sid:
+            windows_read_execute(stage, sid)
         expected = files(stage)
         if destination.exists():
             # Legacy extraction: adopt only byte-identical files, without writing

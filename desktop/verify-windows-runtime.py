@@ -11,12 +11,21 @@ import re
 
 def initialize_cluster():
     with tempfile.TemporaryDirectory(prefix="gaia-runtime-test-") as directory:
+        identity = subprocess.check_output(["whoami", "/user", "/fo", "csv", "/nh"], text=True)
+        match = re.search(r"S-1-[0-9-]+", identity)
+        if not match:
+            raise RuntimeError("WINDOWS_RUNTIME_USER_IDENTITY_INVALID")
+        subprocess.run(["icacls", directory, "/grant", "*" + match.group(0) + ":(OI)(CI)F", "/T", "/C"],
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True, timeout=30)
         base = root / "postgres-windows" / "bin"
         result = subprocess.run([str(base / "initdb.exe"), "-D", str(Path(directory) / "isolated cluster"),
                                  "-U", "gaia_runtime_probe", "--encoding=UTF8", "--locale=C", "--auth=trust"],
                                 cwd=base, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
         status = result.returncode & 0xffffffff
         print(json.dumps({"operation": "isolated_cluster_without_network_server", "status": hex(status)}), flush=True)
+        if status:
+            message = result.stderr.decode("utf8", errors="replace").replace(directory, "<isolated fixture>").replace(str(root), "<pinned runtime>")
+            print(json.dumps({"initialization_diagnostic": message[:2000]}), flush=True)
         return status
 
 if sys.platform != "win32":
@@ -51,17 +60,5 @@ for directory, names in [("postgres-windows", ["initdb", "pg_ctl", "postgres"]),
 if failed:
     raise RuntimeError("WINDOWS_POSTGRES_RUNTIME_NOT_LOADABLE")
 status = initialize_cluster()
-if status == 0xc0000135:
-    # Diagnostic experiment: explicit read/execute for this user only. PostgreSQL
-    # drops administrator group rights; never bypass that restricted token.
-    sid = subprocess.check_output(["whoami", "/user", "/fo", "csv", "/nh"], text=True)
-    match = re.search(r"S-1-[0-9-]+", sid)
-    if not match:
-        raise RuntimeError("WINDOWS_RUNTIME_USER_IDENTITY_INVALID")
-    for runtime in ["postgres-windows", "postgres-tools-windows"]:
-        result = subprocess.run(["icacls", str(root / runtime), "/grant", "*" + match.group(0) + ":(OI)(CI)RX", "/T", "/C"],
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
-        print(json.dumps({"runtime": runtime, "current_user_read_execute_grant": result.returncode}), flush=True)
-    status = initialize_cluster()
 if status:
     raise RuntimeError("WINDOWS_POSTGRES_RESTRICTED_INITIALIZATION_FAILED")
