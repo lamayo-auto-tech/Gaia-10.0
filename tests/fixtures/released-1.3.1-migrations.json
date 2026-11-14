@@ -1,0 +1,83 @@
+{
+  "version": "1.3.1",
+  "artifactSha256": "c7001be4ed892c2bdd0b02cace771a42b10c57a14d1914cbaceb017457761714",
+  "sourceCommit": "ddaf6f8f256a504cabcc7b962d55cc5770535b9f",
+  "schemaVersion": "0015",
+  "migrations": [
+    {
+      "version": "0001",
+      "file": "0001_foundation.sql",
+      "sha256": "983cd254d104934a51c3f2bda82703c92af29f2521d03eec1046942b27413060"
+    },
+    {
+      "version": "0002",
+      "file": "0002_identity.sql",
+      "sha256": "a86eb2b9c4a190558ef296c6e90413d2ed68e2772e473aa2c292ddda8bb546d6"
+    },
+    {
+      "version": "0003",
+      "file": "0003_sessions.sql",
+      "sha256": "488379875c7717c8db153336abed26e2ede6d5da0e830bac1913573fce0a6e3d"
+    },
+    {
+      "version": "0004",
+      "file": "0004_vault_audit.sql",
+      "sha256": "e4cdc45ac4db50666be168c940440517d2aef30effcaf5bebeb2544d775d6015"
+    },
+    {
+      "version": "0005",
+      "file": "0005_campaigns.sql",
+      "sha256": "e5055c4b99cdd43f5ae7603d9565e4051642a97de3463f92f9add3b85dcb18bc"
+    },
+    {
+      "version": "0006",
+      "file": "0006_marketing.sql",
+      "sha256": "11dfd2aee9e0bd645ad8d62176d3636d95e147f558b7d21af28ec4c27782da73"
+    },
+    {
+      "version": "0007",
+      "file": "0007_messaging.sql",
+      "sha256": "3be0e0f67549460e5806845d087b3cd578628426ce272f2f935a197e82ab912f"
+    },
+    {
+      "version": "0008",
+      "file": "0008_ai_providers.sql",
+      "sha256": "0b43ac946749b69f26768cbbbbcfcf47167d348bf5b979515dca910db15131b8"
+    },
+    {
+      "version": "0009",
+      "file": "0009_campaign_destinations.sql",
+      "sha256": "d842d8b34a8996730aef6a72aa8e9f503420d310890133d93f67f86c649e2979"
+    },
+    {
+      "version": "0010",
+      "file": "0010_account_budget_limits.sql",
+      "sha256": "a4986354159b00029c78efd5e6e225e98e8f012c06921443262e272d2659f9ad"
+    },
+    {
+      "version": "0011",
+      "file": "0011_ad_connections.sql",
+      "sha256": "1ace2ffee9f7a152776fdc7fd1b681c7b8988d8c07fe0524557b5f28ce1c537f"
+    },
+    {
+      "version": "0012",
+      "file": "0012_metric_observations.sql",
+      "sha256": "f96d58a9f59aa70d04a20084e705355f12f201b26061f96728e985c86964ec00"
+    },
+    {
+      "version": "0013",
+      "file": "0013_ad_inventory.sql",
+      "sha256": "2a01e9383976625db16123a1a8cdb089ea59be942523ad55db52344180273a70"
+    },
+    {
+      "version": "0014",
+      "file": "0014_parent_operations.sql",
+      "sha256": "2239a53387d2182edb0eb56acd85841edf4762ac1186ce180d9e98c4ec5a5ddb"
+    },
+    {
+      "version": "0015",
+      "file": "0015_native_execution.sql",
+      "sha256": "9e6700a300cdf08e8d5265cbc82f7cd5a214c33b0c843705532ccf4354d1a9c9"
+    }
+  ]
+}

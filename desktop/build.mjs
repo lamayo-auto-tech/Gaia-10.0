@@ -11,6 +11,7 @@ import {
 import { execFileSync } from "node:child_process";
 import { resolve, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { requireCommittedMigrationBytes } from "./migration-bytes.mjs";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
 process.chdir(root);
@@ -30,6 +31,7 @@ function requireCheckpoint() {
     throw new Error("DESKTOP_SOURCE_CHECKPOINT_REQUIRED");
 }
 requireCheckpoint();
+requireCommittedMigrationBytes(root);
 const downloads = join(root, ".local/desktop-downloads");
 const stage = join(root, ".local/desktop-stage");
 const python = process.platform === "win32" ? "python" : "python3";
@@ -124,6 +126,7 @@ const pkg = JSON.parse(await readFile(join(app, "package.json"), "utf8"));
 pkg.name = "gaia-desktop";
 pkg.main = "desktop/main.mjs";
 await writeFile(join(app, "package.json"), JSON.stringify(pkg, null, 2));
+requireCommittedMigrationBytes(root, app);
 // Import from the staged package, so missing transitive runtime files stop the
 // build before NSIS produces an installer that cannot open.
 execFileSync(

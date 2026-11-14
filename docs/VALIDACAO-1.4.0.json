@@ -2,7 +2,7 @@
   "version": "1.4.0",
   "applicationSourceCheckpoint": "be2ebf0188c15b38a8fef0ea845d021079f1994d",
   "testedSchemaVersion": "0017",
-  "status": "Application and local regressions passed; current Windows package validation in progress. Delivery held pending AWS deployment and account-level Stripe/Ads validation.",
+  "status": "Windows candidate withdrawn after final archive inspection found migration checksum drift. LF packaging correction and released-profile upgrade tests passed locally; fixed Windows package pending. AWS/Stripe account-level execution remains blocked.",
   "commercialModel": {
     "confirmedByUser": {
       "webOnly": true,
@@ -20,7 +20,7 @@
     "centralCheckPassed": true,
     "formatPassed": true,
     "unitContract": {
-      "passed": 16,
+      "passed": 18,
       "failed": 0,
       "skipped": 0,
       "cancelled": 0
@@ -62,6 +62,11 @@
       "high": 0,
       "critical": 0,
       "total": 0
+    },
+    "additionalUpgradeRegression": {
+      "passed": 1,
+      "failed": 0,
+      "scope": "Released schema15 LF ledger to17, encrypted backup and preserved owner/campaign"
     }
   },
   "coverage": {
@@ -113,7 +118,9 @@
     "resourcesCreated": false,
     "publicWebUrlVerified": false,
     "installerHostedAndPublicDownloadVerified": false,
-    "connectionBlock": "No AWS Core or Stripe tools were exposed after renewed plugin tags; managed runtime has no outbound identity, secrets or runtime variable bindings."
+    "connectionBlock": "No AWS Core or Stripe tools were exposed after renewed plugin tags; managed runtime has no outbound identity, secrets or runtime variable bindings.",
+    "userReportsBothAppsConnected": true,
+    "toolExposureStillMissing": true
   },
   "providerValidation": {
     "sevenInitialNativeFormatsImplemented": true,
@@ -131,14 +138,38 @@
       "actualInstallationReopenAndUninstallPreservationPassed": true
     },
     "currentCandidate": {
-      "sourceCommit": "be2ebf0188c15b38a8fef0ea845d021079f1994d",
-      "run": 43569804869,
-      "job": 132371503087,
-      "status": "building_installer",
-      "delivered": false,
-      "functionalStepConclusion": "success"
+      "status": "awaiting_lf_rebuild",
+      "delivered": false
     },
-    "oldWithdrawnCandidateRecord": "docs/installer-gaia-1.4.0.json"
+    "oldWithdrawnCandidateRecord": "docs/installer-gaia-1.4.0.json",
+    "withdrawnCandidateHistory": [
+      {
+        "sourceCommit": "be2ebf0188c15b38a8fef0ea845d021079f1994d",
+        "run": 43569804869,
+        "job": 132371503087,
+        "status": "withdrawn_after_byte_inspection",
+        "delivered": false,
+        "functionalStepConclusion": "success",
+        "conclusion": "success",
+        "freshInstallationReopenAndUninstallPreservationPassed": true,
+        "sha256": "2834faf65f9771a26f8fcb0d9dcec4cf815f83c9ef97d4e10e6c0e6bd4c44cb3",
+        "sizeBytes": 156732243,
+        "signatureStatus": "NotSigned",
+        "defenderScan": "completed-with-no-recorded-detection",
+        "withdrawn": true,
+        "reason": "Independent archive inspection found CRLF migration bytes instead of the LF checksums shipped by1.3.1; this candidate must not be used for a released-profile upgrade."
+      }
+    ],
+    "released131Compatibility": {
+      "referenceArtifactSha256": "c7001be4ed892c2bdd0b02cace771a42b10c57a14d1914cbaceb017457761714",
+      "frozenMigrationChecksumsExtracted": 15,
+      "currentSqlBytesMatchReleasedInstaller": true,
+      "unitChecksumsAndLfAttributesPassed": true,
+      "realPostgres15To17EncryptedBackupLoginCampaignPreservationPassed": true,
+      "fixedWindowsPackageInspectionPending": true,
+      "packagerChecksSourceAndStagingAgainstGitBytes": true,
+      "knownBadCandidateRejectedByBuildGate": true
+    }
   },
   "evidence": {
     "check": {
