@@ -1,4 +1,36 @@
 export const problemCatalog = {
+  BILLING_NOT_CONFIGURED: [
+    409,
+    "A cobrança ainda não foi configurada nesta instalação.",
+  ],
+  BILLING_ACCESS_REQUIRED: [
+    402,
+    "Este recurso requer uma assinatura confirmada. Confira Assinatura e cobrança.",
+  ],
+  BILLING_SYNC_PENDING: [
+    409,
+    "A confirmação da assinatura está sendo atualizada. Aguarde e tente novamente.",
+  ],
+  BILLING_PROVIDER_UNAVAILABLE: [
+    503,
+    "Não foi possível confirmar os dados de cobrança no Stripe. Tente novamente mais tarde.",
+  ],
+  BILLING_RECONCILIATION_REQUIRED: [
+    409,
+    "A cobrança precisa de conferência antes de uma nova tentativa. Nenhuma cobrança substituta foi criada.",
+  ],
+  BILLING_WEBHOOK_INVALID: [
+    400,
+    "Não foi possível validar a notificação de cobrança.",
+  ],
+  BILLING_PRICE_UNAVAILABLE: [
+    409,
+    "A oferta não corresponde à configuração aprovada ou está indisponível.",
+  ],
+  BILLING_SUBSCRIPTION_EXISTS: [
+    409,
+    "Este espaço já possui uma assinatura em andamento. Use Gerenciar assinatura.",
+  ],
   DESTINATION_SELECTION_REQUIRED: [
     409,
     "Selecione explicitamente os destinos desta ação. A seleção não altera outras plataformas.",

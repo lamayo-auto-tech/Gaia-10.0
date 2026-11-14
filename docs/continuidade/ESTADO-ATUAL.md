@@ -1,3 +1,10 @@
+# Stripe web mensal — implementação em andamento; Windows base aprovado
+
+- Usuário confirmou: assinatura apenas da web nesta etapa, R$79,90 mensais incluindo ferramentas de gestão/publicação de anúncios. Verba de mídia paga diretamente aos provedores. Windows local preservado, sem chaves Stripe. Ativação live/conta test/AWS ainda dependem de conexão, nenhuma cobrança/preço live criado.
+- SDK oficial stripe23.1.0/API2026-10-28.endive; fontes em docs/billing. Adaptador hospedado/validação financeira, configuração fail closed e migration0017 em implementação; ainda sem validação da integração completa. Não entregar instalador parcial.
+- Windows eb8f061 passou run43549354854/job132307967207 completo:15 desktop,205 funcionais, build, Defender e instalação/reabertura/desinstalação real. Retirar artefatos para inspeção de hashes/proveniência antes de anunciar pacote. Esse baseline não inclui Stripe, novo pacote somente após integração/regressão.
+- Ponta remota deb12d2 contém SDK/documentos. AWS Core/Data Analytics/Stripe não expõem ferramentas; runtime sem identidade/segredos. Não alterar/publicar configurações do ambiente já publicado pelo usuário.
+
 # Windows — loader corrigido, identidade da pasta em validação
 
 -98105cf: preflight Windows executou initdb/pg_ctl/postgres/pg_dump/pg_restore --version e criou cluster temporário com status0. A causa do0xC0000135 era acesso às bibliotecas após PostgreSQL descartar privilégios dos grupos Administrators/Power Users. Extração agora concede RX somente ao SID do usuário atual, preservando token restrito; identidade do cache inclui revisão de ACL/SID. Ferramentas Windows também recebem os três CRTs fixados e licenças. Não foi usado PG_RESTRICT_EXEC para contornar a proteção.

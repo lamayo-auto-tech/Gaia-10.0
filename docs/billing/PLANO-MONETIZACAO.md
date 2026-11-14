@@ -1,17 +1,17 @@
 # Monetização Gaia — implementação em andamento
 
-O usuário acrescentou a integração Stripe à tarefa do Windows/AWS, seguindo `prompt_monetizacao_gaia_stripe.pdf`. O documento é uma especificação do produto, não uma autorização para lançar cobranças live. Valor de acesso: **7990 centavos BRL**. Periodicidade, relação com planos de anunciante e cobertura web/Windows foram perguntadas e ainda não foram confirmadas neste checkpoint.
+O usuário acrescentou a integração Stripe à tarefa do Windows/AWS, seguindo `prompt_monetizacao_gaia_stripe.pdf`. O documento é uma especificação do produto, não uma autorização para lançar cobranças live. Valor de acesso: **7990 centavos BRL**. **Decisão confirmada pelo usuário:** R$79,90 por mês para a versão web, incluindo ferramentas de gestão/publicação de anúncios. Unidade proposta: workspace; exibir antes do Checkout. Windows mantém uso local, sem assinatura nesta etapa.
 
 ## Matriz de decisão
 
-| Cenário                                         | Tratamento                                                                                                |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Acesso79,90 e plano de anunciante independentes | Domínios separados; segundo produto fica em rascunho; não cobrar duas assinaturas implicitamente          |
-| Acesso79,90 inclui ferramentas de anúncios      | Recomendação inicial: uma assinatura por espaço de trabalho e um único Checkout                           |
-| Acesso comum e assinatura própria de anunciante | Estrutura configurável, sem ativação antes da decisão comercial                                           |
-| Cobrança de verba de mídia                      | Fora do escopo inicial: verba continua paga aos provedores; sem carteira, saldo pré-pago, CPM ou repasses |
+| Cenário                                         | Tratamento                                                                                                   |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Acesso79,90 e plano de anunciante independentes | Domínios separados; segundo produto fica em rascunho; não cobrar duas assinaturas implicitamente             |
+| Acesso79,90 inclui ferramentas de anúncios      | Confirmado: uma assinatura inclui ferramentas; proposta de unidade por workspace, visível antes de contratar |
+| Acesso comum e assinatura própria de anunciante | Estrutura configurável, sem ativação antes da decisão comercial                                              |
+| Cobrança de verba de mídia                      | Fora do escopo inicial: verba continua paga aos provedores; sem carteira, saldo pré-pago, CPM ou repasses    |
 
-O GAIA atual gerencia anúncios nas APIs externas; não tem inventário próprio ou mecanismo para prometer alcance. Stripe Connect não será introduzido. A recomendação é monetizar primeiro a web, preservando a instalação local enquanto uma licença central para Windows não for definida. Chaves Stripe e segredo de webhook nunca entram no instalador.
+O GAIA atual gerencia anúncios nas APIs externas; não tem inventário próprio ou mecanismo para prometer alcance. Stripe Connect não será introduzido. Nesta etapa a assinatura aplica-se à web por decisão explícita; a instalação local Windows é preservada. Chaves Stripe e segredo de webhook nunca entram no instalador.
 
 ## Arquitetura proposta
 
@@ -38,11 +38,11 @@ Não oferecer suporte prioritário/SLA, alcance, aprovação publicitária, selo
 
 ## Planos de anunciante — somente proposta de estrutura
 
-| Rascunho         | Público/caso                                               | Preço/periodicidade                                            | Recursos e limites propostos                                                                 | Fora do escopo/condições                                                                |
-| ---------------- | ---------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Entrada          | Pessoa ou pequena empresa usando as ferramentas existentes | Recomenda-se incorporar ao acesso79,90; periodicidade pendente | Um espaço, anúncios nos formatos implementados e revisão humana; quotas adicionais pendentes | Verba de mídia, resultados garantidos e uploads adicionais                              |
-| Crescimento      | Equipe com maior volume operacional                        | A definir após medir custo; nenhum Price criado                | Proposta futura de maiores quotas/capacidade; somente disponibilizar o que for implementado  | Sem cobrança acumulada automática com acesso; upgrade/downgrade precisa regra explícita |
-| Operação/agência | Múltiplas operações/clientes                               | A definir; sem valor aprovado                                  | Separação de workspaces já existe; pacote comercial e limites agregados em proposta          | Serviços personalizados/SLA não incluídos sem capacidade confirmada                     |
+| Rascunho         | Público/caso                                               | Preço/periodicidade                                       | Recursos e limites propostos                                                                 | Fora do escopo/condições                                                                |
+| ---------------- | ---------------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Entrada          | Pessoa ou pequena empresa usando as ferramentas existentes | Recomenda-se incorporar ao acesso79,90; mensal confirmado | Um espaço, anúncios nos formatos implementados e revisão humana; quotas adicionais pendentes | Verba de mídia, resultados garantidos e uploads adicionais                              |
+| Crescimento      | Equipe com maior volume operacional                        | A definir após medir custo; nenhum Price criado           | Proposta futura de maiores quotas/capacidade; somente disponibilizar o que for implementado  | Sem cobrança acumulada automática com acesso; upgrade/downgrade precisa regra explícita |
+| Operação/agência | Múltiplas operações/clientes                               | A definir; sem valor aprovado                             | Separação de workspaces já existe; pacote comercial e limites agregados em proposta          | Serviços personalizados/SLA não incluídos sem capacidade confirmada                     |
 
 Não há base de custos suficiente para inventar preços ou quantidades como oferta aprovada. Os rascunhos não aparecem como opções compráveis. Upgrade/downgrade deve atualizar direitos pelo Price aprovado e assinatura verificada, sem dupla assinatura. Cancelamento e transições live aguardam aprovação; testes exercitarão cancelamento imediato/fim do período e troca de Price autorizado/não autorizado.
 
@@ -56,9 +56,9 @@ Faturamento Stripe não substitui emissão fiscal, contabilidade, termos, polít
 
 ## Decisões pendentes e fronteiras
 
-1. Periodicidade de79,90 e unidade comercial (recomendação: por workspace).
-2. Acesso incluir anúncios ou haver produto separado; preços/limites de anunciante continuam rascunho.
-3. Web primeiro ou licença central para Windows; nunca colocar segredo Stripe no consumidor desktop.
+1. Unidade comercial por workspace apresentada antes da contratação; preço mensal e ferramentas incluídas confirmados.
+2. Preços/limites futuros de anunciante continuam rascunho; não há segunda assinatura.
+3. Web confirmada nesta etapa; nunca colocar segredo Stripe no consumidor desktop.
 4. Quotas/limites econômicos, cancelamento, tolerância, testes/trial, impostos e condições legais.
 5. Habilitar conexões AWS/Stripe para staging e validação em Stripe test mode. As tags de plugins ainda não expuseram ferramentas ou identidade ao executor. Nenhuma cobrança live, Price live ou conta real foi usada.
 

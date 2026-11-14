@@ -62,5 +62,9 @@
   {
     "version": "0016",
     "file": "0016_native_reports.sql"
+  },
+  {
+    "version": "0017",
+    "file": "0017_billing.sql"
   }
 ]
