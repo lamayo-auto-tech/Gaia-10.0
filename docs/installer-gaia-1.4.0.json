@@ -10,14 +10,20 @@
   "sizeBytes": 154629702,
   "productName": "GAIA",
   "schemaVersion": "0016",
-  "deliveryStatus": "Held until Windows CI and AWS deployment are finished, per user instruction",
+  "deliveryStatus": "Withdrawn from branch tip: Windows CI found PostgreSQL load failure 0xC0000135; replacement pending runtime fix and validation",
   "nsisArchiveIntegrityVerified": true,
   "selectedPeX64AndPayloadHashesVerified": true,
   "publicHttpDownloadConfirmed": false,
   "awsDeploymentPerformed": false,
   "liveProviderAccountValidationPerformed": false,
-  "remoteLfsUploadConfirmed": false,
-  "freshRemoteLfsDownloadHashVerified": false,
+  "remoteLfsUploadConfirmed": true,
+  "freshRemoteLfsDownloadHashVerified": true,
   "validationRecord": "docs/ads/VALIDACAO-1.4.0.json",
-  "scope": "Seven initial native formats, guided resources/review/pause/resume/budget/metrics, exact reporting and cloud product composition; other formats/uploads and broader reconciliation remain roadmap."
+  "scope": "Seven initial native formats, guided resources/review/pause/resume/budget/metrics, exact reporting and cloud product composition; other formats/uploads and broader reconciliation remain roadmap.",
+  "candidateDistributionCommit": "6b6ec20606b4aea354d1ef93e1568b600c609dbd",
+  "windowsStartupFailure": {
+    "run": 43545090716,
+    "job": 132294438380,
+    "code": "0xC0000135"
+  }
 }

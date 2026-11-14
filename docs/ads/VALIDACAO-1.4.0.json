@@ -2,7 +2,7 @@
   "version": "1.4.0",
   "applicationSourceCheckpoint": "aa920ded33b7b04f619d7bd155220eaa8ea29459",
   "testedSchemaVersion": "0016",
-  "status": "Local regression and Linux-built Windows installer inspected; Windows CI packaging fix under validation; AWS deployment blocked by missing connection",
+  "status": "Linux tests and production web image passed; Windows CI exposed PostgreSQL DLL load failure; candidate installer withdrawn; AWS still blocked",
   "validation": {
     "centralCheckPassed": true,
     "unitContract": {
@@ -123,6 +123,27 @@
     "buildPlatform": "linux",
     "nsisIntegrityAndSelectedPayloadsVerified": true,
     "windowsExecutionValidated": false,
-    "delivered": false
+    "delivered": false,
+    "withdrawn": true
+  },
+  "windowsCi": {
+    "source": "6b6ec20606b4aea354d1ef93e1568b600c609dbd",
+    "run": 43545090716,
+    "unitPassed": 15,
+    "buildPassed": true,
+    "defenderScan": "completed-with-no-recorded-detection",
+    "signatureStatus": "NotSigned",
+    "desktopPassed": 11,
+    "desktopFailed": 3,
+    "installedAppTestExecuted": false,
+    "failure": "PostgreSQL dependency load 0xC0000135; POSIX-only inherited pipe timing expectation also corrected"
+  },
+  "remoteLinuxCi": {
+    "source": "6b6ec20606b4aea354d1ef93e1568b600c609dbd",
+    "run": 43545090675,
+    "functionalPassed": 205,
+    "coverageLines": 95.84,
+    "coverageBranches": 84.37,
+    "foundationPassed": true
   }
 }
