@@ -1,3 +1,9 @@
+# Interface guiada — validação funcional aprovada
+
+- Quatro cenários HTTP/PostgreSQL/Chromium dos novos formatos passaram, incluindo Spotify sem JSON, descoberta de recursos da conta, revisão/aprovação/publicação pausada, orçamento exato em moeda, métricas estruturadas, Axe e tela móvel. Os20 testes focados anteriores também passaram; seleções se sobrepõem e não devem ser somadas como regressão completa.
+- O check central passou antes destes últimos ajustes visuais; tipos passaram novamente. Regressão completa, cobertura e desktop ainda pendentes. Não houve homologação em conta Ads real.
+- Próxima frente: composição web do produto real e infraestrutura AWS revisável. O Docker M0 existente não equivale ao produto hospedado. Ferramentas/identidade AWS continuam ausentes; não houve deploy nem novo instalador. Preservar a configuração do ambiente já publicada pelo usuário.
+
 # Sete formatos nativos — integração e UI em validação
 
 - Microsoft/Pinterest preservados; Spotify áudio, LinkedIn post patrocinado, Snapchat WEB_VIEW e TikTok vídeo manual TRAFFIC implementados. TikTok inicial suporta USD/BRL e orçamento diário mínimo50, sem habilitar o Smart+ antigo. Doze testes compilados de adaptadores passaram. Catálogo passa a anunciar somente os formatos implementados; as rotas legadas permanecem protegidas.

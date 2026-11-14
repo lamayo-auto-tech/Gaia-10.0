@@ -6,6 +6,7 @@ import { Feedback, Field, useAction } from "./ui";
 import NativeConfigurationEditor, {
   nativeFormatNames,
 } from "./NativeConfigurationEditor";
+import NativeMetricsSummary from "./NativeMetricsSummary";
 
 type NativeAction =
   "publish" | "pause" | "resume" | "change_budget" | "sync_metrics";
@@ -165,6 +166,7 @@ export default function NativeCampaigns({
     [configuration, setConfiguration] = useState(""),
     [selection, setSelection] = useState<Selection>(),
     [budgetMinor, setBudgetMinor] = useState(""),
+    [budgetAmount, setBudgetAmount] = useState(""),
     [from, setFrom] = useState(""),
     [to, setTo] = useState(""),
     [review, setReview] = useState<Review>(),
@@ -282,6 +284,7 @@ export default function NativeCampaigns({
     invalidateReview();
     setSelection({ destinationId, action: selectedAction });
     setBudgetMinor("");
+    setBudgetAmount("");
     setFrom("");
     setTo("");
     action.clear();
@@ -752,7 +755,7 @@ export default function NativeCampaigns({
                                   ? " A lista pode estar incompleta; refine a consulta ou informe um ID real conhecido."
                                   : ""}
                               </p>
-                              <ul>
+                              <ul className="native-resource-list">
                                 {resources.items.map(resource => (
                                   <li key={resource.type + resource.id}>
                                     <strong>{resource.name}</strong> ·{" "}
@@ -980,6 +983,10 @@ export default function NativeCampaigns({
                             "pt-BR"
                           )}
                         </summary>
+                        <NativeMetricsSummary
+                          metrics={observation.observation}
+                          provider={item.draft.provider}
+                        />
                         {observation.observation.costMicros === null && (
                           <p>
                             O custo desta coleta está indisponível. Não é zero.
@@ -992,42 +999,46 @@ export default function NativeCampaigns({
                             outras janelas.
                           </p>
                         )}
-                        <p>
-                          Valores desta coleta, com a janela e o fuso informados
-                          na origem. O custo permanece em micros da moeda
-                          indicada; 1 unidade equivale a 1.000.000 micros.
-                          complete indica a cobertura declarada da coleta.
-                        </p>
-                        <pre className="pre-wrap">
-                          {JSON.stringify(
-                            {
-                              context: {
-                                ...observationFields(observation.context, [
-                                  "from",
-                                  "to",
-                                  "collectionStartedAt",
-                                ]),
-                                account: observationFields(
-                                  observation.context.account,
-                                  ["id", "currency", "timeZone"]
+                        <details>
+                          <summary>Proveniência e valores exatos</summary>
+                          <p>
+                            Valores desta coleta, com a janela e o fuso
+                            informados na origem. O custo permanece em micros da
+                            moeda indicada; 1 unidade equivale a 1.000.000
+                            micros. complete indica a cobertura declarada da
+                            coleta.
+                          </p>
+                          <pre className="pre-wrap">
+                            {JSON.stringify(
+                              {
+                                context: {
+                                  ...observationFields(observation.context, [
+                                    "from",
+                                    "to",
+                                    "collectionStartedAt",
+                                  ]),
+                                  account: observationFields(
+                                    observation.context.account,
+                                    ["id", "currency", "timeZone"]
+                                  ),
+                                },
+                                metrics: observationFields(
+                                  observation.observation,
+                                  [
+                                    "impressions",
+                                    "clicks",
+                                    "costMicros",
+                                    "currency",
+                                    "timeZone",
+                                    "complete",
+                                  ]
                                 ),
                               },
-                              metrics: observationFields(
-                                observation.observation,
-                                [
-                                  "impressions",
-                                  "clicks",
-                                  "costMicros",
-                                  "currency",
-                                  "timeZone",
-                                  "complete",
-                                ]
-                              ),
-                            },
-                            null,
-                            2
-                          )}
-                        </pre>
+                              null,
+                              2
+                            )}
+                          </pre>
+                        </details>
                       </details>
                     ))}
                 </article>
@@ -1079,19 +1090,37 @@ export default function NativeCampaigns({
                   {selection.action === "change_budget" && (
                     <Field
                       label={
-                        "Novo orçamento diário em unidades mínimas de " +
-                        destination.draft.currency
+                        "Novo orçamento diário em " + destination.draft.currency
                       }
-                      hint="Informe um inteiro positivo, sem separadores. A revisão mostrará o valor e a reserva aplicáveis à conta."
+                      hint="Informe o valor na moeda da conta. A revisão mostrará o orçamento e a reserva de segurança antes de qualquer envio."
                     >
                       <input
                         required
-                        inputMode="numeric"
-                        pattern="[1-9][0-9]*"
-                        value={budgetMinor}
+                        inputMode="decimal"
+                        value={budgetAmount}
                         onChange={event => {
                           invalidateReview();
-                          setBudgetMinor(event.target.value);
+                          const raw = event.target.value;
+                          setBudgetAmount(raw);
+                          const value = raw.trim().replace(",", "."),
+                            scale =
+                              destination.draft.currency === "JPY" ||
+                              destination.draft.currency === "KRW"
+                                ? 0
+                                : 2;
+                          if (
+                            new RegExp(
+                              "^\\d+(?:\\.\\d{0," + scale + "})?$"
+                            ).test(value)
+                          ) {
+                            const [whole, fraction = ""] = value.split(".");
+                            setBudgetMinor(
+                              String(
+                                BigInt(whole!) * 10n ** BigInt(scale) +
+                                  BigInt(fraction.padEnd(scale, "0"))
+                              )
+                            );
+                          } else setBudgetMinor("");
                         }}
                       />
                     </Field>
