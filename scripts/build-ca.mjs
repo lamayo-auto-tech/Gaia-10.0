@@ -26,7 +26,7 @@ export async function buildCAFile() {
     await writeFile(target, bytes, { flag: "wx", mode: 0o600 });
   } catch (error) {
     if (error.code !== "EEXIST" || !bytes.equals(await readFile(target)))
-      throw new Error("BUILD_CERTIFICATE_CONFLICT");
+      throw new Error("BUILD_CERTIFICATE_CONFLICT", { cause: error });
   }
   return target;
 }
