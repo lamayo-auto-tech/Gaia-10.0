@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { once } from "node:events";
+import { request as httpRequest } from "node:http";
 import { join, resolve } from "node:path";
 import { chromium, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
@@ -86,13 +87,40 @@ test(
       await once(server, "listening");
       const local = "http://127.0.0.1:" + server.address().port;
       const edge = (path, options = {}) =>
-        fetch(local + path, {
-          ...options,
-          headers: {
+        new Promise((done, reject) => {
+          const headers = new Headers({
             Host: new URL(publicOrigin).host,
             "X-Gaia-Origin": originToken,
-            ...options.headers,
-          },
+          });
+          for (const [name, value] of new Headers(options.headers))
+            headers.set(name, value);
+          const request = httpRequest(
+            local + path,
+            {
+              method: options.method ?? "GET",
+              headers: Object.fromEntries(headers),
+            },
+            response => {
+              const chunks = [];
+              response.on("data", chunk => chunks.push(chunk));
+              response.on("end", () => {
+                const resultHeaders = new Headers();
+                for (let i = 0; i < response.rawHeaders.length; i += 2)
+                  resultHeaders.append(
+                    response.rawHeaders[i],
+                    response.rawHeaders[i + 1]
+                  );
+                done(
+                  new Response(Buffer.concat(chunks), {
+                    status: response.statusCode,
+                    headers: resultHeaders,
+                  })
+                );
+              });
+            }
+          );
+          request.on("error", reject);
+          request.end(options.body);
         });
       assert.equal((await fetch(local + "/api/v1/health/ready")).status, 200);
       assert.equal(

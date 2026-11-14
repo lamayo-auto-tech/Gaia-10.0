@@ -1,3 +1,9 @@
+# Infraestrutura AWS preparada — sem aplicação remota
+
+- Template CloudFormation com40 recursos: CloudFront HTTPS, ALB restrito à prefix list CloudFront, ECS Fargate, PostgreSQL RDS privado/encriptado, EFS persistente com backup, Secrets Manager e S3 privado/OAC para downloads. Aplicação não recebe credencial administrativa. Template e registro ECR passaram cfn-lint1.60.1 sem avisos após trocar versão major inválida por minor15 disponível resolvida na região.
+- Imagem web compilada e inspecionada como usuário1000/read-only: produto, UI e migração presentes. Cadastro proprietário/edge/cookies/Chromium passou em dois testes;15 unidade/contrato passaram. O primeiro ensaio HTTP usava fetch que não preservou Host; corrigido o transporte da fixture para node:http, sem relaxar guard de produção.
+- Orquestrador em preparação: verifica identidade, exige checkpoint limpo, usa imagem por digest, drena serviço, cria/confere snapshot, migra em tarefa separada e só inicia serviço após exit0. Ainda faltam ensaio do orquestrador e compatibilidade de privilégios RDS sem superuser. Nenhuma conta AWS foi acessada, nenhuma infraestrutura criada e nenhum instalador entregue.
+
 # Produto web — composição em validação
 
 - Inicialização web real adicionada, com produto completo, workers, mídia persistente, pools gaia_app/gaia_auth e TLS RDS com CA pública verificada. Configuração M0/desktop permanece local por padrão. Seed da instalação deriva chaves e senhas com propósitos separados; identidade administrativa pertence somente à migração.

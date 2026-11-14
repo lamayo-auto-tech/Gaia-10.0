@@ -29,6 +29,13 @@ COPY --from=build --chown=node:node /app/scripts scripts
 USER node
 CMD ["node", "server/dist/entrypoints/api.js"]
 
+FROM api AS web
+COPY --from=build --chown=node:node /app/dist/public dist/public
+COPY --chown=node:node infra/aws/migrate.mjs infra/aws/migrate.mjs
+COPY --chown=node:node infra/aws/rds-ca.pem infra/aws/rds-ca.pem
+EXPOSE 3001
+CMD ["node", "server/dist/entrypoints/web.js"]
+
 FROM caddy:2-alpine@sha256:70b3180738b46cd88e49b300d790ae448a0aca3f58edef0f000bb57d619a9ab3 AS caddy
 FROM node:24-bookworm-slim@sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c AS frontend
 ENV XDG_CONFIG_HOME=/config XDG_DATA_HOME=/data
