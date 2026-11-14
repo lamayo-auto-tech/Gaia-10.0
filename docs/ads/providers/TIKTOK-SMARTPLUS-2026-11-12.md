@@ -1,3 +1,15 @@
+# TikTok — TRAFFIC manual integrado; Smart+ permanece restrito
+
+O formato habilitado no código1.4.0 é `traffic_video_existing_assets`, implementado em `tiktok-traffic-publisher.ts`. O antigo Smart+ deste dossiê não está registrado nem foi habilitado. Referências oficiais do portal, URLs/doc_ids e hashes estão em [CONTRACTS-ACCESS](CONTRACTS-ACCESS-2026-11-13.json); a rede agora fornece o conteúdo documental.
+
+TRAFFIC→WEBSITE/CLICK/CPC/SINGLE_VIDEO TikTok-only usa vídeo displayable/usable, cover com mesma razão de aspecto e identidade CUSTOMIZED_USER existentes, com IDs/autorização reais da conta. Regiões disponíveis vêm de search/region, não tool/region assumido. Ages18+, USD/BRL e mínimo diário50 na moeda são o recorte validado. Agenda UTC de entrada é convertida explicitamente ao calendário do fuso da conta. Budget/bid são lexemas JSON decimais exatos, sem arredondar por Number.
+
+Campanha→grupo→anúncio DISABLE, IDs reconhecidos antes da confirmação, pausa/retomada/orçamento em três níveis. BASIC/AUCTION_CAMPAIGN com filtro da campanha, moeda explícita, paginação conferida e spend exato; fuso da conta, dados sujeitos a revisão. Recursos, editor guiado, motor/API/Chromium têm testes controlados. Não houve anúncio real, upload de mídia, pixel ou Smart+ habilitado. [Escopo atual](../REPORTING-NATIVO.md).
+
+---
+
+Histórico do Smart+, preservado como produto distinto:
+
 # TikTok Ads — Smart+ para website
 
 Consulta em 12/11/2026. Estado: contrato de criação da campanha raiz examinado; compilador nativo local implementado. Publicação integrada, grupos, anúncios, mídia, controle e métricas continuam pendentes. Nenhuma chamada de escrita ou conta real foi usada.

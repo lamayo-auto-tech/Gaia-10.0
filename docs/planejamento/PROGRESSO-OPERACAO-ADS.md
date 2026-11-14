@@ -1,3 +1,13 @@
+# Atualização1.4.0 — sete formatos integrados, release em validação
+
+Publicação inicial TikTok TRAFFIC vídeo, Spotify áudio, LinkedIn post patrocinado e Snapchat WEB_VIEW implementada junto dos três publicadores anteriores. Contas/recursos/públicos nativos, aprovação, criação pausada, recibos, controles e relatórios integrados no motor/API/UI. Amazon agora normaliza cost decimal e fuso do perfil; Microsoft Reporting assíncrono preservado. Editor guiado e descoberta de recursos adicionados. [Escopo e limites atuais](../ads/REPORTING-NATIVO.md).
+
+Domínios documentais acessíveis após publicação do ambiente pelo usuário; bloqueios abaixo são históricos. Nenhuma configuração anterior foi reaplicada. Produto web completo e infraestrutura AWS preparados, ainda sem deploy por ausência de ferramentas/identidade AWS. Regressão completa1.4.0 em andamento; não há novo instalador disponibilizado.
+
+O plano futuro de inventário ampliado, adoção externa, reconciliação completa, uploads adicionais, SSE/outbox e independência dos destinos legados permanece separado deste recorte. Nenhuma homologação Ads real foi executada.
+
+---
+
 # Continuação de relatórios nativos — 13/11/2026
 
 Código na branch `feature/gaia-0.7-reconstrucao`, schema0016. Microsoft Reporting v13 integrado com ticket durável, polling, CSV/ZIP, moeda e Spend exato em micros/UTC. Amazon SPv3 integrado com GZIP_JSON regional e impressões/cliques; custo e fuso continuam indisponíveis, explicitamente null/incompleto. Catálogo informa os formatos nativos sem habilitar as rotas legadas. Cancelamento local de coleta não cancela o pedido remoto nem reenvia escrita incerta.

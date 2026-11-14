@@ -1,3 +1,15 @@
+# Spotify Ads — formato integrado no código1.4.0
+
+O OpenAPIv3 completo foi obtido de `https://developer.spotify.com/reference/ads-api/v3/api.yaml`, SHA-256 `1ea6ac0383f0662debfc8dd544b78b1e23ff4b1a79ead9a84e339f049c5c76ff`. URLs e fontes complementares no [registro atual](CONTRACTS-ACCESS-2026-11-13.json). O bloqueio documental abaixo é histórico.
+
+`audio_existing_assets` exige conta ACTIVE, currency_code e papel ADMIN/CONTRIBUTOR, áudio READY até30s, imagens/logo READY do escopo da conta e país/idade. Usa os endpoints diretos de campanha/adset/ad, não a publicação de drafts versionados descrita na investigação histórica. Como create campaign não aceita status, cria somente a raiz vazia e a pausa antes de qualquer filho capaz de entregar; conjuntos e anúncios nascem OFF. ACKs precedem confirmação; delivery PATCH é enviado separadamente dos demais campos, conforme contrato.
+
+Pausa/retomada/orçamento integram aprovação e reservas do motor, observam os três níveis e não repetem escrita incerta. Aggregate totals CAMPAIGN com IMPRESSIONS/CLICKS/SPEND usa UTC e SPEND decimal convertido com aritmética inteira em micros; dados sujeitos a revisão. Conta Spotify não declara timezone: UTC vem da semântica documentada de agenda/relatório, não de propriedade inventada. Listagem autenticada de assets/países e editor guiado integrados; verificação da conexão usa currency_code. Upload de áudio/imagens, outros produtos e drafts ficam fora deste formato. Sem homologação real. [Escopo atual](../REPORTING-NATIVO.md).
+
+---
+
+Histórico documental anterior:
+
 # Spotify Ads — contrato atual e bloqueio de documentação
 
 Consulta em 12/11/2026. Estado: fluxo oficial de rascunho e publicação revalidado documentalmente; contrato OpenAPI completo ainda não obtido. Nenhum payload de publicação foi inventado ou habilitado. Nenhuma chamada de escrita, token pessoal ou conta real foi usada.

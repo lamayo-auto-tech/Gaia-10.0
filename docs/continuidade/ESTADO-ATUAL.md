@@ -1,3 +1,10 @@
+# Imagem web1.4.0 — TLS e persistência ensaiados
+
+- Check central1.4.0 passou com contratos/tipos/lint/15 unidade-contrato/build/scanner; regressão completa sob cobertura está em execução. Testes desktop serão iniciados somente após seu término.
+- Imagem de produção web compilada e exercitada em rede Docker isolada: PostgreSQL real com certificado emitido por CA de teste confiada explicitamente, migração completa, produto/health/bootstrap, cookies Secure, usuário1000 e filesystem read-only. Runtime não recebe segredo master. Mídia em volume separado preservada após reiniciar o container. Um teste passou; não é execução AWS/EFS real.
+- CI da imagem/templates adicionado, cfn-lint1.60.1 sem avisos e testes de navegador novos com fallback ao Chromium Playwright em CI. Dossiês e relatório de escopo atualizados: CONNECT403 histórico resolvido, sete formatos iniciais/limitações atuais separados dos registros antigos.
+- Runtime rechecado: unrestricted/enforced e saudável, outbound_identities/secrets/conexões AWS ausentes; nenhuma ferramenta AWS Core/AWS Data Analytics exposta. Pergunta de habilitação da conexão enviada enquanto os testes continuam. Nenhuma configuração do ambiente alterada; nenhum deploy ou executável novo disponibilizado.
+
 # Preparação1.4.0 — privilégios cloud e rollout testados
 
 - PostgreSQL real com gaia_migrator sem superuser/BYPASSRLS passou cadastro, campanha isolada por RLS, função de claim restrita a gaia_auth e rejeição de SET ROLE pelos dois usuários de runtime. Privilégio adicional do RDS é uma política explícita somente para a identidade de migração; drift falha fechado. Não foi removido FORCE RLS nem concedido administrador ao runtime.

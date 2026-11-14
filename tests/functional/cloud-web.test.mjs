@@ -1,4 +1,5 @@
 import test from "node:test";
+import { existsSync } from "node:fs";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { once } from "node:events";
@@ -183,7 +184,8 @@ test(
       assert.equal((await noCode.json()).code, "BOOTSTRAP_REQUIRED");
       browser = await chromium.launch({
         executablePath:
-          process.env.CHROMIUM_EXECUTABLE_PATH || "/usr/bin/chromium",
+          process.env.CHROMIUM_EXECUTABLE_PATH ||
+          (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined),
       });
       const context = await browser.newContext();
       await context.route(publicOrigin + "/**", async route => {

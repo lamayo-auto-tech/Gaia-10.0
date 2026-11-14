@@ -1,3 +1,13 @@
+# Amazon SPv3 — atualização do reporting no código1.4.0
+
+Fontes oficiais completas de reporting/campaign columns/profiles obtidas após resolução do domínio, com hashes no [registro atual](CONTRACTS-ACCESS-2026-11-13.json). A limitação histórica de unidade/fuso descrita abaixo foi resolvida: o pedido agora usa somente groupBy campaign, inclui campaignBudgetCurrencyCode e soma cost decimal de cliques exatamente em micros; fuso vem do perfil selecionado. Valida moeda explícita, metadados, campaign/date e inteiros lexicais, sem misturar granularidades. Dados sujeitos a revisão, complete=false; ausência de resposta não vira custo zero.
+
+Formato Sponsored Products manual, controles e recursos existentes do perfil permanecem. A coleta segue assíncrona, com ticket durável e sem nova submissão implícita após upgrade. Reportingv3 tem depreciação futura anunciada para30/06/2027; migração para Ads Reportingv1 exige contrato separado. Sem homologação real. [Escopo atual](../REPORTING-NATIVO.md).
+
+---
+
+Histórico da implementação e das limitações documentais anteriores:
+
 # Amazon Ads — Sponsored Products v3
 
 Verificado em 13/11/2026. ID do plano: ADS-AMZ-01 / BASE-02. Estado: adaptador nativo de Sponsored Products v3 implementado, com transporte controlado em testes. Formato: `sponsored_products_manual`. Homologação externa não realizada. Consulta de perfis não equivale a criação/publicação de anúncios.

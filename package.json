@@ -42,7 +42,8 @@
     "test:functional": "npm run build && node --test --test-concurrency=1 tests/functional/*.test.mjs",
     "test:coverage": "npm run build --workspace=server && c8 --all --include=\"server/dist/modules/**/*.js\" --include=\"server/dist/adapters/security/*.js\" --include=\"server/dist/adapters/providers/*.js\" --include=\"server/dist/adapters/media/*.js\" --check-coverage --lines=80 --branches=80 --reporter=text --reporter=json-summary --reports-dir=artifacts/functional/coverage node --test --test-concurrency=1 tests/functional/*.test.mjs",
     "aws:deploy": "node infra/aws/deploy.mjs",
-    "aws:publish-installer": "node infra/aws/publish-installer.mjs"
+    "aws:publish-installer": "node infra/aws/publish-installer.mjs",
+    "aws:test:image": "node --test tests/cloud/image.test.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

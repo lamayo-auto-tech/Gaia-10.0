@@ -1,4 +1,5 @@
 import test from "node:test";
+import { existsSync } from "node:fs";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { resolve } from "node:path";
@@ -35,7 +36,8 @@ for (const provider of [
       try {
         browser = await chromium.launch({
           executablePath:
-            process.env.CHROMIUM_EXECUTABLE_PATH || "/usr/bin/chromium",
+            process.env.CHROMIUM_EXECUTABLE_PATH ||
+            (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined),
         });
         const context = await browser.newContext({ timezoneId: "UTC" });
         const page = await context.newPage(),

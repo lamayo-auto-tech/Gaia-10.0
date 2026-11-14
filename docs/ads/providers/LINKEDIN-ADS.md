@@ -1,3 +1,13 @@
+# LinkedIn Ads — formato integrado no código1.4.0
+
+Atualização após resolução da rede. Documentação oficial202610 obtida com TLS verificado e hashes no [registro atual](CONTRACTS-ACCESS-2026-11-13.json). `sponsored_existing_post` integra conta ACTIVE, post público/PUBLISHED da organização, segmentação geográfica/locale e hierarquia Campaign Group→Campaign→Creative. Batch201 é reconhecido por item e o ID é registrado antes da confirmação GET; PATCH Rest.li exige204 e observação. Todos os níveis são criados PAUSED; pausa começa pelo grupo e retomada termina nele. Reserva financeira cobre até150% do orçamento diário. Valores decimalstring preservam centavos sem ponto flutuante.
+
+Relatório adAnalytics CAMPAIGN/ALL valida pivot/conta/moeda e soma costInLocalCurrency exato; datas/limite diário UTC. Resultado vazio é ambíguo e não vira gasto zero. Descoberta autenticada de posts e localidades, editor guiado e testes reais do worker/API/Chromium integrados. Somente post existente, sem criação orgânica implícita ou upload. Acesso/scopes do app e permissões finais são validados pelo provedor; não houve conta Ads real. Veja [escopo atual](../REPORTING-NATIVO.md).
+
+---
+
+As seções abaixo registram a investigação histórica e seus bloqueios anteriores; não descrevem o estado atual.
+
 # LinkedIn Ads — bloqueio de contrato verificado em 12/11/2026
 
 Estado: consulta autenticada de contas existente; publicação, controle e métricas de campanha ainda não implementados no produto. Nenhuma capacidade foi habilitada e nenhuma operação externa foi executada nesta revisão.
