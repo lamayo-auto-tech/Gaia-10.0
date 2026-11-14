@@ -1,3 +1,7 @@
+# LinkedIn — hierarquia nativa e reserva financeira testadas
+
+LinkedIn sponsored_existing_post implementado com Campaign Group → Campaign → Creative, conta/organização/post/público verificados, criação PAUSED, ACKs batch e confirmação após escrita, controles Rest.li204 e reporting em moeda local/UTC. Reserva diária cobre até150% conforme regra do provedor. Nove testes compilados de adaptadores LinkedIn/Spotify/Snapchat passaram. Ainda falta habilitar catálogo/worker/UI e concluir TikTok/Amazon antes da regressão e pacote. O checkpoint9ece566 foi enviado e SHA remoto conferido; não é release final.
+
 # Spotify/Snapchat — adaptadores implementados, integração em andamento
 
 - Spotify áudio com assets existentes READY; campanha vazia é pausada antes de criar ad set/anúncio OFF. Snapchat WEB_VIEW com criativo/mídia reais da conta; campanha/squad/ad PAUSED. Ambos têm controle financeiro/estado e relatórios exatos. Seis testes compilados de transporte controlado passaram; não são homologação real.
