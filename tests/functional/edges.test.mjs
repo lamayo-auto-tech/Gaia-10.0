@@ -129,7 +129,12 @@ test("image validation rejects tampering, malformed chunks, oversized expansion,
       code: "INVALID_INPUT",
     });
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await rm(dir, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 100,
+    });
   }
 });
 test("resource lookups enforce provider, account ownership, active account state and supported capability", async () => {

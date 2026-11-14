@@ -216,9 +216,12 @@ export async function startDesktop({
         !Number.isInteger(port) ||
         port < 1 ||
         port > 65535 ||
-        resolve(lines[1]).toLowerCase() !== resolve(data).toLowerCase()
+        !/^[1-9]\d{0,9}$/.test(lines[0] ?? "") ||
+        !/^\d{1,5}$/.test(lines[3] ?? "")
       )
         throw new Error("DESKTOP_DATABASE_REQUIRES_RECOVERY");
+      // Ownership is proved below using the live server's PID file and cluster
+      // tag. A Windows path in this file may use the native codepage, not UTF-8.
     } else {
       port = await freePort();
       await writeFile(

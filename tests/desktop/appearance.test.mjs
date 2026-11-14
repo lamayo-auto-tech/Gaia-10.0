@@ -41,7 +41,12 @@ test("display preferences survive a new store, serialize writes and reject extra
       assert.throws(() => displayPreferences(value));
     assert.deepEqual(await store.read(), normalizeAppearance(dark));
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 100,
+    });
   }
 });
 test("display preferences IPC allows only the trusted main frame at the current application origin", () => {
@@ -129,7 +134,12 @@ test("versioned display preferences migrate legacy files, persist custom options
     await writeFile(file, "{");
     assert.equal(await store.read(), null);
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 100,
+    });
   }
 });
 test("display palette maintains readable text, buttons and field boundaries across preset and custom colors", () => {

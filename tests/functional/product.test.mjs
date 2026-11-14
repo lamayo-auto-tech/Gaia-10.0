@@ -110,7 +110,13 @@ test.before(async () => {
 });
 test.after(async () => {
   if (service) await service.stop();
-  if (root) await rm(root, { recursive: true, force: true });
+  if (root)
+    await rm(root, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 100,
+    });
 });
 test("HTTP account creation requires native bootstrap and CSRF, then issues HttpOnly refresh cookie", async () => {
   const body = {

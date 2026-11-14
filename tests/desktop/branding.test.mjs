@@ -79,6 +79,11 @@ test("custom executable icon changes resources while preserving PE architecture,
     );
     assert.equal(await readFile(join(root, "bad.exe"), "utf8"), "invalid");
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 100,
+    });
   }
 });

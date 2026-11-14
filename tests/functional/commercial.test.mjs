@@ -261,7 +261,13 @@ test.before(async () => {
 });
 test.after(async () => {
   if (service) await service.stop();
-  if (root) await rm(root, { recursive: true, force: true });
+  if (root)
+    await rm(root, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 100,
+    });
 });
 // Registration bootstrap is explicitly native; retry above is injected below through headers.
 test("safe defaults block publication, and structured plans and media are tenant scoped", async () => {

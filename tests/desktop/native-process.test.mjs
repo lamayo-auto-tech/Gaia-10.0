@@ -95,7 +95,12 @@ test("native cluster identity checks live PID bytes, port and installation tag w
       false
     );
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 100,
+    });
   }
 });
 test("native launcher reports command exits without treating interruption as success", async () => {
@@ -137,7 +142,12 @@ test("native launcher reports command exits without treating interruption as suc
         e.diagnostic.stage === "init"
     );
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await rm(dir, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 100,
+    });
   }
 });
 test("native launcher does not wait on inherited output from a server descendant", async () => {
@@ -234,6 +244,11 @@ test("startup log classification returns only known hints, without raw log conte
     assert(startupGuidance(report).includes("porta"));
     assert.deepEqual(await readStartupHints(join(root, "missing")), []);
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 100,
+    });
   }
 });

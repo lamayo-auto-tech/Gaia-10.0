@@ -45,7 +45,7 @@ test("native desktop runs PostgreSQL without Docker, rejects foreign origins, an
   const directory = await mkdtemp(join(tmpdir(), "gaia-native-"));
   const dataRoot = join(directory, "Dados com espaços");
   const secretStore = isolatedTestStore();
-  let service;
+  let service, failure;
   try {
     service = await startDesktop({
       dataRoot,
@@ -171,10 +171,28 @@ test("native desktop runs PostgreSQL without Docker, rejects foreign origins, an
     assert(
       encrypted.equals(await readFile(join(dataRoot, "credentials.dpapi")))
     );
+  } catch (error) {
+    failure = error;
   } finally {
-    if (service) await service.stop();
-    await rm(directory, { recursive: true, force: true });
+    try {
+      if (service) await service.stop();
+      await rm(directory, {
+        recursive: true,
+        force: true,
+        maxRetries: 10,
+        retryDelay: 100,
+      });
+    } catch (cleanupError) {
+      if (failure)
+        failure = new AggregateError(
+          [failure, cleanupError],
+          "NATIVE_FIXTURE_AND_CLEANUP_FAILED",
+          { cause: cleanupError }
+        );
+      else failure = cleanupError;
+    }
   }
+  if (failure) throw failure;
 });
 
 test("an existing native database is never initialized or overwritten without its protected credentials", async () => {
@@ -202,6 +220,11 @@ test("an existing native database is never initialized or overwritten without it
       "existing data"
     );
   } finally {
-    await rm(dataRoot, { recursive: true, force: true });
+    await rm(dataRoot, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 100,
+    });
   }
 });
