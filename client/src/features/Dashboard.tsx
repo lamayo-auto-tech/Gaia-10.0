@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, ApiError, type Schemas } from "../api/product";
 import { userMessage } from "../api/messages";
@@ -5,7 +6,7 @@ import "./dashboard.css";
 const shownDate = (value: string | null) =>
   value ? new Date(value).toLocaleString() : "Desconhecido";
 const spend = (value: string | null, currency: string) => {
-  if (value === null) return "Indisponível";
+  if (value === null) return t("Indisponível");
   const amount = BigInt(value);
   return (
     currency +
@@ -61,16 +62,16 @@ export default function Dashboard({
   }, [workspace.id, refresh, from, to]);
   return (
     <section className="dashboard">
-      <p className="eyebrow">CAMPANHAS VINCULADAS AO GAIA</p>
-      <h1>Visão geral</h1>
-      <p>Campanhas, conexões e operações salvas neste espaço.</p>
+      <p className="eyebrow">{t("CAMPANHAS VINCULADAS AO GAIA")}</p>
+      <h1>{t("Visão geral")}</h1>
+      <p>{t("Campanhas, conexões e operações salvas neste espaço.")}</p>
       <div
         className="dashboard-window"
         role="group"
-        aria-label="Período das métricas"
+        aria-label={t("Período das métricas")}
       >
         <label>
-          De
+          {t("De")}
           <input
             type="date"
             value={from}
@@ -79,7 +80,7 @@ export default function Dashboard({
           />
         </label>
         <label>
-          Até
+          {t("Até")}
           <input
             type="date"
             value={to}
@@ -89,42 +90,45 @@ export default function Dashboard({
         </label>
       </div>
       <button className="secondary" onClick={() => setRefresh(n => n + 1)}>
-        Atualizar painel
+        {t("Atualizar painel")}
       </button>
       {error !== undefined && (
         <p role="alert">
-          {userMessage(error instanceof ApiError ? error.code : undefined)} Os
-          dados anteriores podem estar desatualizados.
+          {userMessage(error instanceof ApiError ? error.code : undefined)}{" "}
+          {t(" Os dados anteriores podem estar desatualizados.")}
         </p>
       )}
       {!snapshot ? (
         <p role="status">
           {error === undefined
-            ? "Carregando painel…"
-            : "O painel não está disponível. Tente atualizar novamente."}
+            ? t("Carregando painel…")
+            : t("O painel não está disponível. Tente atualizar novamente.")}
         </p>
       ) : (
         <>
           <p className="muted">
-            Snapshot local: {new Date(snapshot.generatedAt).toLocaleString()}.
-            Atualização a cada 15 segundos; não indica atualização dos dados do
-            provedor.
+            {t("Snapshot local: ")}
+            {new Date(snapshot.generatedAt).toLocaleString()}
+            {t(
+              ". Atualização a cada 15 segundos; não indica atualização dos dados do provedor."
+            )}
           </p>
           <dl
             className="dashboard-summary"
-            aria-label="Resumo do snapshot local"
+            aria-label={t("Resumo do snapshot local")}
           >
             <div className="card">
-              <dt>Planos incluídos</dt>
+              <dt>{t("Planos incluídos")}</dt>
               <dd>
                 <strong>{snapshot.coverage.includedPlans}</strong>
                 <span>
-                  Visualização limitada a {snapshot.coverage.planLimit} planos
+                  {t("Visualização limitada a ")}
+                  {snapshot.coverage.planLimit} {t(" planos")}
                 </span>
               </dd>
             </div>
             <div className="card">
-              <dt>Cobertura de métricas</dt>
+              <dt>{t("Cobertura de métricas")}</dt>
               <dd>
                 <strong>
                   {snapshot.coverage.observedCampaigns}
@@ -132,22 +136,22 @@ export default function Dashboard({
                 </strong>
                 <span>
                   {snapshot.coverage.metricsComplete
-                    ? "Completa neste período"
-                    : "Incompleta neste período"}
+                    ? t("Completa neste período")
+                    : t("Incompleta neste período")}
                 </span>
               </dd>
             </div>
             <div className="card">
-              <dt>Na fila</dt>
+              <dt>{t("Na fila")}</dt>
               <dd>
                 <strong>
                   {snapshot.jobs.items.filter(j => j.state === "queued").length}
                 </strong>
-                <span>Nas operações recentes</span>
+                <span>{t("Nas operações recentes")}</span>
               </dd>
             </div>
             <div className="card">
-              <dt>Em execução</dt>
+              <dt>{t("Em execução")}</dt>
               <dd>
                 <strong>
                   {
@@ -155,11 +159,11 @@ export default function Dashboard({
                       .length
                   }
                 </strong>
-                <span>Nas operações recentes</span>
+                <span>{t("Nas operações recentes")}</span>
               </dd>
             </div>
             <div className="card">
-              <dt>Resultado incerto</dt>
+              <dt>{t("Resultado incerto")}</dt>
               <dd>
                 <strong>
                   {
@@ -167,24 +171,27 @@ export default function Dashboard({
                       .length
                   }
                 </strong>
-                <span>Exige conferência antes de repetir</span>
+                <span>{t("Exige conferência antes de repetir")}</span>
               </dd>
             </div>
           </dl>
           <p className="muted dashboard-scope">
-            Somente campanhas vinculadas ao GAIA. Dados dos provedores podem
-            estar atrasados. Contagens de operações consideram as últimas 100
-            solicitações locais.
+            {t(
+              "Somente campanhas vinculadas ao GAIA. Dados dos provedores podem estar atrasados. Contagens de operações consideram as últimas 100 solicitações locais."
+            )}
           </p>
           <article className="card">
-            <h2>Cobertura e gastos</h2>
+            <h2>{t("Cobertura e gastos")}</h2>
             <p>
-              {snapshot.coverage.includedPlans} planos nesta visualização.{" "}
-              {snapshot.coverage.observedCampaigns} de{" "}
-              {snapshot.coverage.expectedCampaigns} campanhas/destinos com
-              coleta integral para {snapshot.from} até {snapshot.to}.
+              {snapshot.coverage.includedPlans}{" "}
+              {t(" planos nesta visualização.")}{" "}
+              {snapshot.coverage.observedCampaigns} {t(" de")}{" "}
+              {snapshot.coverage.expectedCampaigns}{" "}
+              {t(" campanhas/destinos com coleta integral para ")}
+              {snapshot.from} {t(" até ")}
+              {snapshot.to}.
               {!snapshot.spendByCurrency.length &&
-                " Gasto total: indisponível."}
+                t(" Gasto total: indisponível.")}
             </p>
             <div className="dashboard-grid">
               {snapshot.spendByCurrency.map(group => (
@@ -196,31 +203,34 @@ export default function Dashboard({
                     {group.currency} · {group.timeZone}
                   </h3>
                   <p>
-                    Subtotal observado:{" "}
+                    {t("Subtotal observado:")}{" "}
                     <strong>
                       {spend(group.knownSubtotalMicros, group.currency)}
                     </strong>
                   </p>
                   <p>
-                    Total:{" "}
+                    {t("Total:")}{" "}
                     <strong>{spend(group.totalMicros, group.currency)}</strong>
                   </p>
                   <p>
-                    {group.observedCampaigns} campanhas deduplicadas.{" "}
+                    {group.observedCampaigns} {t(" campanhas deduplicadas.")}{" "}
                     {group.complete
-                      ? "Cobertura completa para este escopo."
-                      : "Cobertura incompleta; subtotal não representa o gasto total."}
+                      ? t("Cobertura completa para este escopo.")
+                      : t(
+                          "Cobertura incompleta; subtotal não representa o gasto total."
+                        )}
                   </p>
                   <p>
-                    Coleta mais antiga incluída:{" "}
-                    {shownDate(group.lastCollectedAt)}. Dados informados até:{" "}
+                    {t("Coleta mais antiga incluída:")}{" "}
+                    {shownDate(group.lastCollectedAt)}
+                    {t(". Dados informados até:")}{" "}
                     {shownDate(group.sourceDataAsOf)}.
                   </p>
                 </section>
               ))}
             </div>
             <details className="dashboard-data-notes">
-              <summary>Cobertura e origem dos dados</summary>
+              <summary>{t("Cobertura e origem dos dados")}</summary>
               <ul>
                 {snapshot.warnings.map(w => (
                   <li key={w}>{w}</li>
@@ -228,9 +238,9 @@ export default function Dashboard({
               </ul>
             </details>
           </article>
-          <h2>Campanhas</h2>
+          <h2>{t("Campanhas")}</h2>
           {!snapshot.campaigns.length && (
-            <p>Nenhuma campanha vinculada ao GAIA neste espaço.</p>
+            <p>{t("Nenhuma campanha vinculada ao GAIA neste espaço.")}</p>
           )}
           <div className="dashboard-grid">
             {snapshot.campaigns.map(c => (
@@ -239,63 +249,69 @@ export default function Dashboard({
                 <p>
                   {
                     {
-                      draft: "Rascunho",
-                      review: "Em revisão",
+                      draft: t("Rascunho"),
+                      review: t("Em revisão"),
                       publishing: "Publicando",
-                      paused: "Pausada",
-                      active: "Ativa",
-                      completed: "Encerrada",
-                      failed: "Falhou",
-                      attention: "Requer atenção",
+                      paused: t("Pausada"),
+                      active: t("Ativa"),
+                      completed: t("Encerrada"),
+                      failed: t("Falhou"),
+                      attention: t("Requer atenção"),
                       archived: "Arquivada",
                     }[c.state]
                   }
                 </p>
                 <p>
-                  {c.destinations.length} destinos selecionados.{" "}
+                  {c.destinations.length} {t(" destinos selecionados.")}{" "}
                   {c.metrics.availability === "available"
-                    ? "Cobertura de métricas completa."
+                    ? t("Cobertura de métricas completa.")
                     : c.metrics.availability === "partial"
-                      ? "Métricas com cobertura parcial ou contextos distintos."
-                      : "Métricas unificadas indisponíveis."}
+                      ? t(
+                          "Métricas com cobertura parcial ou contextos distintos."
+                        )
+                      : t("Métricas unificadas indisponíveis.")}
                 </p>
                 {c.destinations.map(d => (
                   <div key={d.id}>
                     <strong>
-                      {d.provider === "meta" ? "Meta Ads" : "Google Ads"}
+                      {d.provider === "meta" ? t("Meta Ads") : t("Google Ads")}
                     </strong>
                     <p>
                       {
                         {
-                          confirmed: "Publicação confirmada",
-                          unconfirmed: "Resultado não confirmado",
-                          partial_resources: "Recursos parciais confirmados",
-                          not_confirmed: "Sem publicação confirmada",
+                          confirmed: t("Publicação confirmada"),
+                          unconfirmed: t("Resultado não confirmado"),
+                          partial_resources: t("Recursos parciais confirmados"),
+                          not_confirmed: t("Sem publicação confirmada"),
                         }[d.publication]
                       }
                     </p>
                     <p>
-                      Configuração observada:{" "}
+                      {t("Configuração observada:")}{" "}
                       {
                         {
-                          paused: "Pausada",
-                          active: "Ativa",
-                          completed: "Encerrada",
-                          unknown: "Desconhecida",
-                          not_observed: "Não consultada",
+                          paused: t("Pausada"),
+                          active: t("Ativa"),
+                          completed: t("Encerrada"),
+                          unknown: t("Desconhecida"),
+                          not_observed: t("Não consultada"),
                         }[d.configuration]
                       }
                     </p>
-                    <p>Conta: {d.accountId ?? "Sem vínculo confirmado"}</p>
                     <p>
-                      Campanha externa:{" "}
-                      {d.externalCampaignId ?? "Sem confirmação de publicação"}
+                      {t("Conta: ")}
+                      {d.accountId ?? t("Sem vínculo confirmado")}
                     </p>
                     <p>
-                      Última observação de configuração:{" "}
+                      {t("Campanha externa:")}{" "}
+                      {d.externalCampaignId ??
+                        t("Sem confirmação de publicação")}
+                    </p>
+                    <p>
+                      {t("Última observação de configuração:")}{" "}
                       {d.lastCheckedAt
                         ? new Date(d.lastCheckedAt).toLocaleString()
-                        : "Não observada"}
+                        : t("Não observada")}
                     </p>
                   </div>
                 ))}
@@ -309,60 +325,67 @@ export default function Dashboard({
                     ])}
                   >
                     <h4>
-                      {series.provider === "meta" ? "Meta Ads" : "Google Ads"} ·{" "}
-                      {series.metrics.currency} · {series.metrics.timeZone}
+                      {series.provider === "meta"
+                        ? t("Meta Ads")
+                        : t("Google Ads")}{" "}
+                      · {series.metrics.currency} · {series.metrics.timeZone}
                     </h4>
                     <p>
-                      Conta {series.accountId} · Campanha{" "}
+                      {t("Conta ")}
+                      {series.accountId} {t(" · Campanha")}{" "}
                       {series.externalCampaignId}
                     </p>
                     <p>
-                      Gasto reportado:{" "}
+                      {t("Gasto reportado:")}{" "}
                       {spend(
                         series.metrics.costMicros,
                         series.metrics.currency!
                       )}
-                      . Impressões: {series.metrics.impressions}. Cliques:{" "}
-                      {series.metrics.clicks}.
+                      {t(". Impressões: ")}
+                      {series.metrics.impressions}
+                      {t(". Cliques:")} {series.metrics.clicks}.
                     </p>
                     <p>
-                      Coleta: {shownDate(series.metrics.lastCollectedAt)}.
-                      Início: {shownDate(series.metrics.collectionStartedAt)}.
+                      {t("Coleta: ")}
+                      {shownDate(series.metrics.lastCollectedAt)}
+                      {t(". Início: ")}
+                      {shownDate(series.metrics.collectionStartedAt)}.
                     </p>
                     <p>
-                      Dados informados até:{" "}
-                      {shownDate(series.metrics.sourceDataAsOf)}. Relatório
-                      coletado: {series.observationFrom} até{" "}
+                      {t("Dados informados até:")}{" "}
+                      {shownDate(series.metrics.sourceDataAsOf)}
+                      {t(". Relatório coletado: ")}
+                      {series.observationFrom} {t(" até")}{" "}
                       {series.observationTo}.
                     </p>
                   </section>
                 ))}
                 <button onClick={() => onOpen(c.planId)}>
-                  Abrir campanha e revisar ações
+                  {t("Abrir campanha e revisar ações")}
                 </button>
               </article>
             ))}
           </div>
-          <h2>Conexões e cobertura</h2>
+          <h2>{t("Conexões e cobertura")}</h2>
           <button className="secondary" onClick={onConnections}>
-            Gerenciar conexões
+            {t("Gerenciar conexões")}
           </button>
           <div className="dashboard-grid">
             {snapshot.platforms.items.map(p => (
               <article className="card" key={p.id}>
                 <h3>{p.name}</h3>
                 <p>
-                  {p.configuredConnections} conexões configuradas;{" "}
-                  {p.discoveredAccounts} contas na última verificação.
+                  {p.configuredConnections} {t(" conexões configuradas;")}{" "}
+                  {p.discoveredAccounts} {t(" contas na última verificação.")}
                 </p>
                 <p>
-                  Verificação:{" "}
+                  {t("Verificação:")}{" "}
                   {p.lastCheckedAt
                     ? new Date(p.lastCheckedAt).toLocaleString()
-                    : "Não realizada"}
+                    : t("Não realizada")}
                 </p>
                 <details className="dashboard-capabilities">
-                  <summary>Capacidades e limitações</summary>
+                  <summary>{t("Capacidades e limitações")}</summary>
                   <ul>
                     {p.limitations.map(l => (
                       <li key={l}>{l}</li>
@@ -372,25 +395,28 @@ export default function Dashboard({
               </article>
             ))}
           </div>
-          <h2>Operações recentes</h2>
+          <h2>{t("Operações recentes")}</h2>
           <p>
-            Solicitações registradas; conclusão local não comprova entrega ou
-            cobrança no provedor.
+            {t(
+              "Solicitações registradas; conclusão local não comprova entrega ou cobrança no provedor."
+            )}
           </p>
-          {!snapshot.jobs.items.length && <p>Nenhuma operação registrada.</p>}
+          {!snapshot.jobs.items.length && (
+            <p>{t("Nenhuma operação registrada.")}</p>
+          )}
           {snapshot.jobs.items.map(j => (
             <p key={j.id}>
               <button className="secondary" onClick={() => onOpen(j.planId)}>
-                Abrir campanha
+                {t("Abrir campanha")}
               </button>{" "}
               {
                 {
-                  queued: "Na fila",
-                  running: "Em execução",
-                  complete: "Concluída",
-                  failed: "Falhou",
-                  uncertain: "Resultado não confirmado",
-                  cancelled: "Cancelada",
+                  queued: t("Na fila"),
+                  running: t("Em execução"),
+                  complete: t("Concluída"),
+                  failed: t("Falhou"),
+                  uncertain: t("Resultado não confirmado"),
+                  cancelled: t("Cancelada"),
                 }[j.state]
               }
             </p>

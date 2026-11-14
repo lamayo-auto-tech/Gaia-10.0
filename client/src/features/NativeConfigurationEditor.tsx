@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useId, useRef, useState } from "react";
 import type { Schemas } from "../api/product";
 import { Field } from "./ui";
@@ -301,8 +302,9 @@ export default function NativeConfigurationEditor({
   if (!c)
     return (
       <p role="alert">
-        A configuração avançada contém um erro. Corrija o JSON antes de usar os
-        campos guiados.
+        {t(
+          "A configuração avançada contém um erro. Corrija o JSON antes de usar os campos guiados."
+        )}
       </p>
     );
   function update(f: Definition, raw: string) {
@@ -328,10 +330,10 @@ export default function NativeConfigurationEditor({
                   value={values[f.key] ?? display(c[f.key], f, currency)}
                   onChange={e => update(f, e.target.value)}
                 >
-                  <option value="">Selecione</option>
+                  <option value="">{t("Selecione")}</option>
                   {f.choices?.map(([value, label]) => (
                     <option key={value} value={value}>
-                      {label}
+                      {t(label)}
                     </option>
                   ))}
                 </select>

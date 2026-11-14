@@ -1,3 +1,4 @@
+import { getLocale, t } from "../i18n";
 import { userMessage } from "./messages";
 import type { components } from "./generated/schema";
 export type Schemas = components["schemas"];
@@ -122,15 +123,15 @@ export async function api<Name extends keyof Schemas>(
   });
 }
 export const money = (minor: string, currency: string) =>
-  new Intl.NumberFormat("pt-BR", { style: "currency", currency }).format(
+  new Intl.NumberFormat(getLocale(), { style: "currency", currency }).format(
     Number(minor) / 100
   );
 export function minorUnits(value: string) {
-  if (!/^\d{1,10}(,\d{1,2})?$/.test(value))
+  if (!/^\d{1,10}([.,]\d{1,2})?$/.test(value))
     throw new ApiError(
-      "Informe o orçamento em reais, por exemplo 250,00.",
+      t("Informe o orçamento em reais, por exemplo 250,00."),
       "INVALID_INPUT"
     );
-  const [whole, fraction = ""] = value.split(",");
+  const [whole, fraction = ""] = value.split(/[.,]/);
   return (BigInt(whole!) * 100n + BigInt(fraction.padEnd(2, "0"))).toString();
 }

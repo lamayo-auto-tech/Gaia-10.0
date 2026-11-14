@@ -1,3 +1,4 @@
+import { t, getLocale } from "../i18n";
 import { adConnectionNames } from "../api/ad-connections";
 import { userMessage } from "../api/messages";
 import DestinationStatus from "./DestinationStatus";
@@ -16,7 +17,8 @@ import { Field, Feedback, Modal, useAction, data, value, Empty } from "./ui";
 type Blueprint = Schemas["CampaignBlueprint"];
 type Plan = Schemas["Plan"];
 type Target = Schemas["DeliveryTarget"];
-const providerName = (v: string) => (v === "meta" ? "Meta Ads" : "Google Ads");
+const providerName = (v: string) =>
+  v === "meta" ? t("Meta Ads") : t("Google Ads");
 const stateName: Record<Plan["state"], string> = {
   draft: "Rascunho",
   review: "Em revisão",
@@ -53,7 +55,7 @@ function initialBlueprint(): Blueprint {
         dailyBudgetMinor: "5000",
         groups: [
           {
-            name: "Grupo principal",
+            name: t("Grupo principal"),
             audience: "",
             audienceMode: "broad",
             ageMin: 18,
@@ -65,7 +67,7 @@ function initialBlueprint(): Blueprint {
             negativeKeywords: [],
             ads: [
               {
-                name: "Anúncio principal",
+                name: t("Anúncio principal"),
                 headlines: ["", "", ""],
                 descriptions: ["", ""],
                 primaryText: "",
@@ -222,49 +224,53 @@ export default function Studio({
     <section className={editable ? "studio" : "studio studio-readonly"}>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">SEU CENTRO DE CAMPANHAS</p>
-          <h1>Da ideia à campanha.</h1>
-          <p>Descreva o objetivo. Revise o plano. Acompanhe cada ação.</p>
+          <p className="eyebrow">{t("SEU CENTRO DE CAMPANHAS")}</p>
+          <h1>{t("Da ideia à campanha.")}</h1>
+          <p>
+            {t("Descreva o objetivo. Revise o plano. Acompanhe cada ação.")}
+          </p>
         </div>
         <div className="actions">
           <button className="secondary" onClick={() => setShowPolicy(true)}>
-            Limites e segurança
+            {t("Limites e segurança")}
           </button>
           {editable && (
-            <button onClick={() => setEditing("new")}>Criar campanha</button>
+            <button onClick={() => setEditing("new")}>
+              {t("Criar campanha")}
+            </button>
           )}
         </div>
       </div>
       {loaded && (
-        <div className="studio-overview" aria-label="Resumo do espaço">
+        <div className="studio-overview" aria-label={t("Resumo do espaço")}>
           <div className="overview-stat">
-            <span>Planos salvos</span>
+            <span>{t("Planos salvos")}</span>
             <strong>{plans.filter(p => p.state !== "archived").length}</strong>
-            <small>Neste espaço</small>
+            <small>{t("Neste espaço")}</small>
           </div>
           <div className="overview-stat">
-            <span>Rascunhos e revisão</span>
+            <span>{t("Rascunhos e revisão")}</span>
             <strong>
               {plans.filter(p => ["draft", "review"].includes(p.state)).length}
             </strong>
-            <small>Preparação de campanhas</small>
+            <small>{t("Preparação de campanhas")}</small>
           </div>
           <div className="overview-stat">
-            <span>Estado ativo registrado</span>
+            <span>{t("Estado ativo registrado")}</span>
             <strong>{plans.filter(p => p.state === "active").length}</strong>
-            <small>Confira a coleta na campanha</small>
+            <small>{t("Confira a coleta na campanha")}</small>
           </div>
           <div className="overview-stat">
-            <span>IAs configuradas</span>
+            <span>{t("IAs configuradas")}</span>
             <strong>{models.length}</strong>
-            <small>Geração depende da cota</small>
+            <small>{t("Geração depende da cota")}</small>
           </div>
         </div>
       )}
       {editable && (
         <div className="command-card">
-          <span className="eyebrow">GAIA · COMANDOS SIMPLES</span>
-          <h2>O que vamos criar hoje?</h2>
+          <span className="eyebrow">{t("GAIA · COMANDOS SIMPLES")}</span>
+          <h2>{t("O que vamos criar hoje?")}</h2>
           <form
             noValidate
             aria-busy={commandAction.busy}
@@ -315,8 +321,10 @@ export default function Studio({
             }}
           >
             <Field
-              label="Seu pedido"
-              hint="Inclua objetivo, site, orçamento diário, plataformas e datas. O texto será enviado ao provedor de IA selecionado."
+              label={t("Seu pedido")}
+              hint={t(
+                "Inclua objetivo, site, orçamento diário, plataformas e datas. O texto será enviado ao provedor de IA selecionado."
+              )}
             >
               <textarea
                 required
@@ -324,17 +332,19 @@ export default function Studio({
                 rows={3}
                 value={command}
                 onChange={e => setCommand(e.target.value)}
-                placeholder="Exemplo: planeje uma campanha de pesquisa com dois grupos e três variações de anúncio por grupo…"
+                placeholder={t(
+                  "Exemplo: planeje uma campanha de pesquisa com dois grupos e três variações de anúncio por grupo…"
+                )}
               />
             </Field>
             <div className="command-bottom">
-              <Field label="Modelo de IA conectado">
+              <Field label={t("Modelo de IA conectado")}>
                 <select
                   value={selectedAi?.id || ""}
                   onChange={e => setAi(e.target.value)}
                   required
                 >
-                  <option value="">Selecione uma conexão de IA</option>
+                  <option value="">{t("Selecione uma conexão de IA")}</option>
                   {models.map(i => (
                     <option value={i.id} key={i.id}>
                       {i.label} ·{" "}
@@ -351,15 +361,17 @@ export default function Studio({
                 disabled={commandAction.busy || !loaded || retryAt > clock}
               >
                 {commandAction.busy
-                  ? "Preparando proposta…"
-                  : "Preparar proposta →"}
+                  ? t("Preparando proposta…")
+                  : t("Preparar proposta →")}
               </button>
             </div>
             <details>
-              <summary>Limite de uso da IA</summary>
+              <summary>{t("Limite de uso da IA")}</summary>
               <Field
-                label="Máximo de solicitações de IA por dia, por usuário"
-                hint="De 1 a 50. O limite do espaço também se aplica, somando as conexões de IA. Tentativas com falha também contam. Não é um limite financeiro no provedor."
+                label={t("Máximo de solicitações de IA por dia, por usuário")}
+                hint={t(
+                  "De 1 a 50. O limite do espaço também se aplica, somando as conexões de IA. Tentativas com falha também contam. Não é um limite financeiro no provedor."
+                )}
               >
                 <input
                   type="number"
@@ -380,11 +392,11 @@ export default function Studio({
           />
           {!models.length && (
             <p className="muted">
-              Para usar comandos, salve a chave de IA em Conexões, clique em
-              Verificar conexão e selecione um modelo. Você também pode criar
-              pelo formulário.{" "}
+              {t(
+                "Para usar comandos, salve a chave de IA em Conexões, clique em Verificar conexão e selecione um modelo. Você também pode criar pelo formulário."
+              )}{" "}
               <button className="quiet" onClick={onConnections}>
-                Abrir conexões
+                {t("Abrir conexões")}
               </button>
             </p>
           )}
@@ -392,9 +404,9 @@ export default function Studio({
             <Feedback action={commandAction} />
             {retryAt > clock && (
               <p role="status">
-                Nova tentativa disponível em{" "}
-                {Math.ceil((retryAt - clock) / 1000)} segundos. Seu pedido foi
-                preservado.
+                {t("Nova tentativa disponível em")}{" "}
+                {Math.ceil((retryAt - clock) / 1000)}{" "}
+                {t(" segundos. Seu pedido foi preservado.")}
               </p>
             )}
             {commandAction.error instanceof ApiError &&
@@ -405,10 +417,9 @@ export default function Studio({
               ].includes(commandAction.error.code) && (
                 <div className="notice">
                   <p>
-                    A conta de API da OpenAI possui cobrança e limites próprios.
-                    A assinatura do ChatGPT não inclui créditos de API.
-                    Verificar a conexão consulta os modelos; preparar a proposta
-                    depende da cota de geração disponível.
+                    {t(
+                      "A conta de API da OpenAI possui cobrança e limites próprios. A assinatura do ChatGPT não inclui créditos de API. Verificar a conexão consulta os modelos; preparar a proposta depende da cota de geração disponível."
+                    )}
                   </p>
                   <p>
                     <a
@@ -416,7 +427,7 @@ export default function Studio({
                       target="_blank"
                       rel="noreferrer"
                     >
-                      Ver saldo e faturamento da API OpenAI ↗
+                      {t("Ver saldo e faturamento da API OpenAI ↗")}
                     </a>
                     {" · "}
                     <a
@@ -424,7 +435,7 @@ export default function Studio({
                       target="_blank"
                       rel="noreferrer"
                     >
-                      Ver limites da OpenAI ↗
+                      {t("Ver limites da OpenAI ↗")}
                     </a>
                   </p>
                 </div>
@@ -435,17 +446,16 @@ export default function Studio({
               ) && (
                 <div className="notice">
                   <p>
-                    O limite diário local é contado no fuso do espaço, incluindo
-                    as tentativas com falha. O limite por usuário está em Limite
-                    de uso da IA, acima; o proprietário configura o limite total
-                    em Limites e segurança.
+                    {t(
+                      "O limite diário local é contado no fuso do espaço, incluindo as tentativas com falha. O limite por usuário está em Limite de uso da IA, acima; o proprietário configura o limite total em Limites e segurança."
+                    )}
                   </p>
                   <button
                     type="button"
                     className="secondary"
                     onClick={() => setShowPolicy(true)}
                   >
-                    Ver limites do GAIA
+                    {t("Ver limites do GAIA")}
                   </button>
                 </div>
               )}
@@ -456,25 +466,25 @@ export default function Studio({
               {result.report && (
                 <div className="metric-strip">
                   <div>
-                    <small>Período consultado</small>
+                    <small>{t("Período consultado")}</small>
                     <strong>
                       {result.report.from} → {result.report.to}
                     </strong>
                   </div>
                   <div>
-                    <small>Impressões coletadas</small>
+                    <small>{t("Impressões coletadas")}</small>
                     <strong>
                       {result.report.lastCollectedAt
                         ? result.report.totalImpressions
-                        : "Sem coleta"}
+                        : t("Sem coleta")}
                     </strong>
                   </div>
                   <div>
-                    <small>Cliques coletados</small>
+                    <small>{t("Cliques coletados")}</small>
                     <strong>
                       {result.report.lastCollectedAt
                         ? result.report.totalClicks
-                        : "Sem coleta"}
+                        : t("Sem coleta")}
                     </strong>
                   </div>
                 </div>
@@ -487,7 +497,7 @@ export default function Studio({
                   className="secondary"
                   onClick={() => setSelected(result.intent.campaignId!)}
                 >
-                  Abrir campanha citada
+                  {t("Abrir campanha citada")}
                 </button>
               )}
               {result.intent.intent === "control_campaign" &&
@@ -508,7 +518,7 @@ export default function Studio({
                       )
                     }
                   >
-                    Revisar ação proposta
+                    {t("Revisar ação proposta")}
                   </button>
                 )}
             </div>
@@ -517,9 +527,9 @@ export default function Studio({
       )}
       <Feedback action={action} />
       <div className="studio-layout">
-        <aside className="campaign-list" aria-label="Suas campanhas">
+        <aside className="campaign-list" aria-label={t("Suas campanhas")}>
           <div className="section-line">
-            <h2>Campanhas</h2>
+            <h2>{t("Campanhas")}</h2>
             <span className="count">
               {
                 plans.filter(p =>
@@ -535,10 +545,14 @@ export default function Studio({
               setSelected(undefined);
             }}
           >
-            {showArchived ? "Ver campanhas de trabalho" : "Ver arquivadas"}
+            {showArchived
+              ? t("Ver campanhas de trabalho")
+              : t("Ver arquivadas")}
           </button>
           {!plans.length ? (
-            <p className="muted">As campanhas criadas aparecerão aqui.</p>
+            <p className="muted">
+              {t("As campanhas criadas aparecerão aqui.")}
+            </p>
           ) : (
             plans
               .filter(p =>
@@ -556,7 +570,7 @@ export default function Studio({
                   <span>
                     <strong>{p.blueprint.name}</strong>
                     <small>
-                      {stateName[p.state]} ·{" "}
+                      {t(stateName[p.state])} ·{" "}
                       {p.blueprint.platforms
                         .map(x => providerName(x.provider))
                         .join(" + ")}
@@ -572,7 +586,7 @@ export default function Studio({
               <div className="section-line">
                 <div>
                   <span className={"badge " + plan.state}>
-                    {stateName[plan.state]}
+                    {t(stateName[plan.state])}
                   </span>
                   <h2>{plan.blueprint.name}</h2>
                 </div>
@@ -582,7 +596,7 @@ export default function Studio({
                       className="secondary"
                       onClick={() => setEditing(plan)}
                     >
-                      Editar plano
+                      {t("Editar plano")}
                     </button>
                   )}
               </div>
@@ -596,13 +610,14 @@ export default function Studio({
               {editable && (
                 <fieldset>
                   <legend>
-                    Destinos para ativar, pausar, alterar orçamento ou coletar
-                    métricas
+                    {t(
+                      "Destinos para ativar, pausar, alterar orçamento ou coletar métricas"
+                    )}
                   </legend>
                   <p>
-                    Marque o escopo de cada ação. O valor informado para
-                    alteração será distribuído somente entre os destinos
-                    marcados.
+                    {t(
+                      "Marque o escopo de cada ação. O valor informado para alteração será distribuído somente entre os destinos marcados."
+                    )}
                   </p>
                   {destinationChoices.map(d => (
                     <label className="check" key={d.id}>
@@ -618,14 +633,14 @@ export default function Studio({
                         }
                       />
                       {providerName(d.provider)} ·{" "}
-                      {d.accountId ?? "Conta ainda não vinculada"}
+                      {d.accountId ?? t("Conta ainda não vinculada")}
                     </label>
                   ))}
                 </fieldset>
               )}
               <div className="metric-strip">
                 <div>
-                  <small>Orçamento diário total</small>
+                  <small>{t("Orçamento diário total")}</small>
                   <strong>
                     {money(
                       plan.blueprint.platforms
@@ -639,14 +654,14 @@ export default function Studio({
                   </strong>
                 </div>
                 <div>
-                  <small>Período</small>
+                  <small>{t("Período")}</small>
                   <strong>
                     {plan.blueprint.startsOn.split("-").reverse().join("/")} →{" "}
                     {plan.blueprint.endsOn.split("-").reverse().join("/")}
                   </strong>
                 </div>
                 <div>
-                  <small>Grupos / anúncios</small>
+                  <small>{t("Grupos / anúncios")}</small>
                   <strong>
                     {plan.blueprint.platforms.reduce(
                       (n, p) => n + p.groups.length,
@@ -662,13 +677,16 @@ export default function Studio({
                 </div>
               </div>
               <p>{plan.blueprint.summary}</p>
-              <p className="muted">Destino: {plan.blueprint.landingUrl}</p>
+              <p className="muted">
+                {t("Destino: ")}
+                {plan.blueprint.landingUrl}
+              </p>
               {plan.blueprint.platforms.map(platform => (
                 <details key={platform.provider}>
                   <summary>
                     {providerName(platform.provider)} ·{" "}
                     {money(platform.dailyBudgetMinor, plan.blueprint.currency)}{" "}
-                    / dia
+                    {t("/ dia")}
                   </summary>
                   {platform.groups.map((g, i) => (
                     <article className="group-preview" key={i}>
@@ -677,11 +695,11 @@ export default function Studio({
                       <p className="muted">
                         {g.countryCodes.join(", ")} ·{" "}
                         {g.locationQueries.join(", ") ||
-                          "Selecione os locais antes de publicar"}
+                          t("Selecione os locais antes de publicar")}
                       </p>
                       {g.keywords.length > 0 && (
                         <p>
-                          Palavras-chave:{" "}
+                          {t("Palavras-chave:")}{" "}
                           {g.keywords.map(k => k.text).join(", ")}
                         </p>
                       )}
@@ -725,7 +743,7 @@ export default function Studio({
                             void action.run(() => reviewAction(plan, "pause"))
                           }
                         >
-                          Pausar campanha
+                          {t("Pausar campanha")}
                         </button>
                       )}
                     {editable &&
@@ -738,7 +756,7 @@ export default function Studio({
                             void action.run(() => reviewAction(plan, "resume"))
                           }
                         >
-                          Revisar ativação
+                          {t("Revisar ativação")}
                         </button>
                       )}
                   </div>
@@ -758,8 +776,12 @@ export default function Studio({
                         }}
                       >
                         <Field
-                          label="Novo orçamento diário dos destinos selecionados"
-                          hint="A alteração respeita os limites e o intervalo configurados."
+                          label={t(
+                            "Novo orçamento diário dos destinos selecionados"
+                          )}
+                          hint={t(
+                            "A alteração respeita os limites e o intervalo configurados."
+                          )}
                         >
                           <input
                             name="amount"
@@ -768,7 +790,9 @@ export default function Studio({
                             placeholder="60,00"
                           />
                         </Field>
-                        <button className="secondary">Revisar orçamento</button>
+                        <button className="secondary">
+                          {t("Revisar orçamento")}
+                        </button>
                       </form>
                     )}
                   <button
@@ -785,7 +809,7 @@ export default function Studio({
                       })
                     }
                   >
-                    Atualizar estado na plataforma
+                    {t("Atualizar estado na plataforma")}
                   </button>
                   <DecisionPanel
                     plan={plan}
@@ -809,7 +833,7 @@ export default function Studio({
                   plan.state
                 ) && (
                   <button className="quiet" onClick={() => setArchive(plan)}>
-                    Arquivar campanha
+                    {t("Arquivar campanha")}
                   </button>
                 )}
               {editable && (
@@ -821,7 +845,10 @@ export default function Studio({
                       const copy = await api<"Plan">(
                         base + "/plans/" + plan.id + "/duplicate",
                         "POST",
-                        { name: plan.blueprint.name.slice(0, 90) + " (cópia)" }
+                        {
+                          name:
+                            plan.blueprint.name.slice(0, 90) + t(" (cópia)"),
+                        }
                       );
                       await load();
                       setSelected(copy.id);
@@ -829,23 +856,23 @@ export default function Studio({
                     })
                   }
                 >
-                  Duplicar como rascunho
+                  {t("Duplicar como rascunho")}
                 </button>
               )}
-              <h3>Execuções desta campanha</h3>
+              <h3>{t("Execuções desta campanha")}</h3>
               {jobs
                 .filter(j => j.planId === plan.id)
                 .map(j => (
                   <details key={j.id} className="job">
                     <summary>
-                      {jobState[j.state]} ·{" "}
+                      {t(jobState[j.state])} ·{" "}
                       {
                         {
-                          publish: "Publicar pausada",
-                          pause: "Pausar",
+                          publish: t("Publicar pausada"),
+                          pause: t("Pausar"),
                           resume: "Ativar",
-                          change_budget: "Alterar orçamento",
-                          sync_metrics: "Sincronizar métricas",
+                          change_budget: t("Alterar orçamento"),
+                          sync_metrics: t("Sincronizar métricas"),
                           decision: "Analisar",
                         }[j.operation]
                       }
@@ -853,7 +880,9 @@ export default function Studio({
                     {j.code && (
                       <p className="notice danger">
                         {j.code === "REMOTE_OUTCOME_UNKNOWN"
-                          ? "A plataforma não confirmou o resultado. Evite repetir a publicação; confira a conta do provedor."
+                          ? t(
+                              "A plataforma não confirmou o resultado. Evite repetir a publicação; confira a conta do provedor."
+                            )
                           : userMessage(j.code)}
                       </p>
                     )}
@@ -871,13 +900,14 @@ export default function Studio({
                           })
                         }
                       >
-                        Cancelar antes do envio
+                        {t("Cancelar antes do envio")}
                       </button>
                     )}
                     {j.state === "uncertain" && (
                       <p>
-                        Cancelar não desfaz uma ação enviada. A reserva é
-                        mantida até confirmação suficiente.
+                        {t(
+                          "Cancelar não desfaz uma ação enviada. A reserva é mantida até confirmação suficiente."
+                        )}
                       </p>
                     )}
                     <ol>
@@ -886,24 +916,28 @@ export default function Studio({
                           {step.label} ·{" "}
                           {
                             {
-                              pending: "Pendente",
+                              pending: t("Pendente"),
                               sending: "Enviada",
-                              complete: "Confirmada",
-                              failed: "Falhou",
-                              uncertain: "Sem confirmação",
+                              complete: t("Confirmada"),
+                              failed: t("Falhou"),
+                              uncertain: t("Sem confirmação"),
                             }[step.state]
                           }
                         </li>
                       ))}
                     </ol>
-                    <small>Referência: {j.id}</small>
+                    <small>
+                      {t("Referência: ")}
+                      {j.id}
+                    </small>
                   </details>
                 ))}
             </>
           ) : (
-            <Empty title="Seu próximo resultado começa aqui">
-              Crie uma campanha ou selecione um plano para revisar os grupos,
-              anúncios e aprovações.
+            <Empty title={t("Seu próximo resultado começa aqui")}>
+              {t(
+                "Crie uma campanha ou selecione um plano para revisar os grupos, anúncios e aprovações."
+              )}
             </Empty>
           )}
         </div>
@@ -922,14 +956,17 @@ export default function Studio({
       )}
       {approval && (
         <Modal
-          title="Confirmar ação na plataforma"
+          title={t("Confirmar ação na plataforma")}
           onClose={() => setApproval(undefined)}
         >
           <p>{approval.review.summary}</p>
           <p className="muted">
-            Esta aprovação vale para a versão {approval.plan.version} da
-            campanha e expira em{" "}
-            {new Date(approval.review.expiresAt).toLocaleTimeString("pt-BR")}.
+            {t("Esta aprovação vale para a versão ")}
+            {approval.plan.version} {t(" da campanha e expira em")}{" "}
+            {new Date(approval.review.expiresAt).toLocaleTimeString(
+              getLocale()
+            )}
+            .
           </p>
           <form
             onSubmit={e => {
@@ -950,23 +987,23 @@ export default function Studio({
             }}
           >
             <label className="check">
-              <input type="checkbox" required /> Revisei a ação e autorizo sua
-              execução na minha conta.
+              <input type="checkbox" required />{" "}
+              {t(" Revisei a ação e autorizo sua execução na minha conta.")}
             </label>
             <Feedback action={action} />
-            <button disabled={action.busy}>Confirmar e executar</button>
+            <button disabled={action.busy}>{t("Confirmar e executar")}</button>
           </form>
         </Modal>
       )}
       {archive && (
         <Modal
-          title="Arquivar campanha neste computador"
+          title={t("Arquivar campanha neste computador")}
           onClose={() => setArchive(undefined)}
         >
           <p>
-            A campanha sairá da lista de trabalho. Arquivar no GAIA mantém os
-            recursos da plataforma e não cancela gastos fora do aplicativo. Para
-            campanhas publicadas, pause e atualize o estado antes de arquivar.
+            {t(
+              "A campanha sairá da lista de trabalho. Arquivar no GAIA mantém os recursos da plataforma e não cancela gastos fora do aplicativo. Para campanhas publicadas, pause e atualize o estado antes de arquivar."
+            )}
           </p>
           <button
             disabled={action.busy}
@@ -983,13 +1020,16 @@ export default function Studio({
               })
             }
           >
-            Confirmar arquivamento
+            {t("Confirmar arquivamento")}
           </button>
           <Feedback action={action} />
         </Modal>
       )}
       {showPolicy && (
-        <Modal title="Limites e segurança" onClose={() => setShowPolicy(false)}>
+        <Modal
+          title={t("Limites e segurança")}
+          onClose={() => setShowPolicy(false)}
+        >
           <PolicyPanel workspace={workspace} />
         </Modal>
       )}
@@ -1033,7 +1073,10 @@ function PlanEditor({
     return group;
   };
   return (
-    <Modal title={plan ? "Editar campanha" : "Nova campanha"} onClose={onClose}>
+    <Modal
+      title={plan ? t("Editar campanha") : t("Nova campanha")}
+      onClose={onClose}
+    >
       <form
         onSubmit={e => {
           e.preventDefault();
@@ -1049,7 +1092,7 @@ function PlanEditor({
       >
         <fieldset disabled={action.busy}>
           <div className="two">
-            <Field label="Nome da campanha">
+            <Field label={t("Nome da campanha")}>
               <input
                 required
                 maxLength={100}
@@ -1061,7 +1104,7 @@ function PlanEditor({
                 }
               />
             </Field>
-            <Field label="Objetivo">
+            <Field label={t("Objetivo")}>
               <select
                 value={blueprint.goal}
                 onChange={e =>
@@ -1070,16 +1113,18 @@ function PlanEditor({
                   })
                 }
               >
-                <option value="traffic">Visitas ao site</option>
-                <option value="sales">Vendas no site</option>
-                <option value="leads">Cadastros no site</option>
-                <option value="awareness">Reconhecimento</option>
+                <option value="traffic">{t("Visitas ao site")}</option>
+                <option value="sales">{t("Vendas no site")}</option>
+                <option value="leads">{t("Cadastros no site")}</option>
+                <option value="awareness">{t("Reconhecimento")}</option>
               </select>
             </Field>
           </div>
           <Field
-            label="Página de destino"
-            hint="Endereço público HTTPS da página que receberá os visitantes."
+            label={t("Página de destino")}
+            hint={t(
+              "Endereço público HTTPS da página que receberá os visitantes."
+            )}
           >
             <input
               type="url"
@@ -1093,7 +1138,7 @@ function PlanEditor({
             />
           </Field>
           <div className="three">
-            <Field label="Moeda">
+            <Field label={t("Moeda")}>
               <select
                 value={blueprint.currency}
                 onChange={e =>
@@ -1102,12 +1147,12 @@ function PlanEditor({
                   })
                 }
               >
-                <option>BRL</option>
-                <option>USD</option>
-                <option>EUR</option>
+                <option>{t("BRL")}</option>
+                <option>{t("USD")}</option>
+                <option>{t("EUR")}</option>
               </select>
             </Field>
-            <Field label="Início">
+            <Field label={t("Início")}>
               <input
                 type="date"
                 required
@@ -1133,7 +1178,7 @@ function PlanEditor({
               />
             </Field>
           </div>
-          <Field label="Resumo do plano">
+          <Field label={t("Resumo do plano")}>
             <textarea
               required
               maxLength={4000}
@@ -1146,8 +1191,10 @@ function PlanEditor({
             />
           </Field>
           <Field
-            label="Categoria do anúncio"
-            hint="Campanhas reguladas precisam de revisão específica antes da publicação."
+            label={t("Categoria do anúncio")}
+            hint={t(
+              "Campanhas reguladas precisam de revisão específica antes da publicação."
+            )}
           >
             <select
               value={blueprint.specialCategory}
@@ -1158,8 +1205,10 @@ function PlanEditor({
                 })
               }
             >
-              <option value="NONE">Produtos ou serviços em geral</option>
-              <option value="SPECIAL">Categoria regulada / especial</option>
+              <option value="NONE">{t("Produtos ou serviços em geral")}</option>
+              <option value="SPECIAL">
+                {t("Categoria regulada / especial")}
+              </option>
             </select>
           </Field>
           <div className="actions">
@@ -1193,8 +1242,8 @@ function PlanEditor({
             <section className="editor-platform" key={p.provider}>
               <h3>{providerName(p.provider)}</h3>
               <BudgetField
-                label={"Orçamento diário em " + blueprint.currency}
-                hint="Compartilhado entre os grupos desta plataforma."
+                label={t("Orçamento diário em ") + blueprint.currency}
+                hint={t("Compartilhado entre os grupos desta plataforma.")}
                 amount={p.dailyBudgetMinor}
                 onChange={v =>
                   patch(b => {
@@ -1205,7 +1254,10 @@ function PlanEditor({
               {p.groups.map((g, gi) => (
                 <article className="editor-group" key={gi}>
                   <div className="section-line">
-                    <h3>Grupo {gi + 1}</h3>
+                    <h3>
+                      {t("Grupo ")}
+                      {gi + 1}
+                    </h3>
                     {p.groups.length > 1 && (
                       <button
                         className="quiet"
@@ -1216,11 +1268,11 @@ function PlanEditor({
                           })
                         }
                       >
-                        Remover grupo
+                        {t("Remover grupo")}
                       </button>
                     )}
                   </div>
-                  <Field label="Nome do grupo">
+                  <Field label={t("Nome do grupo")}>
                     <input
                       required
                       maxLength={100}
@@ -1233,8 +1285,10 @@ function PlanEditor({
                     />
                   </Field>
                   <Field
-                    label="Descrição do público"
-                    hint="Contexto para o planejamento. A segmentação efetiva usa os locais e públicos verificados na publicação."
+                    label={t("Descrição do público")}
+                    hint={t(
+                      "Contexto para o planejamento. A segmentação efetiva usa os locais e públicos verificados na publicação."
+                    )}
                   >
                     <textarea
                       required
@@ -1248,7 +1302,7 @@ function PlanEditor({
                       }
                     />
                   </Field>
-                  <Field label="Países (códigos separados por vírgula)">
+                  <Field label={t("Países (códigos separados por vírgula)")}>
                     <input
                       required
                       value={g.countryCodes.join(",")}
@@ -1265,8 +1319,10 @@ function PlanEditor({
                   </Field>
                   {p.provider === "meta" && (
                     <Field
-                      label="Tipo de público Meta"
-                      hint="Para remarketing, selecione um público personalizado real antes de publicar."
+                      label={t("Tipo de público Meta")}
+                      hint={t(
+                        "Para remarketing, selecione um público personalizado real antes de publicar."
+                      )}
                     >
                       <select
                         value={g.audienceMode}
@@ -1277,16 +1333,18 @@ function PlanEditor({
                           })
                         }
                       >
-                        <option value="broad">Localização e idade</option>
+                        <option value="broad">
+                          {t("Localização e idade")}
+                        </option>
                         <option value="custom">
-                          Público personalizado / remarketing
+                          {t("Público personalizado / remarketing")}
                         </option>
                       </select>
                     </Field>
                   )}
                   {p.provider === "meta" ? (
                     <div className="two">
-                      <Field label="Idade mínima">
+                      <Field label={t("Idade mínima")}>
                         <input
                           type="number"
                           min={18}
@@ -1302,7 +1360,7 @@ function PlanEditor({
                           }
                         />
                       </Field>
-                      <Field label="Idade máxima">
+                      <Field label={t("Idade máxima")}>
                         <input
                           type="number"
                           min={g.ageMin}
@@ -1322,7 +1380,7 @@ function PlanEditor({
                   ) : (
                     <>
                       <BudgetField
-                        label={"CPC máximo em " + blueprint.currency}
+                        label={t("CPC máximo em ") + blueprint.currency}
                         amount={g.maxCpcMinor}
                         onChange={v =>
                           patch(b => {
@@ -1331,8 +1389,10 @@ function PlanEditor({
                         }
                       />
                       <Field
-                        label="Palavras-chave (uma por linha)"
-                        hint="Correspondência de frase. Detalhes de correspondência de planos gerados pela IA são preservados até você editar esta lista."
+                        label={t("Palavras-chave (uma por linha)")}
+                        hint={t(
+                          "Correspondência de frase. Detalhes de correspondência de planos gerados pela IA são preservados até você editar esta lista."
+                        )}
                       >
                         <textarea
                           required
@@ -1348,7 +1408,7 @@ function PlanEditor({
                           }
                         />
                       </Field>
-                      <Field label="Palavras negativas (uma por linha)">
+                      <Field label={t("Palavras negativas (uma por linha)")}>
                         <textarea
                           value={g.negativeKeywords.join("\n")}
                           onChange={e =>
@@ -1366,7 +1426,10 @@ function PlanEditor({
                   {g.ads.map((ad, ai) => (
                     <div className="editor-ad" key={ai}>
                       <div className="section-line">
-                        <h3>Anúncio {ai + 1}</h3>
+                        <h3>
+                          {t("Anúncio ")}
+                          {ai + 1}
+                        </h3>
                         {g.ads.length > 1 && (
                           <button
                             className="quiet"
@@ -1377,11 +1440,11 @@ function PlanEditor({
                               })
                             }
                           >
-                            Remover anúncio
+                            {t("Remover anúncio")}
                           </button>
                         )}
                       </div>
-                      <Field label="Nome do anúncio">
+                      <Field label={t("Nome do anúncio")}>
                         <input
                           required
                           maxLength={100}
@@ -1395,11 +1458,13 @@ function PlanEditor({
                         />
                       </Field>
                       <Field
-                        label="Títulos (um por linha)"
+                        label={t("Títulos (um por linha)")}
                         hint={
                           p.provider === "google_ads"
-                            ? "De 3 a 15 títulos, até 30 caracteres cada."
-                            : "Até 30 caracteres. O primeiro título será usado no anúncio."
+                            ? t("De 3 a 15 títulos, até 30 caracteres cada.")
+                            : t(
+                                "Até 30 caracteres. O primeiro título será usado no anúncio."
+                              )
                         }
                       >
                         <textarea
@@ -1415,11 +1480,13 @@ function PlanEditor({
                         />
                       </Field>
                       <Field
-                        label="Descrições (uma por linha)"
+                        label={t("Descrições (uma por linha)")}
                         hint={
                           p.provider === "google_ads"
-                            ? "De 2 a 4 descrições, até 90 caracteres cada."
-                            : "Até 90 caracteres. A primeira descrição será usada no anúncio."
+                            ? t("De 2 a 4 descrições, até 90 caracteres cada.")
+                            : t(
+                                "Até 90 caracteres. A primeira descrição será usada no anúncio."
+                              )
                         }
                       >
                         <textarea
@@ -1437,7 +1504,7 @@ function PlanEditor({
                       </Field>
                       {p.provider === "meta" && (
                         <>
-                          <Field label="Texto principal">
+                          <Field label={t("Texto principal")}>
                             <textarea
                               required
                               maxLength={2000}
@@ -1452,8 +1519,10 @@ function PlanEditor({
                             />
                           </Field>
                           <Field
-                            label="Imagem"
-                            hint="Necessária para publicar. Você pode anexar depois de salvar o rascunho."
+                            label={t("Imagem")}
+                            hint={t(
+                              "Necessária para publicar. Você pode anexar depois de salvar o rascunho."
+                            )}
                           >
                             <select
                               value={ad.imageAssetId ?? ""}
@@ -1466,7 +1535,7 @@ function PlanEditor({
                               }
                             >
                               <option value="">
-                                Selecione uma imagem enviada
+                                {t("Selecione uma imagem enviada")}
                               </option>
                               {assets.map(a => (
                                 <option key={a.id} value={a.id}>
@@ -1475,7 +1544,7 @@ function PlanEditor({
                               ))}
                             </select>
                           </Field>
-                          <Field label="Chamada para ação">
+                          <Field label={t("Chamada para ação")}>
                             <select
                               value={ad.callToAction}
                               onChange={e =>
@@ -1487,10 +1556,18 @@ function PlanEditor({
                                 })
                               }
                             >
-                              <option value="LEARN_MORE">Saiba mais</option>
-                              <option value="SHOP_NOW">Comprar agora</option>
-                              <option value="SIGN_UP">Cadastre-se</option>
-                              <option value="GET_OFFER">Receba a oferta</option>
+                              <option value="LEARN_MORE">
+                                {t("Saiba mais")}
+                              </option>
+                              <option value="SHOP_NOW">
+                                {t("Comprar agora")}
+                              </option>
+                              <option value="SIGN_UP">
+                                {t("Cadastre-se")}
+                              </option>
+                              <option value="GET_OFFER">
+                                {t("Receba a oferta")}
+                              </option>
                             </select>
                           </Field>
                         </>
@@ -1504,12 +1581,12 @@ function PlanEditor({
                     onClick={() =>
                       patch(b => {
                         const ad = groupTemplate(p.provider).ads[0]!;
-                        ad.name = "Anúncio " + (g.ads.length + 1);
+                        ad.name = t("Anúncio ") + (g.ads.length + 1);
                         b.platforms[pi]!.groups[gi]!.ads.push(ad);
                       })
                     }
                   >
-                    + Variação de anúncio
+                    {t("+ Variação de anúncio")}
                   </button>
                 </article>
               ))}
@@ -1520,19 +1597,21 @@ function PlanEditor({
                 onClick={() =>
                   patch(b => {
                     const group = groupTemplate(p.provider);
-                    group.name = "Grupo " + (p.groups.length + 1);
+                    group.name = t("Grupo ") + (p.groups.length + 1);
                     b.platforms[pi]!.groups.push(group);
                   })
                 }
               >
-                + Grupo de anúncios
+                {t("+ Grupo de anúncios")}
               </button>
             </section>
           ))}
           {blueprint.platforms.some(p => p.provider === "meta") && (
             <Field
-              label="Enviar imagem PNG ou JPEG"
-              hint="Até 5 MB. Use uma imagem autorizada e adequada ao anúncio."
+              label={t("Enviar imagem PNG ou JPEG")}
+              hint={t(
+                "Até 5 MB. Use uma imagem autorizada e adequada ao anúncio."
+              )}
             >
               <input
                 type="file"
@@ -1568,10 +1647,10 @@ function PlanEditor({
           <Feedback action={action} />
           <div className="actions">
             <button disabled={action.busy || !blueprint.platforms.length}>
-              Salvar plano
+              {t("Salvar plano")}
             </button>
             <button type="button" className="quiet" onClick={onClose}>
-              Cancelar
+              {t("Cancelar")}
             </button>
           </div>
         </fieldset>
@@ -1612,10 +1691,11 @@ function Delivery({
   }
   return (
     <section className="delivery">
-      <h3>Prepare a publicação</h3>
+      <h3>{t("Prepare a publicação")}</h3>
       <p>
-        Selecione recursos consultados na plataforma. O GAIA criará tudo pausado
-        para sua conferência.
+        {t(
+          "Selecione recursos consultados na plataforma. O GAIA criará tudo pausado para sua conferência."
+        )}
       </p>
       {targets.map((t, i) => (
         <TargetPicker
@@ -1642,15 +1722,15 @@ function Delivery({
           )
         }
       >
-        Validar e revisar publicação
+        {t("Validar e revisar publicação")}
       </button>
       <Feedback action={action} />
       {review && (
         <div className="review">
           <h3>
             {review.ready
-              ? "Plano pronto para aprovação"
-              : "Ajustes necessários"}
+              ? t("Plano pronto para aprovação")
+              : t("Ajustes necessários")}
           </h3>
           {review.issues.map((issue, i) => (
             <p role="alert" key={i}>
@@ -1681,17 +1761,19 @@ function Delivery({
             >
               <p>
                 <strong>
-                  {money(review.totalDailyBudgetMinor, review.currency)} / dia
+                  {money(review.totalDailyBudgetMinor, review.currency)}{" "}
+                  {t(" / dia")}
                 </strong>{" "}
-                quando as campanhas forem ativadas.
+                {t("quando as campanhas forem ativadas.")}
               </p>
               <label className="check">
-                <input type="checkbox" required /> Revisei anúncios,
-                segmentação, orçamento e contas. Autorizo criar as campanhas
-                pausadas.
+                <input type="checkbox" required />{" "}
+                {t(
+                  " Revisei anúncios, segmentação, orçamento e contas. Autorizo criar as campanhas pausadas."
+                )}
               </label>
               <button disabled={action.busy}>
-                Aprovar e criar na plataforma
+                {t("Aprovar e criar na plataforma")}
               </button>
             </form>
           )}
@@ -1739,7 +1821,7 @@ function TargetPicker({
     <fieldset className="target">
       <legend>{providerName(target.provider)}</legend>
       <div className="two">
-        <Field label="Conexão">
+        <Field label={t("Conexão")}>
           <select
             required
             value={target.integrationId}
@@ -1758,7 +1840,7 @@ function TargetPicker({
               })
             }
           >
-            <option value="">Selecione</option>
+            <option value="">{t("Selecione")}</option>
             {choices.map(c => (
               <option key={c.id} value={c.id}>
                 {c.label}
@@ -1766,7 +1848,7 @@ function TargetPicker({
             ))}
           </select>
         </Field>
-        <Field label="Conta de anúncios">
+        <Field label={t("Conta de anúncios")}>
           <select
             required
             value={target.accountId}
@@ -1786,7 +1868,7 @@ function TargetPicker({
               });
             }}
           >
-            <option value="">Selecione</option>
+            <option value="">{t("Selecione")}</option>
             {connection?.accounts.map(a => (
               <option key={a.id} value={a.id}>
                 {a.name} · {a.id}
@@ -1809,21 +1891,25 @@ function TargetPicker({
           }, "Conta consultada na plataforma.")
         }
       >
-        Consultar conta e recursos
+        {t("Consultar conta e recursos")}
       </button>
       <Feedback action={action} />
       {verifiedAccount && (
         <p className="notice">
           {verifiedAccount.usable
-            ? "Conta disponível para verificação de publicação."
-            : "A plataforma informou que esta conta não está disponível para publicar."}{" "}
-          Moeda: {verifiedAccount.currency ?? "não informada"} · Fuso das datas:{" "}
-          {verifiedAccount.timeZone ?? "não informado"}.
+            ? t("Conta disponível para verificação de publicação.")
+            : t(
+                "A plataforma informou que esta conta não está disponível para publicar."
+              )}{" "}
+          {t("Moeda: ")}
+          {verifiedAccount.currency ?? t("não informada")}{" "}
+          {t(" · Fuso das datas:")}{" "}
+          {verifiedAccount.timeZone ?? t("não informado")}.
         </p>
       )}
       {target.provider === "meta" && (
         <div className="two">
-          <Field label="Página do Facebook">
+          <Field label={t("Página do Facebook")}>
             <select
               required
               value={target.pageId ?? ""}
@@ -1831,7 +1917,9 @@ function TargetPicker({
                 onChange({ ...target, pageId: e.target.value || null })
               }
             >
-              <option value="">Selecione após consultar os recursos</option>
+              <option value="">
+                {t("Selecione após consultar os recursos")}
+              </option>
               {pages.map(p => (
                 <option key={p.id} value={p.id}>
                   {p.label}
@@ -1839,14 +1927,14 @@ function TargetPicker({
               ))}
             </select>
           </Field>
-          <Field label="Pixel (vendas e cadastros)">
+          <Field label={t("Pixel (vendas e cadastros)")}>
             <select
               value={target.pixelId ?? ""}
               onChange={e =>
                 onChange({ ...target, pixelId: e.target.value || null })
               }
             >
-              <option value="">Selecione quando necessário</option>
+              <option value="">{t("Selecione quando necessário")}</option>
               {pixels.map(p => (
                 <option key={p.id} value={p.id}>
                   {p.label}
@@ -1896,8 +1984,9 @@ function TargetPicker({
         ))}
       {target.provider === "google_ads" && (
         <p className="muted">
-          A localização no Google Ads pertence à campanha: selecione os mesmos
-          locais em todos os grupos.
+          {t(
+            "A localização no Google Ads pertence à campanha: selecione os mesmos locais em todos os grupos."
+          )}
         </p>
       )}
     </fieldset>
@@ -1930,20 +2019,23 @@ function GeoPicker({
   const action = useAction();
   return (
     <div className="geo-picker">
-      <h4>Locais de {name}</h4>
+      <h4>
+        {t("Locais de ")}
+        {name}
+      </h4>
       <div className="inline-form">
-        <Field label="País da busca">
+        <Field label={t("País da busca")}>
           <select value={country} onChange={e => setCountry(e.target.value)}>
             {countries.map(c => (
               <option key={c}>{c}</option>
             ))}
           </select>
         </Field>
-        <Field label="Buscar país, estado ou cidade">
+        <Field label={t("Buscar país, estado ou cidade")}>
           <input
             value={text}
             onChange={e => setText(e.target.value)}
-            placeholder="Ex.: Brasil, São Paulo"
+            placeholder={t("Ex.: Brasil, São Paulo")}
           />
         </Field>
         <button
@@ -1963,7 +2055,7 @@ function GeoPicker({
             })
           }
         >
-          Buscar
+          {t("Buscar")}
         </button>
       </div>
       <Feedback action={action} />
@@ -1984,8 +2076,8 @@ function GeoPicker({
         </label>
       ))}
       <small>
-        {selected.length} local(is) selecionado(s).{" "}
-        {!google && "Sem seleção, os países do plano serão usados."}
+        {selected.length} {t(" local(is) selecionado(s).")}{" "}
+        {!google && t("Sem seleção, os países do plano serão usados.")}
       </small>
     </div>
   );
@@ -2024,18 +2116,18 @@ function Reports({
   }, [plan.id, from, to, provider]);
   const microMoney = (v: string | null) =>
     v === null
-      ? "Não informado"
-      : new Intl.NumberFormat("pt-BR", {
+      ? t("Não informado")
+      : new Intl.NumberFormat(getLocale(), {
           style: "currency",
           currency: plan.blueprint.currency,
         }).format(Number(v) / 1e6);
   return (
     <section className="reports">
-      <h3>Resultados da plataforma</h3>
+      <h3>{t("Resultados da plataforma")}</h3>
       <div className="inline-form">
-        <Field label="Plataforma do relatório">
+        <Field label={t("Plataforma do relatório")}>
           <select value={provider} onChange={e => setProvider(e.target.value)}>
-            <option value="">Todas as plataformas</option>
+            <option value="">{t("Todas as plataformas")}</option>
             {plan.blueprint.platforms.map(p => (
               <option key={p.provider} value={p.provider}>
                 {providerName(p.provider)}
@@ -2043,14 +2135,14 @@ function Reports({
             ))}
           </select>
         </Field>
-        <Field label="De">
+        <Field label={t("De")}>
           <input
             type="date"
             value={from}
             onChange={e => setFrom(e.target.value)}
           />
         </Field>
-        <Field label="Até">
+        <Field label={t("Até")}>
           <input
             type="date"
             value={to}
@@ -2063,7 +2155,7 @@ function Reports({
           disabled={action.busy}
           onClick={() => void action.run(load)}
         >
-          Consultar relatório local
+          {t("Consultar relatório local")}
         </button>
         {editable && (
           <button
@@ -2071,7 +2163,7 @@ function Reports({
             disabled={action.busy}
             onClick={() => void action.run(() => onSync(from, to))}
           >
-            Sincronizar com a plataforma
+            {t("Sincronizar com a plataforma")}
           </button>
         )}
       </div>
@@ -2096,26 +2188,27 @@ function Reports({
           )
         }
       >
-        Comparar com período anterior
+        {t("Comparar com período anterior")}
       </button>
       <Feedback action={action} />
       {comparison && (
         <div className="notice">
           <h3>
-            Comparação com {comparison.previous.from} → {comparison.previous.to}
+            {t("Comparação com ")}
+            {comparison.previous.from} → {comparison.previous.to}
           </h3>
           {comparison.complete ? (
             <>
               <p>
-                Investimento:{" "}
+                {t("Investimento:")}{" "}
                 {comparison.costPercent === null
-                  ? "sem base para variação percentual"
+                  ? t("sem base para variação percentual")
                   : comparison.costPercent.toFixed(1) + "%"}{" "}
-                · Cliques:{" "}
+                {t("· Cliques:")}{" "}
                 {comparison.clicksPercent === null
-                  ? "sem base para variação percentual"
+                  ? t("sem base para variação percentual")
                   : comparison.clicksPercent.toFixed(1) + "%"}{" "}
-                · CTR:{" "}
+                {t("· CTR:")}{" "}
                 {comparison.ctrPoints === null
                   ? "sem base"
                   : comparison.ctrPoints.toFixed(2) + " pontos percentuais"}
@@ -2126,48 +2219,52 @@ function Reports({
             </>
           ) : (
             <p>
-              Sincronize os dois intervalos completos para comparar os
-              resultados. A comparação usa períodos com o mesmo número de dias.
+              {t(
+                "Sincronize os dois intervalos completos para comparar os resultados. A comparação usa períodos com o mesmo número de dias."
+              )}
             </p>
           )}
         </div>
       )}
       {report?.conversionComparability === "not_comparable" && (
         <p className="notice">
-          Conversões, receita, CPA e ROAS entre plataformas não são comparáveis
-          sem definições equivalentes. Consulte cada plataforma separadamente. O
-          contexto histórico de conta, fuso e atribuição não foi registrado.
+          {t(
+            "Conversões, receita, CPA e ROAS entre plataformas não são comparáveis sem definições equivalentes. Consulte cada plataforma separadamente. O contexto histórico de conta, fuso e atribuição não foi registrado."
+          )}
         </p>
       )}
       {report && (
         <>
           {!report.complete && (
             <p className="notice">
-              Este intervalo ainda não foi sincronizado por completo. Sincronize
-              para consultar os dados atualizados da plataforma.
+              {t(
+                "Este intervalo ainda não foi sincronizado por completo. Sincronize para consultar os dados atualizados da plataforma."
+              )}
             </p>
           )}
           {report.lastCollectedAt ? (
             <>
               <div className="metric-strip">
                 <div>
-                  <small>Impressões</small>
+                  <small>{t("Impressões")}</small>
                   <strong>
-                    {Number(report.totalImpressions).toLocaleString("pt-BR")}
+                    {Number(report.totalImpressions).toLocaleString(
+                      getLocale()
+                    )}
                   </strong>
                 </div>
                 <div>
-                  <small>Cliques</small>
+                  <small>{t("Cliques")}</small>
                   <strong>
-                    {Number(report.totalClicks).toLocaleString("pt-BR")}
+                    {Number(report.totalClicks).toLocaleString(getLocale())}
                   </strong>
                 </div>
                 <div>
-                  <small>Investimento</small>
+                  <small>{t("Investimento")}</small>
                   <strong>{microMoney(report.totalCostMicros)}</strong>
                 </div>
                 <div>
-                  <small>CTR</small>
+                  <small>{t("CTR")}</small>
                   <strong>
                     {report.ctr === null ? "—" : report.ctr.toFixed(2) + "%"}
                   </strong>
@@ -2175,44 +2272,47 @@ function Reports({
               </div>
               <div className="metric-strip">
                 <div>
-                  <small>CPC</small>
+                  <small>{t("CPC")}</small>
                   <strong>{microMoney(report.cpcMicros)}</strong>
                 </div>
                 <div>
-                  <small>Conversões atribuídas</small>
+                  <small>{t("Conversões atribuídas")}</small>
                   <strong>
                     {report.totalConversions === null
-                      ? "Não informado"
-                      : Number(report.totalConversions).toLocaleString("pt-BR")}
+                      ? t("Não informado")
+                      : Number(report.totalConversions).toLocaleString(
+                          getLocale()
+                        )}
                   </strong>
                 </div>
                 <div>
-                  <small>Valor de conversão</small>
+                  <small>{t("Valor de conversão")}</small>
                   <strong>{microMoney(report.totalRevenueMicros)}</strong>
                 </div>
                 <div>
-                  <small>ROAS</small>
+                  <small>{t("ROAS")}</small>
                   <strong>
                     {report.roas === null ? "—" : report.roas.toFixed(2) + "×"}
                   </strong>
                 </div>
               </div>
               <p className="muted">
-                Última coleta:{" "}
-                {new Date(report.lastCollectedAt).toLocaleString("pt-BR")}.
-                Conversões e valores seguem a atribuição de cada plataforma e
-                podem se sobrepor.
+                {t("Última coleta:")}{" "}
+                {new Date(report.lastCollectedAt).toLocaleString(getLocale())}
+                {t(
+                  ". Conversões e valores seguem a atribuição de cada plataforma e podem se sobrepor."
+                )}
               </p>
               <div className="table-scroll">
                 <table>
-                  <caption>Dados diários coletados</caption>
+                  <caption>{t("Dados diários coletados")}</caption>
                   <thead>
                     <tr>
-                      <th>Data</th>
-                      <th>Plataforma</th>
-                      <th>Impressões</th>
-                      <th>Cliques</th>
-                      <th>Custo</th>
+                      <th>{t("Data")}</th>
+                      <th>{t("Plataforma")}</th>
+                      <th>{t("Impressões")}</th>
+                      <th>{t("Cliques")}</th>
+                      <th>{t("Custo")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -2263,14 +2363,16 @@ function Reports({
                   })
                 }
               >
-                Exportar CSV
+                {t("Exportar CSV")}
               </button>
             </>
           ) : (
             <p className="muted">
               {report.complete
-                ? "A plataforma retornou uma consulta sem registros para o período."
-                : "Nenhuma coleta disponível para o período."}
+                ? t(
+                    "A plataforma retornou uma consulta sem registros para o período."
+                  )
+                : t("Nenhuma coleta disponível para o período.")}
             </p>
           )}
         </>
@@ -2306,15 +2408,15 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
   return (
     <>
       <p>
-        Os limites de orçamento configurado são verificados no servidor em cada
-        etapa. O gasto efetivo segue as regras de cobrança e entrega da
-        plataforma. Pausar continua permitido com a parada de novas ações ativa.
+        {t(
+          "Os limites de orçamento configurado são verificados no servidor em cada etapa. O gasto efetivo segue as regras de cobrança e entrega da plataforma. Pausar continua permitido com a parada de novas ações ativa."
+        )}
       </p>
       <Feedback action={action} />
       <p className={"notice " + (policy.globalKillSwitch ? "danger" : "")}>
-        Parada global:{" "}
+        {t("Parada global:")}{" "}
         {policy.globalKillSwitch
-          ? "ativa · novas ações bloqueadas"
+          ? t("ativa · novas ações bloqueadas")
           : "desativada"}
       </p>
       <form
@@ -2335,8 +2437,9 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
               checked={policy.killSwitch}
               onChange={e => patch("killSwitch", e.target.checked)}
             />
-            Bloquear novas publicações, ativações e alterações de orçamento
-            neste espaço
+            {t(
+              "Bloquear novas publicações, ativações e alterações de orçamento neste espaço"
+            )}
           </label>
           <label className="check">
             <input
@@ -2345,10 +2448,11 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
               disabled={policy.autonomy === "L2"}
               onChange={e => patch("metricsSyncEnabled", e.target.checked)}
             />
-            Sincronizar métricas periodicamente enquanto o GAIA estiver aberto.
-            A coleta não ativa anúncios nem consulta a IA em L0/L1.
+            {t(
+              "Sincronizar métricas periodicamente enquanto o GAIA estiver aberto. A coleta não ativa anúncios nem consulta a IA em L0/L1."
+            )}
           </label>
-          <Field label="Intervalo de coleta de métricas (minutos)">
+          <Field label={t("Intervalo de coleta de métricas (minutos)")}>
             <input
               type="number"
               min={15}
@@ -2366,23 +2470,23 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
                 patch("autonomy", e.target.value as typeof policy.autonomy)
               }
             >
-              <option value="L0">L0 · Somente recomendações</option>
-              <option value="L1">L1 · Execução mediante aprovação</option>
+              <option value="L0">{t("L0 · Somente recomendações")}</option>
+              <option value="L1">
+                {t("L1 · Execução mediante aprovação")}
+              </option>
               <option value="L2">
-                L2 · Ações automáticas dentro dos limites
+                {t("L2 · Ações automáticas dentro dos limites")}
               </option>
             </select>
           </Field>
           {policy.autonomy === "L2" && (
             <>
               <p className="notice">
-                Ao salvar L2, você autoriza sincronizar métricas e consultar a
-                IA no intervalo abaixo, enquanto o aplicativo estiver aberto.
-                Chamadas podem ser cobradas pelo provedor. Somente ações
-                selecionadas e aprovadas pelas regras poderão executar sem nova
-                confirmação.
+                {t(
+                  "Ao salvar L2, você autoriza sincronizar métricas e consultar a IA no intervalo abaixo, enquanto o aplicativo estiver aberto. Chamadas podem ser cobradas pelo provedor. Somente ações selecionadas e aprovadas pelas regras poderão executar sem nova confirmação."
+                )}
               </p>
-              <Field label="Gemini para análises automáticas">
+              <Field label={t("Gemini para análises automáticas")}>
                 <select
                   required
                   value={policy.automaticAiIntegrationId ?? ""}
@@ -2390,7 +2494,9 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
                     patch("automaticAiIntegrationId", e.target.value || null)
                   }
                 >
-                  <option value="">Selecione uma conexão verificada</option>
+                  <option value="">
+                    {t("Selecione uma conexão verificada")}
+                  </option>
                   {integrations
                     .filter(
                       i =>
@@ -2405,7 +2511,7 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
                     ))}
                 </select>
               </Field>
-              <Field label="Intervalo de sincronização (minutos)">
+              <Field label={t("Intervalo de sincronização (minutos)")}>
                 <input
                   type="number"
                   min={15}
@@ -2432,22 +2538,24 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
                   />
                   {
                     {
-                      pause: "Permitir pausa automática",
-                      resume:
-                        "Permitir ativação automática (pode iniciar cobrança)",
-                      change_budget: "Permitir ajuste automático de orçamento",
+                      pause: t("Permitir pausa automática"),
+                      resume: t(
+                        "Permitir ativação automática (pode iniciar cobrança)"
+                      ),
+                      change_budget: t(
+                        "Permitir ajuste automático de orçamento"
+                      ),
                     }[action]
                   }
                 </label>
               ))}
             </>
           )}
-          <h3>Limites por conta de anúncios</h3>
+          <h3>{t("Limites por conta de anúncios")}</h3>
           <p>
-            Sem limite explícito para plataforma, conta e moeda, novas
-            publicações, ativações e alterações de orçamento são bloqueadas.
-            Reservas pendentes e resultados incertos continuam consumindo o
-            limite.
+            {t(
+              "Sem limite explícito para plataforma, conta e moeda, novas publicações, ativações e alterações de orçamento são bloqueadas. Reservas pendentes e resultados incertos continuam consumindo o limite."
+            )}
           </p>
           {(policy.accountDailyCaps ?? []).map((cap, index) => {
             const updateCap = (values: Partial<Schemas["AccountDailyCap"]>) =>
@@ -2459,7 +2567,7 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
               );
             return (
               <div className="panel" key={index}>
-                <Field label={"Plataforma do limite " + (index + 1)}>
+                <Field label={t("Plataforma do limite ") + (index + 1)}>
                   <select
                     value={cap.provider}
                     onChange={e =>
@@ -2469,8 +2577,8 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
                       })
                     }
                   >
-                    <option value="google_ads">Google Ads</option>
-                    <option value="meta">Meta Ads</option>
+                    <option value="google_ads">{t("Google Ads")}</option>
+                    <option value="meta">{t("Meta Ads")}</option>
                     {Object.entries(adConnectionNames).map(([id, label]) => (
                       <option value={id} key={id}>
                         {label}
@@ -2479,15 +2587,17 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
                   </select>
                 </Field>
                 <Field
-                  label={"Conta do limite " + (index + 1)}
-                  hint="Use o ID exato da conta verificada em Conexões. Google: somente dígitos; Meta: act_ seguido de dígitos. Nas demais plataformas, preserve o identificador retornado."
+                  label={t("Conta do limite ") + (index + 1)}
+                  hint={t(
+                    "Use o ID exato da conta verificada em Conexões. Google: somente dígitos; Meta: act_ seguido de dígitos. Nas demais plataformas, preserve o identificador retornado."
+                  )}
                 >
                   <input
                     value={cap.accountId}
                     onChange={e => updateCap({ accountId: e.target.value })}
                   />
                 </Field>
-                <Field label={"Moeda do limite " + (index + 1)}>
+                <Field label={t("Moeda do limite ") + (index + 1)}>
                   <select
                     value={cap.currency}
                     onChange={e =>
@@ -2497,13 +2607,13 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
                       })
                     }
                   >
-                    {["BRL", "USD", "EUR"].map(c => (
+                    {[t("BRL"), t("USD"), t("EUR")].map(c => (
                       <option key={c}>{c}</option>
                     ))}
                   </select>
                 </Field>
                 <BudgetField
-                  label={"Limite diário da conta em " + cap.currency}
+                  label={t("Limite diário da conta em ") + cap.currency}
                   amount={cap.dailyCapMinor}
                   onChange={v => updateCap({ dailyCapMinor: v })}
                 />
@@ -2519,7 +2629,7 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
                     )
                   }
                 >
-                  Remover limite da conta
+                  {t("Remover limite da conta")}
                 </button>
               </div>
             );
@@ -2539,34 +2649,34 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
               ])
             }
           >
-            Adicionar limite por conta
+            {t("Adicionar limite por conta")}
           </button>
           <div className="two">
             <BudgetField
-              label={"Limite diário do espaço em " + policy.currency}
+              label={t("Limite diário do espaço em ") + policy.currency}
               amount={policy.workspaceDailyCapMinor}
               onChange={v => patch("workspaceDailyCapMinor", v)}
             />
             <BudgetField
-              label={"Limite diário por campanha em " + policy.currency}
+              label={t("Limite diário por campanha em ") + policy.currency}
               amount={policy.campaignDailyCapMinor}
               onChange={v => patch("campaignDailyCapMinor", v)}
             />
           </div>
           <div className="two">
-            <Field label="Moeda dos limites">
+            <Field label={t("Moeda dos limites")}>
               <select
                 value={policy.currency}
                 onChange={e =>
                   patch("currency", e.target.value as typeof policy.currency)
                 }
               >
-                <option>BRL</option>
-                <option>USD</option>
-                <option>EUR</option>
+                <option>{t("BRL")}</option>
+                <option>{t("USD")}</option>
+                <option>{t("EUR")}</option>
               </select>
             </Field>
-            <Field label="Fuso horário">
+            <Field label={t("Fuso horário")}>
               <input
                 required
                 value={policy.timeZone}
@@ -2575,7 +2685,7 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
             </Field>
           </div>
           <div className="two">
-            <Field label="Variação máxima de orçamento (%)">
+            <Field label={t("Variação máxima de orçamento (%)")}>
               <input
                 type="number"
                 min={0}
@@ -2587,7 +2697,7 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
                 }
               />
             </Field>
-            <Field label="Intervalo entre alterações (horas)">
+            <Field label={t("Intervalo entre alterações (horas)")}>
               <input
                 type="number"
                 min={24}
@@ -2598,7 +2708,7 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
               />
             </Field>
           </div>
-          <Field label="Máximo de chamadas de IA por dia (todo o espaço)">
+          <Field label={t("Máximo de chamadas de IA por dia (todo o espaço)")}>
             <input
               type="number"
               min={1}
@@ -2607,7 +2717,7 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
               onChange={e => patch("aiDailyLimit", Number(e.target.value))}
             />
           </Field>
-          {owner && <button>Salvar limites</button>}
+          {owner && <button>{t("Salvar limites")}</button>}
         </fieldset>
       </form>
       {owner && policy.canManageGlobal && (
@@ -2624,8 +2734,8 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
             );
           }}
         >
-          <h3>Parada global desta instalação</h3>
-          <Field label="Confirme sua senha">
+          <h3>{t("Parada global desta instalação")}</h3>
+          <Field label={t("Confirme sua senha")}>
             <input
               type="password"
               autoComplete="current-password"
@@ -2635,8 +2745,8 @@ function PolicyPanel({ workspace }: { workspace: Schemas["Workspace"] }) {
           </Field>
           <button className="secondary" disabled={action.busy}>
             {policy.globalKillSwitch
-              ? "Desativar parada global"
-              : "Ativar parada global"}
+              ? t("Desativar parada global")
+              : t("Ativar parada global")}
           </button>
         </form>
       )}
@@ -2672,10 +2782,11 @@ function DecisionPanel({
   }, [plan.id]);
   return (
     <section className="decisions">
-      <h3>Análise e recomendações</h3>
+      <h3>{t("Análise e recomendações")}</h3>
       <p className="muted">
-        O Gemini avalia os últimos sete dias coletados. As regras exigem amostra
-        mínima, métricas completas e recentes e confiança de pelo menos 85%.
+        {t(
+          "O Gemini avalia os últimos sete dias coletados. As regras exigem amostra mínima, métricas completas e recentes e confiança de pelo menos 85%."
+        )}
       </p>
       {editable && (
         <form
@@ -2695,13 +2806,13 @@ function DecisionPanel({
             });
           }}
         >
-          <Field label="Gemini para análise">
+          <Field label={t("Gemini para análise")}>
             <select
               required
               value={connection || integrations[0]?.id || ""}
               onChange={e => setConnection(e.target.value)}
             >
-              <option value="">Selecione uma conexão</option>
+              <option value="">{t("Selecione uma conexão")}</option>
               {integrations.map(i => (
                 <option key={i.id} value={i.id}>
                   {i.label}
@@ -2713,7 +2824,7 @@ function DecisionPanel({
             className="secondary"
             disabled={action.busy || !integrations.length}
           >
-            Solicitar recomendação
+            {t("Solicitar recomendação")}
           </button>
         </form>
       )}
@@ -2723,10 +2834,10 @@ function DecisionPanel({
           <span className="badge">
             {
               {
-                proposed: "Aguardando aprovação",
-                blocked: "Bloqueada pelas regras",
-                approved: "Aprovada / na fila",
-                rejected: "Sem ação",
+                proposed: t("Aguardando aprovação"),
+                blocked: t("Bloqueada pelas regras"),
+                approved: t("Aprovada / na fila"),
+                rejected: t("Sem ação"),
                 executed: "Executada",
                 expired: "Expirada",
               }[d.state]
@@ -2735,22 +2846,23 @@ function DecisionPanel({
           <strong>
             {
               {
-                pause: "Pausar campanha",
-                resume: "Ativar campanha",
-                change_budget: "Alterar orçamento",
-                no_action: "Manter como está",
+                pause: t("Pausar campanha"),
+                resume: t("Ativar campanha"),
+                change_budget: t("Alterar orçamento"),
+                no_action: t("Manter como está"),
               }[d.action]
             }
           </strong>
           <p>{d.reason}</p>
           {d.dailyBudgetMinor && (
             <p>
-              Novo total diário:{" "}
+              {t("Novo total diário:")}{" "}
               {money(d.dailyBudgetMinor, plan.blueprint.currency)}
             </p>
           )}
           <small>
-            Confiança: {(d.confidence * 100).toFixed(0)}% · {d.model}
+            {t("Confiança: ")}
+            {(d.confidence * 100).toFixed(0)}% · {d.model}
           </small>
           {d.policyReasons.map(reason => (
             <p className="notice" key={reason}>
@@ -2759,20 +2871,20 @@ function DecisionPanel({
           ))}
           {editable && d.state === "proposed" && (
             <button className="secondary" onClick={() => setReview(d)}>
-              Revisar recomendação
+              {t("Revisar recomendação")}
             </button>
           )}
         </article>
       ))}
       {review && (
         <Modal
-          title="Aprovar recomendação"
+          title={t("Aprovar recomendação")}
           onClose={() => setReview(undefined)}
         >
           <p>{review.reason}</p>
           {review.dailyBudgetMinor && (
             <p>
-              Novo orçamento diário:{" "}
+              {t("Novo orçamento diário:")}{" "}
               {money(review.dailyBudgetMinor, plan.blueprint.currency)}
             </p>
           )}
@@ -2792,12 +2904,13 @@ function DecisionPanel({
             }}
           >
             <label className="check">
-              <input type="checkbox" required /> Autorizo esta ação na
-              plataforma, incluindo eventual gasto ao ativar ou alterar
-              orçamento.
+              <input type="checkbox" required />{" "}
+              {t(
+                " Autorizo esta ação na plataforma, incluindo eventual gasto ao ativar ou alterar orçamento."
+              )}
             </label>
             <Feedback action={action} />
-            <button disabled={action.busy}>Aprovar e executar</button>
+            <button disabled={action.busy}>{t("Aprovar e executar")}</button>
             <button
               type="button"
               className="quiet"
@@ -2814,7 +2927,7 @@ function DecisionPanel({
                 })
               }
             >
-              Recusar
+              {t("Recusar")}
             </button>
           </form>
         </Modal>
@@ -2847,7 +2960,10 @@ function BudgetField({
     }
   }, [amount]);
   return (
-    <Field label={label} hint={hint ?? "Informe o valor, por exemplo 50,00."}>
+    <Field
+      label={label}
+      hint={hint ?? t("Informe o valor, por exemplo 50,00.")}
+    >
       <input
         required
         inputMode="decimal"
@@ -2885,11 +3001,14 @@ function AudiencePicker({
   const action = useAction();
   return (
     <div className="geo-picker">
-      <h4>Público personalizado de {name}</h4>
+      <h4>
+        {t("Público personalizado de ")}
+        {name}
+      </h4>
       <p className="muted">
         {required
-          ? "Obrigatório para o remarketing deste grupo."
-          : "Opcional. Sem seleção, a segmentação usa localização e idade."}
+          ? t("Obrigatório para o remarketing deste grupo.")
+          : t("Opcional. Sem seleção, a segmentação usa localização e idade.")}
       </p>
       <button
         type="button"
@@ -2897,7 +3016,7 @@ function AudiencePicker({
         disabled={disabled || action.busy}
         onClick={() => void action.run(async () => setItems(await query()))}
       >
-        Consultar públicos da conta
+        {t("Consultar públicos da conta")}
       </button>
       <Feedback action={action} />
       {items.map(item => (
@@ -2916,7 +3035,9 @@ function AudiencePicker({
           {item.label}
         </label>
       ))}
-      <small>{selected.length} público(s) selecionado(s).</small>
+      <small>
+        {selected.length} {t(" público(s) selecionado(s).")}
+      </small>
     </div>
   );
 }

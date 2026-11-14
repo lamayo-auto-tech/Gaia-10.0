@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import Operations from "./features/Operations";
 import Inventory from "./features/Inventory";
 import NativeCampaigns from "./features/NativeCampaigns";
@@ -27,6 +28,7 @@ import Assistant from "./features/Assistant";
 import Settings from "./features/Settings";
 import Diagnostics from "./features/Diagnostics";
 import Billing from "./features/Billing";
+import LanguageSelector from "./features/LanguageSelector";
 type Page =
   | "home"
   | "inventory"
@@ -60,7 +62,7 @@ export default function App() {
   useEffect(() => {
     applyAppearance(readAppearance());
     void loadNativeAppearance();
-    const query = matchMedia("(prefers-color-scheme: light)");
+    const query = matchMedia(t("(prefers-color-scheme: light)"));
     const update = () => applyAppearance(readAppearance());
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
@@ -143,15 +145,17 @@ export default function App() {
               strokeLinecap="round"
             />
           </svg>
-          GAIA<span>{web ? "WEB" : "LOCAL"}</span>
+          {t("GAIA")}
+          <span>{web ? "WEB" : "LOCAL"}</span>
         </div>
-        <h1>Abrindo seu espaço</h1>
-        <p role="status">Verificando sua sessão…</p>
+        <h1>{t("Abrindo seu espaço")}</h1>
+        <p role="status">{t("Verificando sua sessão…")}</p>
       </main>
     );
   if (!session)
     return (
       <main className="welcome">
+        <LanguageSelector />
         <div className="brand">
           <svg className="brand-mark" viewBox="0 0 256 256" aria-hidden="true">
             <rect width="256" height="256" rx="55" fill="#20395c" />
@@ -167,43 +171,47 @@ export default function App() {
               strokeLinecap="round"
             />
           </svg>
-          GAIA<span>{web ? "WEB" : "LOCAL"}</span>
+          {t("GAIA")}
+          <span>{web ? "WEB" : "LOCAL"}</span>
         </div>
         <div className="auth-layout">
           <div>
-            <p className="eyebrow">DO PLANEJAMENTO À PRÓXIMA IDEIA</p>
+            <p className="eyebrow">{t("DO PLANEJAMENTO À PRÓXIMA IDEIA")}</p>
             <h1>
               {bootstrap?.registrationOpen
-                ? "Vamos começar."
+                ? t("Vamos começar.")
                 : register
-                  ? "Entre para a equipe."
-                  : "Seu trabalho, em um só lugar."}
+                  ? t("Entre para a equipe.")
+                  : t("Seu trabalho, em um só lugar.")}
             </h1>
             <p>
-              Organize campanhas, conecte seus serviços e converse com a IA
-              sobre seu planejamento.
+              {t(
+                "Organize campanhas, conecte seus serviços e converse com a IA sobre seu planejamento."
+              )}
             </p>
             <ul className="benefits">
               <li>
                 {web
-                  ? "Campanhas disponíveis no navegador"
-                  : "Campanhas salvas neste computador"}
+                  ? t("Campanhas disponíveis no navegador")
+                  : t("Campanhas salvas neste computador")}
               </li>
               <li>
                 {web
-                  ? "Credenciais criptografadas no servidor"
-                  : "Credenciais protegidas pelo Windows"}
+                  ? t("Credenciais criptografadas no servidor")
+                  : t("Credenciais protegidas pelo Windows")}
               </li>
-              <li>Conexões verificadas com os provedores</li>
+              <li>{t("Conexões verificadas com os provedores")}</li>
             </ul>
             <p className="muted">
               {web
-                ? "GAIA na web · Acesse sua instalação com segurança."
-                : "GAIA para Windows · Seus dados permanecem nesta instalação."}
+                ? t("GAIA na web · Acesse sua instalação com segurança.")
+                : t(
+                    "GAIA para Windows · Seus dados permanecem nesta instalação."
+                  )}
             </p>
           </div>
           <section className="card">
-            <h2>{register ? "Criar minha conta" : "Entrar no GAIA"}</h2>
+            <h2>{register ? t("Criar minha conta") : t("Entrar no GAIA")}</h2>
             <Feedback action={action} />
             {bootstrap ? (
               <form
@@ -277,13 +285,15 @@ export default function App() {
                         bootstrap.setupTokenRequired && (
                           <Secret
                             name="setupToken"
-                            label="Código de configuração da instalação"
+                            label={t("Código de configuração da instalação")}
                             autoComplete="off"
                             minLength={43}
-                            hint="Use o código disponibilizado ao responsável pela instalação na AWS. Ele é necessário somente para criar o primeiro proprietário."
+                            hint={t(
+                              "Use o código disponibilizado ao responsável pela instalação na AWS. Ele é necessário somente para criar o primeiro proprietário."
+                            )}
                           />
                         )}
-                      <Field label="Seu nome">
+                      <Field label={t("Seu nome")}>
                         <input
                           name="name"
                           required
@@ -304,14 +314,16 @@ export default function App() {
                   </Field>
                   <Secret
                     name="password"
-                    label="Senha"
+                    label={t("Senha")}
                     autoComplete={
                       register ? "new-password" : "current-password"
                     }
                     minLength={register ? 12 : 1}
                     hint={
                       register
-                        ? "Use pelo menos 12 caracteres. Guarde sua senha; não há recuperação por e-mail nesta versão."
+                        ? t(
+                            "Use pelo menos 12 caracteres. Guarde sua senha; não há recuperação por e-mail nesta versão."
+                          )
                         : undefined
                     }
                   />
@@ -319,14 +331,16 @@ export default function App() {
                     <>
                       <Secret
                         name="passwordConfirmation"
-                        label="Repita a senha"
+                        label={t("Repita a senha")}
                         autoComplete="new-password"
                         minLength={12}
                       />
                       {bootstrap.registrationOpen ? (
                         <Field
-                          label="Nome do seu espaço de trabalho"
-                          hint="Exemplo: Minha empresa. Você pode criar outros espaços depois."
+                          label={t("Nome do seu espaço de trabalho")}
+                          hint={t(
+                            "Exemplo: Minha empresa. Você pode criar outros espaços depois."
+                          )}
                         >
                           <input
                             name="workspaceName"
@@ -336,8 +350,10 @@ export default function App() {
                         </Field>
                       ) : (
                         <Field
-                          label="Código do convite"
-                          hint="Peça ao proprietário desta instalação. O convite deve usar o mesmo e-mail informado acima."
+                          label={t("Código do convite")}
+                          hint={t(
+                            "Peça ao proprietário desta instalação. O convite deve usar o mesmo e-mail informado acima."
+                          )}
                         >
                           <input
                             name="invitationCode"
@@ -351,12 +367,14 @@ export default function App() {
                     </>
                   )}
                   <button className="wide" disabled={action.busy}>
-                    {register ? "Criar conta e começar" : "Entrar"}
+                    {register ? t("Criar conta e começar") : t("Entrar")}
                   </button>
                 </fieldset>
               </form>
             ) : (
-              <button onClick={() => void start()}>Tentar novamente</button>
+              <button onClick={() => void start()}>
+                {t("Tentar novamente")}
+              </button>
             )}
             {bootstrap && !bootstrap.registrationOpen && (
               <button
@@ -367,7 +385,7 @@ export default function App() {
                   setRegister(!register);
                 }}
               >
-                {register ? "Já tenho conta" : "Tenho um convite"}
+                {register ? t("Já tenho conta") : t("Tenho um convite")}
               </button>
             )}
           </section>
@@ -377,7 +395,7 @@ export default function App() {
   return (
     <div className="application">
       <a className="skip-link" href="#main-content">
-        Pular para o conteúdo
+        {t("Pular para o conteúdo")}
       </a>
       <header className="app-header">
         <div className="brand">
@@ -395,9 +413,10 @@ export default function App() {
               strokeLinecap="round"
             />
           </svg>
-          GAIA<span>{web ? "WEB" : "LOCAL"}</span>
+          {t("GAIA")}
+          <span>{web ? "WEB" : "LOCAL"}</span>
         </div>
-        <Field label="Espaço de trabalho">
+        <Field label={t("Espaço de trabalho")}>
           <select
             value={workspaceId}
             onChange={e => {
@@ -413,6 +432,7 @@ export default function App() {
           </select>
         </Field>
         <div className="account">
+          <LanguageSelector />
           <span>{session.user.name}</span>
           <button
             className="quiet"
@@ -430,21 +450,21 @@ export default function App() {
               })
             }
           >
-            Sair
+            {t("Sair")}
           </button>
         </div>
       </header>
       <div className="app-body">
         <aside className="sidebar">
-          <nav aria-label="Navegação principal">
+          <nav aria-label={t("Navegação principal")}>
             {(Object.keys(navigation) as Page[])
               .filter(k => k !== "diagnostics" && (k !== "billing" || web))
               .map(k => (
                 <button
                   className={page === k ? "nav-item active" : "nav-item"}
                   aria-current={page === k ? "page" : undefined}
-                  aria-label={navigation[k]}
-                  title={navigation[k]}
+                  aria-label={t(navigation[k])}
+                  title={t(navigation[k])}
                   key={k}
                   onClick={() => {
                     setPage(k);
@@ -452,23 +472,23 @@ export default function App() {
                   }}
                 >
                   <NavIcon kind={k} />
-                  <span className="nav-label">{navigation[k]}</span>
+                  <span className="nav-label">{t(navigation[k])}</span>
                 </button>
               ))}
           </nav>
           <p className="sidebar-foot">
-            {web ? "Dados na nuvem" : "Dados locais"}
+            {web ? t("Dados na nuvem") : t("Dados locais")}
             <br />
-            Aprovações e limites ativos
+            {t("Aprovações e limites ativos")}
           </p>
         </aside>
         <main id="main-content" tabIndex={-1} className="content">
           <Feedback action={action} />
           {!workspace ? (
             <section>
-              <h1>Seu espaço não foi carregado</h1>
+              <h1>{t("Seu espaço não foi carregado")}</h1>
               <button onClick={() => void action.run(loadSpaces)}>
-                Tentar novamente
+                {t("Tentar novamente")}
               </button>
             </section>
           ) : (
@@ -532,12 +552,11 @@ export default function App() {
                   {workspace.role === "owner" &&
                     (web ? (
                       <article className="card">
-                        <h2>Cópias e recuperação na nuvem</h2>
+                        <h2>{t("Cópias e recuperação na nuvem")}</h2>
                         <p>
-                          Os dados desta instalação ficam no servidor. O
-                          responsável pela infraestrutura administra as cópias
-                          do banco e dos arquivos na AWS. A instalação Windows
-                          mantém seus próprios dados e cópias.
+                          {t(
+                            "Os dados desta instalação ficam no servidor. O responsável pela infraestrutura administra as cópias do banco e dos arquivos na AWS. A instalação Windows mantém seus próprios dados e cópias."
+                          )}
                         </p>
                       </article>
                     ) : (
@@ -553,79 +572,78 @@ export default function App() {
               )}
               {page === "help" && (
                 <section>
-                  <p className="eyebrow">QUANDO PRECISAR</p>
-                  <h1>Ajuda</h1>
-                  <p className="muted">GAIA · Criado por David Cruner</p>
+                  <p className="eyebrow">{t("QUANDO PRECISAR")}</p>
+                  <h1>{t("Ajuda")}</h1>
+                  <p className="muted">{t("GAIA · Criado por David Cruner")}</p>
                   <article className="card">
-                    <h2>Primeiros passos</h2>
+                    <h2>{t("Primeiros passos")}</h2>
                     <ol>
-                      <li>Abra Campanhas e salve seu primeiro rascunho.</li>
                       <li>
-                        Em Conexões, escolha o serviço. Cada formulário explica
-                        os dados necessários e onde obtê-los.
+                        {t("Abra Campanhas e salve seu primeiro rascunho.")}
                       </li>
                       <li>
-                        Salve as credenciais e clique em Verificar conexão. A
-                        confirmação depende do provedor.
+                        {t(
+                          "Em Conexões, escolha o serviço. Cada formulário explica os dados necessários e onde obtê-los."
+                        )}
                       </li>
                       <li>
-                        Para IA, verifique uma conexão Gemini, OpenAI ou
-                        Anthropic e selecione um modelo. No Assistente, revise e
-                        autorize cada envio.
+                        {t(
+                          "Salve as credenciais e clique em Verificar conexão. A confirmação depende do provedor."
+                        )}
+                      </li>
+                      <li>
+                        {t(
+                          "Para IA, verifique uma conexão Gemini, OpenAI ou Anthropic e selecione um modelo. No Assistente, revise e autorize cada envio."
+                        )}
                       </li>
                     </ol>
                   </article>
                   <article className="card">
-                    <h2>Onde ficam meus dados?</h2>
+                    <h2>{t("Onde ficam meus dados?")}</h2>
                     {web ? (
                       <p>
-                        Esta instalação armazena campanhas, equipe e credenciais
-                        criptografadas na AWS. Os arquivos enviados ficam no
-                        armazenamento persistente do servidor. A instalação
-                        Windows usa um banco separado; os dados não são
-                        sincronizados automaticamente.
+                        {t(
+                          "Esta instalação armazena campanhas, equipe e credenciais criptografadas na AWS. Os arquivos enviados ficam no armazenamento persistente do servidor. A instalação Windows usa um banco separado; os dados não são sincronizados automaticamente."
+                        )}
                       </p>
                     ) : (
                       <>
                         <p>
-                          O PostgreSQL incluído salva seus dados em{" "}
-                          <code>%APPDATA%\GAIA\postgres</code>. As chaves locais
-                          usam o armazenamento protegido do Windows, vinculado
-                          ao seu usuário. Não compartilhe essa pasta ou arquivos
-                          de credenciais.
+                          {t("O PostgreSQL incluído salva seus dados em")}{" "}
+                          <code>%APPDATA%\GAIA\postgres</code>
+                          {t(
+                            ". As chaves locais usam o armazenamento protegido do Windows, vinculado ao seu usuário. Não compartilhe essa pasta ou arquivos de credenciais."
+                          )}
                         </p>
-                        <h3>Atualizar e preservar dados</h3>
+                        <h3>{t("Atualizar e preservar dados")}</h3>
                         <p>
-                          Feche o GAIA antes de instalar outra versão. O
-                          instalador mantém os dados. Antes de uma atualização
-                          do banco, o aplicativo cria um backup criptografado e
-                          verifica a restauração em uma base separada.
+                          {t(
+                            "Feche o GAIA antes de instalar outra versão. O instalador mantém os dados. Antes de uma atualização do banco, o aplicativo cria um backup criptografado e verifica a restauração em uma base separada."
+                          )}
                         </p>
                         <p>
-                          As cópias automáticas de atualização ficam em{" "}
-                          <code>%APPDATA%\GAIA\backups</code> e dependem das
-                          chaves desta instalação. Em Configurações, o
-                          proprietário da instalação pode exportar uma cópia
-                          portátil protegida por senha e restaurá-la nesta
-                          versão do GAIA. Guarde a cópia fora do computador.
+                          {t("As cópias automáticas de atualização ficam em")}{" "}
+                          <code>%APPDATA%\GAIA\backups</code>{" "}
+                          {t(
+                            " e dependem das chaves desta instalação. Em Configurações, o proprietário da instalação pode exportar uma cópia portátil protegida por senha e restaurá-la nesta versão do GAIA. Guarde a cópia fora do computador."
+                          )}
                         </p>
                       </>
                     )}
-                    <h3>Falha ao abrir ou conectar</h3>
+                    <h3>{t("Falha ao abrir ou conectar")}</h3>
                     <p>
                       {web
-                        ? "Atualize a página e tente novamente."
-                        : "Feche o aplicativo e tente novamente."}{" "}
-                      Confira a internet, as permissões e a validade das
-                      credenciais no provedor. Se aparecer uma referência de
-                      erro, guarde-a para suporte. Nunca envie senhas, tokens ou
-                      arquivos de chaves.
+                        ? t("Atualize a página e tente novamente.")
+                        : t("Feche o aplicativo e tente novamente.")}{" "}
+                      {t(
+                        "Confira a internet, as permissões e a validade das credenciais no provedor. Se aparecer uma referência de erro, guarde-a para suporte. Nunca envie senhas, tokens ou arquivos de chaves."
+                      )}
                     </p>
                     <button
                       className="secondary"
                       onClick={() => setPage("diagnostics")}
                     >
-                      Abrir diagnóstico avançado
+                      {t("Abrir diagnóstico avançado")}
                     </button>
                   </article>
                 </section>
@@ -636,8 +654,8 @@ export default function App() {
         </main>
       </div>
       <footer className="app-footer">
-        GAIA · Criado por David Cruner ·{" "}
-        {web ? "Aplicação web" : "Aplicativo local para Windows"}
+        {t("GAIA · Criado por David Cruner ·")}{" "}
+        {web ? t("Aplicação web") : t("Aplicativo local para Windows")}
       </footer>
     </div>
   );

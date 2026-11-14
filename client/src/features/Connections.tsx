@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import {
   adConnectionNames,
   adConnectionHelp,
@@ -60,11 +61,12 @@ export default function Connections({
     <section>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">SEUS SERVIÇOS</p>
-          <h1>Conexões</h1>
+          <p className="eyebrow">{t("SEUS SERVIÇOS")}</p>
+          <h1>{t("Conexões")}</h1>
           <p>
-            Guarde as credenciais com proteção local e consulte os recursos
-            disponíveis.
+            {t(
+              "Guarde as credenciais com proteção local e consulte os recursos disponíveis."
+            )}
           </p>
         </div>
         {canEdit && (
@@ -75,7 +77,7 @@ export default function Connections({
               setEditing("new");
             }}
           >
-            Adicionar conexão
+            {t("Adicionar conexão")}
           </button>
         )}
       </div>
@@ -95,50 +97,66 @@ export default function Connections({
         }
       />
       {loaded && items.length === 0 ? (
-        <Empty title="Nenhuma conexão configurada">
-          Comece pela plataforma que você já usa. Para o assistente, adicione
-          uma conexão de IA.
+        <Empty title={t("Nenhuma conexão configurada")}>
+          {t(
+            "Comece pela plataforma que você já usa. Para o assistente, adicione uma conexão de IA."
+          )}
         </Empty>
       ) : (
         <div className="campaign-grid">
           {items.map(c => (
             <article key={c.id} className="card">
-              <span className="eyebrow">{providerNames[c.provider]}</span>
+              <span className="eyebrow">{t(providerNames[c.provider])}</span>
               <h2>{c.label}</h2>
               <p
                 className={
                   "pill " + (c.status === "connected" ? "success" : "")
                 }
               >
-                {statusNames[c.status]}
+                {t(statusNames[c.status])}
               </p>
-              <p className="muted">Última verificação: {date(c.checkedAt)}</p>
+              <p className="muted">
+                {t("Última verificação: ")}
+                {date(c.checkedAt)}
+              </p>
               {c.checkCode && (
                 <p role="status">
                   {c.checkCode === "PROVIDER_CREDENTIAL_INVALID"
-                    ? "A credencial foi recusada. Confira ou substitua os dados."
+                    ? t(
+                        "A credencial foi recusada. Confira ou substitua os dados."
+                      )
                     : c.checkCode === "PROVIDER_PERMISSION_MISSING"
-                      ? "O provedor recusou o acesso. Confira as permissões da conta."
+                      ? t(
+                          "O provedor recusou o acesso. Confira as permissões da conta."
+                        )
                       : c.checkCode === "PROVIDER_QUOTA_EXCEEDED"
-                        ? "A OpenAI informou cota ou saldo insuficiente para a API. Confira faturamento e limites do projeto na plataforma OpenAI."
+                        ? t(
+                            "A OpenAI informou cota ou saldo insuficiente para a API. Confira faturamento e limites do projeto na plataforma OpenAI."
+                          )
                         : c.checkCode === "PROVIDER_USAGE_LIMIT"
-                          ? "A OpenAI informou um limite de uso. Confira saldo, cota e limites do projeto."
+                          ? t(
+                              "A OpenAI informou um limite de uso. Confira saldo, cota e limites do projeto."
+                            )
                           : ["RATE_LIMITED", "PROVIDER_RATE_LIMITED"].includes(
                                 c.checkCode
                               )
-                            ? "O provedor limitou as consultas. Aguarde antes de tentar novamente."
-                            : "A consulta não foi concluída. Confira a internet e tente novamente."}
+                            ? t(
+                                "O provedor limitou as consultas. Aguarde antes de tentar novamente."
+                              )
+                            : t(
+                                "A consulta não foi concluída. Confira a internet e tente novamente."
+                              )}
                 </p>
               )}
               {c.accounts.length > 0 && (
                 <div>
-                  <h3>Contas acessíveis</h3>
+                  <h3>{t("Contas acessíveis")}</h3>
                   <ul>
                     {c.accounts.map(a => (
                       <li key={a.id}>
                         {a.name}{" "}
                         <small>
-                          ({a.id}) {a.currency ?? "Moeda não consultada"}
+                          ({a.id}) {a.currency ?? t("Moeda não consultada")}
                         </small>
                       </li>
                     ))}
@@ -147,8 +165,9 @@ export default function Connections({
               )}
               {c.settings.hasMore && (
                 <p className="muted">
-                  O provedor possui mais recursos; esta consulta mostra a
-                  primeira página.
+                  {t(
+                    "O provedor possui mais recursos; esta consulta mostra a primeira página."
+                  )}
                 </p>
               )}
               {isAiProvider(c.provider) &&
@@ -156,8 +175,10 @@ export default function Connections({
                 c.settings.models.length > 0 &&
                 canEdit && (
                   <Field
-                    label={"Modelo para " + c.label}
-                    hint="A lista vem da sua chave. Consultar o modelo pode ter custo no provedor."
+                    label={t("Modelo para ") + c.label}
+                    hint={t(
+                      "A lista vem da sua chave. Consultar o modelo pode ter custo no provedor."
+                    )}
                   >
                     <select
                       value={c.settings.model ?? ""}
@@ -174,7 +195,7 @@ export default function Connections({
                       }
                     >
                       <option value="" disabled>
-                        Selecione um modelo disponível
+                        {t("Selecione um modelo disponível")}
                       </option>
                       {c.settings.models.map(m => (
                         <option key={m} value={m}>
@@ -205,7 +226,7 @@ export default function Connections({
                       }, "Verificação concluída. Confira os recursos retornados.")
                     }
                   >
-                    Verificar conexão
+                    {t("Verificar conexão")}
                   </button>
                   <button
                     className="quiet"
@@ -215,7 +236,7 @@ export default function Connections({
                       setEditing(c);
                     }}
                   >
-                    Substituir credenciais
+                    {t("Substituir credenciais")}
                   </button>
                   {c.configured && (
                     <button
@@ -225,7 +246,7 @@ export default function Connections({
                         setDisconnect(c);
                       }}
                     >
-                      Desconectar
+                      {t("Desconectar")}
                     </button>
                   )}
                 </div>
@@ -235,13 +256,15 @@ export default function Connections({
         </div>
       )}
       <p className="notice muted">
-        Credenciais salvas não são exibidas novamente. O GAIA protege os valores
-        no banco com criptografia e mantém a chave no armazenamento protegido do
-        Windows. Conectar uma conta não publica anúncios.
+        {t(
+          "Credenciais salvas não são exibidas novamente. O GAIA protege os valores no banco com criptografia e mantém a chave no armazenamento protegido do Windows. Conectar uma conta não publica anúncios."
+        )}
       </p>
       {editing && (
         <Modal
-          title={selected ? "Substituir credenciais" : "Adicionar conexão"}
+          title={
+            selected ? t("Substituir credenciais") : t("Adicionar conexão")
+          }
           onClose={() => setEditing(undefined)}
         >
           <form
@@ -313,7 +336,7 @@ export default function Connections({
           >
             <Feedback action={formAction} />
             <fieldset disabled={formAction.busy}>
-              <Field label="Serviço">
+              <Field label={t("Serviço")}>
                 <select
                   value={provider}
                   disabled={Boolean(selected)}
@@ -329,8 +352,8 @@ export default function Connections({
                 </select>
               </Field>
               <Field
-                label="Nome para identificar a conexão"
-                hint="Exemplo: Conta da minha loja."
+                label={t("Nome para identificar a conexão")}
+                hint={t("Exemplo: Conta da minha loja.")}
               >
                 <input
                   name="label"
@@ -342,11 +365,17 @@ export default function Connections({
               <div key={provider}>
                 {isAdConnection(provider) && (
                   <>
-                    <p className="notice">{adConnectionHelp[provider].text}</p>
+                    <p className="notice">
+                      {t(adConnectionHelp[provider].text)}
+                    </p>
                     <Secret
                       name="accessToken"
-                      label={"Token de acesso — " + adConnectionNames[provider]}
-                      hint="Informe o token completo, sem o prefixo Bearer. Quando expirar, substitua-o pelas credenciais renovadas no serviço."
+                      label={
+                        t("Token de acesso — ") + adConnectionNames[provider]
+                      }
+                      hint={t(
+                        "Informe o token completo, sem o prefixo Bearer. Quando expirar, substitua-o pelas credenciais renovadas no serviço."
+                      )}
                     />
                     {"account" in adConnectionHelp[provider] && (
                       <Field
@@ -354,7 +383,9 @@ export default function Connections({
                           (adConnectionHelp[provider] as { account: string })
                             .account
                         }
-                        hint="Disponível no gerenciador de anúncios do serviço."
+                        hint={t(
+                          "Disponível no gerenciador de anúncios do serviço."
+                        )}
                       >
                         <input
                           name="accountId"
@@ -368,12 +399,14 @@ export default function Connections({
                     {provider === "microsoft_ads" && (
                       <Secret
                         name="developerToken"
-                        label="Token de desenvolvedor Microsoft Advertising"
+                        label={t(
+                          "Token de desenvolvedor Microsoft Advertising"
+                        )}
                       />
                     )}
                     {provider === "amazon_ads" && (
                       <>
-                        <Field label="ID do aplicativo Amazon">
+                        <Field label={t("ID do aplicativo Amazon")}>
                           <input
                             name="clientId"
                             required
@@ -382,16 +415,18 @@ export default function Connections({
                             spellCheck={false}
                           />
                         </Field>
-                        <Field label="Região da conta">
+                        <Field label={t("Região da conta")}>
                           <select
                             name="region"
                             defaultValue={selected?.settings.region ?? "na"}
                           >
-                            <option value="na">Américas (inclui Brasil)</option>
-                            <option value="eu">
-                              Europa, Oriente Médio e África
+                            <option value="na">
+                              {t("Américas (inclui Brasil)")}
                             </option>
-                            <option value="fe">Ásia e Pacífico</option>
+                            <option value="eu">
+                              {t("Europa, Oriente Médio e África")}
+                            </option>
+                            <option value="fe">{t("Ásia e Pacífico")}</option>
                           </select>
                         </Field>
                       </>
@@ -402,31 +437,35 @@ export default function Connections({
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Como obter acesso no serviço ↗
+                        {t("Como obter acesso no serviço ↗")}
                       </a>
                     </p>
                     <p className="muted">
-                      Esta conexão consulta suas contas autorizadas. A criação e
-                      publicação de campanhas deste serviço ainda não estão
-                      disponíveis no GAIA.
+                      {t(
+                        "Esta conexão consulta suas contas autorizadas. Para criar campanhas nos formatos disponíveis, use Publicadores nativos e revise os recursos, limites e aprovações."
+                      )}
                     </p>
                   </>
                 )}
                 {provider === "meta" && (
                   <>
                     <p className="notice">
-                      Use um token de acesso de usuário ou usuário do sistema
-                      com acesso à conta de anúncios e permissão{" "}
-                      <code>ads_read</code>. Para publicar, são necessários{" "}
-                      <code>ads_management</code> e acesso aos recursos e
-                      páginas selecionados, incluindo permissões de páginas
-                      quando aplicáveis. Esta verificação consulta contas; a
-                      publicação passa por uma revisão separada.
+                      {t(
+                        "Use um token de acesso de usuário ou usuário do sistema com acesso à conta de anúncios e permissão"
+                      )}{" "}
+                      <code>ads_read</code>
+                      {t(". Para publicar, são necessários")}{" "}
+                      <code>ads_management</code>{" "}
+                      {t(
+                        " e acesso aos recursos e páginas selecionados, incluindo permissões de páginas quando aplicáveis. Esta verificação consulta contas; a publicação passa por uma revisão separada."
+                      )}
                     </p>
                     <Secret
                       name="accessToken"
-                      label="Token de acesso da Meta"
-                      hint="Copie o token completo, sem o prefixo Bearer. Tokens temporários podem expirar."
+                      label={t("Token de acesso da Meta")}
+                      hint={t(
+                        "Copie o token completo, sem o prefixo Bearer. Tokens temporários podem expirar."
+                      )}
                     />
                     <p>
                       <a
@@ -434,7 +473,7 @@ export default function Connections({
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Como obter o token no Meta for Developers ↗
+                        {t("Como obter o token no Meta for Developers ↗")}
                       </a>
                     </p>
                   </>
@@ -442,14 +481,17 @@ export default function Connections({
                 {provider === "google_ads" && (
                   <>
                     <p className="notice">
-                      Você precisa de um aplicativo OAuth do Google, um token de
-                      atualização autorizado com o escopo{" "}
-                      <code>https://www.googleapis.com/auth/adwords</code> e um
-                      token de desenvolvedor do Google Ads.
+                      {t(
+                        "Você precisa de um aplicativo OAuth do Google, um token de atualização autorizado com o escopo"
+                      )}{" "}
+                      <code>https://www.googleapis.com/auth/adwords</code>{" "}
+                      {t(" e um token de desenvolvedor do Google Ads.")}
                     </p>
                     <Field
-                      label="ID do cliente OAuth"
-                      hint="No Google Cloud Console: APIs e serviços → Credenciais. Geralmente termina com .apps.googleusercontent.com."
+                      label={t("ID do cliente OAuth")}
+                      hint={t(
+                        "No Google Cloud Console: APIs e serviços → Credenciais. Geralmente termina com .apps.googleusercontent.com."
+                      )}
                     >
                       <input
                         name="clientId"
@@ -461,22 +503,28 @@ export default function Connections({
                     </Field>
                     <Secret
                       name="clientSecret"
-                      label="Segredo do cliente OAuth"
-                      hint="Pertence ao mesmo aplicativo do ID do cliente."
+                      label={t("Segredo do cliente OAuth")}
+                      hint={t("Pertence ao mesmo aplicativo do ID do cliente.")}
                     />
                     <Secret
                       name="refreshToken"
-                      label="Token de atualização OAuth"
-                      hint="Obtido no consentimento OAuth com acesso offline à sua conta Google Ads. Não é o token de acesso temporário."
+                      label={t("Token de atualização OAuth")}
+                      hint={t(
+                        "Obtido no consentimento OAuth com acesso offline à sua conta Google Ads. Não é o token de acesso temporário."
+                      )}
                     />
                     <Secret
                       name="developerToken"
-                      label="Token de desenvolvedor Google Ads"
-                      hint="Na conta de administrador do Google Ads: Ferramentas → Central da API. O nível de acesso determina quais contas podem ser consultadas."
+                      label={t("Token de desenvolvedor Google Ads")}
+                      hint={t(
+                        "Na conta de administrador do Google Ads: Ferramentas → Central da API. O nível de acesso determina quais contas podem ser consultadas."
+                      )}
                     />
                     <Field
-                      label="ID da conta de administrador (opcional)"
-                      hint="Somente quando o acesso ocorre por uma conta de administrador. Use dígitos, com ou sem hífens."
+                      label={t("ID da conta de administrador (opcional)")}
+                      hint={t(
+                        "Somente quando o acesso ocorre por uma conta de administrador. Use dígitos, com ou sem hífens."
+                      )}
                     >
                       <input
                         name="loginCustomerId"
@@ -492,7 +540,7 @@ export default function Connections({
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Guia oficial de OAuth ↗
+                        {t("Guia oficial de OAuth ↗")}
                       </a>{" "}
                       ·{" "}
                       <a
@@ -500,7 +548,7 @@ export default function Connections({
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Token de desenvolvedor ↗
+                        {t("Token de desenvolvedor ↗")}
                       </a>
                     </p>
                   </>
@@ -508,15 +556,11 @@ export default function Connections({
                 {provider === "whatsapp" && (
                   <>
                     <p className="notice">
-                      Use uma conta WhatsApp Business Cloud API e um número
-                      registrado na Meta, com permissões
-                      whatsapp_business_management e
-                      whatsapp_business_messaging. O envio de templates pode ser
-                      cobrado pela Meta. Atualizações de entrega e respostas
-                      dependem de um webhook público HTTPS, configurado na etapa
-                      de hospedagem.
+                      {t(
+                        "Use uma conta WhatsApp Business Cloud API e um número registrado na Meta, com permissões whatsapp_business_management e whatsapp_business_messaging. O envio de templates pode ser cobrado pela Meta. Atualizações de entrega e respostas dependem de um webhook público HTTPS, configurado na etapa de hospedagem."
+                      )}
                     </p>
-                    <Field label="ID da conta WhatsApp Business">
+                    <Field label={t("ID da conta WhatsApp Business")}>
                       <input
                         name="businessAccountId"
                         required
@@ -525,7 +569,7 @@ export default function Connections({
                         defaultValue={selected?.settings.businessAccountId}
                       />
                     </Field>
-                    <Field label="ID do número de telefone na Meta">
+                    <Field label={t("ID do número de telefone na Meta")}>
                       <input
                         name="phoneNumberId"
                         required
@@ -536,17 +580,21 @@ export default function Connections({
                     </Field>
                     <Secret
                       name="accessToken"
-                      label="Token de acesso do WhatsApp Business"
+                      label={t("Token de acesso do WhatsApp Business")}
                     />
                     <Secret
                       name="appSecret"
-                      label="Segredo do aplicativo Meta"
-                      hint="Usado para validar a assinatura dos webhooks. Disponível no painel do aplicativo Meta."
+                      label={t("Segredo do aplicativo Meta")}
+                      hint={t(
+                        "Usado para validar a assinatura dos webhooks. Disponível no painel do aplicativo Meta."
+                      )}
                     />
                     <Secret
                       name="webhookVerifyToken"
-                      label="Token para verificar o webhook"
-                      hint="Escolha pelo menos 16 caracteres e use o mesmo valor na configuração do webhook na Meta."
+                      label={t("Token para verificar o webhook")}
+                      hint={t(
+                        "Escolha pelo menos 16 caracteres e use o mesmo valor na configuração do webhook na Meta."
+                      )}
                       minLength={16}
                     />
                   </>
@@ -554,14 +602,16 @@ export default function Connections({
                 {provider === "gemini" && (
                   <>
                     <p className="notice">
-                      Crie uma chave no Google AI Studio. Verifique a cota e o
-                      faturamento do projeto antes de usar o assistente. Nenhuma
-                      chave deve ser enviada pelo chat.
+                      {t(
+                        "Crie uma chave no Google AI Studio. Verifique a cota e o faturamento do projeto antes de usar o assistente. Nenhuma chave deve ser enviada pelo chat."
+                      )}
                     </p>
                     <Secret
                       name="apiKey"
-                      label="Chave de API do Gemini"
-                      hint="Copie somente o valor da chave. Depois de salvar, verifique a conexão e escolha um modelo retornado pelo provedor."
+                      label={t("Chave de API do Gemini")}
+                      hint={t(
+                        "Copie somente o valor da chave. Depois de salvar, verifique a conexão e escolha um modelo retornado pelo provedor."
+                      )}
                     />
                     <p>
                       <a
@@ -569,7 +619,7 @@ export default function Connections({
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Abrir chaves no Google AI Studio ↗
+                        {t("Abrir chaves no Google AI Studio ↗")}
                       </a>{" "}
                       ·{" "}
                       <a
@@ -577,7 +627,7 @@ export default function Connections({
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Ajuda oficial ↗
+                        {t("Ajuda oficial ↗")}
                       </a>
                     </p>
                   </>
@@ -585,15 +635,18 @@ export default function Connections({
                 {(provider === "openai" || provider === "anthropic") && (
                   <>
                     <p className="notice">
-                      Use uma chave de API de {aiProviderNames[provider]}. O
-                      acesso à API e sua cobrança são configurados no provedor.
-                      Cada pedido pode gerar custo. Após salvar, verifique a
-                      conexão e selecione um modelo de texto.
+                      {t("Use uma chave de API de ")}
+                      {aiProviderNames[provider]}
+                      {t(
+                        ". O acesso à API e sua cobrança são configurados no provedor. Cada pedido pode gerar custo. Após salvar, verifique a conexão e selecione um modelo de texto."
+                      )}
                     </p>
                     <Secret
                       name="apiKey"
-                      label={"Chave de API da " + aiProviderNames[provider]}
-                      hint="A chave será protegida no cofre. Não use senhas nem cole a chave nos comandos."
+                      label={t("Chave de API da ") + aiProviderNames[provider]}
+                      hint={t(
+                        "A chave será protegida no cofre. Não use senhas nem cole a chave nos comandos."
+                      )}
                     />
                     <p>
                       <a
@@ -605,7 +658,7 @@ export default function Connections({
                         target="_blank"
                         rel="noreferrer"
                       >
-                        Obter chave no painel oficial ↗
+                        {t("Obter chave no painel oficial ↗")}
                       </a>
                     </p>
                   </>
@@ -613,13 +666,15 @@ export default function Connections({
               </div>
             </fieldset>
             <div className="actions">
-              <button disabled={formAction.busy}>Salvar credenciais</button>
+              <button disabled={formAction.busy}>
+                {t("Salvar credenciais")}
+              </button>
               <button
                 type="button"
                 className="secondary"
                 onClick={() => setEditing(undefined)}
               >
-                Cancelar
+                {t("Cancelar")}
               </button>
             </div>
           </form>
@@ -627,13 +682,15 @@ export default function Connections({
       )}
       {disconnect && (
         <Modal
-          title="Desconectar serviço?"
+          title={t("Desconectar serviço?")}
           onClose={() => setDisconnect(undefined)}
         >
           <p>
-            As credenciais de {disconnect.label} serão removidas do cofre local.
-            Para revogar o acesso definitivamente, revogue o token também no
-            provedor.
+            {t("As credenciais de ")}
+            {disconnect.label}{" "}
+            {t(
+              " serão removidas do cofre local. Para revogar o acesso definitivamente, revogue o token também no provedor."
+            )}
           </p>
           <Feedback action={formAction} />
           <div className="actions">
@@ -651,13 +708,13 @@ export default function Connections({
                 }, "Conexão removida.")
               }
             >
-              Desconectar
+              {t("Desconectar")}
             </button>
             <button
               className="secondary"
               onClick={() => setDisconnect(undefined)}
             >
-              Cancelar
+              {t("Cancelar")}
             </button>
           </div>
         </Modal>

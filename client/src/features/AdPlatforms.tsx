@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, type Schemas } from "../api/product";
 import { date } from "./ui";
@@ -29,21 +30,25 @@ export default function AdPlatforms({
     };
   }, [workspaceId, revision, retry]);
   return (
-    <section className="ad-foundation" aria-label="Plataformas de anúncios">
-      <h2>Suas plataformas de anúncios</h2>
+    <section
+      className="ad-foundation"
+      aria-label={t("Plataformas de anúncios")}
+    >
+      <h2>{t("Suas plataformas de anúncios")}</h2>
       <p className="muted">
-        Escolha um serviço e conecte a conta que você usa. Conectar não publica
-        anúncios.
+        {t(
+          "Escolha um serviço e conecte a conta que você usa. Conectar não publica anúncios."
+        )}
       </p>
       {failed ? (
         <div role="alert">
-          Não foi possível carregar os serviços.{" "}
+          {t("Não foi possível carregar os serviços.")}{" "}
           <button className="quiet" onClick={() => setRetry(r => r + 1)}>
-            Tentar novamente
+            {t("Tentar novamente")}
           </button>
         </div>
       ) : !items ? (
-        <p role="status">Carregando serviços…</p>
+        <p role="status">{t("Carregando serviços…")}</p>
       ) : (
         <div className="ad-platform-grid">
           {items.map(p => {
@@ -59,22 +64,32 @@ export default function AdPlatforms({
                   className={"pill " + (p.verifiedConnections ? "success" : "")}
                 >
                   {p.verifiedConnections
-                    ? "Conta conectada"
+                    ? t("Conta conectada")
                     : p.configuredConnections
-                      ? "Verifique suas credenciais"
-                      : "Pronto para conectar"}
+                      ? t("Verifique suas credenciais")
+                      : t("Pronto para conectar")}
                 </p>
                 <p>
                   {p.discoveredAccounts
-                    ? `${p.discoveredAccounts} conta(s) disponível(is)`
-                    : "Conecte suas credenciais para consultar as contas disponíveis."}
+                    ? t("{0} conta(s) disponível(is)", {
+                        "0": p.discoveredAccounts,
+                      })
+                    : t(
+                        "Conecte suas credenciais para consultar as contas disponíveis."
+                      )}
                 </p>
                 <p className="muted">
                   {p.nativeFormats.length
-                    ? "Formatos próprios da plataforma em Publicadores nativos, com conta, limites e aprovação separados."
+                    ? t(
+                        "Formatos próprios da plataforma em Publicadores nativos, com conta, limites e aprovação separados."
+                      )
                     : campaigns
-                      ? "Campanhas e consultas pelo GAIA, conforme as permissões da conta."
-                      : "Conexão e consulta de contas. Gestão de campanhas pelo GAIA ainda não disponível para este serviço."}
+                      ? t(
+                          "Campanhas e consultas pelo GAIA, conforme as permissões da conta."
+                        )
+                      : t(
+                          "Conexão e consulta de contas. Gestão de campanhas pelo GAIA ainda não disponível para este serviço."
+                        )}
                 </p>
                 {p.nativeFormats.map(format => (
                   <p className="muted" key={format.format}>
@@ -82,11 +97,15 @@ export default function AdPlatforms({
                   </p>
                 ))}
                 {p.lastCheckedAt && (
-                  <small>Última verificação: {date(p.lastCheckedAt)}</small>
+                  <small>
+                    {t("Última verificação: ")}
+                    {date(p.lastCheckedAt)}
+                  </small>
                 )}
                 {onConnect && (
                   <button className="secondary" onClick={() => onConnect(p.id)}>
-                    Conectar {p.name}
+                    {t("Conectar ")}
+                    {p.name}
                   </button>
                 )}
               </article>

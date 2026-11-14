@@ -1,3 +1,4 @@
+import { t, getLocale } from "../i18n";
 import { userMessage } from "../api/messages";
 import { useEffect, useRef, useState } from "react";
 import { currentAccess, ApiError, type Schemas } from "../api/product";
@@ -122,9 +123,9 @@ export default function Voice({
   }
   return (
     <details className="voice">
-      <summary>Assistente de voz</summary>
+      <summary>{t("Assistente de voz")}</summary>
       {compatible.length > 0 && (
-        <Field label="Conexão para transcrever a voz">
+        <Field label={t("Conexão para transcrever a voz")}>
           <select
             value={transcriptionId}
             onChange={e => setVoiceConnection(e.target.value)}
@@ -133,7 +134,7 @@ export default function Voice({
             {compatible.map(c => (
               <option key={c.id} value={c.id}>
                 {c.label} ·{" "}
-                {c.provider === "openai" ? "OpenAI Whisper" : "Gemini"}
+                {c.provider === "openai" ? t("OpenAI Whisper") : "Gemini"}
               </option>
             ))}
           </select>
@@ -141,14 +142,15 @@ export default function Voice({
       )}
       {!transcriptionId && (
         <p role="status">
-          Para transcrever, configure uma conexão Gemini ou OpenAI verificada e
-          selecione um modelo. A leitura usa as vozes disponíveis no sistema.
+          {t(
+            "Para transcrever, configure uma conexão Gemini ou OpenAI verificada e selecione um modelo. A leitura usa as vozes disponíveis no sistema."
+          )}
         </p>
       )}
       <p className="muted">
-        Grave até um minuto ou selecione áudio de até 5 MB. A transcrição será
-        enviada ao provedor de transcrição selecionado e ficará no campo de
-        comando para sua revisão.
+        {t(
+          "Grave até um minuto ou selecione áudio de até 5 MB. A transcrição será enviada ao provedor de transcrição selecionado e ficará no campo de comando para sua revisão."
+        )}
       </p>
       <div className="actions">
         <button
@@ -159,15 +161,15 @@ export default function Voice({
             recording ? recorder.current?.stop() : void action.run(start)
           }
         >
-          {recording ? "Parar gravação" : "Gravar meu pedido"}
+          {recording ? t("Parar gravação") : t("Gravar meu pedido")}
         </button>
         {recording && (
           <span role="status">
-            Gravando… o microfone será desligado ao parar.
+            {t("Gravando… o microfone será desligado ao parar.")}
           </span>
         )}
       </div>
-      <Field label="Ou selecione um arquivo de áudio">
+      <Field label={t("Ou selecione um arquivo de áudio")}>
         <input
           disabled={recording || action.busy}
           type="file"
@@ -180,15 +182,18 @@ export default function Voice({
       </Field>
       {blob && (
         <>
-          <p>{Math.ceil(blob.size / 1024)} KB de áudio selecionado.</p>
+          <p>
+            {Math.ceil(blob.size / 1024)} {t(" KB de áudio selecionado.")}
+          </p>
           <label className="check">
             <input
               type="checkbox"
               checked={consent}
               onChange={e => setConsent(e.target.checked)}
             />
-            Autorizo enviar este áudio ao provedor selecionado para transcrição.
-            A chamada pode ser cobrada pelo provedor.
+            {t(
+              "Autorizo enviar este áudio ao provedor selecionado para transcrição. A chamada pode ser cobrada pelo provedor."
+            )}
           </label>
           <button
             type="button"
@@ -236,19 +241,19 @@ export default function Voice({
               }, "Transcrição inserida no comando. Revise antes de enviar.")
             }
           >
-            Transcrever para o comando
+            {t("Transcrever para o comando")}
           </button>
         </>
       )}
       <Feedback action={action} />
       {readText && voices.length > 0 && (
         <div className="voice-options">
-          <Field label="Voz para ouvir a resposta">
+          <Field label={t("Voz para ouvir a resposta")}>
             <select
               value={voiceName}
               onChange={e => setVoiceName(e.target.value)}
             >
-              <option value="">Português disponível no sistema</option>
+              <option value="">{t("Português disponível no sistema")}</option>
               {voices.map(v => (
                 <option key={v.voiceURI} value={v.voiceURI}>
                   {v.name} · {v.lang}
@@ -256,14 +261,14 @@ export default function Voice({
               ))}
             </select>
           </Field>
-          <Field label="Velocidade de leitura">
+          <Field label={t("Velocidade de leitura")}>
             <select
               value={rate}
               onChange={e => setRate(Number(e.target.value))}
             >
-              <option value={0.8}>Mais lenta</option>
-              <option value={1}>Normal</option>
-              <option value={1.2}>Mais rápida</option>
+              <option value={0.8}>{t("Mais lenta")}</option>
+              <option value={1}>{t("Normal")}</option>
+              <option value={1.2}>{t("Mais rápida")}</option>
             </select>
           </Field>
           <button
@@ -272,11 +277,11 @@ export default function Voice({
             onClick={() => {
               window.speechSynthesis.cancel();
               const utterance = new SpeechSynthesisUtterance(readText);
-              utterance.lang = "pt-BR";
+              utterance.lang = getLocale();
               utterance.rate = rate;
               utterance.voice =
                 voices.find(v => v.voiceURI === voiceName) ??
-                voices.find(v => v.lang === "pt-BR") ??
+                voices.find(v => v.lang === getLocale()) ??
                 voices.find(v => v.lang.startsWith("pt")) ??
                 null;
               utterance.onend = () => setSpeaking(false);
@@ -285,7 +290,7 @@ export default function Voice({
               window.speechSynthesis.speak(utterance);
             }}
           >
-            Ouvir resposta
+            {t("Ouvir resposta")}
           </button>
           <button
             type="button"
@@ -296,14 +301,15 @@ export default function Voice({
               setSpeaking(false);
             }}
           >
-            Parar leitura
+            {t("Parar leitura")}
           </button>
         </div>
       )}
       {readText && !voices.length && (
         <p className="muted">
-          Nenhuma voz de leitura foi disponibilizada pelo sistema. A resposta
-          permanece disponível em texto.
+          {t(
+            "Nenhuma voz de leitura foi disponibilizada pelo sistema. A resposta permanece disponível em texto."
+          )}
         </p>
       )}
     </details>

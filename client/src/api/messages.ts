@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 // Only controlled product messages are displayed; provider/server text stays private.
 const messages: Record<string, string> = {
   BILLING_NOT_CONFIGURED:
@@ -96,6 +97,6 @@ const messages: Record<string, string> = {
 export function userMessage(code?: string) {
   return (
     (code && Object.hasOwn(messages, code) ? messages[code] : undefined) ??
-    "Não foi possível concluir a solicitação. Tente novamente."
+    t("Não foi possível concluir a solicitação. Tente novamente.")
   );
 }

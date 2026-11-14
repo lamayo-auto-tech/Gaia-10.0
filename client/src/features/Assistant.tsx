@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import Voice from "./Voice";
 import { isAiProvider, aiProviderNames } from "../api/ai";
 import { useEffect, useState } from "react";
@@ -34,40 +35,44 @@ export default function Assistant({
     <section>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">IDEIAS COM CONTEXTO</p>
-          <h1>Assistente de IA</h1>
+          <p className="eyebrow">{t("IDEIAS COM CONTEXTO")}</p>
+          <h1>{t("Assistente de IA")}</h1>
           <p>
-            Converse com a IA selecionada usando os rascunhos do espaço atual.
+            {t(
+              "Converse com a IA selecionada usando os rascunhos do espaço atual."
+            )}
           </p>
         </div>
       </div>
       <Feedback action={action} />
       {workspace.role === "analyst" ? (
-        <Empty title="Acesso de leitura">
-          Um administrador pode usar o assistente, pois as solicitações podem
-          gerar custos no provedor.
+        <Empty title={t("Acesso de leitura")}>
+          {t(
+            "Um administrador pode usar o assistente, pois as solicitações podem gerar custos no provedor."
+          )}
         </Empty>
       ) : loaded && connections.length === 0 ? (
-        <Empty title="Configure uma IA para começar">
+        <Empty title={t("Configure uma IA para começar")}>
           <span>
-            Adicione uma conexão Gemini, OpenAI ou Anthropic, verifique a
-            conexão e selecione um modelo.{" "}
+            {t(
+              "Adicione uma conexão Gemini, OpenAI ou Anthropic, verifique a conexão e selecione um modelo."
+            )}{" "}
           </span>
-          <button onClick={onConnections}>Configurar IA</button>
+          <button onClick={onConnections}>{t("Configurar IA")}</button>
         </Empty>
       ) : (
         loaded && (
           <>
             <div className="notice">
               <p>
-                Ao enviar, sua pergunta e dados de até 20 campanhas deste espaço
-                serão enviados ao provedor de IA selecionado: nome, objetivo,
-                canal, orçamento planejado e público. Não inclua segredos ou
-                dados pessoais sensíveis.
+                {t(
+                  "Ao enviar, sua pergunta e dados de até 20 campanhas deste espaço serão enviados ao provedor de IA selecionado: nome, objetivo, canal, orçamento planejado e público. Não inclua segredos ou dados pessoais sensíveis."
+                )}
               </p>
               <p>
-                O assistente fornece orientações; ele não altera campanhas nem
-                publica anúncios. Cada envio pode ser cobrado pelo provedor.
+                {t(
+                  "O assistente fornece orientações; ele não altera campanhas nem publica anúncios. Cada envio pode ser cobrado pelo provedor."
+                )}
               </p>
             </div>
             <form
@@ -94,7 +99,7 @@ export default function Assistant({
             >
               <fieldset disabled={action.busy}>
                 <div className="two">
-                  <Field label="Conexão e modelo">
+                  <Field label={t("Conexão e modelo")}>
                     <select name="integrationId">
                       {connections.map(c => (
                         <option key={c.id} value={c.id}>
@@ -108,8 +113,10 @@ export default function Assistant({
                     </select>
                   </Field>
                   <Field
-                    label="Limite de solicitações por dia, por usuário"
-                    hint="Limite local de 1 a 50. Não representa um limite financeiro na conta Google."
+                    label={t("Limite de solicitações por dia, por usuário")}
+                    hint={t(
+                      "Limite local de 1 a 50. Não representa um limite financeiro na conta Google."
+                    )}
                   >
                     <input
                       name="maxRequests"
@@ -122,8 +129,10 @@ export default function Assistant({
                   </Field>
                 </div>
                 <Field
-                  label="Sua pergunta"
-                  hint="Exemplo: Como posso melhorar o público e a mensagem dos meus rascunhos?"
+                  label={t("Sua pergunta")}
+                  hint={t(
+                    "Exemplo: Como posso melhorar o público e a mensagem dos meus rascunhos?"
+                  )}
                 >
                   <textarea
                     name="message"
@@ -136,10 +145,11 @@ export default function Assistant({
                 </Field>
                 <label className="check">
                   <input type="checkbox" required />
-                  Autorizo este envio ao provedor de IA e entendo que pode gerar
-                  custo no provedor.
+                  {t(
+                    "Autorizo este envio ao provedor de IA e entendo que pode gerar custo no provedor."
+                  )}
                 </label>
-                <button disabled={action.busy}>Enviar pergunta</button>
+                <button disabled={action.busy}>{t("Enviar pergunta")}</button>
               </fieldset>
             </form>
             <Voice
@@ -151,15 +161,18 @@ export default function Assistant({
             />
             {answer && (
               <article className="card response" aria-live="polite">
-                <p className="eyebrow">RESPOSTA DA IA</p>
+                <p className="eyebrow">{t("RESPOSTA DA IA")}</p>
                 <h2>{askedQuestion}</h2>
                 <p className="pre-wrap">{answer.answer}</p>
                 <p className="muted">
-                  Modelo: {answer.model} · Entrada:{" "}
-                  {answer.usage.inputTokens ?? "não informada"} tokens · Saída:{" "}
-                  {answer.usage.outputTokens ?? "não informada"} tokens
+                  {t("Modelo: ")}
+                  {answer.model} {t(" · Entrada:")}{" "}
+                  {answer.usage.inputTokens ?? t("não informada")}{" "}
+                  {t(" tokens · Saída:")}{" "}
+                  {answer.usage.outputTokens ?? t("não informada")}{" "}
+                  {t(" tokens")}
                 </p>
-                <p className="pill">Nenhuma ação foi executada</p>
+                <p className="pill">{t("Nenhuma ação foi executada")}</p>
               </article>
             )}
           </>

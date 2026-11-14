@@ -1,4 +1,7 @@
 import { appearanceStore, trustedAppearanceSender } from "./appearance.mjs";
+import { externalHelpUrl, openExternalHelp } from "../shared/external-help.mjs";
+import { languageStore } from "./language.mjs";
+import { translate } from "../shared/languages.mjs";
 import {
   app,
   BrowserWindow,
@@ -33,6 +36,7 @@ if (!app.requestSingleInstanceLock()) {
   let allowedOrigin;
   let quitting = false;
   let startup;
+  let language = "pt-BR";
   app.on("second-instance", () => {
     if (window) {
       if (window.isMinimized()) window.restore();
@@ -41,26 +45,24 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.on("web-contents-created", (_event, contents) => {
     contents.setWindowOpenHandler(({ url }) => {
-      try {
-        const target = new URL(url);
-        if (
-          target.protocol === "https:" &&
-          !target.username &&
-          !target.password &&
-          !target.search &&
-          [
-            "developers.facebook.com",
-            "developers.google.com",
-            "aistudio.google.com",
-            "ai.google.dev",
-            "platform.openai.com",
-            "console.anthropic.com",
-          ].includes(target.hostname)
-        )
-          void shell.openExternal(target.href);
-      } catch {
-        /* Invalid help URLs are ignored. */
-      }
+      if (externalHelpUrl(url))
+        void openExternalHelp(url, target => shell.openExternal(target)).then(
+          opened => {
+            if (!opened && window && !window.isDestroyed())
+              void dialog.showMessageBox(window, {
+                type: "error",
+                title: "GAIA",
+                message: translate(
+                  "Não foi possível abrir o navegador.",
+                  language
+                ),
+                detail: translate(
+                  "Copie o endereço do link e abra-o no seu navegador.",
+                  language
+                ),
+              });
+          }
+        );
       return { action: "deny" };
     });
     contents.on("will-attach-webview", event => event.preventDefault());
@@ -74,6 +76,7 @@ if (!app.requestSingleInstanceLock()) {
     });
   });
   app.whenReady().then(() => {
+    const languages = languageStore(app.getPath("userData"));
     app.setAboutPanelOptions({
       applicationName: "GAIA",
       applicationVersion: app.getVersion(),
@@ -92,6 +95,18 @@ if (!app.requestSingleInstanceLock()) {
       if (!trustedAppearanceSender(event, window, allowedOrigin))
         throw new Error("DESKTOP_APPEARANCE_NOT_ALLOWED");
       return preferences.write(value);
+    });
+    ipcMain.handle("gaia:language:read", event =>
+      trustedAppearanceSender(event, window, allowedOrigin)
+        ? languages.read()
+        : null
+    );
+    ipcMain.handle("gaia:language:write", async (event, value) => {
+      if (!trustedAppearanceSender(event, window, allowedOrigin))
+        throw new Error("DESKTOP_LANGUAGE_NOT_ALLOWED");
+      await languages.write(value);
+      language = value;
+      return true;
     });
     session.defaultSession.setPermissionRequestHandler(
       (contents, permission, callback, details) => {
@@ -151,6 +166,7 @@ if (!app.requestSingleInstanceLock()) {
     window.on("page-title-updated", event => event.preventDefault());
     window.removeMenu();
     startup = (async () => {
+      language = (await languages.read()) ?? "pt-BR";
       await window.loadFile(join(directory, "loading.html"));
       if (
         !safeStorage.isEncryptionAvailable() ||

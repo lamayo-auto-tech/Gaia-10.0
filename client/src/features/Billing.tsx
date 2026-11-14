@@ -1,16 +1,17 @@
+import { t, getLocale } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, type Schemas } from "../api/product";
 import { Field, Feedback, useAction } from "./ui";
 function exactMoney(minor: string, currency: string) {
   const value = BigInt(minor),
     digits =
-      new Intl.NumberFormat("pt-BR", {
+      new Intl.NumberFormat(getLocale(), {
         style: "currency",
         currency,
       }).resolvedOptions().maximumFractionDigits ?? 2;
   const unit = 10n ** BigInt(digits),
     absolute = value < 0n ? -value : value;
-  return `${value < 0n ? "−" : ""}${(absolute / unit).toLocaleString("pt-BR")}${digits ? "," + (absolute % unit).toString().padStart(digits, "0") : ""} ${currency}`;
+  return `${value < 0n ? "−" : ""}${(absolute / unit).toLocaleString(getLocale())}${digits ? "," + (absolute % unit).toString().padStart(digits, "0") : ""} ${currency}`;
 }
 
 const statusLabels: Record<string, string> = {
@@ -41,7 +42,7 @@ const reasonLabels: Record<string, string> = {
 };
 const date = (value: string | null) =>
   value
-    ? new Intl.DateTimeFormat("pt-BR", {
+    ? new Intl.DateTimeFormat(getLocale(), {
         dateStyle: "long",
         timeZone: "America/Sao_Paulo",
       }).format(new Date(value))
@@ -80,10 +81,10 @@ export default function Billing({
   return (
     <section className="stack" aria-labelledby="billing-title">
       <div>
-        <p className="eyebrow">GAIA WEB</p>
-        <h1 id="billing-title">Assinatura e cobrança</h1>
+        <p className="eyebrow">{t("GAIA WEB")}</p>
+        <h1 id="billing-title">{t("Assinatura e cobrança")}</h1>
         <p>
-          Uma assinatura para este espaço de trabalho:{" "}
+          {t("Uma assinatura para este espaço de trabalho:")}{" "}
           <strong>{workspace.name}</strong>.
         </p>
       </div>
@@ -91,68 +92,82 @@ export default function Billing({
       {returned && (
         <p className="notice" role="status">
           {returned === "cancel"
-            ? "Você voltou da contratação. Nenhum acesso pago é liberado por este retorno."
-            : "Você voltou do Stripe. Aguarde a confirmação do pagamento nesta tela."}
+            ? t(
+                "Você voltou da contratação. Nenhum acesso pago é liberado por este retorno."
+              )
+            : t(
+                "Você voltou do Stripe. Aguarde a confirmação do pagamento nesta tela."
+              )}
         </p>
       )}
       {!snapshot ? (
-        <p role="status">Carregando assinatura…</p>
+        <p role="status">{t("Carregando assinatura…")}</p>
       ) : (
         <>
           {snapshot.mode === "test" && (
             <p className="notice">
-              Ambiente de teste Stripe. Estes pagamentos não são cobranças
-              reais.
+              {t(
+                "Ambiente de teste Stripe. Estes pagamentos não são cobranças reais."
+              )}
             </p>
           )}
           <article className="card">
-            <h2>GAIA mensal</h2>
+            <h2>{t("GAIA mensal")}</h2>
             <p className="billing-price">
-              <strong>R$ 79,90</strong> por mês por espaço de trabalho
+              <strong>{t("R$ 79,90")}</strong>{" "}
+              {t(" por mês por espaço de trabalho")}
             </p>
             <p>
-              Inclui ferramentas de gestão e publicação de anúncios nos formatos
-              disponíveis, com revisão, aprovação e limites de segurança.
+              {t(
+                "Inclui ferramentas de gestão e publicação de anúncios nos formatos disponíveis, com revisão, aprovação e limites de segurança."
+              )}
             </p>
             <p>
-              A verba de mídia é paga diretamente às plataformas de anúncios.
-              Serviços de IA usam as conexões e limites configurados. Não há
-              garantia de alcance, vendas ou aprovação pela rede.
+              {t(
+                "A verba de mídia é paga diretamente às plataformas de anúncios. Serviços de IA usam as conexões e limites configurados. Não há garantia de alcance, vendas ou aprovação pela rede."
+              )}
             </p>
             <dl className="detail-grid">
               <div>
-                <dt>Assinatura</dt>
-                <dd>{statusLabels[snapshot.status] ?? "Em conferência"}</dd>
+                <dt>{t("Assinatura")}</dt>
+                <dd>
+                  {t(statusLabels[snapshot.status] ?? t("Em conferência"))}
+                </dd>
               </div>
               <div>
-                <dt>Acesso pago confirmado</dt>
-                <dd>{snapshot.paid ? "Sim" : "Ainda não"}</dd>
+                <dt>{t("Acesso pago confirmado")}</dt>
+                <dd>{snapshot.paid ? t("Sim") : t("Ainda não")}</dd>
               </div>
               <div>
-                <dt>Fim do período atual</dt>
+                <dt>{t("Fim do período atual")}</dt>
                 <dd>{date(snapshot.periodEnd)}</dd>
               </div>
               <div>
-                <dt>Pagamento confirmado até</dt>
+                <dt>{t("Pagamento confirmado até")}</dt>
                 <dd>{date(snapshot.paidThrough)}</dd>
               </div>
             </dl>
             {snapshot.cancelAtPeriodEnd && (
               <p className="notice">
-                Cancelamento agendado. O acesso termina no fim do período pago,
-                salvo alteração confirmada pelo Stripe.
+                {t(
+                  "Cancelamento agendado. O acesso termina no fim do período pago, salvo alteração confirmada pelo Stripe."
+                )}
               </p>
             )}
             {!snapshot.paid && (
               <p className="notice">
-                {reasonLabels[snapshot.reason] ??
-                  "Confirme a assinatura para criar publicações, retomar anúncios e aumentar orçamentos."}
+                {t(
+                  reasonLabels[snapshot.reason] ??
+                    t(
+                      "Confirme a assinatura para criar publicações, retomar anúncios e aumentar orçamentos."
+                    )
+                )}
               </p>
             )}
             <p>
-              Consulta de dados, pausa de anúncios e redução manual de orçamento
-              permanecem disponíveis. A cobrança nunca ativa uma campanha
-              automaticamente.
+              {t(
+                "Consulta de dados, pausa de anúncios e redução manual de orçamento permanecem disponíveis. A cobrança nunca ativa uma campanha automaticamente."
+              )}
             </p>
             {snapshot.canManage ? (
               <div className="actions">
@@ -174,12 +189,12 @@ export default function Billing({
                       );
                       setLink({
                         ...r,
-                        label: "Continuar no Checkout seguro do Stripe",
+                        label: t("Continuar no Checkout seguro do Stripe"),
                       });
                     })
                   }
                 >
-                  Assinar por R$ 79,90/mês
+                  {t("Assinar por R$ 79,90/mês")}
                 </button>
                 <button
                   className="secondary"
@@ -196,12 +211,12 @@ export default function Billing({
                       );
                       setLink({
                         ...r,
-                        label: "Abrir Gerenciar assinatura no Stripe",
+                        label: t("Abrir Gerenciar assinatura no Stripe"),
                       });
                     })
                   }
                 >
-                  Gerenciar assinatura
+                  {t("Gerenciar assinatura")}
                 </button>
                 <button
                   className="secondary"
@@ -216,12 +231,14 @@ export default function Billing({
                     }, "Verificação solicitada. Aguarde a atualização da assinatura.")
                   }
                 >
-                  Verificar pagamento
+                  {t("Verificar pagamento")}
                 </button>
               </div>
             ) : (
               <p>
-                O proprietário deste espaço gerencia pagamentos e cancelamento.
+                {t(
+                  "O proprietário deste espaço gerencia pagamentos e cancelamento."
+                )}
               </p>
             )}
             {link && (
@@ -232,16 +249,19 @@ export default function Billing({
               </p>
             )}
             <p className="muted">
-              O cartão é informado somente na página hospedada pelo Stripe.
+              {t(
+                "O cartão é informado somente na página hospedada pelo Stripe."
+              )}
             </p>
           </article>
           {snapshot.canManage && snapshot.configured && (
             <>
               <article className="card">
-                <h2>Perfil de cobrança</h2>
+                <h2>{t("Perfil de cobrança")}</h2>
                 <p>
-                  Perfil autodeclarado, sem verificação de identidade. CPF e
-                  CNPJ não são coletados nesta tela.
+                  {t(
+                    "Perfil autodeclarado, sem verificação de identidade. CPF e CNPJ não são coletados nesta tela."
+                  )}
                 </p>
                 <form
                   onSubmit={e => {
@@ -253,24 +273,24 @@ export default function Billing({
                     }, "Perfil de cobrança salvo.");
                   }}
                 >
-                  <Field label="Tipo de pessoa">
+                  <Field label={t("Tipo de pessoa")}>
                     <select
                       value={profile}
                       onChange={e =>
                         setProfile(e.target.value as "individual" | "company")
                       }
                     >
-                      <option value="individual">Pessoa física</option>
-                      <option value="company">Pessoa jurídica</option>
+                      <option value="individual">{t("Pessoa física")}</option>
+                      <option value="company">{t("Pessoa jurídica")}</option>
                     </select>
                   </Field>
                   <button className="secondary" disabled={action.busy}>
-                    Salvar perfil
+                    {t("Salvar perfil")}
                   </button>
                 </form>
               </article>
               <article className="card">
-                <h2>Faturas</h2>
+                <h2>{t("Faturas")}</h2>
                 <button
                   className="secondary"
                   disabled={action.busy}
@@ -282,7 +302,7 @@ export default function Billing({
                     })
                   }
                 >
-                  Consultar faturas
+                  {t("Consultar faturas")}
                 </button>
                 {invoices &&
                   (invoices.items.length ? (
@@ -295,28 +315,29 @@ export default function Billing({
                             {(
                               {
                                 paid: "Paga",
-                                open: "Em aberto",
-                                draft: "Em preparação",
+                                open: t("Em aberto"),
+                                draft: t("Em preparação"),
                                 void: "Anulada",
-                                uncollectible: "Não recebida",
+                                uncollectible: t("Não recebida"),
                               } as Record<string, string>
-                            )[i.status] ?? "Em conferência"}
+                            )[i.status] ?? t("Em conferência")}
                           </span>
                           {i.url && (
                             <a href={i.url} rel="noreferrer">
-                              Ver fatura no Stripe
+                              {t("Ver fatura no Stripe")}
                             </a>
                           )}
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p>Nenhuma fatura disponível para este espaço.</p>
+                    <p>{t("Nenhuma fatura disponível para este espaço.")}</p>
                   ))}
                 {invoices?.hasMore && (
                   <p>
-                    Mostrando as 20 faturas mais recentes. Consulte o histórico
-                    completo em Gerenciar assinatura.
+                    {t(
+                      "Mostrando as 20 faturas mais recentes. Consulte o histórico completo em Gerenciar assinatura."
+                    )}
                   </p>
                 )}
               </article>

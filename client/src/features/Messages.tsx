@@ -1,3 +1,4 @@
+import { t, getLocale } from "../i18n";
 import { userMessage } from "../api/messages";
 import { useEffect, useState } from "react";
 import { api, type Schemas } from "../api/product";
@@ -79,11 +80,12 @@ export default function Messages({
     <section>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">COMUNICAÇÃO COM CONSENTIMENTO</p>
-          <h1>Mensagens</h1>
+          <p className="eyebrow">{t("COMUNICAÇÃO COM CONSENTIMENTO")}</p>
+          <h1>{t("Mensagens")}</h1>
           <p>
-            Envie templates aprovados do WhatsApp Business e acompanhe os
-            retornos disponíveis.
+            {t(
+              "Envie templates aprovados do WhatsApp Business e acompanhe os retornos disponíveis."
+            )}
           </p>
         </div>
         {editable && (
@@ -95,33 +97,34 @@ export default function Messages({
               formAction.clear();
             }}
           >
-            Adicionar contato
+            {t("Adicionar contato")}
           </button>
         )}
       </div>
       <Feedback action={action} />
       <p className="notice">
-        O envio de templates pode ser cobrado pela Meta. No aplicativo local, a
-        confirmação inicial significa que a Meta aceitou a mensagem. Entrega,
-        leitura e respostas exigem um webhook público HTTPS na hospedagem. Sem
-        esse webhook, aprove recomendações no painel do GAIA.
+        {t(
+          "O envio de templates pode ser cobrado pela Meta. No aplicativo local, a confirmação inicial significa que a Meta aceitou a mensagem. Entrega, leitura e respostas exigem um webhook público HTTPS na hospedagem. Sem esse webhook, aprove recomendações no painel do GAIA."
+        )}
       </p>
       {!connections.length && (
-        <Empty title="Conecte o WhatsApp Business">
-          Adicione e verifique a conexão com a conta e o número registrados na
-          Meta.{" "}
+        <Empty title={t("Conecte o WhatsApp Business")}>
+          {t(
+            "Adicione e verifique a conexão com a conta e o número registrados na Meta."
+          )}{" "}
           <button type="button" className="quiet" onClick={onConnections}>
-            Abrir conexões
+            {t("Abrir conexões")}
           </button>
         </Empty>
       )}
       <div className="two align-start">
         <article className="card">
-          <h2>Contatos e consentimento</h2>
+          <h2>{t("Contatos e consentimento")}</h2>
           {!contacts.length && (
             <p className="muted">
-              Registre o consentimento do destinatário antes de enviar
-              mensagens.
+              {t(
+                "Registre o consentimento do destinatário antes de enviar mensagens."
+              )}
             </p>
           )}
           {contacts.map(c => (
@@ -130,13 +133,13 @@ export default function Messages({
               <span>{c.phone}</span>
               <small>
                 {c.optIn
-                  ? "Consentimento ativo"
-                  : "Envio bloqueado · sem consentimento"}
-                {c.allowApprovals ? " · Pode aprovar pelo WhatsApp" : ""}
+                  ? t("Consentimento ativo")
+                  : t("Envio bloqueado · sem consentimento")}
+                {c.allowApprovals ? t(" · Pode aprovar pelo WhatsApp") : ""}
               </small>
               <small>
                 {c.consentSource} ·{" "}
-                {new Date(c.consentAt).toLocaleDateString("pt-BR")}
+                {new Date(c.consentAt).toLocaleDateString(getLocale())}
               </small>
               {editable && (
                 <button
@@ -148,7 +151,7 @@ export default function Messages({
                     formAction.clear();
                   }}
                 >
-                  Editar consentimento
+                  {t("Editar consentimento")}
                 </button>
               )}
             </div>
@@ -156,7 +159,7 @@ export default function Messages({
         </article>
         {editable && (
           <article className="card">
-            <h2>Preparar uma mensagem</h2>
+            <h2>{t("Preparar uma mensagem")}</h2>
             <form
               onSubmit={e => {
                 e.preventDefault();
@@ -169,7 +172,7 @@ export default function Messages({
                       contactId: recipient,
                       templateId,
                       parameters: parameters.map((p, i) =>
-                        decision && i === codeIndex ? "código a gerar" : p
+                        decision && i === codeIndex ? t("código a gerar") : p
                       ),
                       decisionId: decision || null,
                       approvalParameterIndex: decision ? codeIndex : null,
@@ -180,7 +183,7 @@ export default function Messages({
               }}
             >
               <fieldset disabled={action.busy}>
-                <Field label="Conexão WhatsApp Business">
+                <Field label={t("Conexão WhatsApp Business")}>
                   <select
                     required
                     value={integration}
@@ -191,7 +194,7 @@ export default function Messages({
                       setParameters([]);
                     }}
                   >
-                    <option value="">Selecione</option>
+                    <option value="">{t("Selecione")}</option>
                     {connections.map(c => (
                       <option key={c.id} value={c.id}>
                         {c.label}
@@ -215,15 +218,18 @@ export default function Messages({
                     })
                   }
                 >
-                  Consultar templates aprovados
+                  {t("Consultar templates aprovados")}
                 </button>
                 <p className="muted">
-                  São aceitos templates de texto com variáveis numéricas, sem
-                  mídia ou botões dinâmicos.{" "}
+                  {t(
+                    "São aceitos templates de texto com variáveis numéricas, sem mídia ou botões dinâmicos."
+                  )}{" "}
                   {hasMore &&
-                    "A Meta retornou uma lista parcial; os primeiros 100 itens foram consultados."}
+                    t(
+                      "A Meta retornou uma lista parcial; os primeiros 100 itens foram consultados."
+                    )}
                 </p>
-                <Field label="Destinatário com consentimento">
+                <Field label={t("Destinatário com consentimento")}>
                   <select
                     required
                     value={recipient}
@@ -232,7 +238,7 @@ export default function Messages({
                       setDecision("");
                     }}
                   >
-                    <option value="">Selecione</option>
+                    <option value="">{t("Selecione")}</option>
                     {contacts
                       .filter(c => c.optIn)
                       .map(c => (
@@ -242,7 +248,7 @@ export default function Messages({
                       ))}
                   </select>
                 </Field>
-                <Field label="Template aprovado">
+                <Field label={t("Template aprovado")}>
                   <select
                     required
                     value={templateId}
@@ -256,7 +262,7 @@ export default function Messages({
                       setCodeIndex(0);
                     }}
                   >
-                    <option value="">Selecione após consultar</option>
+                    <option value="">{t("Selecione após consultar")}</option>
                     {templates.map(t => (
                       <option key={t.id} value={t.id}>
                         {t.name} · {t.language}
@@ -266,7 +272,7 @@ export default function Messages({
                 </Field>
                 {template && <p className="notice pre-wrap">{template.body}</p>}
                 {parameters.map((p, index) => (
-                  <Field key={index} label={"Variável " + (index + 1)}>
+                  <Field key={index} label={t("Variável ") + (index + 1)}>
                     <input
                       required={!decision || codeIndex !== index}
                       disabled={!!decision && codeIndex === index}
@@ -288,12 +294,18 @@ export default function Messages({
                   template &&
                   template.parameterCount > 0 && (
                     <>
-                      <Field label="Incluir aprovação de recomendação (requer webhook público)">
+                      <Field
+                        label={t(
+                          "Incluir aprovação de recomendação (requer webhook público)"
+                        )}
+                      >
                         <select
                           value={decision}
                           onChange={e => setDecision(e.target.value)}
                         >
-                          <option value="">Enviar somente notificação</option>
+                          <option value="">
+                            {t("Enviar somente notificação")}
+                          </option>
                           {decisions.map(d => (
                             <option key={d.id} value={d.id}>
                               {d.reason.slice(0, 100)}
@@ -303,7 +315,11 @@ export default function Messages({
                       </Field>
                       {decision && (
                         <>
-                          <Field label="Variável que receberá o comando de aprovação">
+                          <Field
+                            label={t(
+                              "Variável que receberá o comando de aprovação"
+                            )}
+                          >
                             <select
                               value={codeIndex}
                               onChange={e =>
@@ -312,22 +328,23 @@ export default function Messages({
                             >
                               {parameters.map((_, i) => (
                                 <option key={i} value={i}>
-                                  Variável {i + 1}
+                                  {t("Variável ")}
+                                  {i + 1}
                                 </option>
                               ))}
                             </select>
                           </Field>
                           <p className="muted">
-                            O destinatário deverá responder com APROVAR e o
-                            código recebido. A autorização expira e continua
-                            sujeita aos limites do espaço.
+                            {t(
+                              "O destinatário deverá responder com APROVAR e o código recebido. A autorização expira e continua sujeita aos limites do espaço."
+                            )}
                           </p>
                         </>
                       )}
                     </>
                   )}
                 <button disabled={action.busy || !template}>
-                  Revisar mensagem e custo
+                  {t("Revisar mensagem e custo")}
                 </button>
               </fieldset>
             </form>
@@ -336,23 +353,25 @@ export default function Messages({
       </div>
       <article className="card">
         <div className="section-line">
-          <h2>Histórico de envios</h2>
+          <h2>{t("Histórico de envios")}</h2>
           <button className="quiet" onClick={() => void action.run(load)}>
-            Atualizar
+            {t("Atualizar")}
           </button>
         </div>
         {!notifications.length ? (
-          <p className="muted">Nenhuma mensagem enviada por este espaço.</p>
+          <p className="muted">
+            {t("Nenhuma mensagem enviada por este espaço.")}
+          </p>
         ) : (
           <div className="table-scroll">
             <table>
-              <caption>Últimas 100 mensagens</caption>
+              <caption>{t("Últimas 100 mensagens")}</caption>
               <thead>
                 <tr>
-                  <th>Contato</th>
-                  <th>Estado</th>
-                  <th>Atualização</th>
-                  <th>Referência</th>
+                  <th>{t("Contato")}</th>
+                  <th>{t("Estado")}</th>
+                  <th>{t("Atualização")}</th>
+                  <th>{t("Referência")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -360,10 +379,10 @@ export default function Messages({
                   <tr key={n.id}>
                     <td>
                       {contacts.find(c => c.id === n.contactId)?.name ??
-                        "Contato"}
+                        t("Contato")}
                     </td>
                     <td>
-                      {statuses[n.state]}
+                      {t(statuses[n.state])}
                       {n.code && (
                         <small className="block">
                           {" "}
@@ -371,7 +390,7 @@ export default function Messages({
                         </small>
                       )}
                     </td>
-                    <td>{new Date(n.updatedAt).toLocaleString("pt-BR")}</td>
+                    <td>{new Date(n.updatedAt).toLocaleString(getLocale())}</td>
                     <td>{n.id.slice(0, 8)}</td>
                   </tr>
                 ))}
@@ -382,7 +401,7 @@ export default function Messages({
       </article>
       {editing && (
         <Modal
-          title={selected ? "Editar consentimento" : "Adicionar contato"}
+          title={selected ? t("Editar consentimento") : t("Adicionar contato")}
           onClose={() => setEditing(undefined)}
         >
           <form
@@ -408,7 +427,7 @@ export default function Messages({
             }}
           >
             <fieldset disabled={formAction.busy}>
-              <Field label="Nome do contato">
+              <Field label={t("Nome do contato")}>
                 <input
                   name="name"
                   required
@@ -417,8 +436,10 @@ export default function Messages({
                 />
               </Field>
               <Field
-                label="Número com código de país"
-                hint="Exemplo: +5511999999999. Use apenas o número completo autorizado pelo destinatário."
+                label={t("Número com código de país")}
+                hint={t(
+                  "Exemplo: +5511999999999. Use apenas o número completo autorizado pelo destinatário."
+                )}
               >
                 <input
                   name="phone"
@@ -430,8 +451,10 @@ export default function Messages({
                 />
               </Field>
               <Field
-                label="Como o consentimento foi obtido"
-                hint="Registre a fonte e a data da autorização. Não inclua informações sensíveis desnecessárias."
+                label={t("Como o consentimento foi obtido")}
+                hint={t(
+                  "Registre a fonte e a data da autorização. Não inclua informações sensíveis desnecessárias."
+                )}
               >
                 <textarea
                   name="source"
@@ -449,8 +472,9 @@ export default function Messages({
                     if (!e.target.checked) setAllowApprovals(false);
                   }}
                 />
-                O destinatário autorizou receber estas mensagens. Desmarque para
-                bloquear novos envios.
+                {t(
+                  "O destinatário autorizou receber estas mensagens. Desmarque para bloquear novos envios."
+                )}
               </label>
               {workspace.role === "owner" && (
                 <label className="check">
@@ -460,41 +484,46 @@ export default function Messages({
                     checked={allowApprovals}
                     onChange={e => setAllowApprovals(e.target.checked)}
                   />
-                  Autorizo este número a aprovar recomendações usando meu acesso
-                  de proprietário, incluindo ações que podem gerar gasto.
+                  {t(
+                    "Autorizo este número a aprovar recomendações usando meu acesso de proprietário, incluindo ações que podem gerar gasto."
+                  )}
                 </label>
               )}
               {allowApprovals && (
                 <Secret
                   name="password"
-                  label="Confirme sua senha para autorizar aprovações"
+                  label={t("Confirme sua senha para autorizar aprovações")}
                   autoComplete="current-password"
                 />
               )}
               <Feedback action={formAction} />
-              <button disabled={formAction.busy}>Salvar consentimento</button>
+              <button disabled={formAction.busy}>
+                {t("Salvar consentimento")}
+              </button>
             </fieldset>
           </form>
         </Modal>
       )}
       {review && (
         <Modal
-          title="Confirmar envio pelo WhatsApp"
+          title={t("Confirmar envio pelo WhatsApp")}
           onClose={() => setReview(undefined)}
         >
           <p>
-            Destinatário: <strong>{review.recipient}</strong>
+            {t("Destinatário: ")}
+            <strong>{review.recipient}</strong>
           </p>
           <p className="notice pre-wrap">{review.body}</p>
           <p>
-            A Meta pode cobrar por este template. O GAIA limita o espaço a 100
-            envios por 24 horas e 10 por minuto.
+            {t(
+              "A Meta pode cobrar por este template. O GAIA limita o espaço a 100 envios por 24 horas e 10 por minuto."
+            )}
           </p>
           {review.approvalCodeIncluded && (
             <p className="notice">
-              A mensagem contém uma autorização de ação. O destinatário poderá
-              confirmar a recomendação até a expiração, se o webhook público
-              estiver configurado.
+              {t(
+                "A mensagem contém uma autorização de ação. O destinatário poderá confirmar a recomendação até a expiração, se o webhook público estiver configurado."
+              )}
             </p>
           )}
           <form
@@ -512,11 +541,12 @@ export default function Messages({
           >
             <label className="check">
               <input type="checkbox" required />
-              Revisei o destinatário e o conteúdo e autorizo o envio e eventual
-              cobrança pela Meta.
+              {t(
+                "Revisei o destinatário e o conteúdo e autorizo o envio e eventual cobrança pela Meta."
+              )}
             </label>
             <Feedback action={action} />
-            <button disabled={action.busy}>Confirmar envio</button>
+            <button disabled={action.busy}>{t("Confirmar envio")}</button>
           </form>
         </Modal>
       )}

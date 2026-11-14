@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { userMessage } from "./messages";
 import createClient from "openapi-fetch";
 import type { paths, components } from "./generated/schema";
@@ -27,8 +28,9 @@ export async function checkHealth(
     } catch {
       return {
         ok: false,
-        message:
-          "Não foi possível consultar a API. Verifique a conexão e tente novamente.",
+        message: t(
+          "Não foi possível consultar a API. Verifique a conexão e tente novamente."
+        ),
       };
     }
   }
@@ -47,8 +49,9 @@ export async function checkHealth(
     } catch {
       return {
         ok: false,
-        message:
-          "Não foi possível verificar as dependências. Verifique a conexão e tente novamente.",
+        message: t(
+          "Não foi possível verificar as dependências. Verifique a conexão e tente novamente."
+        ),
       };
     }
   }

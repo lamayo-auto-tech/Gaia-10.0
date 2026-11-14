@@ -1,3 +1,4 @@
+import { t, getLocale } from "../i18n";
 import { userMessage } from "../api/messages";
 import { useEffect, useState } from "react";
 import { api, currentAccess, ApiError, type Schemas } from "../api/product";
@@ -40,64 +41,67 @@ export default function Recovery({
   if (restart)
     return (
       <div className="notice" role="alert">
-        <h2>Restauração validada</h2>
+        <h2>{t("Restauração validada")}</h2>
         <p>
-          Feche e abra o GAIA para usar os dados restaurados. Entre com a conta
-          e a senha existentes na cópia. A parada de segurança está ativa e as
-          sessões anteriores foram encerradas.
+          {t(
+            "Feche e abra o GAIA para usar os dados restaurados. Entre com a conta e a senha existentes na cópia. A parada de segurança está ativa e as sessões anteriores foram encerradas."
+          )}
         </p>
         <p>
-          O banco anterior foi preservado neste computador. Campanhas que já
-          estavam ativas na plataforma podem continuar gerando gasto: confira
-          suas contas antes de reativar ações no GAIA.
+          {t(
+            "O banco anterior foi preservado neste computador. Campanhas que já estavam ativas na plataforma podem continuar gerando gasto: confira suas contas antes de reativar ações no GAIA."
+          )}
         </p>
       </div>
     );
   if (!allowed)
     return (
       <article className="card">
-        <h2>Cópias da instalação</h2>
+        <h2>{t("Cópias da instalação")}</h2>
         <p>
-          A exportação e restauração completas estão disponíveis para o
-          proprietário desta instalação do GAIA.
+          {t(
+            "A exportação e restauração completas estão disponíveis para o proprietário desta instalação do GAIA."
+          )}
         </p>
       </article>
     );
   return (
     <article className="card">
-      <h2>Cópia e recuperação dos dados</h2>
+      <h2>{t("Cópia e recuperação dos dados")}</h2>
       <p>
-        Exporte uma cópia portátil criptografada de toda a instalação, incluindo
-        campanhas, imagens, equipe e credenciais. Guarde o arquivo fora deste
-        computador e proteja a senha: ela será necessária para recuperar a
-        cópia.
+        {t(
+          "Exporte uma cópia portátil criptografada de toda a instalação, incluindo campanhas, imagens, equipe e credenciais. Guarde o arquivo fora deste computador e proteja a senha: ela será necessária para recuperar a cópia."
+        )}
       </p>
       <Feedback action={action} />
-      <h3>Cópias automáticas deste computador</h3>
+      <h3>{t("Cópias automáticas deste computador")}</h3>
       <p className="muted">
-        Com o GAIA aberto, uma cópia criptografada é criada a cada 24 horas e
-        validada em outro banco. São mantidas as últimas sete cópias. Elas
-        dependem das chaves desta instalação; exporte uma cópia portátil para se
-        proteger de perda do computador.
+        {t(
+          "Com o GAIA aberto, uma cópia criptografada é criada a cada 24 horas e validada em outro banco. São mantidas as últimas sete cópias. Elas dependem das chaves desta instalação; exporte uma cópia portátil para se proteger de perda do computador."
+        )}
       </p>
       {copies?.items.length ? (
         <ul className="clean">
           {copies.items.map(c => (
             <li className="member" key={c.id}>
-              <strong>{new Date(c.createdAt).toLocaleString("pt-BR")}</strong>
+              <strong>
+                {new Date(c.createdAt).toLocaleString(getLocale())}
+              </strong>
               <small>
-                {(c.bytes / 1024 / 1024).toFixed(1)} MB · Restauração verificada
+                {(c.bytes / 1024 / 1024).toFixed(1)}{" "}
+                {t(" MB · Restauração verificada")}
               </small>
               <button className="quiet" onClick={() => setAutomatic(c.id)}>
-                Restaurar esta cópia
+                {t("Restaurar esta cópia")}
               </button>
             </li>
           ))}
         </ul>
       ) : (
         <p className="muted">
-          A primeira cópia será criada após o início do aplicativo. Mantenha o
-          GAIA aberto e atualize a lista.
+          {t(
+            "A primeira cópia será criada após o início do aplicativo. Mantenha o GAIA aberto e atualize a lista."
+          )}
         </p>
       )}
       <button
@@ -109,7 +113,7 @@ export default function Recovery({
           )
         }
       >
-        Atualizar cópias
+        {t("Atualizar cópias")}
       </button>
       {automatic && (
         <form
@@ -130,11 +134,13 @@ export default function Recovery({
           }}
         >
           <p className="notice">
-            Após reiniciar, esta instalação usará os dados da cópia selecionada.
-            Os dados atuais e recursos nas plataformas externas serão
-            preservados.
+            {t(
+              "Após reiniciar, esta instalação usará os dados da cópia selecionada. Os dados atuais e recursos nas plataformas externas serão preservados."
+            )}
           </p>
-          <Field label="Confirme sua senha para restaurar a cópia automática">
+          <Field
+            label={t("Confirme sua senha para restaurar a cópia automática")}
+          >
             <input
               type="password"
               autoComplete="current-password"
@@ -145,15 +151,17 @@ export default function Recovery({
           </Field>
           <label className="check">
             <input type="checkbox" required />
-            Compreendo que os dados passarão a refletir a data da cópia.
+            {t("Compreendo que os dados passarão a refletir a data da cópia.")}
           </label>
-          <button disabled={action.busy}>Confirmar restauração da cópia</button>
+          <button disabled={action.busy}>
+            {t("Confirmar restauração da cópia")}
+          </button>
           <button
             className="quiet"
             type="button"
             onClick={() => setAutomatic(undefined)}
           >
-            Cancelar
+            {t("Cancelar")}
           </button>
         </form>
       )}
@@ -190,8 +198,8 @@ export default function Recovery({
         }}
       >
         <fieldset disabled={action.busy}>
-          <h3>Exportar cópia portátil</h3>
-          <Field label="Sua senha de acesso ao GAIA">
+          <h3>{t("Exportar cópia portátil")}</h3>
+          <Field label={t("Sua senha de acesso ao GAIA")}>
             <input
               name="password"
               type="password"
@@ -202,8 +210,10 @@ export default function Recovery({
           </Field>
           <div className="two">
             <Field
-              label="Nova senha para proteger a cópia"
-              hint="Pelo menos 16 caracteres. A senha não será salva pelo GAIA."
+              label={t("Nova senha para proteger a cópia")}
+              hint={t(
+                "Pelo menos 16 caracteres. A senha não será salva pelo GAIA."
+              )}
             >
               <input
                 type="password"
@@ -214,7 +224,7 @@ export default function Recovery({
                 autoComplete="new-password"
               />
             </Field>
-            <Field label="Repita a senha da cópia">
+            <Field label={t("Repita a senha da cópia")}>
               <input
                 type="password"
                 name="confirm"
@@ -225,17 +235,17 @@ export default function Recovery({
               />
             </Field>
           </div>
-          <button disabled={action.busy}>Exportar cópia criptografada</button>
+          <button disabled={action.busy}>
+            {t("Exportar cópia criptografada")}
+          </button>
         </fieldset>
       </form>
       <details>
-        <summary>Restaurar uma cópia portátil</summary>
+        <summary>{t("Restaurar uma cópia portátil")}</summary>
         <p className="notice">
-          A cópia precisa ter sido exportada por esta versão do GAIA. Os dados
-          serão validados em um banco separado e passarão a ser usados ao
-          reiniciar. Os dados atuais permanecerão preservados para recuperação
-          técnica. As campanhas nas plataformas externas não são revertidas pela
-          restauração.
+          {t(
+            "A cópia precisa ter sido exportada por esta versão do GAIA. Os dados serão validados em um banco separado e passarão a ser usados ao reiniciar. Os dados atuais permanecerão preservados para recuperação técnica. As campanhas nas plataformas externas não são revertidas pela restauração."
+          )}
         </p>
         <form
           onSubmit={e => {
@@ -274,10 +284,10 @@ export default function Recovery({
           }}
         >
           <fieldset disabled={action.busy}>
-            <Field label="Arquivo da cópia portátil">
+            <Field label={t("Arquivo da cópia portátil")}>
               <input type="file" name="backup" accept=".gaia" required />
             </Field>
-            <Field label="Senha que protege a cópia">
+            <Field label={t("Senha que protege a cópia")}>
               <input
                 type="password"
                 required
@@ -287,7 +297,7 @@ export default function Recovery({
                 autoComplete="off"
               />
             </Field>
-            <Field label="Sua senha de acesso atual ao GAIA">
+            <Field label={t("Sua senha de acesso atual ao GAIA")}>
               <input
                 type="password"
                 name="password"
@@ -297,12 +307,13 @@ export default function Recovery({
               />
             </Field>
             <label className="check">
-              <input type="checkbox" required /> Compreendo que, após reiniciar,
-              o GAIA usará os dados desta cópia e exigirá o acesso que existia
-              nela.
+              <input type="checkbox" required />{" "}
+              {t(
+                " Compreendo que, após reiniciar, o GAIA usará os dados desta cópia e exigirá o acesso que existia nela."
+              )}
             </label>
             <button className="secondary" disabled={action.busy}>
-              Validar e restaurar
+              {t("Validar e restaurar")}
             </button>
           </fieldset>
         </form>

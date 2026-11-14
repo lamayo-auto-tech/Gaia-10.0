@@ -1,3 +1,4 @@
+import { t, getLocale } from "../i18n";
 import {
   useEffect,
   useRef,
@@ -52,25 +53,28 @@ export function Feedback({ action }: { action: ReturnType<typeof useAction> }) {
         <div className="notice danger" role="alert">
           <p>
             {action.error instanceof ApiError
-              ? action.error.message
-              : "Não foi possível concluir a ação. Tente novamente."}
+              ? t(action.error.message)
+              : t("Não foi possível concluir a ação. Tente novamente.")}
           </p>
           {action.error instanceof ApiError && action.error.requestId && (
             <details>
-              <summary>Informações para suporte</summary>
-              <small>Referência: {action.error.requestId}</small>
+              <summary>{t("Informações para suporte")}</summary>
+              <small>
+                {t("Referência: ")}
+                {action.error.requestId}
+              </small>
             </details>
           )}
         </div>
       )}
       {action.message && (
         <p className="notice success" role="status">
-          {action.message}
+          {t(action.message)}
         </p>
       )}
       {action.busy && (
         <p role="status" className="muted">
-          Concluindo a solicitação…
+          {t("Concluindo a solicitação…")}
         </p>
       )}
     </>
@@ -112,9 +116,9 @@ export function Field({
   };
   return (
     <div className="field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>{t(label)}</label>
       {Children.map(children, decorate)}
-      {hint && <small id={hintId}>{hint}</small>}
+      {hint && <small id={hintId}>{t(hint)}</small>}
     </div>
   );
 }
@@ -149,11 +153,11 @@ export function Secret({
         <button
           type="button"
           className="quiet"
-          aria-label={(visible ? "Ocultar " : "Mostrar ") + label}
+          aria-label={(visible ? t("Ocultar ") : t("Mostrar ")) + label}
           aria-pressed={visible}
           onClick={() => setVisible(!visible)}
         >
-          {visible ? "Ocultar" : "Mostrar"}
+          {visible ? t("Ocultar") : t("Mostrar")}
         </button>
       </span>
     </Field>
@@ -184,14 +188,14 @@ export function Modal({
       aria-labelledby="modal-title"
     >
       <header className="modal-head">
-        <h2 id="modal-title">{title}</h2>
+        <h2 id="modal-title">{t(title)}</h2>
         <button
           type="button"
           className="quiet"
-          aria-label="Fechar janela"
+          aria-label={t("Fechar janela")}
           onClick={onClose}
         >
-          Fechar
+          {t("Fechar")}
         </button>
       </header>
       {children}
@@ -214,10 +218,12 @@ export function Empty({
 }) {
   return (
     <div className="empty">
-      <h2>{title}</h2>
+      <h2>{t(title)}</h2>
       <p>{children}</p>
     </div>
   );
 }
 export const date = (value: string | null) =>
-  value ? new Date(value).toLocaleString("pt-BR") : "Ainda não verificada";
+  value
+    ? new Date(value).toLocaleString(getLocale())
+    : t("Ainda não verificada");

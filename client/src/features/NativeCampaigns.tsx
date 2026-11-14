@@ -1,3 +1,4 @@
+import { t, getLocale } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError, type Schemas } from "../api/product";
 import { adConnectionNames, isAdConnection } from "../api/ad-connections";
@@ -71,24 +72,24 @@ function configurationGuide(provider: string, format: string) {
     return (
       <ul>
         <li>
-          Inclua somente groupName, adName, pinId, locationCodes,
-          dailyBudgetMicros, bidMicros, startTime e endTime.
+          {t(
+            "Inclua somente groupName, adName, pinId, locationCodes, dailyBudgetMicros, bidMicros, startTime e endTime."
+          )}
         </li>
         <li>
-          pinId deve ser o ID real de um Pin padrão REGULAR da sua conta.
-          locationCodes é uma lista de códigos de localização selecionados nos
-          recursos da conta. Nomes e IDs são textos.
+          {t(
+            "pinId deve ser o ID real de um Pin padrão REGULAR da sua conta. locationCodes é uma lista de códigos de localização selecionados nos recursos da conta. Nomes e IDs são textos."
+          )}
         </li>
         <li>
-          dailyBudgetMicros e bidMicros são inteiros positivos em texto: 1
-          unidade de moeda equivale a 1.000.000 micros. O orçamento diário deve
-          ser múltiplo de 10.000 micros. Não use valores decimais nem notação
-          científica.
+          {t(
+            "dailyBudgetMicros e bidMicros são inteiros positivos em texto: 1 unidade de moeda equivale a 1.000.000 micros. O orçamento diário deve ser múltiplo de 10.000 micros. Não use valores decimais nem notação científica."
+          )}
         </li>
         <li>
-          startTime e endTime são números inteiros em segundos Unix; o fim deve
-          ser posterior ao início. A publicação cria campanha, grupo e anúncio
-          pausados.
+          {t(
+            "startTime e endTime são números inteiros em segundos Unix; o fim deve ser posterior ao início. A publicação cria campanha, grupo e anúncio pausados."
+          )}
         </li>
       </ul>
     );
@@ -96,25 +97,24 @@ function configurationGuide(provider: string, format: string) {
     return (
       <ul>
         <li>
-          Inclua somente customerId, timeZone, dailyBudgetMinor, adGroupName,
-          bidMinor, language, network, startDate, endDate, headlines,
-          descriptions, finalUrl, keywords e locationIds.
+          {t(
+            "Inclua somente customerId, timeZone, dailyBudgetMinor, adGroupName, bidMinor, language, network, startDate, endDate, headlines, descriptions, finalUrl, keywords e locationIds."
+          )}
         </li>
         <li>
-          customerId é o cliente real proprietário da conta; timeZone é o
-          identificador nativo do Microsoft Advertising. dailyBudgetMinor e
-          bidMinor são inteiros positivos em texto, em unidades mínimas da
-          moeda. startDate e endDate usam AAAA-MM-DD.
+          {t(
+            "customerId é o cliente real proprietário da conta; timeZone é o identificador nativo do Microsoft Advertising. dailyBudgetMinor e bidMinor são inteiros positivos em texto, em unidades mínimas da moeda. startDate e endDate usam AAAA-MM-DD."
+          )}
         </li>
         <li>
-          network deve ser OwnedAndOperatedOnly. Informe language com o nome
-          nativo aceito; locationIds é uma lista de IDs reais de localização.
-          keywords contém objetos com text e matchType (Exact, Phrase ou Broad).
+          {t(
+            "network deve ser OwnedAndOperatedOnly. Informe language com o nome nativo aceito; locationIds é uma lista de IDs reais de localização. keywords contém objetos com text e matchType (Exact, Phrase ou Broad)."
+          )}
         </li>
         <li>
-          headlines deve ter de 3 a 15 textos de até 30 caracteres;
-          descriptions, de 2 a 4 textos de até 90. finalUrl é a página real de
-          destino. Use textos estáticos, sem substituições dinâmicas.
+          {t(
+            "headlines deve ter de 3 a 15 textos de até 30 caracteres; descriptions, de 2 a 4 textos de até 90. finalUrl é a página real de destino. Use textos estáticos, sem substituições dinâmicas."
+          )}
         </li>
       </ul>
     );
@@ -122,29 +122,32 @@ function configurationGuide(provider: string, format: string) {
     return (
       <ul>
         <li>
-          Inclua region, startDate, dailyBudget, adGroupName, defaultBid,
-          product e keywords. endDate é opcional. Datas usam AAAA-MM-DD.
+          {t(
+            "Inclua region, startDate, dailyBudget, adGroupName, defaultBid, product e keywords. endDate é opcional. Datas usam AAAA-MM-DD."
+          )}
         </li>
         <li>
-          region deve corresponder à conexão (na, eu ou fe). dailyBudget,
-          defaultBid e cada bid são valores positivos em texto, com ponto
-          decimal e a precisão da moeda da conta; JPY usa inteiros.
+          {t(
+            "region deve corresponder à conexão (na, eu ou fe). dailyBudget, defaultBid e cada bid são valores positivos em texto, com ponto decimal e a precisão da moeda da conta; JPY usa inteiros."
+          )}
         </li>
         <li>
-          product contém sourceAdId e asin reais de um anúncio de produto
-          existente no perfil selecionado; sku é opcional. A verificação usa
-          esse recurso existente, sem presumir elegibilidade pelo nome.
+          {t(
+            "product contém sourceAdId e asin reais de um anúncio de produto existente no perfil selecionado; sku é opcional. A verificação usa esse recurso existente, sem presumir elegibilidade pelo nome."
+          )}
         </li>
         <li>
-          keywords contém de 1 a 20 objetos com text, matchType (EXACT, PHRASE
-          ou BROAD) e bid. Informe os recursos e textos que deseja publicar.
+          {t(
+            "keywords contém de 1 a 20 objetos com text, matchType (EXACT, PHRASE ou BROAD) e bid. Informe os recursos e textos que deseja publicar."
+          )}
         </li>
       </ul>
     );
   return (
     <p>
-      Consulte as limitações do formato antes de informar sua configuração
-      nativa.
+      {t(
+        "Consulte as limitações do formato antes de informar sua configuração nativa."
+      )}
     </p>
   );
 }
@@ -195,25 +198,25 @@ export default function NativeCampaigns({
     [Schemas["NativeResourceRequest"]["kind"], string][]
   > = {
     spotify_ads: [
-      ["assets", "Áudios, imagens e logos prontos"],
-      ["locations", "Localidades por país"],
+      ["assets", t("Áudios, imagens e logos prontos")],
+      ["locations", t("Localidades por país")],
     ],
     snapchat_ads: [
-      ["creatives", "Criativos WEB_VIEW da conta"],
-      ["locations", "Países disponíveis"],
+      ["creatives", t("Criativos WEB_VIEW da conta")],
+      ["locations", t("Países disponíveis")],
     ],
     linkedin_ads: [
-      ["posts", "Posts públicos da organização"],
-      ["locations", "Consultar localidade pelo identificador"],
+      ["posts", t("Posts públicos da organização")],
+      ["locations", t("Consultar localidade pelo identificador")],
     ],
     tiktok_ads: [
-      ["videos", "Vídeos da conta"],
-      ["images", "Imagens da conta"],
-      ["identities", "Identidades da conta"],
-      ["locations", "Localidades disponíveis"],
+      ["videos", t("Vídeos da conta")],
+      ["images", t("Imagens da conta")],
+      ["identities", t("Identidades da conta")],
+      ["locations", t("Localidades disponíveis")],
     ],
-    amazon_ads: [["products", "Produtos já anunciados no perfil"]],
-    pinterest_ads: [["pins", "Consultar um Pin pelo identificador"]],
+    amazon_ads: [["products", t("Produtos já anunciados no perfil")]],
+    pinterest_ads: [["pins", t("Consultar um Pin pelo identificador")]],
   };
   function applyResource(
     resource: Schemas["NativeResourceList"]["items"][number],
@@ -433,11 +436,12 @@ export default function NativeCampaigns({
     <section>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">CONTA · FORMATO · REVISÃO</p>
-          <h1>Publicadores nativos</h1>
+          <p className="eyebrow">{t("CONTA · FORMATO · REVISÃO")}</p>
+          <h1>{t("Publicadores nativos")}</h1>
           <p>
-            Prepare uma campanha com os recursos e o formato da plataforma.
-            Salvar o rascunho é local; o envio exige revisão e confirmação.
+            {t(
+              "Prepare uma campanha com os recursos e o formato da plataforma. Salvar o rascunho é local; o envio exige revisão e confirmação."
+            )}
           </p>
         </div>
         <button
@@ -448,48 +452,49 @@ export default function NativeCampaigns({
             setRevision(value => value + 1);
           }}
         >
-          Atualizar registros locais
+          {t("Atualizar registros locais")}
         </button>
       </div>
       <Feedback action={action} />
       {(loadError || connectionError) && (
         <p className="notice danger" role="alert">
-          Não foi possível atualizar todos os registros. Os dados anteriores
-          podem estar desatualizados; atualize antes de criar ou revisar.
+          {t(
+            "Não foi possível atualizar todos os registros. Os dados anteriores podem estar desatualizados; atualize antes de criar ou revisar."
+          )}
         </p>
       )}
       {!editable && (
         <p className="notice">
-          Seu acesso permite consultar rascunhos e execuções. Criar, aprovar e
-          cancelar exige permissão de edição.
+          {t(
+            "Seu acesso permite consultar rascunhos e execuções. Criar, aprovar e cancelar exige permissão de edição."
+          )}
         </p>
       )}
       {!snapshot ? (
         <p role="status">
           {loadError
-            ? "Registros indisponíveis."
-            : "Carregando publicadores nativos…"}
+            ? t("Registros indisponíveis.")
+            : t("Carregando publicadores nativos…")}
         </p>
       ) : (
         <>
           <details className="card">
-            <summary>Formatos disponíveis e limitações</summary>
+            <summary>{t("Formatos disponíveis e limitações")}</summary>
             {snapshot.catalog.map(item => (
               <div key={item.provider + ":" + item.format}>
                 <h3>{providerName(item.provider)}</h3>
                 <p>
                   {item.operations.length
                     ? item.format
-                    : "Publicação indisponível"}
+                    : t("Publicação indisponível")}
                   . {item.limitation}
                 </p>
                 {item.operations.length > 0 && (
                   <p className="muted">
-                    Ações:{" "}
+                    {t("Ações:")}{" "}
                     {item.operations
-                      .map(
-                        operation =>
-                          actions[operation as NativeAction] ?? operation
+                      .map(operation =>
+                        t(actions[operation as NativeAction] ?? operation)
                       )
                       .join(" · ")}
                     .
@@ -499,7 +504,7 @@ export default function NativeCampaigns({
             ))}
           </details>
           <article className="card">
-            <h2>Novo rascunho nativo</h2>
+            <h2>{t("Novo rascunho nativo")}</h2>
             <form
               onSubmit={event => {
                 event.preventDefault();
@@ -570,7 +575,7 @@ export default function NativeCampaigns({
                   !editable || action.busy || loadError || connectionError
                 }
               >
-                <Field label="Conexão verificada">
+                <Field label={t("Conexão verificada")}>
                   <select
                     required
                     value={integrationId}
@@ -582,7 +587,7 @@ export default function NativeCampaigns({
                       setConfiguration("");
                     }}
                   >
-                    <option value="">Selecione uma conexão</option>
+                    <option value="">{t("Selecione uma conexão")}</option>
                     {integrations.map(item => (
                       <option key={item.id} value={item.id}>
                         {providerName(item.provider)} · {item.label}
@@ -590,7 +595,7 @@ export default function NativeCampaigns({
                     ))}
                   </select>
                 </Field>
-                <Field label="Conta autorizada">
+                <Field label={t("Conta autorizada")}>
                   <select
                     required
                     value={accountId}
@@ -599,7 +604,7 @@ export default function NativeCampaigns({
                       setAccountId(event.target.value);
                     }}
                   >
-                    <option value="">Selecione uma conta</option>
+                    <option value="">{t("Selecione uma conta")}</option>
                     {selectedIntegration?.accounts.map(item => (
                       <option key={item.id} value={item.id}>
                         {item.name} · {item.id}
@@ -608,12 +613,14 @@ export default function NativeCampaigns({
                   </select>
                 </Field>
                 <Field
-                  label="Moeda da conta"
-                  hint="A moeda vem da conta verificada. Se estiver ausente, verifique novamente a conexão."
+                  label={t("Moeda da conta")}
+                  hint={t(
+                    "A moeda vem da conta verificada. Se estiver ausente, verifique novamente a conexão."
+                  )}
                 >
                   <input readOnly value={account?.currency ?? ""} />
                 </Field>
-                <Field label="Formato nativo">
+                <Field label={t("Formato nativo")}>
                   <select
                     required
                     value={format}
@@ -623,7 +630,7 @@ export default function NativeCampaigns({
                       setConfiguration("");
                     }}
                   >
-                    <option value="">Selecione um formato</option>
+                    <option value="">{t("Selecione um formato")}</option>
                     {formats.map(item => (
                       <option
                         key={item.format}
@@ -631,8 +638,8 @@ export default function NativeCampaigns({
                         disabled={!item.operations.includes("publish")}
                       >
                         {item.operations.includes("publish")
-                          ? (nativeFormatNames[item.format] ?? item.format)
-                          : "Publicação indisponível"}
+                          ? t(nativeFormatNames[item.format] ?? item.format)
+                          : t("Publicação indisponível")}
                       </option>
                     ))}
                   </select>
@@ -643,7 +650,7 @@ export default function NativeCampaigns({
                       {item.limitation}
                     </p>
                   ))}
-                <Field label="Nome da campanha">
+                <Field label={t("Nome da campanha")}>
                   <input
                     required
                     maxLength={128}
@@ -655,7 +662,7 @@ export default function NativeCampaigns({
                   selectedFormat?.operations.includes("publish") && (
                     <details>
                       <summary>
-                        Como preencher a configuração deste formato
+                        {t("Como preencher a configuração deste formato")}
                       </summary>
                       {configurationGuide(selectedIntegration.provider, format)}
                     </details>
@@ -666,13 +673,15 @@ export default function NativeCampaigns({
                       {(resourceKinds[selectedIntegration.provider]?.length ??
                         0) > 0 && (
                         <details>
-                          <summary>Selecionar recursos da plataforma</summary>
+                          <summary>
+                            {t("Selecionar recursos da plataforma")}
+                          </summary>
                           <p>
-                            A consulta usa a conexão e a conta selecionadas. Ela
-                            não publica anúncios. Os recursos serão verificados
-                            novamente na revisão e no envio.
+                            {t(
+                              "A consulta usa a conexão e a conta selecionadas. Ela não publica anúncios. Os recursos serão verificados novamente na revisão e no envio."
+                            )}
                           </p>
-                          <Field label="Tipo de recurso">
+                          <Field label={t("Tipo de recurso")}>
                             <select
                               value={resourceKind}
                               onChange={e => {
@@ -682,29 +691,37 @@ export default function NativeCampaigns({
                                 setResources(undefined);
                               }}
                             >
-                              <option value="">Selecione</option>
+                              <option value="">{t("Selecione")}</option>
                               {resourceKinds[selectedIntegration.provider]?.map(
                                 ([value, label]) => (
                                   <option key={value} value={value}>
-                                    {label}
+                                    {t(label)}
                                   </option>
                                 )
                               )}
                             </select>
                           </Field>
                           <Field
-                            label="Filtro da consulta"
+                            label={t("Filtro da consulta")}
                             hint={
                               selectedIntegration.provider === "linkedin_ads"
-                                ? "Para posts, informe o identificador da organização; para localidades, informe o identificador geográfico."
+                                ? t(
+                                    "Para posts, informe o identificador da organização; para localidades, informe o identificador geográfico."
+                                  )
                                 : selectedIntegration.provider ===
                                       "spotify_ads" &&
                                     resourceKind === "locations"
-                                  ? "Informe o país em duas letras maiúsculas, por exemplo BR."
+                                  ? t(
+                                      "Informe o país em duas letras maiúsculas, por exemplo BR."
+                                    )
                                   : selectedIntegration.provider ===
                                       "pinterest_ads"
-                                    ? "Informe o identificador do Pin que deseja consultar."
-                                    : "Preencha quando desejar filtrar os recursos disponíveis."
+                                    ? t(
+                                        "Informe o identificador do Pin que deseja consultar."
+                                      )
+                                    : t(
+                                        "Preencha quando desejar filtrar os recursos disponíveis."
+                                      )
                             }
                           >
                             <input
@@ -745,14 +762,17 @@ export default function NativeCampaigns({
                               });
                             }}
                           >
-                            Consultar recursos
+                            {t("Consultar recursos")}
                           </button>
                           {resources && (
                             <>
                               <p role="status">
-                                {resources.items.length} recursos retornados.
+                                {resources.items.length}{" "}
+                                {t(" recursos retornados.")}
                                 {resources.truncated
-                                  ? " A lista pode estar incompleta; refine a consulta ou informe um ID real conhecido."
+                                  ? t(
+                                      " A lista pode estar incompleta; refine a consulta ou informe um ID real conhecido."
+                                    )
                                   : ""}
                               </p>
                               <ul className="native-resource-list">
@@ -774,7 +794,7 @@ export default function NativeCampaigns({
                                             )
                                           }
                                         >
-                                          Usar como imagem complementar
+                                          {t("Usar como imagem complementar")}
                                         </button>
                                         <button
                                           type="button"
@@ -786,7 +806,7 @@ export default function NativeCampaigns({
                                             )
                                           }
                                         >
-                                          Usar como logo
+                                          {t("Usar como logo")}
                                         </button>
                                       </>
                                     ) : (
@@ -795,7 +815,7 @@ export default function NativeCampaigns({
                                         className="secondary"
                                         onClick={() => applyResource(resource)}
                                       >
-                                        Usar este recurso
+                                        {t("Usar este recurso")}
                                       </button>
                                     )}
                                   </li>
@@ -815,10 +835,12 @@ export default function NativeCampaigns({
                     </>
                   )}
                 <details>
-                  <summary>Configuração avançada</summary>
+                  <summary>{t("Configuração avançada")}</summary>
                   <Field
-                    label="Configuração nativa (JSON)"
-                    hint="Informe os campos do formato selecionado e IDs reais da conta. Valores monetários em texto preservam a precisão. Não inclua tokens, senhas ou cabeçalhos."
+                    label={t("Configuração nativa (JSON)")}
+                    hint={t(
+                      "Informe os campos do formato selecionado e IDs reais da conta. Valores monetários em texto preservam a precisão. Não inclua tokens, senhas ou cabeçalhos."
+                    )}
                   >
                     <textarea
                       rows={14}
@@ -836,36 +858,37 @@ export default function NativeCampaigns({
                     action.busy
                   }
                 >
-                  Salvar rascunho local
+                  {t("Salvar rascunho local")}
                 </button>
               </fieldset>
             </form>
             {integrations.length === 0 && !connectionError && (
               <p>
-                Adicione e verifique uma conexão de anúncios em Conexões para
-                selecionar uma conta.
+                {t(
+                  "Adicione e verifique uma conexão de anúncios em Conexões para selecionar uma conta."
+                )}
               </p>
             )}
           </article>
           {pendingJobs.map(request => (
             <article className="card" key={request.key}>
-              <h2>Solicitação aguardando confirmação</h2>
+              <h2>{t("Solicitação aguardando confirmação")}</h2>
               <p>
-                A resposta desta solicitação não foi confirmada. Consulte as
-                execuções abaixo. A tentativa usa a mesma aprovação e o mesmo
-                identificador para recuperar o resultado.
+                {t(
+                  "A resposta desta solicitação não foi confirmada. Consulte as execuções abaixo. A tentativa usa a mesma aprovação e o mesmo identificador para recuperar o resultado."
+                )}
               </p>
               <button
                 disabled={!editable || action.busy}
                 onClick={() => void action.run(() => submitJob(request))}
               >
-                Consultar novamente a mesma solicitação
+                {t("Consultar novamente a mesma solicitação")}
               </button>
             </article>
           ))}
-          <h2>Campanhas nativas</h2>
+          <h2>{t("Campanhas nativas")}</h2>
           {!snapshot.items.length && (
-            <p>Nenhum rascunho nativo foi salvo neste espaço.</p>
+            <p>{t("Nenhum rascunho nativo foi salvo neste espaço.")}</p>
           )}
           <div className="dashboard-grid">
             {snapshot.items.map(item => {
@@ -889,34 +912,43 @@ export default function NativeCampaigns({
                     {providerName(item.draft.provider)} · {item.draft.format}
                   </p>
                   <p>
-                    Conta: {item.draft.accountId} · {item.draft.currency}
+                    {t("Conta: ")}
+                    {item.draft.accountId} · {item.draft.currency}
                   </p>
                   <p>
-                    Orçamento diário: {item.draft.dailyBudgetMinor} unidades
-                    mínimas de {item.draft.currency}.
+                    {t("Orçamento diário: ")}
+                    {item.draft.dailyBudgetMinor} {t(" unidades mínimas de ")}
+                    {item.draft.currency}.
                   </p>
                   {item.draft.reservedBudgetMinor && (
                     <p>
-                      Reserva conservadora: {item.draft.reservedBudgetMinor}{" "}
-                      unidades mínimas de {item.draft.currency}.
+                      {t("Reserva conservadora: ")}
+                      {item.draft.reservedBudgetMinor}{" "}
+                      {t("unidades mínimas de ")}
+                      {item.draft.currency}.
                     </p>
                   )}
                   <p>
-                    Configuração:{" "}
-                    {configurations[item.configuration] ?? "Não confirmada"}.
+                    {t("Configuração:")}{" "}
+                    {t(
+                      configurations[item.configuration] ?? t("Não confirmada")
+                    )}
+                    .
                   </p>
                   <p>
                     {item.publication
-                      ? "Campanha na plataforma: " + item.publication.campaignId
-                      : "Sem publicação confirmada."}
+                      ? t("Campanha na plataforma: ") +
+                        item.publication.campaignId
+                      : t("Sem publicação confirmada.")}
                   </p>
                   {capability?.limitation && (
                     <p className="muted">{capability.limitation}</p>
                   )}
                   {busy && (
                     <p>
-                      Há uma execução pendente ou incerta. Confira o resultado
-                      antes de uma nova ação.
+                      {t(
+                        "Há uma execução pendente ou incerta. Confira o resultado antes de uma nova ação."
+                      )}
                     </p>
                   )}
                   <div className="actions">
@@ -949,24 +981,30 @@ export default function NativeCampaigns({
                           }
                           onClick={() => choose(item.id, kind)}
                         >
-                          Revisar: {actions[kind]}
+                          {t("Revisar: ")}
+                          {t(actions[kind])}
                         </button>
                       ))}
                   </div>
                   <details>
-                    <summary>Configuração e recursos confirmados</summary>
+                    <summary>
+                      {t("Configuração e recursos confirmados")}
+                    </summary>
                     <pre className="pre-wrap">
                       {JSON.stringify(item.draft.configuration, null, 2)}
                     </pre>
                     {item.publication?.resources.map(resource => (
                       <p key={resource.kind + ":" + resource.externalId}>
                         {resource.kind}: {resource.externalId}
-                        {resource.parentId ? " · pai " + resource.parentId : ""}
+                        {resource.parentId
+                          ? t(" · pai ") + resource.parentId
+                          : ""}
                       </p>
                     ))}
                     <small>
-                      Versão {item.version} · Atualização local:{" "}
-                      {new Date(item.updatedAt).toLocaleString("pt-BR")}.
+                      {t("Versão ")}
+                      {item.version} {t(" · Atualização local:")}{" "}
+                      {new Date(item.updatedAt).toLocaleString(getLocale())}.
                     </small>
                   </details>
                   {snapshot.observations
@@ -978,9 +1016,9 @@ export default function NativeCampaigns({
                     .map(observation => (
                       <details key={observation.id}>
                         <summary>
-                          Métricas coletadas em{" "}
+                          {t("Métricas coletadas em")}{" "}
                           {new Date(observation.collectedAt).toLocaleString(
-                            "pt-BR"
+                            getLocale()
                           )}
                         </summary>
                         <NativeMetricsSummary
@@ -989,24 +1027,26 @@ export default function NativeCampaigns({
                         />
                         {observation.observation.costMicros === null && (
                           <p>
-                            O custo desta coleta está indisponível. Não é zero.
+                            {t(
+                              "O custo desta coleta está indisponível. Não é zero."
+                            )}
                           </p>
                         )}
                         {observation.observation.timeZone === null && (
                           <p>
-                            O fuso dos períodos do relatório ainda não foi
-                            confirmado; esta coleta não pode ser agregada a
-                            outras janelas.
+                            {t(
+                              "O fuso dos períodos do relatório ainda não foi confirmado; esta coleta não pode ser agregada a outras janelas."
+                            )}
                           </p>
                         )}
                         <details>
-                          <summary>Proveniência e valores exatos</summary>
+                          <summary>
+                            {t("Proveniência e valores exatos")}
+                          </summary>
                           <p>
-                            Valores desta coleta, com a janela e o fuso
-                            informados na origem. O custo permanece em micros da
-                            moeda indicada; 1 unidade equivale a 1.000.000
-                            micros. complete indica a cobertura declarada da
-                            coleta.
+                            {t(
+                              "Valores desta coleta, com a janela e o fuso informados na origem. O custo permanece em micros da moeda indicada; 1 unidade equivale a 1.000.000 micros. complete indica a cobertura declarada da coleta."
+                            )}
                           </p>
                           <pre className="pre-wrap">
                             {JSON.stringify(
@@ -1047,15 +1087,19 @@ export default function NativeCampaigns({
           </div>
           {selection && destination && (
             <article className="card" id="native-review">
-              <h2>Revisar: {actions[selection.action]}</h2>
+              <h2>
+                {t("Revisar: ")}
+                {t(actions[selection.action])}
+              </h2>
               <p>
                 {destination.draft.name} ·{" "}
-                {providerName(destination.draft.provider)} · conta{" "}
+                {providerName(destination.draft.provider)} {t(" · conta")}{" "}
                 {destination.draft.accountId} · {destination.draft.currency}.
               </p>
               <p>
-                A revisão consulta a conta e os recursos da plataforma e confere
-                os limites configurados.
+                {t(
+                  "A revisão consulta a conta e os recursos da plataforma e confere os limites configurados."
+                )}
               </p>
               <form
                 onSubmit={event => {
@@ -1090,9 +1134,12 @@ export default function NativeCampaigns({
                   {selection.action === "change_budget" && (
                     <Field
                       label={
-                        "Novo orçamento diário em " + destination.draft.currency
+                        t("Novo orçamento diário em ") +
+                        destination.draft.currency
                       }
-                      hint="Informe o valor na moeda da conta. A revisão mostrará o orçamento e a reserva de segurança antes de qualquer envio."
+                      hint={t(
+                        "Informe o valor na moeda da conta. A revisão mostrará o orçamento e a reserva de segurança antes de qualquer envio."
+                      )}
                     >
                       <input
                         required
@@ -1127,7 +1174,7 @@ export default function NativeCampaigns({
                   )}
                   {selection.action === "sync_metrics" && (
                     <div className="actions">
-                      <Field label="Início da janela">
+                      <Field label={t("Início da janela")}>
                         <input
                           type="date"
                           required
@@ -1138,7 +1185,7 @@ export default function NativeCampaigns({
                           }}
                         />
                       </Field>
-                      <Field label="Fim da janela">
+                      <Field label={t("Fim da janela")}>
                         <input
                           type="date"
                           required
@@ -1152,7 +1199,7 @@ export default function NativeCampaigns({
                       </Field>
                     </div>
                   )}
-                  <button>Consultar conta e revisar ação</button>
+                  <button>{t("Consultar conta e revisar ação")}</button>
                 </fieldset>
               </form>
               <button
@@ -1163,26 +1210,29 @@ export default function NativeCampaigns({
                   setSelection(undefined);
                 }}
               >
-                Fechar revisão
+                {t("Fechar revisão")}
               </button>
               {review && review.destinationId === destination.id && (
-                <div aria-label="Revisão da campanha nativa">
-                  <h3>Confira antes de confirmar</h3>
+                <div aria-label={t("Revisão da campanha nativa")}>
+                  <h3>{t("Confira antes de confirmar")}</h3>
                   <p>{review.result.summary}</p>
                   <p>
-                    Conta confirmada: {review.result.account.id} ·
-                    {review.result.account.currency} · fuso da conta{" "}
-                    {review.result.account.timeZone}.
+                    {t("Conta confirmada: ")}
+                    {review.result.account.id} ·{review.result.account.currency}{" "}
+                    {t(" · fuso da conta")} {review.result.account.timeZone}.
                   </p>
                   <p>
-                    Validade:{" "}
-                    {new Date(review.result.expiresAt).toLocaleString("pt-BR")}.{" "}
+                    {t("Validade:")}{" "}
+                    {new Date(review.result.expiresAt).toLocaleString(
+                      getLocale()
+                    )}
+                    .{" "}
                     {expired
-                      ? "Revisão expirada. Consulte e revise novamente."
+                      ? t("Revisão expirada. Consulte e revise novamente.")
                       : ""}
                   </p>
                   <p>
-                    Confirmação exigida:{" "}
+                    {t("Confirmação exigida:")}{" "}
                     <strong>{review.result.confirmation}</strong>
                   </p>
                   <form
@@ -1208,7 +1258,7 @@ export default function NativeCampaigns({
                       });
                     }}
                   >
-                    <Field label="Digite a confirmação exibida">
+                    <Field label={t("Digite a confirmação exibida")}>
                       <input
                         required
                         autoComplete="off"
@@ -1226,82 +1276,93 @@ export default function NativeCampaigns({
                         confirmation !== review.result.confirmation
                       }
                     >
-                      Confirmar e criar execução
+                      {t("Confirmar e criar execução")}
                     </button>
                   </form>
                   <p className="muted">
-                    A confirmação cria uma execução. O resultado de cada etapa
-                    aparece abaixo; criar a execução não confirma publicação,
-                    entrega ou cobrança.
+                    {t(
+                      "A confirmação cria uma execução. O resultado de cada etapa aparece abaixo; criar a execução não confirma publicação, entrega ou cobrança."
+                    )}
                   </p>
                 </div>
               )}
             </article>
           )}
-          <h2>Execuções recentes</h2>
+          <h2>{t("Execuções recentes")}</h2>
           <p className="muted">
-            Registros locais atualizados a cada 15 segundos. Resultados incertos
-            exigem conferência na plataforma antes de qualquer nova publicação.
-            Métricas ausentes não significam zero.
+            {t(
+              "Registros locais atualizados a cada 15 segundos. Resultados incertos exigem conferência na plataforma antes de qualquer nova publicação. Métricas ausentes não significam zero."
+            )}
           </p>
-          {!snapshot.jobs.length && <p>Nenhuma execução foi solicitada.</p>}
+          {!snapshot.jobs.length && (
+            <p>{t("Nenhuma execução foi solicitada.")}</p>
+          )}
           {snapshot.jobs.map(job => (
             <article className="card" key={job.id}>
               <h3>
-                {actions[job.action as NativeAction] ?? "Execução"} ·{" "}
+                {t(actions[job.action as NativeAction] ?? t("Execução"))} ·{" "}
                 {job.action === "sync_metrics" && job.state === "cancelled"
-                  ? "Coleta cancelada"
-                  : (states[job.state] ?? "Estado não confirmado")}
+                  ? t("Coleta cancelada")
+                  : t(states[job.state] ?? t("Estado não confirmado"))}
               </h3>
               <p>
                 {snapshot.items.find(item => item.id === job.destinationId)
-                  ?.draft.name ?? "Campanha registrada"}
+                  ?.draft.name ?? t("Campanha registrada")}
               </p>
               <p>
-                Solicitada em {new Date(job.createdAt).toLocaleString("pt-BR")};
-                atualizada em {new Date(job.updatedAt).toLocaleString("pt-BR")}.
+                {t("Solicitada em ")}
+                {new Date(job.createdAt).toLocaleString(getLocale())}
+                {t("; atualizada em ")}
+                {new Date(job.updatedAt).toLocaleString(getLocale())}.
               </p>
               {job.reportRequested && job.state === "queued" && (
                 <p role="status">
-                  A plataforma está preparando o relatório. O GAIA acompanhará o
-                  pedido existente
+                  {t(
+                    "A plataforma está preparando o relatório. O GAIA acompanhará o pedido existente"
+                  )}
                   {job.nextAttemptAt
-                    ? "; próxima consulta: " +
-                      new Date(job.nextAttemptAt).toLocaleString("pt-BR")
+                    ? t("; próxima consulta: ") +
+                      new Date(job.nextAttemptAt).toLocaleString(getLocale())
                     : ""}
-                  . Aguardar o relatório não confirma gasto zero.
+                  {t(". Aguardar o relatório não confirma gasto zero.")}
                 </p>
               )}
               {job.action === "sync_metrics" && job.steps.length > 0 && (
                 <p className="muted">
-                  Cancelar a coleta interrompe o acompanhamento no GAIA. O
-                  relatório já solicitado pode continuar sendo preparado na
-                  plataforma.
+                  {t(
+                    "Cancelar a coleta interrompe o acompanhamento no GAIA. O relatório já solicitado pode continuar sendo preparado na plataforma."
+                  )}
                 </p>
               )}
               {job.code && (
                 <p>
                   {job.code === "REPORT_PENDING"
-                    ? "Aguardando o processamento ou uma nova consulta do relatório."
+                    ? t(
+                        "Aguardando o processamento ou uma nova consulta do relatório."
+                      )
                     : userMessage(job.code)}
                 </p>
               )}
               {job.state === "failed" && (
-                <p>Uma falha não desfaz recursos já confirmados nas etapas.</p>
+                <p>
+                  {t(
+                    "Uma falha não desfaz recursos já confirmados nas etapas."
+                  )}
+                </p>
               )}
               {job.steps.length > 0 && (
                 <details>
-                  <summary>Etapas e recibos da execução</summary>
+                  <summary>{t("Etapas e recibos da execução")}</summary>
                   {job.steps.map(step => (
                     <p key={step.key}>
                       {step.key} ·{" "}
-                      {states[step.state] ?? "Estado não confirmado"}
+                      {t(states[step.state] ?? t("Estado não confirmado"))}
                       {step.receipt
                         ? " · " +
                           step.receipt.kind +
                           ": " +
                           step.receipt.externalId
-                        : " · sem recibo confirmado"}
+                        : t(" · sem recibo confirmado")}
                     </p>
                   ))}
                 </details>
@@ -1326,10 +1387,10 @@ export default function NativeCampaigns({
                     }
                   >
                     {job.action === "sync_metrics" && job.state === "uncertain"
-                      ? "Encerrar coleta incerta"
+                      ? t("Encerrar coleta incerta")
                       : job.action === "sync_metrics" && job.reportRequested
-                        ? "Cancelar coleta"
-                        : "Cancelar antes do envio"}
+                        ? t("Cancelar coleta")
+                        : t("Cancelar antes do envio")}
                   </button>
                 )}
             </article>

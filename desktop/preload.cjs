@@ -9,3 +9,10 @@ contextBridge.exposeInMainWorld(
     write: value => ipcRenderer.invoke("gaia:appearance:write", value),
   })
 );
+contextBridge.exposeInMainWorld(
+  "gaiaLanguage",
+  Object.freeze({
+    read: () => ipcRenderer.invoke("gaia:language:read"),
+    write: value => ipcRenderer.invoke("gaia:language:write", value),
+  })
+);

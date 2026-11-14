@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, raw, currentAccess, type Schemas } from "../api/product";
 import {
@@ -77,21 +78,23 @@ export default function Settings({
     <section>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">SEU ESPAÇO E SUA CONTA</p>
-          <h1>Configurações</h1>
+          <p className="eyebrow">{t("SEU ESPAÇO E SUA CONTA")}</p>
+          <h1>{t("Configurações")}</h1>
           <p>
-            Você está em {workspace.name}, com acesso de{" "}
-            {roles[workspace.role]!.toLowerCase()}.
+            {t("Você está em ")}
+            {workspace.name}
+            {t(", com acesso de")} {t(roles[workspace.role])!.toLowerCase()}.
           </p>
         </div>
       </div>
       <Feedback action={action} />
       <div className="two align-start">
         <article className="card">
-          <h2>Equipe</h2>
+          <h2>{t("Equipe")}</h2>
           <p>
-            Proprietários gerenciam os acessos. Administradores editam campanhas
-            e conexões. Leitores consultam dados.
+            {t(
+              "Proprietários gerenciam os acessos. Administradores editam campanhas e conexões. Leitores consultam dados."
+            )}
           </p>
           <ul className="clean">
             {members.map(m => (
@@ -99,20 +102,20 @@ export default function Settings({
                 <strong>{m.name}</strong>
                 <span>{m.email}</span>
                 <span className="muted">
-                  {roles[m.role]}
-                  {m.userId === session.user.id ? " · Você" : ""}
+                  {t(roles[m.role])}
+                  {m.userId === session.user.id ? t(" · Você") : ""}
                 </span>
                 {canEdit &&
                   m.userId !== session.user.id &&
                   (workspace.role === "owner" || m.role === "analyst") && (
                     <div className="actions">
                       <select
-                        aria-label={"Acesso de " + m.name}
+                        aria-label={t("Acesso de ") + m.name}
                         value={m.role}
                         onChange={e => {
                           const role = e.target.value;
                           setConfirm({
-                            title: "Alterar o acesso de " + m.name + "?",
+                            title: t("Alterar o acesso de ") + m.name + "?",
                             perform: async () => {
                               await api<"MemberChanged">(
                                 base + "/members/" + m.userId,
@@ -139,7 +142,7 @@ export default function Settings({
                         className="quiet"
                         onClick={() =>
                           setConfirm({
-                            title: "Remover " + m.name + " deste espaço?",
+                            title: t("Remover ") + m.name + t(" deste espaço?"),
                             perform: async () => {
                               await api<"MemberChanged">(
                                 base + "/members/" + m.userId,
@@ -150,7 +153,7 @@ export default function Settings({
                           })
                         }
                       >
-                        Remover
+                        {t("Remover")}
                       </button>
                     </div>
                   )}
@@ -172,11 +175,11 @@ export default function Settings({
                 });
               }}
             >
-              <h3>Convidar uma pessoa</h3>
-              <Field label="E-mail da pessoa">
+              <h3>{t("Convidar uma pessoa")}</h3>
+              <Field label={t("E-mail da pessoa")}>
                 <input type="email" name="email" required maxLength={254} />
               </Field>
-              <Field label="Acesso do convite">
+              <Field label={t("Acesso do convite")}>
                 <select name="role" defaultValue="analyst">
                   {Object.entries(roles)
                     .filter(
@@ -189,12 +192,12 @@ export default function Settings({
                     ))}
                 </select>
               </Field>
-              <button disabled={action.busy}>Gerar convite</button>
+              <button disabled={action.busy}>{t("Gerar convite")}</button>
             </form>
           )}
         </article>
         <article className="card">
-          <h2>Espaços de trabalho</h2>
+          <h2>{t("Espaços de trabalho")}</h2>
           <form
             onSubmit={e => {
               const f = data(e),
@@ -208,11 +211,11 @@ export default function Settings({
               }, "Espaço criado. Selecione-o no menu superior.");
             }}
           >
-            <Field label="Nome do novo espaço">
+            <Field label={t("Nome do novo espaço")}>
               <input name="name" required maxLength={100} />
             </Field>
             <button className="secondary" disabled={action.busy}>
-              Criar espaço
+              {t("Criar espaço")}
             </button>
           </form>
           <hr />
@@ -230,8 +233,10 @@ export default function Settings({
             }}
           >
             <Field
-              label="Código de convite recebido"
-              hint="O convite é pessoal, vinculado ao seu e-mail e válido por sete dias."
+              label={t("Código de convite recebido")}
+              hint={t(
+                "O convite é pessoal, vinculado ao seu e-mail e válido por sete dias."
+              )}
             >
               <input
                 name="inviteCode"
@@ -242,14 +247,14 @@ export default function Settings({
               />
             </Field>
             <button className="secondary" disabled={action.busy}>
-              Aceitar convite
+              {t("Aceitar convite")}
             </button>
           </form>
         </article>
       </div>
       <div className="two align-start">
         <article className="card">
-          <h2>Alterar senha</h2>
+          <h2>{t("Alterar senha")}</h2>
           <form
             onSubmit={e => {
               const f = data(e),
@@ -274,39 +279,50 @@ export default function Settings({
             }}
           >
             <Secret
-              label="Senha atual"
+              label={t("Senha atual")}
               name="currentPassword"
               autoComplete="current-password"
             />
             <Secret
-              label="Nova senha"
+              label={t("Nova senha")}
               name="newPassword"
               autoComplete="new-password"
               minLength={12}
-              hint="Use pelo menos 12 caracteres. Guarde a senha em um gerenciador de senhas."
+              hint={t(
+                "Use pelo menos 12 caracteres. Guarde a senha em um gerenciador de senhas."
+              )}
             />
-            <button disabled={action.busy}>Alterar senha</button>
+            <button disabled={action.busy}>{t("Alterar senha")}</button>
           </form>
           <p className="muted">
-            Não há recuperação por e-mail nesta versão. Guarde sua senha com
-            segurança.
+            {t(
+              "Não há recuperação por e-mail nesta versão. Guarde sua senha com segurança."
+            )}
           </p>
         </article>
         <article className="card">
-          <h2>Sessões abertas</h2>
+          <h2>{t("Sessões abertas")}</h2>
           <ul className="clean">
             {sessions.map(s => (
               <li key={s.id} className="member">
-                <strong>{s.current ? "Esta sessão" : "Outra sessão"}</strong>
-                <span>Início: {date(s.createdAt)}</span>
-                <span className="muted">Último uso: {date(s.lastUsedAt)}</span>
+                <strong>
+                  {s.current ? t("Esta sessão") : t("Outra sessão")}
+                </strong>
+                <span>
+                  {t("Início: ")}
+                  {date(s.createdAt)}
+                </span>
+                <span className="muted">
+                  {t("Último uso: ")}
+                  {date(s.lastUsedAt)}
+                </span>
                 <button
                   className="quiet"
                   onClick={() =>
                     setConfirm({
                       title: s.current
-                        ? "Sair desta sessão?"
-                        : "Encerrar esta sessão?",
+                        ? t("Sair desta sessão?")
+                        : t("Encerrar esta sessão?"),
                       perform: async () => {
                         await raw<"SessionRevoked">(
                           "/auth/sessions/" + s.id,
@@ -323,7 +339,7 @@ export default function Settings({
                     })
                   }
                 >
-                  Encerrar sessão
+                  {t("Encerrar sessão")}
                 </button>
               </li>
             ))}
@@ -332,30 +348,31 @@ export default function Settings({
       </div>
       {canEdit && (
         <article className="card">
-          <h2>Histórico de atividades</h2>
+          <h2>{t("Histórico de atividades")}</h2>
           <p className="muted">
-            Registros de ações deste espaço. Credenciais e conteúdo das
-            perguntas não aparecem no histórico.
+            {t(
+              "Registros de ações deste espaço. Credenciais e conteúdo das perguntas não aparecem no histórico."
+            )}
           </p>
           <div className="table-wrap">
             <table>
-              <caption className="sr-only">Atividades do espaço</caption>
+              <caption className="sr-only">{t("Atividades do espaço")}</caption>
               <thead>
                 <tr>
-                  <th>Quando</th>
-                  <th>Atividade</th>
-                  <th>Integridade do registro</th>
+                  <th>{t("Quando")}</th>
+                  <th>{t("Atividade")}</th>
+                  <th>{t("Integridade do registro")}</th>
                 </tr>
               </thead>
               <tbody>
                 {events.map(e => (
                   <tr key={e.id}>
                     <td>{date(e.createdAt)}</td>
-                    <td>{actions[e.action] ?? "Ação no espaço"}</td>
+                    <td>{t(actions[e.action] ?? t("Ação no espaço"))}</td>
                     <td>
                       {e.integrityVerified
                         ? "Verificada"
-                        : "Requer verificação"}
+                        : t("Requer verificação")}
                     </td>
                   </tr>
                 ))}
@@ -376,18 +393,21 @@ export default function Settings({
                 })
               }
             >
-              Carregar atividades anteriores
+              {t("Carregar atividades anteriores")}
             </button>
           )}
         </article>
       )}
       {invite && (
-        <Modal title="Convite criado" onClose={() => setInvite(undefined)}>
+        <Modal title={t("Convite criado")} onClose={() => setInvite(undefined)}>
           <p>
-            Envie este código para {invite.email} por um canal seguro. O GAIA
-            não envia e-mails automaticamente.
+            {t("Envie este código para ")}
+            {invite.email}{" "}
+            {t(
+              " por um canal seguro. O GAIA não envia e-mails automaticamente."
+            )}
           </p>
-          <Field label="Código do convite">
+          <Field label={t("Código do convite")}>
             <input
               readOnly
               value={invite.inviteCode}
@@ -395,10 +415,13 @@ export default function Settings({
             />
           </Field>
           <p>
-            Válido até {date(invite.expiresAt)}. A pessoa deve criar uma conta
-            ou aceitar o convite nesta mesma instalação.
+            {t("Válido até ")}
+            {date(invite.expiresAt)}
+            {t(
+              ". A pessoa deve criar uma conta ou aceitar o convite nesta mesma instalação."
+            )}
           </p>
-          <button onClick={() => setInvite(undefined)}>Concluir</button>
+          <button onClick={() => setInvite(undefined)}>{t("Concluir")}</button>
         </Modal>
       )}
       {confirm && (
@@ -414,10 +437,10 @@ export default function Settings({
                 })
               }
             >
-              Confirmar
+              {t("Confirmar")}
             </button>
             <button className="secondary" onClick={() => setConfirm(undefined)}>
-              Cancelar
+              {t("Cancelar")}
             </button>
           </div>
         </Modal>

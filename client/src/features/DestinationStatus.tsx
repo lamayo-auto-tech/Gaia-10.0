@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, type Schemas } from "../api/product";
 import { date } from "./ui";
@@ -52,50 +53,55 @@ export default function DestinationStatus({
     };
   }, [base, planId, version, revision, retry]);
   return (
-    <section className="ad-foundation" aria-label="Estado por plataforma">
-      <h3>Estado por plataforma</h3>
+    <section className="ad-foundation" aria-label={t("Estado por plataforma")}>
+      <h3>{t("Estado por plataforma")}</h3>
       {failed ? (
         <div role="alert">
-          Não foi possível consultar os destinos.{" "}
+          {t("Não foi possível consultar os destinos.")}{" "}
           <button className="quiet" onClick={() => setRetry(r => r + 1)}>
-            Consultar destinos novamente
+            {t("Consultar destinos novamente")}
           </button>
         </div>
       ) : !result ? (
-        <p role="status">Consultando destinos…</p>
+        <p role="status">{t("Consultando destinos…")}</p>
       ) : (
         <div className="ad-platform-grid">
           {result.items.map(d => (
             <article className="card" key={d.id}>
-              <h4>{d.provider === "meta" ? "Meta Ads" : "Google Ads"}</h4>
-              <p className="pill">{publication[d.publication]}</p>
+              <h4>{d.provider === "meta" ? t("Meta Ads") : t("Google Ads")}</h4>
+              <p className="pill">{t(publication[d.publication])}</p>
               <dl className="destination-facts">
-                <dt>Configuração</dt>
-                <dd>{configuration[d.configuration]}</dd>
-                <dt>Moderação</dt>
-                <dd>Não consultada</dd>
-                <dt>Entrega de anúncios</dt>
-                <dd>Não consultada</dd>
-                <dt>Recursos confirmados</dt>
+                <dt>{t("Configuração")}</dt>
+                <dd>{t(configuration[d.configuration])}</dd>
+                <dt>{t("Moderação")}</dt>
+                <dd>{t("Não consultada")}</dd>
+                <dt>{t("Entrega de anúncios")}</dt>
+                <dd>{t("Não consultada")}</dd>
+                <dt>{t("Recursos confirmados")}</dt>
                 <dd>{d.confirmedResourceCount}</dd>
               </dl>
               <p className="muted">
-                Última consulta remota: {date(d.lastCheckedAt)}
+                {t("Última consulta remota: ")}
+                {date(d.lastCheckedAt)}
               </p>
               <p>
                 {d.access === "not_bound"
-                  ? "Conta ainda não vinculada a recursos confirmados."
+                  ? t("Conta ainda não vinculada a recursos confirmados.")
                   : d.access === "disconnected"
-                    ? "Conexão indisponível; recursos anteriores foram preservados."
+                    ? t(
+                        "Conexão indisponível; recursos anteriores foram preservados."
+                      )
                     : d.access === "needs_verification"
-                      ? "O acesso à conta precisa de verificação."
-                      : "Acesso baseado na verificação anterior da conexão."}
+                      ? t("O acesso à conta precisa de verificação.")
+                      : t("Acesso baseado na verificação anterior da conexão.")}
               </p>
               {d.latestOperation && (
                 <p>
-                  Operação compartilhada do plano:{" "}
-                  {jobState[d.latestOperation.state]}. Esse resultado não
-                  confirma a entrega nesta plataforma.
+                  {t("Operação compartilhada do plano:")}{" "}
+                  {t(jobState[d.latestOperation.state])}
+                  {t(
+                    ". Esse resultado não confirma a entrega nesta plataforma."
+                  )}
                 </p>
               )}
             </article>
@@ -103,8 +109,9 @@ export default function DestinationStatus({
         </div>
       )}
       <p className="muted">
-        Configuração ativa não confirma aprovação nem entrega. Este painel
-        consulta registros locais e não executa ações nas plataformas.
+        {t(
+          "Configuração ativa não confirma aprovação nem entrega. Este painel consulta registros locais e não executa ações nas plataformas."
+        )}
       </p>
     </section>
   );

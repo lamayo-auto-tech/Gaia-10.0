@@ -1,3 +1,4 @@
+import { t, getLocale } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, money, minorUnits, type Schemas } from "../api/product";
 import { data, value, Field, Modal, Feedback, useAction, Empty } from "./ui";
@@ -44,9 +45,11 @@ export default function Campaigns({
     <section>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">SEU PLANEJAMENTO</p>
-          <h1>Campanhas</h1>
-          <p>Organize objetivos, público e orçamento antes de anunciar.</p>
+          <p className="eyebrow">{t("SEU PLANEJAMENTO")}</p>
+          <h1>{t("Campanhas")}</h1>
+          <p>
+            {t("Organize objetivos, público e orçamento antes de anunciar.")}
+          </p>
         </div>
         {canEdit && (
           <button
@@ -55,25 +58,25 @@ export default function Campaigns({
               setEditing("new");
             }}
           >
-            Criar campanha
+            {t("Criar campanha")}
           </button>
         )}
       </div>
       <Feedback action={action} />
       <div className="toolbar">
-        <Field label="Buscar campanhas">
+        <Field label={t("Buscar campanhas")}>
           <input
             type="search"
             value={filter}
             onChange={e => setFilter(e.target.value)}
-            placeholder="Nome da campanha"
+            placeholder={t("Nome da campanha")}
           />
         </Field>
-        <Field label="Mostrar">
+        <Field label={t("Mostrar")}>
           <select value={status} onChange={e => setStatus(e.target.value)}>
-            <option value="all">Todas</option>
-            <option value="draft">Rascunhos</option>
-            <option value="archived">Arquivadas</option>
+            <option value="all">{t("Todas")}</option>
+            <option value="draft">{t("Rascunhos")}</option>
+            <option value="archived">{t("Arquivadas")}</option>
           </select>
         </Field>
         <button
@@ -81,13 +84,14 @@ export default function Campaigns({
           disabled={action.busy}
           onClick={() => void action.run(() => load())}
         >
-          Atualizar
+          {t("Atualizar")}
         </button>
       </div>
       {loaded && items.length === 0 ? (
-        <Empty title="Sua primeira campanha começa aqui">
-          Crie um rascunho. Você pode salvar e editar sem conectar uma conta de
-          anúncios.
+        <Empty title={t("Sua primeira campanha começa aqui")}>
+          {t(
+            "Crie um rascunho. Você pode salvar e editar sem conectar uma conta de anúncios."
+          )}
         </Empty>
       ) : (
         <div className="campaign-grid">
@@ -95,28 +99,28 @@ export default function Campaigns({
             .filter(
               c =>
                 c.name
-                  .toLocaleLowerCase("pt-BR")
-                  .includes(filter.toLocaleLowerCase("pt-BR")) &&
+                  .toLocaleLowerCase(getLocale())
+                  .includes(filter.toLocaleLowerCase(getLocale())) &&
                 (status === "all" || c.status === status)
             )
             .map(c => (
               <article className="card" key={c.id}>
                 <div className="row">
                   <span className="pill">
-                    {c.status === "draft" ? "Rascunho" : "Arquivada"}
+                    {c.status === "draft" ? t("Rascunho") : "Arquivada"}
                   </span>
-                  <span className="muted">{channels[c.channel]}</span>
+                  <span className="muted">{t(channels[c.channel])}</span>
                 </div>
                 <h2>{c.name}</h2>
-                <p>{objectives[c.objective]}</p>
+                <p>{t(objectives[c.objective])}</p>
                 <dl>
-                  <dt>Orçamento planejado</dt>
+                  <dt>{t("Orçamento planejado")}</dt>
                   <dd>{money(c.budgetMinor, c.currency)}</dd>
-                  <dt>Início</dt>
+                  <dt>{t("Início")}</dt>
                   <dd>
                     {c.startsOn
                       ? c.startsOn.split("-").reverse().join("/")
-                      : "Sem data"}
+                      : t("Sem data")}
                   </dd>
                 </dl>
                 <div className="actions">
@@ -128,15 +132,15 @@ export default function Campaigns({
                     }}
                   >
                     {canEdit && c.status === "draft"
-                      ? "Editar"
-                      : "Ver detalhes"}
+                      ? t("Editar")
+                      : t("Ver detalhes")}
                   </button>
                   {canEdit && (
                     <button
                       className="quiet"
                       onClick={() => setConfirmation(c)}
                     >
-                      {c.status === "draft" ? "Arquivar" : "Restaurar"}
+                      {c.status === "draft" ? "Arquivar" : t("Restaurar")}
                     </button>
                   )}
                 </div>
@@ -150,17 +154,17 @@ export default function Campaigns({
           disabled={action.busy}
           onClick={() => void action.run(() => load(true))}
         >
-          Carregar mais campanhas
+          {t("Carregar mais campanhas")}
         </button>
       )}
       <p className="notice muted">
-        Rascunhos ficam neste computador. Salvar uma campanha não publica
-        anúncios e não gera gasto nas plataformas. Métricas de anúncios ainda
-        não estão disponíveis nesta versão.
+        {t(
+          "Rascunhos ficam neste computador. Salvar uma campanha não publica anúncios e não gera gasto nas plataformas. Métricas de anúncios ainda não estão disponíveis nesta versão."
+        )}
       </p>
       {editing && (
         <Modal
-          title={selected ? "Detalhes da campanha" : "Criar campanha"}
+          title={selected ? t("Detalhes da campanha") : t("Criar campanha")}
           onClose={() => setEditing(undefined)}
         >
           <form
@@ -195,7 +199,7 @@ export default function Campaigns({
                 formAction.busy || !canEdit || selected?.status === "archived"
               }
             >
-              <Field label="Nome da campanha">
+              <Field label={t("Nome da campanha")}>
                 <input
                   name="name"
                   required
@@ -205,7 +209,7 @@ export default function Campaigns({
                 />
               </Field>
               <div className="two">
-                <Field label="Objetivo">
+                <Field label={t("Objetivo")}>
                   <select
                     name="objective"
                     defaultValue={selected?.objective ?? "traffic"}
@@ -230,8 +234,8 @@ export default function Campaigns({
                   </select>
                 </Field>
                 <Field
-                  label="Orçamento total planejado"
-                  hint="Exemplo: 250,00. Este valor não autoriza gastos."
+                  label={t("Orçamento total planejado")}
+                  hint={t("Exemplo: 250,00. Este valor não autoriza gastos.")}
                 >
                   <input
                     name="budget"
@@ -247,24 +251,24 @@ export default function Campaigns({
                     }
                   />
                 </Field>
-                <Field label="Moeda">
+                <Field label={t("Moeda")}>
                   <select
                     name="currency"
                     defaultValue={selected?.currency ?? "BRL"}
                   >
-                    <option value="BRL">Real (BRL)</option>
-                    <option value="USD">Dólar (USD)</option>
-                    <option value="EUR">Euro (EUR)</option>
+                    <option value="BRL">{t("Real (BRL)")}</option>
+                    <option value="USD">{t("Dólar (USD)")}</option>
+                    <option value="EUR">{t("Euro (EUR)")}</option>
                   </select>
                 </Field>
-                <Field label="Data de início">
+                <Field label={t("Data de início")}>
                   <input
                     type="date"
                     name="startsOn"
                     defaultValue={selected?.startsOn ?? ""}
                   />
                 </Field>
-                <Field label="Data de término">
+                <Field label={t("Data de término")}>
                   <input
                     type="date"
                     name="endsOn"
@@ -273,8 +277,10 @@ export default function Campaigns({
                 </Field>
               </div>
               <Field
-                label="Público"
-                hint="Descreva quem deseja alcançar. Evite dados pessoais sensíveis."
+                label={t("Público")}
+                hint={t(
+                  "Descreva quem deseja alcançar. Evite dados pessoais sensíveis."
+                )}
               >
                 <textarea
                   name="audience"
@@ -283,7 +289,7 @@ export default function Campaigns({
                   defaultValue={selected?.audience}
                 />
               </Field>
-              <Field label="Anotações e mensagem">
+              <Field label={t("Anotações e mensagem")}>
                 <textarea
                   name="notes"
                   maxLength={10000}
@@ -294,14 +300,16 @@ export default function Campaigns({
             </fieldset>
             <div className="actions">
               {canEdit && (!selected || selected.status === "draft") && (
-                <button disabled={formAction.busy}>Salvar campanha</button>
+                <button disabled={formAction.busy}>
+                  {t("Salvar campanha")}
+                </button>
               )}
               <button
                 type="button"
                 className="secondary"
                 onClick={() => setEditing(undefined)}
               >
-                Fechar
+                {t("Fechar")}
               </button>
             </div>
           </form>
@@ -311,12 +319,15 @@ export default function Campaigns({
         <Modal
           title={
             confirmation.status === "draft"
-              ? "Arquivar campanha?"
-              : "Restaurar campanha?"
+              ? t("Arquivar campanha?")
+              : t("Restaurar campanha?")
           }
           onClose={() => setConfirmation(undefined)}
         >
-          <p>{confirmation.name}. O registro será preservado.</p>
+          <p>
+            {confirmation.name}
+            {t(". O registro será preservado.")}
+          </p>
           <Feedback action={formAction} />
           <div className="actions">
             <button
@@ -333,13 +344,13 @@ export default function Campaigns({
                 })
               }
             >
-              Confirmar
+              {t("Confirmar")}
             </button>
             <button
               className="secondary"
               onClick={() => setConfirmation(undefined)}
             >
-              Cancelar
+              {t("Cancelar")}
             </button>
           </div>
         </Modal>

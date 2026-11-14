@@ -1,3 +1,9 @@
+# Idiomas e links de ajuda — implementação em andamento
+
+- Novo pedido: corrigir “Como obter acesso no serviço” nas demais plataformas e disponibilizar português, inglês e espanhol. Causa encontrada no desktop: lista de abertura externa só incluía seis hosts antigos. URLs oficiais agora têm catálogo compartilhado e verificação exata, sem credenciais/query/fragments; falta concluir testes e empacotamento do ajuste.
+- Seleção de idioma adicionada ao login/cabeçalho, com atualização do HTML lang, armazenamento local e ponte nativa restrita ao frame autorizado. Catálogos inglês/espanhol ainda em preenchimento; não anunciar tradução concluída nem substituir o instalador 1.4.0 validado antes de regressão e novo pacote Windows. Extração/tradução em andamento preservada fora do checkout em /workspace/gaia-env/ui-strings.json e ui-translations.tsv.
+- Reconferidos AWS Core/Data Analytics/Stripe após reconexão: nenhum expõe ferramentas ao executor; runtime sem identidade AWS vinculada. Deploy e validação real Stripe continuam bloqueados. A configuração publicada do ambiente foi preservada. Prioridade AWS → Stripe permanece conforme usuário; tarefas de interface avançam independentemente.
+
 # AWS — executor recuperado e cliente instalado; identidade ainda ausente
 
 - Em 14/11/2026, após o novo pedido de implantação com AWS Core, comandos locais voltaram a funcionar. Status do ambiente: running, rede unrestricted/enforced, nenhuma identidade de saída ou segredo vinculado. Não reconfigurar nem publicar o ambiente; o usuário já pediu preservação da configuração publicada.

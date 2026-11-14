@@ -93,6 +93,11 @@ await cp(
   join(root, "shared/appearance.mjs"),
   join(app, "shared/appearance.mjs")
 );
+for (const file of ["external-help.mjs", "languages.mjs"])
+  await cp(join(root, "shared", file), join(app, "shared", file));
+await cp(join(root, "shared/locales"), join(app, "shared/locales"), {
+  recursive: true,
+});
 await mkdir(join(app, "desktop/branding"), { recursive: true });
 for (const file of ["gaia.png", "gaia.ico"])
   await cp(
@@ -112,6 +117,7 @@ await mkdir(join(app, "desktop"), { recursive: true });
 for (const file of [
   "main.mjs",
   "appearance.mjs",
+  "language.mjs",
   "preload.cjs",
   "service.mjs",
   "native-process.mjs",

@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, minorUnits, type Schemas } from "../api/product";
 import { userMessage } from "../api/messages";
@@ -107,28 +108,31 @@ export default function Operations({
   const expired = !!review?.expiresAt && Date.parse(review.expiresAt) <= now;
   return (
     <section className="operations-page">
-      <p className="eyebrow">REVISÃO · APROVAÇÃO · ACOMPANHAMENTO</p>
-      <h1>Operações unificadas</h1>
+      <p className="eyebrow">{t("REVISÃO · APROVAÇÃO · ACOMPANHAMENTO")}</p>
+      <h1>{t("Operações unificadas")}</h1>
       <p>
-        Revise uma ação sobre até 20 planos gerenciados e acompanhe o resultado
-        de cada item.
+        {t(
+          "Revise uma ação sobre até 20 planos gerenciados e acompanhe o resultado de cada item."
+        )}
       </p>
       <p className="muted">
-        Selecione destinos Meta ou Google já vinculados. Os destinos de um mesmo
-        plano compartilham a execução. Campanhas externas precisam de adoção
-        própria antes de receber controles.
+        {t(
+          "Selecione destinos Meta ou Google já vinculados. Os destinos de um mesmo plano compartilham a execução. Campanhas externas precisam de adoção própria antes de receber controles."
+        )}
       </p>
       <Feedback action={action} />
       {truncated && (
         <p role="status">
-          A seleção mostra até 100 planos; pode haver outros planos fora desta
-          lista.
+          {t(
+            "A seleção mostra até 100 planos; pode haver outros planos fora desta lista."
+          )}
         </p>
       )}
       {(error || plansError) && (
         <p role="alert">
-          Não foi possível atualizar todos os registros. Atualize antes de
-          revisar uma nova ação.
+          {t(
+            "Não foi possível atualizar todos os registros. Atualize antes de revisar uma nova ação."
+          )}
         </p>
       )}
       <button
@@ -139,7 +143,7 @@ export default function Operations({
           setRevision(n => n + 1);
         }}
       >
-        Atualizar operações e planos
+        {t("Atualizar operações e planos")}
       </button>
       <form
         onSubmit={e => {
@@ -170,9 +174,9 @@ export default function Operations({
           className="operation-picker"
           disabled={!editable || action.busy || loading || plansError}
         >
-          <legend>Selecionar ação e destinos</legend>
+          <legend>{t("Selecionar ação e destinos")}</legend>
           <label>
-            Ação do lote
+            {t("Ação do lote")}
             <select
               value={operation}
               onChange={e => {
@@ -189,7 +193,7 @@ export default function Operations({
           </label>
           {operation === "change_budget" && (
             <label>
-              Novo orçamento diário por plano (moeda de cada plano)
+              {t("Novo orçamento diário por plano (moeda de cada plano)")}
               <input
                 required
                 value={budget}
@@ -201,15 +205,16 @@ export default function Operations({
                 inputMode="decimal"
               />
               <small>
-                Distribuído apenas entre os destinos selecionados em cada plano.
-                Confira moeda, conta e valor na revisão.
+                {t(
+                  "Distribuído apenas entre os destinos selecionados em cada plano. Confira moeda, conta e valor na revisão."
+                )}
               </small>
             </label>
           )}
           {operation === "sync_metrics" && (
             <div className="actions">
               <label>
-                De
+                {t("De")}
                 <input
                   type="date"
                   required
@@ -221,7 +226,7 @@ export default function Operations({
                 />
               </label>
               <label>
-                Até
+                {t("Até")}
                 <input
                   type="date"
                   required
@@ -235,15 +240,16 @@ export default function Operations({
             </div>
           )}
           {loading ? (
-            <p role="status">Carregando planos e destinos…</p>
+            <p role="status">{t("Carregando planos e destinos…")}</p>
           ) : plans.length === 0 ? (
-            <p>Nenhum plano gerenciado disponível.</p>
+            <p>{t("Nenhum plano gerenciado disponível.")}</p>
           ) : (
             plans.map(({ plan, destinations }) => (
               <article className="card" key={plan.id}>
                 <h3>{plan.blueprint.name}</h3>
                 <p>
-                  {plan.blueprint.currency} · versão {plan.version}
+                  {plan.blueprint.currency} {t(" · versão ")}
+                  {plan.version}
                 </p>
                 {destinations.map(d => (
                   <label key={d.id}>
@@ -265,39 +271,49 @@ export default function Operations({
                         }));
                       }}
                     />
-                    {d.provider === "meta" ? "Meta Ads" : "Google Ads"} · conta{" "}
-                    {d.accountId ?? "não vinculada"} · campanha{" "}
-                    {d.externalCampaignId ?? "sem publicação confirmada"}
+                    {d.provider === "meta" ? t("Meta Ads") : t("Google Ads")}{" "}
+                    {t(" · conta")} {d.accountId ?? t("não vinculada")}{" "}
+                    {t(" · campanha")}{" "}
+                    {d.externalCampaignId ?? t("sem publicação confirmada")}
                   </label>
                 ))}
               </article>
             ))
           )}
           <p>
-            {count} de 20 planos selecionados. A revisão pode bloquear itens
-            individualmente.
+            {count}{" "}
+            {t(
+              " de 20 planos selecionados. A revisão pode bloquear itens individualmente."
+            )}
           </p>
-          <button disabled={count === 0 || action.busy}>Revisar lote</button>
+          <button disabled={count === 0 || action.busy}>
+            {t("Revisar lote")}
+          </button>
         </fieldset>
       </form>
       {!editable && (
         <p>
-          Você pode acompanhar as operações. Criar e cancelar exige permissão de
-          edição.
+          {t(
+            "Você pode acompanhar as operações. Criar e cancelar exige permissão de edição."
+          )}
         </p>
       )}
       {review && (
-        <article className="card" aria-label="Revisão do lote">
-          <h2>Revisão: {actions[review.action]}</h2>
+        <article className="card" aria-label={t("Revisão do lote")}>
+          <h2>
+            {t("Revisão: ")}
+            {t(actions[review.action])}
+          </h2>
           {review.items.map(i => (
             <div key={i.planId}>
               <h3>
-                {i.planName} · {i.status === "ready" ? "Elegível" : "Bloqueado"}
+                {i.planName} ·{" "}
+                {i.status === "ready" ? t("Elegível") : "Bloqueado"}
               </h3>
               <p>{i.summary}</p>
               {i.code && (
                 <details>
-                  <summary>Detalhes do bloqueio</summary>
+                  <summary>{t("Detalhes do bloqueio")}</summary>
                   <code>{i.code}</code>
                 </details>
               )}
@@ -321,24 +337,25 @@ export default function Operations({
               }}
             >
               <p>
-                A confirmação cria jobs para os itens elegíveis. O envio
-                revalida permissões, versões e limites; um item pode ser
-                bloqueado após esta revisão.
+                {t(
+                  "A confirmação cria jobs para os itens elegíveis. O envio revalida permissões, versões e limites; um item pode ser bloqueado após esta revisão."
+                )}
               </p>
               <p>
-                Validade: {new Date(review.expiresAt!).toLocaleString()}.{" "}
-                {expired ? "Revisão expirada; revise novamente." : ""}
+                {t("Validade: ")}
+                {new Date(review.expiresAt!).toLocaleString()}.{" "}
+                {expired ? t("Revisão expirada; revise novamente.") : ""}
               </p>
               <label>
-                Digite a confirmação exibida
+                {t("Digite a confirmação exibida")}
                 <input
                   readOnly
                   value={review.confirmation ?? ""}
-                  aria-label="Confirmação exigida"
+                  aria-label={t("Confirmação exigida")}
                 />
               </label>
               <label>
-                Confirmação do lote
+                {t("Confirmação do lote")}
                 <input
                   autoComplete="off"
                   value={confirmation}
@@ -353,52 +370,65 @@ export default function Operations({
                   confirmation !== review.confirmation
                 }
               >
-                Aprovar itens elegíveis
+                {t("Aprovar itens elegíveis")}
               </button>
             </form>
           )}
         </article>
       )}
-      <h2>Operações recentes</h2>
+      <h2>{t("Operações recentes")}</h2>
       <p className="muted">
-        Até 100 operações. Atualização local a cada 15 segundos; conclusão do
-        job não comprova entrega ou cobrança.
+        {t(
+          "Até 100 operações. Atualização local a cada 15 segundos; conclusão do job não comprova entrega ou cobrança."
+        )}
       </p>
-      {!operations.length && <p>Nenhuma operação registrada.</p>}
+      {!operations.length && <p>{t("Nenhuma operação registrada.")}</p>}
       {operations.map(o => (
         <article className="card" key={o.id}>
           <h3>
-            {actions[o.action]} · {states[o.state]}
+            {t(actions[o.action])} · {t(states[o.state])}
           </h3>
           <small>{new Date(o.createdAt).toLocaleString()}</small>
           {o.items.map(i => (
             <div key={i.planId}>
               <h4>
-                {i.planName} · {states[i.state]}
+                {i.planName} · {t(states[i.state])}
               </h4>
-              <p>{i.destinationIds.length} destino(s) selecionado(s).</p>
+              <p>
+                {i.destinationIds.length} {t(" destino(s) selecionado(s).")}
+              </p>
               {i.code && <p>{userMessage(i.code)}</p>}
               {i.state === "failed" && (
                 <p>
-                  Uma falha não desfaz etapas já executadas. Confira o plano
-                  antes de solicitar uma nova ação.
+                  {t(
+                    "Uma falha não desfaz etapas já executadas. Confira o plano antes de solicitar uma nova ação."
+                  )}
                 </p>
               )}
-              {i.cancelCode && <p>Cancelamento: {userMessage(i.cancelCode)}</p>}
-              <details>
-                <summary>Identificadores para suporte</summary>
+              {i.cancelCode && (
                 <p>
-                  Operação: {o.id}
+                  {t("Cancelamento: ")}
+                  {userMessage(i.cancelCode)}
+                </p>
+              )}
+              <details>
+                <summary>{t("Identificadores para suporte")}</summary>
+                <p>
+                  {t("Operação: ")}
+                  {o.id}
                   <br />
-                  Job: {i.jobId ?? "não criado"}
+                  {t("Job: ")}
+                  {i.jobId ?? t("não criado")}
                   <br />
-                  Destinos: {i.destinationIds.join(", ")}
+                  {t("Destinos: ")}
+                  {i.destinationIds.join(", ")}
                   <br />
                   {i.code} {i.cancelCode}
                 </p>
               </details>
               <button className="secondary" onClick={() => onOpen(i.planId)}>
-                Abrir plano {i.planName}
+                {t("Abrir plano ")}
+                {i.planName}
               </button>
             </div>
           ))}
@@ -420,7 +450,7 @@ export default function Operations({
                   })
                 }
               >
-                Cancelar itens ainda não enviados
+                {t("Cancelar itens ainda não enviados")}
               </button>
             )}
         </article>
