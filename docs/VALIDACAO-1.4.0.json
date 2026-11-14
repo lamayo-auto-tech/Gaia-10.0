@@ -2,7 +2,7 @@
   "version": "1.4.0",
   "applicationSourceCheckpoint": "be2ebf0188c15b38a8fef0ea845d021079f1994d",
   "testedSchemaVersion": "0017",
-  "status": "Windows candidate withdrawn after final archive inspection found migration checksum drift. LF packaging correction and released-profile upgrade tests passed locally; fixed Windows package pending. AWS/Stripe account-level execution remains blocked.",
+  "status": "Corrected Windows1.4.0 passed complete CI and independent raw migration byte inspection; repository distribution upload in progress. AWS deployment and real Stripe staging remain pending.",
   "commercialModel": {
     "confirmedByUser": {
       "webOnly": true,
@@ -26,10 +26,12 @@
       "cancelled": 0
     },
     "functionalCompleteCoverageRun": {
-      "passed": 220,
+      "passed": 221,
       "failed": 0,
       "skipped": 0,
-      "cancelled": 0
+      "cancelled": 0,
+      "sourceCommit": "9853718321508ed539070581be705cc6c9191774",
+      "ciRun": 43573288491
     },
     "desktopLinux": {
       "passed": 15,
@@ -147,8 +149,21 @@
       "sourceCommit": "9853718321508ed539070581be705cc6c9191774",
       "run": 43573288518,
       "job": 132382048118,
-      "status": "functional_regression_in_progress",
-      "delivered": false
+      "status": "validated_ready_for_repository_upload",
+      "delivered": false,
+      "conclusion": "success",
+      "sha256": "38c93bc05512d785ffdce0a4f692cadf28886ed74907818c50da96fbbea32c11",
+      "sizeBytes": 156732334,
+      "unitContractPassed": 18,
+      "desktopPassed": 15,
+      "functionalPassed": 221,
+      "actualInstallationReopenAndUninstallPreservationPassed": true,
+      "nsisIntegrityVerified": true,
+      "selectedPayloadsVerified": 45,
+      "migrationSqlAndManifestByteExact": 18,
+      "peX64Verified": 5,
+      "signatureStatus": "NotSigned",
+      "defenderScan": "completed-with-no-recorded-detection"
     },
     "oldWithdrawnCandidateRecord": "docs/installer-gaia-1.4.0.json",
     "withdrawnCandidateHistory": [
@@ -175,9 +190,10 @@
       "currentSqlBytesMatchReleasedInstaller": true,
       "unitChecksumsAndLfAttributesPassed": true,
       "realPostgres15To17EncryptedBackupLoginCampaignPreservationPassed": true,
-      "fixedWindowsPackageInspectionPending": true,
+      "fixedWindowsPackageInspectionPending": false,
       "packagerChecksSourceAndStagingAgainstGitBytes": true,
-      "knownBadCandidateRejectedByBuildGate": true
+      "knownBadCandidateRejectedByBuildGate": true,
+      "fixedWindowsPackageSqlAndManifestByteExact": true
     }
   },
   "evidence": {
@@ -218,9 +234,9 @@
     }
   },
   "remoteLinuxCi": {
-    "sourceCommit": "be2ebf0188c15b38a8fef0ea845d021079f1994d",
-    "foundationRun": 43569804820,
-    "webImageRun": 43569804938,
+    "sourceCommit": "9853718321508ed539070581be705cc6c9191774",
+    "foundationRun": 43573288491,
+    "webImageRun": 43573288470,
     "foundationConclusion": "success",
     "webImageConclusion": "success"
   },

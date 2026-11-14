@@ -14,10 +14,10 @@ As ferramentas AWS Core/AWS Data Analytics/Stripe não foram disponibilizadas ao
 
 ## Validação do código1.4.0
 
-- 220 testes funcionais completos passaram com PostgreSQL real, API compilada, Chromium e transportes de provedor controlados. Cobertura95,90% de linhas e84,39% de ramos.
+- 221 testes funcionais completos passaram com PostgreSQL real, API compilada, Chromium e transportes de provedor controlados. Cobertura95,90% de linhas e84,39% de ramos.
 - 15 testes desktop Linux e18 de unidade/contrato passaram. Check central e formatação aprovados; auditoria de dependências de produção sem vulnerabilidades conhecidas.
 - Imagem web de produção recompilada/conferida pelo commit: TLS verificado no PostgreSQL, primeiro cadastro protegido, bloqueio de ações pagas sem Stripe configurado e mídia preservada após reinício. Templates CloudFormation sem avisos no cfn-lint.
-- O candidato Windows passou instalação/reabertura/desinstalação, mas a inspeção dos bytes detectou conversão de scripts SQL que impediria atualizar a1.3.1. Candidato retirado; correção LF e teste de upgrade com cópia criptografada/usuário/campanha preservados passaram localmente. Novo pacote em preparação.
+- O Windows corrigido passou18 unidade/contrato,15 desktop e221 funcionais, instalação/reabertura/desinstalação e inspeção independente do NSIS. As17 migrações e o manifesto são idênticos em bytes a Git/LF; o upgrade15→17 preserva backup, proprietário e campanha. O candidato anterior com CRLF foi retirado.
 
 Os testes Stripe usam SDK/assinatura oficiais com transporte controlado. Ainda não houve pagamento numa conta Stripe test, staging AWS ou homologação em contas Ads reais. [Registro atual de validação1.4.0](docs/VALIDACAO-1.4.0.json) · [Configuração e roteiro Stripe](docs/billing/OPERACAO-STRIPE.md).
 
