@@ -1,8 +1,22 @@
-import { open } from "node:fs/promises";
+import { open, realpath, stat } from "node:fs/promises";
 import { spawn } from "node:child_process";
 import { dirname, win32 } from "node:path";
 
 const stages = new Set(["init", "status", "start", "stop"]);
+/** Compare filesystem identity, including Windows short paths and junctions. */
+export async function sameNativeDirectory(left, right) {
+  try {
+    const paths = await Promise.all([realpath(left), realpath(right)]);
+    const [a, b] = await Promise.all(
+      paths.map(path => stat(path, { bigint: true }))
+    );
+    if (!a.isDirectory() || !b.isDirectory()) return false;
+    if (a.ino > 0n && b.ino > 0n) return a.dev === b.dev && a.ino === b.ino;
+    return paths[0] === paths[1];
+  } catch {
+    return false;
+  }
+}
 const hintRules = [
   ["PORT_IN_USE", /address already in use|could not bind.*address/i],
   [

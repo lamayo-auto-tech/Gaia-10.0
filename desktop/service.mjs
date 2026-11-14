@@ -12,6 +12,7 @@ import {
   nativeCommand,
   NativeCommandError,
   readStartupHints,
+  sameNativeDirectory,
 } from "./native-process.mjs";
 import { createServer } from "node:net";
 import { once } from "node:events";
@@ -254,10 +255,7 @@ export async function startDesktop({
       const identity = await admin.query(
         "SELECT current_setting('data_directory') AS directory"
       );
-      if (
-        resolve(identity.rows[0].directory).toLowerCase() !==
-        resolve(data).toLowerCase()
-      ) {
+      if (!(await sameNativeDirectory(identity.rows[0].directory, data))) {
         throw new Error("DESKTOP_DATABASE_VERSION_OR_OWNER_MISMATCH");
       }
       managed = true;

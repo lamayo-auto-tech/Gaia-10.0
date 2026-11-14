@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile, mkdir, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import {
@@ -11,7 +11,36 @@ import {
   NativeCommandError,
   safeStartupDiagnostic,
   startupGuidance,
+  sameNativeDirectory,
 } from "../../desktop/native-process.mjs";
+test("database directory identity accepts filesystem aliases and rejects a different directory or file", async () => {
+  const root = await mkdtemp(join(tmpdir(), "gaia-directory-identity-"));
+  try {
+    const data = join(root, "Dados com espaços"),
+      alias = join(root, "alias"),
+      other = join(root, "other"),
+      file = join(root, "file");
+    await mkdir(data);
+    await mkdir(other);
+    await writeFile(file, "fixture");
+    await symlink(
+      data,
+      alias,
+      process.platform === "win32" ? "junction" : "dir"
+    );
+    assert.equal(await sameNativeDirectory(data, alias), true);
+    assert.equal(await sameNativeDirectory(data, other), false);
+    assert.equal(await sameNativeDirectory(data, file), false);
+    assert.equal(await sameNativeDirectory(data, join(root, "missing")), false);
+    if (process.platform !== "win32") {
+      const differentlyCased = join(root, "OTHER");
+      await mkdir(differentlyCased);
+      assert.equal(await sameNativeDirectory(other, differentlyCased), false);
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
 test("native launcher reports command exits without treating interruption as success", async () => {
   assert.equal(
     await nativeCommand(process.execPath, ["-e", "process.exit(0)"], {

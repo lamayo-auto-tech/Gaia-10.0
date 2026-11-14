@@ -87,6 +87,8 @@ def prepare(destination, inputs, extract):
             # over a single executable/shared library. Unknown extras are unsafe.
             if files(destination) != expected:
                 raise RuntimeError("DESKTOP_RUNTIME_CHANGED_RESTART_REQUIRED")
+            if sid:
+                windows_read_execute(destination, sid)
         else:
             stage.rename(destination)
         marker.write_text(json.dumps({"inputs": identity, "files": expected}, sort_keys=True))
