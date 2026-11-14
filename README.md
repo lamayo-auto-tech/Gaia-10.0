@@ -15,9 +15,9 @@ As ferramentas AWS Core/AWS Data Analytics/Stripe não foram disponibilizadas ao
 ## Validação do código1.4.0
 
 - 220 testes funcionais completos passaram com PostgreSQL real, API compilada, Chromium e transportes de provedor controlados. Cobertura95,90% de linhas e84,39% de ramos.
-- 15 testes desktop Linux e16 de unidade/contrato passaram. Check central e formatação aprovados; auditoria de dependências de produção sem vulnerabilidades conhecidas.
+- 15 testes desktop Linux e18 de unidade/contrato passaram. Check central e formatação aprovados; auditoria de dependências de produção sem vulnerabilidades conhecidas.
 - Imagem web de produção recompilada/conferida pelo commit: TLS verificado no PostgreSQL, primeiro cadastro protegido, bloqueio de ações pagas sem Stripe configurado e mídia preservada após reinício. Templates CloudFormation sem avisos no cfn-lint.
-- O pacote Windows anterior à integração Stripe passou instalação/reabertura/desinstalação em Windows real; o pacote do checkpoint ampliado está em validação no CI.
+- O candidato Windows passou instalação/reabertura/desinstalação, mas a inspeção dos bytes detectou conversão de scripts SQL que impediria atualizar a1.3.1. Candidato retirado; correção LF e teste de upgrade com cópia criptografada/usuário/campanha preservados passaram localmente. Novo pacote em preparação.
 
 Os testes Stripe usam SDK/assinatura oficiais com transporte controlado. Ainda não houve pagamento numa conta Stripe test, staging AWS ou homologação em contas Ads reais. [Registro atual de validação1.4.0](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/VALIDACAO-1.4.0.json) · [Configuração e roteiro Stripe](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/billing/OPERACAO-STRIPE.md).
 
