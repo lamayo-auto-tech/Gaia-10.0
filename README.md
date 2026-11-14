@@ -8,16 +8,18 @@ Campanhas, conexões e inteligência para marketing digital. Criado por **David 
 
 O código1.4.0 implementa um formato nativo inicial para cada uma das sete integrações adicionais, com revisão/aprovação, publicação pausada, controles e relatórios. As novas funções ainda não estão no instalador1.3.1. A aplicação web e a infraestrutura AWS estão preparadas; o deploy real aguarda uma conexão AWS habilitada nesta conversa. Publicar o ambiente de desenvolvimento não publica a aplicação na AWS.
 
-As ferramentas AWS Core/AWS Data Analytics não foram disponibilizadas ao executor e não há identidade AWS configurada. Nenhuma URL web ou download AWS será apresentada como existente antes da implantação e verificação. O usuário pediu receber o instalador atualizado somente ao concluir tudo; o pacote novo não está disponibilizado para entrega neste checkpoint.
+A assinatura web está implementada no código: **R$79,90 por mês**, com ferramentas de gestão/publicação de anúncios, por espaço de trabalho apresentado antes da contratação. Windows mantém uso local sem assinatura; a verba de mídia é paga diretamente às redes. Checkout, Customer Portal, faturas e confirmação por webhook usam o SDK oficial Stripe.
+
+As ferramentas AWS Core/AWS Data Analytics/Stripe não foram disponibilizadas ao executor e não há identidade AWS ou chave Stripe configurada. Nenhuma URL web ou download AWS será apresentada como existente antes da implantação e verificação. O usuário pediu receber o instalador atualizado somente ao concluir tudo; o pacote novo não está disponibilizado para entrega neste checkpoint.
 
 ## Validação do código1.4.0
 
--205 testes funcionais completos passaram com PostgreSQL real, API compilada, Chromium e transportes de provedor controlados. Cobertura95,84% de linhas e84,37% de ramos.
--14 testes desktop Linux e15 de unidade/contrato passaram. Check central e formatação aprovados nos checkpoints registrados; CI adicional acompanha os ajustes de empacotamento.
+- 220 testes funcionais completos passaram com PostgreSQL real, API compilada, Chromium e transportes de provedor controlados. Cobertura95,90% de linhas e84,39% de ramos.
+- 15 testes desktop Linux e16 de unidade/contrato passaram. Check central e formatação aprovados; auditoria de dependências de produção sem vulnerabilidades conhecidas.
+- Imagem web de produção recompilada/conferida pelo commit: TLS verificado no PostgreSQL, primeiro cadastro protegido, bloqueio de ações pagas sem Stripe configurado e mídia preservada após reinício. Templates CloudFormation sem avisos no cfn-lint.
+- O pacote Windows anterior à integração Stripe passou instalação/reabertura/desinstalação em Windows real; o pacote do checkpoint ampliado está em validação no CI.
 
-- Imagem web de produção ensaiada com TLS verificado no PostgreSQL, primeiro cadastro protegido e dados de mídia preservados após reinício. Templates CloudFormation validados; imagem/templates passaram também no GitHub Actions.
-
-Esses resultados não constituem homologação em contas Ads reais. Estado da execução Windows e do pacote novo fica no [registro de validação1.4.0](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/ads/VALIDACAO-1.4.0.json).
+Os testes Stripe usam SDK/assinatura oficiais com transporte controlado. Ainda não houve pagamento numa conta Stripe test, staging AWS ou homologação em contas Ads reais. [Registro atual de validação1.4.0](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/VALIDACAO-1.4.0.json) · [Configuração e roteiro Stripe](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/billing/OPERACAO-STRIPE.md).
 
 ## Sete formatos nativos no código1.4.0
 
@@ -64,7 +66,7 @@ Windows salva dados em `%APPDATA%\GAIA`, com chaves protegidas pelo Windows. A v
 ## Roadmap
 
 - Homologar com contas Ads reais autorizadas e limites explícitos.
-- Concluir o deploy AWS real e verificar o link web/download integral do instalador.
+- Concluir o deploy AWS, o ensaio em Stripe test/staging e verificar o link web/download integral do instalador.
 - Ampliar formatos, uploads, públicos e inventário das demais redes.
 - Ampliar reconciliação de hierarquias parcialmente criadas e adoção explícita de campanhas externas.
 - Evoluir fatos financeiros unificados, SSE/outbox e independência dos destinos legados conforme o plano técnico.
