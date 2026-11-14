@@ -8,6 +8,8 @@ Infraestrutura e orquestração preparadas e verificadas localmente. Nenhum recu
 
 O deploy real exige uma conexão AWS habilitada com identidade que possa administrar estes recursos. Não envie chaves, senhas ou tokens pelo chat. O comando verifica a identidade antes de criar recursos. A região é explícita; nenhum destino de produção é presumido.
 
+Verificação de 14/11/2026 após o novo pedido de deploy: o executor voltou a executar comandos e o AWS CLI oficial 2.40.3 foi instalado fora do repositório. A tentativa somente de leitura `sts get-caller-identity` terminou com código 255, classificado como `AWS_CONFIGURED_PROFILE_MISSING`: os arquivos indicados por `AWS_CONFIG_FILE` e `AWS_SHARED_CREDENTIALS_FILE` existem, mas não têm perfis. O manifesto de identidades versão 1 não contém conexão AWS; AWS Core também não expôs ferramentas nesta sessão. É necessário disponibilizar uma identidade ao executor ou as ferramentas operacionais do conector antes de retomar o deploy. A região usada nesse diagnóstico não seleciona uma região para implantação. Nenhum recurso AWS ou configuração publicada do ambiente foi alterado.
+
 ## Recursos e persistência
 
 - CloudFront fornece o link HTTPS público. O viewer é redirecionado de HTTP para HTTPS. Entre CloudFront e ALB usa-se HTTP dentro da infraestrutura AWS, protegido por prefix list CloudFront e segredo de origem; este trecho não é TLS. Host/origem/segredo são conferidos antes das rotas do produto. Cookies são Secure/HttpOnly/SameSite Strict. O aplicativo não aceita acesso direto ao ALB sem esse segredo.
