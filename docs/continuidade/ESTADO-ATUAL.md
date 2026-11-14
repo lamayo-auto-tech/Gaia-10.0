@@ -1,3 +1,10 @@
+# Correção9853718 em CI — publicador também recusa pacote sem prova
+
+-9853718321508ed539070581be705cc6c9191774 é o source do pacote corrigido. Windows run43573288518/job132382048118 passou18 unit/contrato, preflight e15 desktop; está nos funcionais221. Foundation43573288491 em andamento; web-image43573288470 passou com o teste ampliado (label/cadastro/entitlement). Timeout45 já aplicado. Não reconstruir/trocar arquivos usados por testes locais; atualmente nenhum teste local em execução.
+
+- Publicador AWS endurecido após o defeito real: exige windowsExecutionValidated/migrationBytesVerified verdadeiros, não retirado e os17 hashes SQL exatamente iguais à fonte.8 testes focados (orquestrador+publicação) passaram; comando real com o candidato be2 foi bloqueado INSTALLER_NOT_VALIDATED antes de qualquer AWS. Operação agora pede manifesto VALIDADO, não .build.json sem evidência. Esta mudança é somente ferramenta de distribuição, testes e docs; não altera payload985 em CI. Registrar por commit/push, sem disparar outra reconstrução Windows idêntica desnecessariamente.
+- Aguardar Windows985 completo, baixar artifact gaia-1.4.0-windows-x64 fora do repo e adaptar inspector para seu source/caminho. Raw bytes SQL/manifest devem ser idênticos a Git/LF; não basta normalizar. Se passar, preparar manifesto validado com hashes SHA de cada SQL, sem publicar/enviar antes de concluir todos os pedidos. Plugins AWS/Stripe conectados na interface segundo usuário, mas totalmente ausentes de ALL_TOOLS; catálogo limita-se a Cloud Environment/exec. Deploy/testStripe real ainda impossível nesta sessão, sem pedir chaves em chat ou publicar ambiente.
+
 # Correção de byte protocol validada localmente — novo CI obrigatório
 
 - .gitattributes fixa LF no manifesto/SQL. desktop/migration-bytes.mjs verifica os bytes reais do source e stage contra Git antes de gerar NSIS, sem normalizar/reescrever banco. Unit novo comprovou bloqueio de stage CRLF; o guard rejeitou também o candidato be2 real baixado.18 unidade/contrato/tipos/lint passaram e upgrade real15→17 com backup/login/campanha preservados passou. SQL histórico e código de runtime permanecem inalterados.

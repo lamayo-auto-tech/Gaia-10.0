@@ -47,10 +47,12 @@ Somente depois de terminar a implementação, regressão e inspeção do pacote:
 
 ```sh
 npm run desktop:build
-npm run aws:publish-installer -- --region REGIAO --stack NOME-DA-INSTALACAO --file gaia-1.4.0-windows-x64.exe --manifest gaia-1.4.0-windows-x64.exe.build.json
+npm run aws:publish-installer -- --region REGIAO --stack NOME-DA-INSTALACAO --file gaia-1.4.0-windows-x64.exe --manifest MANIFESTO-VALIDADO.json
 ```
 
-O publicador verifica versão/origem/hash, usa chave imutável com SHA e criação condicional, confere checksum/metadados S3 e baixa todos os bytes pelo HTTPS público para confirmar o hash. Uma URL só é declarada verificada após essa leitura. O pacote1.4.0 ainda não foi gerado nesta etapa; o1.3.1 histórico não contém estas alterações. Testar o build no Linux não certifica assinatura ou execução Windows.
+MANIFESTO-VALIDADO.json deve ser o registro gerado após executar o pacote no Windows e inspecionar os bytes do NSIS: windowsExecutionValidated e migrationBytesVerified true, pacote não retirado e migrationChecksums com versão/arquivo/SHA-256 de todas as migrações idênticos à fonte. O .build.json original registra apenas a construção e ainda não prova esses testes; não alterar flags sem evidência.
+
+O publicador recusa candidatos sem essas verificações antes de acessar AWS. Verifica versão/origem/hash, usa chave imutável com SHA e criação condicional, confere checksum/metadados S3 e baixa todos os bytes pelo HTTPS público para confirmar o hash. Uma URL só é declarada verificada após essa leitura. O candidato Windows anterior foi retirado porque a conversão CRLF alterava checksums SQL publicados na1.3.1; a correção força LF e confere os bytes do source/stage. Acompanhe o [registro atual](VALIDACAO-1.4.0.json) para o novo pacote; o1.3.1 histórico não contém estas alterações. Testar o build no Linux não certifica assinatura ou execução Windows.
 
 ## Recuperação
 

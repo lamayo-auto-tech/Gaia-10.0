@@ -21,6 +21,32 @@ export async function publishInstaller(
     basename(file) !== "gaia-" + pkg.version + "-windows-x64.exe"
   )
     throw new Error("INSTALLER_MANIFEST_INVALID");
+  if (
+    manifest.withdrawn ||
+    manifest.windowsExecutionValidated !== true ||
+    manifest.migrationBytesVerified !== true
+  )
+    throw new Error("INSTALLER_NOT_VALIDATED");
+  const sourceMigrations = JSON.parse(
+      await readFile("db/migrations/manifest.json", "utf8")
+    ),
+    proof = manifest.migrationChecksums;
+  if (!Array.isArray(proof) || proof.length !== sourceMigrations.length)
+    throw new Error("INSTALLER_MIGRATION_PROOF_INVALID");
+  for (let i = 0; i < sourceMigrations.length; i++) {
+    const expected = sourceMigrations[i];
+    if (!/^\d{4}_[a-z_]+\.sql$/.test(expected.file))
+      throw new Error("INSTALLER_MIGRATION_PROOF_INVALID");
+    const checksum = createHash("sha256")
+      .update(await readFile("db/migrations/" + expected.file))
+      .digest("hex");
+    if (
+      proof[i]?.version !== expected.version ||
+      proof[i]?.file !== expected.file ||
+      proof[i]?.sha256 !== checksum
+    )
+      throw new Error("INSTALLER_MIGRATION_PROOF_INVALID");
+  }
   const size = (await stat(file)).size;
   if (size < 10 * 1024 * 1024 || size > 1024 * 1024 * 1024)
     throw new Error("INSTALLER_SIZE_INVALID");

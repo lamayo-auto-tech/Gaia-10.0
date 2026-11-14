@@ -67,6 +67,12 @@
       "passed": 1,
       "failed": 0,
       "scope": "Released schema15 LF ledger to17, encrypted backup and preserved owner/campaign"
+    },
+    "publicationGateRegression": {
+      "passed": 8,
+      "failed": 0,
+      "scope": "AWS orchestration and rejection of unvalidated/withdrawn/CRLF-checksum installers before provider calls",
+      "realWithdrawnCandidateCommandRejected": true
     }
   },
   "coverage": {
@@ -138,7 +144,10 @@
       "actualInstallationReopenAndUninstallPreservationPassed": true
     },
     "currentCandidate": {
-      "status": "awaiting_lf_rebuild",
+      "sourceCommit": "9853718321508ed539070581be705cc6c9191774",
+      "run": 43573288518,
+      "job": 132382048118,
+      "status": "functional_regression_in_progress",
       "delivered": false
     },
     "oldWithdrawnCandidateRecord": "docs/installer-gaia-1.4.0.json",
@@ -214,5 +223,6 @@
     "webImageRun": 43569804938,
     "foundationConclusion": "success",
     "webImageConclusion": "success"
-  }
+  },
+  "packagingProtocolSourceCheckpoint": "9853718321508ed539070581be705cc6c9191774"
 }
