@@ -1,27 +1,25 @@
 import pg from "pg";
 import { migrate } from "./migrate.mjs";
 import { migrations } from "../server/dist/bootstrap/migrations.js";
+import { migrationDatabase } from "./migration-database.mjs";
 
 /** Additive, checksum-validated upgrades; caller must protect pre-existing data. */
 export async function migrateAll(
   connectionString,
   appPassword,
   authPassword,
-  beforeUpgrade
+  beforeUpgrade,
+  cloud
 ) {
-  const url = new URL(connectionString);
-  if (
-    !["postgres:", "postgresql:"].includes(url.protocol) ||
-    !["localhost", "127.0.0.1", "postgres", "[::1]"].includes(url.hostname) ||
-    url.search ||
-    !/^[a-f0-9]{64}$/.test(authPassword)
-  )
+  const database = migrationDatabase(connectionString, cloud);
+  if (!/^[a-f0-9]{64}$/.test(authPassword))
     throw new Error("MIGRATION_CONFIGURATION_INVALID");
   const pool = new pg.Pool({
     connectionString,
     max: 1,
     connectionTimeoutMillis: 5000,
     query_timeout: 30000,
+    ...database,
   });
   let client;
   try {
@@ -32,7 +30,7 @@ export async function migrateAll(
       "SELECT to_regclass('gaia_m0.schema_migrations') AS name"
     );
     if (!ledger.rows[0].name) {
-      await migrate(connectionString, appPassword);
+      await migrate(connectionString, appPassword, cloud);
     }
     const unknown = await client.query(
       "SELECT 1 FROM pg_tables WHERE schemaname NOT IN ('gaia_m0','pgboss','gaia_identity','gaia_business','information_schema') AND schemaname NOT LIKE 'pg_%' LIMIT 1"
@@ -73,6 +71,7 @@ export async function migrateAll(
       from: rows.at(-1).version,
       to: expected.at(-1).version,
     });
+    if (cloud) await client.query("GRANT gaia_owner TO gaia_migrator");
     await client.query("SELECT set_config('gaia.auth_password',$1,false)", [
       authPassword,
     ]);

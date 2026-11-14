@@ -1,3 +1,10 @@
+# Produto web — composição em validação
+
+- Inicialização web real adicionada, com produto completo, workers, mídia persistente, pools gaia_app/gaia_auth e TLS RDS com CA pública verificada. Configuração M0/desktop permanece local por padrão. Seed da instalação deriva chaves e senhas com propósitos separados; identidade administrativa pertence somente à migração.
+- Perfil HTTP web exige Host público e segredo do origin/CloudFront antes das rotas, cookies Secure e origem HTTPS exata. Cadastro inicial continua exigindo segredo privado, informado pelo proprietário; API nunca devolve esse segredo. UI distingue dados web dos locais e não oferece recuperação desktop na web.
+- Migração RDS separada aceita somente endpoint AWS e TLS verificado; checksums/advisory locks preservados. CA pública global AWS baixada via HTTPS, SHA-25690a6f1a7978a1b1b096dca6c57511ca48d3b8cf052f8e704baf358f34ea2f21b. Build e tipos passaram antes dos novos testes de perfil; testes de segurança/primeiro cadastro/Chromium em andamento.
+- Infraestrutura/deploy AWS ainda em preparação. Sem ferramentas/identidade AWS, nenhuma infraestrutura foi criada. Nenhum instalador novo gerado; ambiente publicado pelo usuário preservado.
+
 # Interface guiada — validação funcional aprovada
 
 - Quatro cenários HTTP/PostgreSQL/Chromium dos novos formatos passaram, incluindo Spotify sem JSON, descoberta de recursos da conta, revisão/aprovação/publicação pausada, orçamento exato em moeda, métricas estruturadas, Axe e tela móvel. Os20 testes focados anteriores também passaram; seleções se sobrepõem e não devem ser somadas como regressão completa.

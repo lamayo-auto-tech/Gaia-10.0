@@ -40,13 +40,15 @@ export async function createProduct(
   security: KeyringConfig,
   transport: Transport | undefined,
   mediaRoot: string,
-  nativeRecovery?: NativeRecovery
+  nativeRecovery?: NativeRecovery,
+  ssl: false | { ca: string; rejectUnauthorized: true } = false
 ) {
   const authPool = new pg.Pool({
     connectionString: authUrl,
     max: 2,
     connectionTimeoutMillis: 5000,
     query_timeout: 30000,
+    ssl,
   });
   authPool.on("error", () => {});
   const vault = new Vault(security),

@@ -2,7 +2,8 @@ import { ApplicationError } from "../domain/errors.js";
 import { productRouter } from "./product.js";
 import type { Product } from "../bootstrap/product.js";
 import express, { type ErrorRequestHandler } from "express";
-import { randomUUID } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
+import { publicOrigin } from "../bootstrap/cloud.js";
 import type { DatabasePort } from "../adapters/postgres/database.js";
 import { conforms, contract } from "./contracts.js";
 import { problem } from "./errors.js";
@@ -10,12 +11,22 @@ import { log } from "../adapters/observability/logger.js";
 
 export function createApp(
   database: DatabasePort,
-  desktop?: { staticDirectory: string },
+  desktop?: {
+    staticDirectory: string;
+    web?: { publicOrigin: string; originToken: string };
+  },
   product?: Product
 ) {
   const app = express();
   app.disable("x-powered-by");
   app.disable("etag");
+  const web = desktop?.web;
+  if (web) {
+    publicOrigin(web.publicOrigin);
+    if (!/^[A-Za-z0-9_-]{43}$/.test(web.originToken))
+      throw new Error("CONFIG_CLOUD_TOKENS_INVALID");
+    app.set("trust proxy", 2);
+  }
   app.use((_req, res, next) => {
     res.locals.requestId = randomUUID();
     res.set({
@@ -34,10 +45,31 @@ export function createApp(
   });
   if (desktop) {
     app.use((req, res, next) => {
+      if (web) {
+        // ALB health probes carry neither the public host nor the edge secret.
+        if (
+          ["GET", "HEAD"].includes(req.method) &&
+          ["/api/v1/health/live", "/api/v1/health/ready"].includes(req.path)
+        )
+          return next();
+        const token = Buffer.from(req.get("X-Gaia-Origin") ?? ""),
+          expected = Buffer.from(web.originToken);
+        if (
+          req.get("Host") !== new URL(web.publicOrigin).host ||
+          token.length !== expected.length ||
+          !timingSafeEqual(token, expected) ||
+          (req.get("Origin") && req.get("Origin") !== web.publicOrigin)
+        )
+          return problem(req, res, 404, "NOT_FOUND");
+        // Only authenticated edge requests reach this point. CloudFront redirects viewers to HTTPS.
+        req.headers["x-forwarded-proto"] = "https";
+        res.set("Strict-Transport-Security", "max-age=31536000");
+      }
       const host = `127.0.0.1:${req.socket.localPort}`;
       if (
-        req.headers.host !== host ||
-        (req.headers.origin && req.headers.origin !== `http://${host}`)
+        !web &&
+        (req.headers.host !== host ||
+          (req.headers.origin && req.headers.origin !== `http://${host}`))
       ) {
         return problem(req, res, 404, "NOT_FOUND");
       }
@@ -54,10 +86,15 @@ export function createApp(
       .type("html")
       .send(
         '<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAIA</title><main><h1>GAIA</h1><p>' +
-          (restored
-            ? "Seus dados foram restaurados. Feche e abra o GAIA para continuar."
-            : "Não foi possível abrir esta tela agora. Aguarde e tente novamente. Se o problema continuar, feche e abra o GAIA.") +
-          '</p><p>Seus dados permanecem neste computador. Preserve suas cópias de segurança.</p><a href="/">Tentar novamente</a></main></html>'
+          (web
+            ? "Não foi possível abrir esta tela agora. Aguarde e tente novamente."
+            : restored
+              ? "Seus dados foram restaurados. Feche e abra o GAIA para continuar."
+              : "Não foi possível abrir esta tela agora. Aguarde e tente novamente. Se o problema continuar, feche e abra o GAIA.") +
+          (web
+            ? "</p><p>Se o problema continuar, contate o responsável por esta instalação.</p>"
+            : "</p><p>Seus dados permanecem neste computador. Preserve suas cópias de segurança.</p>") +
+          '<a href="/">Tentar novamente</a></main></html>'
       );
   const isPage = (req: express.Request) =>
     Boolean(desktop && req.path === "/" && req.method === "GET");
@@ -139,7 +176,7 @@ export function createApp(
       problem(req, res, 503, "DEPENDENCY_UNAVAILABLE");
     }
   });
-  if (product) app.use("/api/v1", productRouter(product));
+  if (product) app.use("/api/v1", productRouter(product, Boolean(web)));
   if (desktop) {
     app.get("/", (_req, res) =>
       res.sendFile("index.html", { root: desktop.staticDirectory })

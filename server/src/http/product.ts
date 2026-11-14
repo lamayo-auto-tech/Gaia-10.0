@@ -11,7 +11,7 @@ import { commercialRouter } from "./commercial.js";
 import { input, conforms, type SchemaName } from "./contracts.js";
 import { ApplicationError } from "../domain/errors.js";
 import { uuid, refreshLifetimeSeconds } from "../modules/auth/domain.js";
-export function productRouter(p: Product) {
+export function productRouter(p: Product, web = false) {
   const router = Router();
   const wrap =
     (fn: (req: Request, res: Response) => Promise<unknown>) =>
@@ -79,6 +79,7 @@ export function productRouter(p: Product) {
       return send(res, "AuthBootstrap", {
         registrationOpen: await p.auth.needsBootstrap(),
         csrfToken: p.auth.preauthCsrf(nonce),
+        ...(web ? { deployment: "web", setupTokenRequired: true } : {}),
       });
     })
   );

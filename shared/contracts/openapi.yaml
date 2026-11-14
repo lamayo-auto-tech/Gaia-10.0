@@ -5437,6 +5437,13 @@
             "type": "string",
             "minLength": 64,
             "maxLength": 64
+          },
+          "deployment": {
+            "type": "string",
+            "enum": ["web"]
+          },
+          "setupTokenRequired": {
+            "type": "boolean"
           }
         },
         "required": ["registrationOpen", "csrfToken"]

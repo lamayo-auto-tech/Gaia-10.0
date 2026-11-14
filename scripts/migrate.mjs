@@ -2,9 +2,10 @@ import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import pg from "pg";
 import { getConstructionPlans } from "pg-boss";
+import { migrationDatabase } from "./migration-database.mjs";
 
 /** Apply M0 only to a blank database or a recognized, unchanged M0 installation. */
-export async function migrate(connectionString, appPassword) {
+export async function migrate(connectionString, appPassword, cloud) {
   if (
     !connectionString ||
     !appPassword ||
@@ -12,14 +13,9 @@ export async function migrate(connectionString, appPassword) {
     appPassword.length > 256
   )
     throw new Error("MIGRATION_CONFIGURATION_REQUIRED");
+  let database;
   try {
-    const url = new URL(connectionString);
-    if (
-      !["postgres:", "postgresql:"].includes(url.protocol) ||
-      !["localhost", "127.0.0.1", "postgres", "[::1]"].includes(url.hostname) ||
-      url.search
-    )
-      throw new Error();
+    database = migrationDatabase(connectionString, cloud);
   } catch {
     throw new Error("MIGRATION_DATABASE_URL_INVALID");
   }
@@ -28,6 +24,7 @@ export async function migrate(connectionString, appPassword) {
     max: 1,
     connectionTimeoutMillis: 5000,
     query_timeout: 30000,
+    ...database,
   });
   const sql = await readFile(
     new URL("../db/migrations/0001_foundation.sql", import.meta.url),
@@ -79,6 +76,7 @@ export async function migrate(connectionString, appPassword) {
       IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='gaia_owner') THEN CREATE ROLE gaia_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS; END IF;
       IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='gaia_app') THEN EXECUTE format('CREATE ROLE gaia_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD %L',current_setting('gaia.app_password')); END IF;
     END $$`);
+    if (cloud) await client.query("GRANT gaia_owner TO gaia_migrator");
     const role = await client.query(
       "SELECT rolsuper,rolbypassrls,rolcreatedb,rolcreaterole FROM pg_roles WHERE rolname='gaia_app'"
     );

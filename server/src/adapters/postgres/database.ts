@@ -35,7 +35,11 @@ export interface DatabasePort {
 }
 
 /** Local M0 database access. Never reads or modifies legacy business tables. */
-export function createDatabase(config: Config, current = false) {
+export function createDatabase(
+  config: Config,
+  current = false,
+  ssl: false | { ca: string; rejectUnauthorized: true } = false
+) {
   const expected = current
     ? migrations()
     : [{ version: SCHEMA_VERSION, checksum: migrationChecksum() }];
@@ -45,7 +49,7 @@ export function createDatabase(config: Config, current = false) {
     connectionTimeoutMillis: config.dbTimeoutMs,
     query_timeout: config.dbTimeoutMs,
     statement_timeout: config.dbTimeoutMs,
-    ssl: false,
+    ssl,
   });
   pool.on("error", () => {
     /* Health checks report unavailable without logging connection errors. */

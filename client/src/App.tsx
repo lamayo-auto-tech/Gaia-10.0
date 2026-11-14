@@ -71,6 +71,7 @@ export default function App() {
     [page, setPage] = useState<Page>("home"),
     [openPlanId, setOpenPlanId] = useState<string>();
   const action = useAction();
+  const web = bootstrap?.deployment === "web";
   const updateSession = (s: Schemas["Session"] | undefined) => {
     setSession(s);
     setCurrent(s);
@@ -92,6 +93,8 @@ export default function App() {
   async function start() {
     setStarting(true);
     await action.run(async () => {
+      const b = await raw<"AuthBootstrap">("/auth/bootstrap");
+      setBootstrap(b);
       try {
         updateSession(await restoreSession());
         await loadSpaces();
@@ -103,8 +106,6 @@ export default function App() {
           )
         )
           throw e;
-        const b = await raw<"AuthBootstrap">("/auth/bootstrap");
-        setBootstrap(b);
         setRegister(b.registrationOpen);
       }
     });
@@ -135,7 +136,7 @@ export default function App() {
               strokeLinecap="round"
             />
           </svg>
-          GAIA<span>LOCAL</span>
+          GAIA<span>{web ? "WEB" : "LOCAL"}</span>
         </div>
         <h1>Abrindo seu espaço</h1>
         <p role="status">Verificando sua sessão…</p>
@@ -159,7 +160,7 @@ export default function App() {
               strokeLinecap="round"
             />
           </svg>
-          GAIA<span>LOCAL</span>
+          GAIA<span>{web ? "WEB" : "LOCAL"}</span>
         </div>
         <div className="auth-layout">
           <div>
@@ -176,12 +177,22 @@ export default function App() {
               sobre seu planejamento.
             </p>
             <ul className="benefits">
-              <li>Campanhas salvas neste computador</li>
-              <li>Credenciais protegidas pelo Windows</li>
+              <li>
+                {web
+                  ? "Campanhas disponíveis no navegador"
+                  : "Campanhas salvas neste computador"}
+              </li>
+              <li>
+                {web
+                  ? "Credenciais criptografadas no servidor"
+                  : "Credenciais protegidas pelo Windows"}
+              </li>
               <li>Conexões verificadas com os provedores</li>
             </ul>
             <p className="muted">
-              GAIA para Windows · Seus dados permanecem nesta instalação.
+              {web
+                ? "GAIA na web · Acesse sua instalação com segurança."
+                : "GAIA para Windows · Seus dados permanecem nesta instalação."}
             </p>
           </div>
           <section className="card">
@@ -215,6 +226,15 @@ export default function App() {
                         {
                           "X-CSRF-Token": bootstrap.csrfToken,
                           "Idempotency-Key": crypto.randomUUID(),
+                          ...(bootstrap.registrationOpen &&
+                          bootstrap.setupTokenRequired
+                            ? {
+                                "X-Gaia-Bootstrap-Token": value(
+                                  f,
+                                  "setupToken"
+                                ),
+                              }
+                            : {}),
                         }
                       );
                       setBootstrap(previous =>
@@ -238,14 +258,26 @@ export default function App() {
               >
                 <fieldset disabled={action.busy}>
                   {register && (
-                    <Field label="Seu nome">
-                      <input
-                        name="name"
-                        required
-                        maxLength={100}
-                        autoComplete="name"
-                      />
-                    </Field>
+                    <>
+                      {bootstrap.registrationOpen &&
+                        bootstrap.setupTokenRequired && (
+                          <Secret
+                            name="setupToken"
+                            label="Código de configuração da instalação"
+                            autoComplete="off"
+                            minLength={43}
+                            hint="Use o código disponibilizado ao responsável pela instalação na AWS. Ele é necessário somente para criar o primeiro proprietário."
+                          />
+                        )}
+                      <Field label="Seu nome">
+                        <input
+                          name="name"
+                          required
+                          maxLength={100}
+                          autoComplete="name"
+                        />
+                      </Field>
+                    </>
                   )}
                   <Field label="E-mail">
                     <input
@@ -349,7 +381,7 @@ export default function App() {
               strokeLinecap="round"
             />
           </svg>
-          GAIA<span>LOCAL</span>
+          GAIA<span>{web ? "WEB" : "LOCAL"}</span>
         </div>
         <Field label="Espaço de trabalho">
           <select
@@ -482,9 +514,20 @@ export default function App() {
               {page === "settings" && (
                 <>
                   <Appearance />
-                  {workspace.role === "owner" && (
-                    <Recovery workspace={workspace} />
-                  )}
+                  {workspace.role === "owner" &&
+                    (web ? (
+                      <article className="card">
+                        <h2>Cópias e recuperação na nuvem</h2>
+                        <p>
+                          Os dados desta instalação ficam no servidor. O
+                          responsável pela infraestrutura administra as cópias
+                          do banco e dos arquivos na AWS. A instalação Windows
+                          mantém seus próprios dados e cópias.
+                        </p>
+                      </article>
+                    ) : (
+                      <Recovery workspace={workspace} />
+                    ))}
                   <Settings
                     workspace={workspace}
                     session={session}
@@ -519,34 +562,49 @@ export default function App() {
                   </article>
                   <article className="card">
                     <h2>Onde ficam meus dados?</h2>
-                    <p>
-                      O PostgreSQL incluído salva seus dados em{" "}
-                      <code>%APPDATA%\GAIA\postgres</code>. As chaves locais
-                      usam o armazenamento protegido do Windows, vinculado ao
-                      seu usuário. Não compartilhe essa pasta ou arquivos de
-                      credenciais.
-                    </p>
-                    <h3>Atualizar e preservar dados</h3>
-                    <p>
-                      Feche o GAIA antes de instalar outra versão. O instalador
-                      mantém os dados. Antes de uma atualização do banco, o
-                      aplicativo cria um backup criptografado e verifica a
-                      restauração em uma base separada.
-                    </p>
-                    <p>
-                      As cópias automáticas de atualização ficam em{" "}
-                      <code>%APPDATA%\GAIA\backups</code> e dependem das chaves
-                      desta instalação. Em Configurações, o proprietário da
-                      instalação pode exportar uma cópia portátil protegida por
-                      senha e restaurá-la nesta versão do GAIA. Guarde a cópia
-                      fora do computador.
-                    </p>
+                    {web ? (
+                      <p>
+                        Esta instalação armazena campanhas, equipe e credenciais
+                        criptografadas na AWS. Os arquivos enviados ficam no
+                        armazenamento persistente do servidor. A instalação
+                        Windows usa um banco separado; os dados não são
+                        sincronizados automaticamente.
+                      </p>
+                    ) : (
+                      <>
+                        <p>
+                          O PostgreSQL incluído salva seus dados em{" "}
+                          <code>%APPDATA%\GAIA\postgres</code>. As chaves locais
+                          usam o armazenamento protegido do Windows, vinculado
+                          ao seu usuário. Não compartilhe essa pasta ou arquivos
+                          de credenciais.
+                        </p>
+                        <h3>Atualizar e preservar dados</h3>
+                        <p>
+                          Feche o GAIA antes de instalar outra versão. O
+                          instalador mantém os dados. Antes de uma atualização
+                          do banco, o aplicativo cria um backup criptografado e
+                          verifica a restauração em uma base separada.
+                        </p>
+                        <p>
+                          As cópias automáticas de atualização ficam em{" "}
+                          <code>%APPDATA%\GAIA\backups</code> e dependem das
+                          chaves desta instalação. Em Configurações, o
+                          proprietário da instalação pode exportar uma cópia
+                          portátil protegida por senha e restaurá-la nesta
+                          versão do GAIA. Guarde a cópia fora do computador.
+                        </p>
+                      </>
+                    )}
                     <h3>Falha ao abrir ou conectar</h3>
                     <p>
-                      Feche o aplicativo e tente novamente. Confira a internet,
-                      as permissões e a validade das credenciais no provedor. Se
-                      aparecer uma referência de erro, guarde-a para suporte.
-                      Nunca envie senhas, tokens ou arquivos de chaves.
+                      {web
+                        ? "Atualize a página e tente novamente."
+                        : "Feche o aplicativo e tente novamente."}{" "}
+                      Confira a internet, as permissões e a validade das
+                      credenciais no provedor. Se aparecer uma referência de
+                      erro, guarde-a para suporte. Nunca envie senhas, tokens ou
+                      arquivos de chaves.
                     </p>
                     <button
                       className="secondary"
@@ -563,7 +621,8 @@ export default function App() {
         </main>
       </div>
       <footer className="app-footer">
-        GAIA · Criado por David Cruner · Aplicativo local para Windows
+        GAIA · Criado por David Cruner ·{" "}
+        {web ? "Aplicação web" : "Aplicativo local para Windows"}
       </footer>
     </div>
   );

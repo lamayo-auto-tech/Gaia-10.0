@@ -1298,6 +1298,9 @@ export interface components {
         AuthBootstrap: {
             registrationOpen: boolean;
             csrfToken: string;
+            /** @enum {string} */
+            deployment?: "web";
+            setupTokenRequired?: boolean;
         };
         RegisterRequest: {
             name: string;
