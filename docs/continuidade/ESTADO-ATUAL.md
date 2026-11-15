@@ -717,3 +717,12 @@ missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
 - Testador local `scripts/gaia-picpay-auth-docx.py` autentica somente contra sandbox, sem produzir cobrança. Token de webhook separado e ainda ausente.
 - Reconciliação passa a recusar novas licenças após estorno/chargeback confirmado em consulta autenticada ao PicPay; o token offline já emitido pode permanecer válido pelo TTL de até 72h.
 - Nenhuma infraestrutura com custo, domínio, segredo de nuvem ou pagamento real foi provisionado.
+
+## 2026-11-15 — PicPay Contestações (novo anexo, desenvolvimento protegido)
+- Dois anexos DOCX com o mesmo tipo de documento de credenciais de **contestações** (Client ID e Client Secret) foram consultados sem publicar os valores. Verificação sintática local aprovada; ambiente das credenciais (sandbox/produção) não identificado no documento. Autenticação oficial **não realizada**, DNS do host de testes indisponível nesta sessão.
+- Documentação oficial diferente da API Pix: PicPay Chargeback usa `acquirer-platform.svc.ppay.me/oauth2/token` em sandbox e `GET /v2/chargebacks` para consultar. Contestações por cartão não devem ser confundidas com devoluções Pix (MED).
+- `services/licensing/chargeback-sandbox.mjs`: sandbox fixo, OAuth cache limitado, GET somente, sem retorno de payload sensível ou ação de aceitação/reapresentação. `tests/licensing/picpay-chargeback-sandbox.test.mjs`: 5 testes simulados passaram localmente; sem API real.
+- `scripts/check-picpay-chargeback-docx.py`: valida DOCX e, apenas com `--sandbox-auth` e credenciais reconhecidamente de teste, tenta autenticação. Sem segredos versionados, sem auto-login remoto.
+- Supabase dedicado **GAIA-Licensing-Sandbox**, ref `mcyazcafcjefpqawepcy`: aplicada migration `gaia_chargeback_review_queue_private_sandbox`. Tabela `gaia_licensing.chargeback_reviews` vazia, RLS ativado e papéis `anon` / `authenticated` sem SELECT/USAGE. Nenhum banco Flower tocado.
+- A documentação do PicPay assinala certificação PCI DSS para esta API e o manual alerta sobre custo adicional opcional. Não usar produção nem habilitar recurso pago sem verificar requisitos e obter autorização.
+- Continua pendente: backend HTTPS próprio, cofre remoto de segredos, confirmação de credenciais/scope, mapeamento seguro entre contestação de cartão e transação, tratamento de risco e revisão manual, implementações do desktop, testes Windows e hospedagem do instalador.
