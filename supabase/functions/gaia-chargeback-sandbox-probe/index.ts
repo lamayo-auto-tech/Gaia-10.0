@@ -1,0 +1,83 @@
+/**
+ * GAIA PicPay Chargeback / operator-only SANDBOX probe.
+ * Fail closed until explicit secrets are configured in Supabase Edge Secrets.
+ * OAuth POST + optional GET; never creates a payment or sends defenses.
+ * Secret/token/chargeback payloads are never logged, saved, or returned.
+ */
+const OAUTH = "https://acquirer-platform.svc.ppay.me/oauth2/token";
+const READ = "https://acquirer-platform.svc.ppay.me/v2/chargebacks";
+
+function answer(code: number, status: string) {
+  return new Response(JSON.stringify({
+    environment: "sandbox", operation: "chargeback_read_only", status,
+    chargesCreated: false, defensesSubmitted: false,
+  }), {status: code, headers: {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+  }});
+}
+async function equals(a: string, b: string): Promise<boolean> {
+  const encoder = new TextEncoder();
+  const [one,two] = await Promise.all([
+    crypto.subtle.digest("SHA-256",encoder.encode(a)),
+    crypto.subtle.digest("SHA-256",encoder.encode(b))
+  ]);
+  let diff=0; const x=new Uint8Array(one), y=new Uint8Array(two);
+  for (let i=0;i<x.length;i++) diff |= x[i]^y[i];
+  return diff===0;
+}
+async function safeJson(resp: Response, max: number): Promise<Record<string,unknown>> {
+  if (!resp.ok || Number(resp.headers.get("Content-Length") || "0") > max)
+    throw Error("PROVIDER_REJECTED");
+  const bytes=await resp.arrayBuffer();
+  if (bytes.byteLength>max) throw Error("LARGE_RESPONSE");
+  const parsed: unknown=JSON.parse(new TextDecoder().decode(bytes));
+  if (!parsed || typeof parsed!=="object" || Array.isArray(parsed)) throw Error("INVALID_RESPONSE");
+  return parsed as Record<string,unknown>;
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method!=="POST") return answer(405,"METHOD_NOT_ALLOWED");
+  // No request body, custom host, transaction id, or card information is accepted.
+  if (Number(req.headers.get("Content-Length")||"0")>0) return answer(400,"BODY_NOT_ALLOWED");
+
+  const enabled=Deno.env.get("GAIA_CHARGEBACK_SANDBOX_PROBE_ENABLED");
+  const mode=Deno.env.get("GAIA_COMMERCE_MODE");
+  const operator=Deno.env.get("GAIA_CHARGEBACK_SANDBOX_PROBE_KEY")||"";
+  const clientId=Deno.env.get("GAIA_PICPAY_CHARGEBACK_SANDBOX_CLIENT_ID")||"";
+  const clientSecret=Deno.env.get("GAIA_PICPAY_CHARGEBACK_SANDBOX_CLIENT_SECRET")||"";
+  if (enabled!=="true" || mode!=="sandbox" ||
+      !/^[a-zA-Z0-9_-]{43,128}$/.test(operator) ||
+      !/^[a-zA-Z0-9_-]{12,200}$/.test(clientId) ||
+      !/^[a-zA-Z0-9_]{16,200}$/.test(clientSecret))
+    return answer(503,"DISABLED_NOT_CONFIGURED");
+
+  const incoming=req.headers.get("x-gaia-probe-key")||"";
+  if (incoming.length<43 || incoming.length>128 || !(await equals(incoming,operator)))
+    return answer(403,"ACCESS_DENIED");
+  const action=req.headers.get("x-gaia-probe-action")||"auth";
+  if (action!=="auth" && action!=="read") return answer(400,"ACTION_NOT_ALLOWED");
+  try {
+    const authResponse=await fetch(OAUTH,{
+      method:"POST",redirect:"error",signal:AbortSignal.timeout(10000),
+      headers:{"Content-Type":"application/json",Accept:"application/json"},
+      body:JSON.stringify({grant_type:"client_credentials",client_id:clientId,client_secret:clientSecret})
+    });
+    const auth=await safeJson(authResponse,16384);
+    const token=auth.access_token;
+    if (auth.token_type!=="Bearer" || typeof token!=="string" || token.length<20 || token.length>8192 ||
+        !Number.isSafeInteger(auth.expires_in) || (auth.expires_in as number)<=0 || (auth.expires_in as number)>3600)
+      return answer(502,"OAUTH_NOT_CONFIRMED");
+    if (action==="auth") return answer(200,"OAUTH_CONFIRMED");
+    const list=await fetch(READ,{
+      method:"GET",redirect:"error",signal:AbortSignal.timeout(10000),
+      headers:{Accept:"application/json",Authorization:"Bearer "+token}
+    });
+    await safeJson(list,262144);
+    return answer(200,"READ_ONLY_CONFIRMED");
+  } catch {
+    return answer(502,"PROVIDER_NOT_CONFIRMED");
+  }
+});
