@@ -62,6 +62,8 @@ O GAIA está preparando **planos Free, Starter, Pro e Studio na versão Windows*
 - O responsável autorizou assumir custos adicionais, mas o valor exato de eventual serviço pago deve ser cotado; nenhuma assinatura, domínio ou cobrança adicional foi contratada nesta mudança.
 - Instruções para inserir os segredos de forma protegida: [configuração Supabase Edge Secrets](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/infra/PICPAY-SANDBOX-SEGREDOS-PASSO-A-PASSO.md). **Nunca** versionar DOCX, Client Secret, token ou chave privada.
 
+**Validação PicPay após configurar segredos (15/11/2026):** operador informou cadastro dos cinco segredos no Supabase `GAIA-Licensing-Sandbox`. Verificador Edge versão 9, `verify_jwt=true` e tabelas privadas vazias. **OAuth verdadeiro ainda não foi confirmado**; deve-se ativar temporariamente `GAIA_CHARGEBACK_SANDBOX_PROBE_ENABLED=true` e executar o botão **Test** da função com `POST` vazio, JWT válido e chave de operador, sem publicar credenciais. [Procedimento seguro](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/infra/PICPAY-SANDBOX-SEGREDOS-PASSO-A-PASSO.md).
+
 ## Estado atual
 
 O código1.4.0 implementa um formato nativo inicial para cada uma das sete integrações adicionais, com revisão/aprovação, publicação pausada, controles e relatórios. As novas funções ainda não estão no instalador1.3.1. A aplicação web e a infraestrutura AWS estão preparadas; o deploy real aguarda uma conexão AWS habilitada nesta conversa. Publicar o ambiente de desenvolvimento não publica a aplicação na AWS.
