@@ -2,6 +2,7 @@ import { t, getLocale, decimalSeparator } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, type Schemas } from "../api/product";
 import { Field, Feedback, useAction } from "./ui";
+import PlanBenefits from "./PlanBenefits";
 function exactMoney(minor: string, currency: string) {
   const value = BigInt(minor),
     digits =
@@ -88,6 +89,7 @@ export default function Billing({
           <strong>{workspace.name}</strong>.
         </p>
       </div>
+      <PlanBenefits deployment="web" />
       <Feedback action={action} />
       {returned && (
         <p className="notice" role="status">
