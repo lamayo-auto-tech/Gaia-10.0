@@ -4,6 +4,17 @@
 
 Campanhas, conexões e inteligência para marketing digital. Criado por **David Cruner**.
 
+## 15/11/2026 — Homologação PicPay Contestações com proteção de segredos
+
+- **Projeto Supabase:** GAIA-Licensing-Sandbox, gratuito, sem alterações nos bancos Flower.
+- **Edge Function:** `gaia-chargeback-sandbox-probe` implantada com `verify_jwt=true`, mas **desabilitada por falta de segredos configurados no Dashboard**. Não realizou chamadas ao PicPay; nenhuma transação ou contestação real.
+- Endpoints fixos apenas para sandbox PicPay: OAuth `POST /oauth2/token` e consulta `GET /v2/chargebacks`. Nenhuma operação de cobrança, defesa, reembolso ou ativação de licença.
+- **Testes:** 5 testes Node simulados e 5 testes Python com mocks passaram no ambiente local. Teste real da credencial PicPay **não confirmado** porque o ambiente não tem acesso DNS ao host do PicPay.
+- **Validação Windows:** `scripts/validar-contestacoes-windows.ps1` lê o DOCX privado sem exibir valores, tenta autenticação no sandbox e opcionalmente consulta GET. Ainda precisa de execução em Windows.
+- **Segurança:** credenciais de teste recebidas por documento, mas não colocadas no GitHub, no Supabase, no Wix, no instalador ou em logs. A API pode ter cobrança adicional e exige atenção a PCI DSS; produção desativada.
+
+[Guia completo de validação](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/infra/PICPAY-CONTESTACOES-VALIDACAO-SEGURA.md).
+
 ## 15/11/2026 — PicPay Contestações (homologação, sem cobrança)
 
 O GAIA recebeu uma integração inicial **somente de consulta** para a API de Chargeback do PicPay. As credenciais de contestações são **separadas** das credenciais Pix/Checkout; os dois valores secretos foram fornecidos via DOCX privado, mas não foram adicionados ao repositório ou à vitrine pública.
