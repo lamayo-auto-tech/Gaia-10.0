@@ -696,3 +696,9 @@ missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
 - Hero: texto e gradiente animados, painel com iluminação e microparallax condicionado a mouse, 3 atalhos neon e feedback nos CTAs. `prefers-reduced-motion` desativa movimento, e botões preservam foco de teclado.
 - Site exibe conexões por API sem alegar homologação de integrações em contas reais, nem resultados ou parceria oficial. Sem checkout ativo.
 - PicPay Empresas é o meio pretendido para Pix direto e cartão na futura venda; adaptadores de sandbox e webhook já existem, mas **não** criam cobrança nem habilitam assinaturas. Não guardar CPF/CNPJ, tokens ou segredo no site.
+
+## 2026-11-15 — Pix sandbox charge creation (sem cobrança real)
+- PicPay escolhido para Pix e cartão; Stripe não é parte do novo fluxo comercial. A documentação do PicPay confirma cobrança Pix avulsa via QR Code e recorrência por cartão no Checkout (dependente da habilitação da conta).
+- Adapter de sandbox ganhou criação de cobrança via POST /sandbox/v1/charge/pix com `merchantChargeId` único, valor em centavos, consumidor e IP fornecidos por backend, validação de resposta e **sem retry de POST** em resultado ambíguo.
+- Nenhuma rota pública, entitlement, API web em produção, licenciamento ou processamento de cartão foi ativado. Falta ledger remoto, HTTPS para webhook, confirmação e homologação com credenciais do PicPay Empresas em gestor de segredos.
+- Documentação: `docs/picpay-empresas-sandbox.md`. Novos testes unitários com respostas simuladas. Site Wix atualizado em website/ versão 0.3.

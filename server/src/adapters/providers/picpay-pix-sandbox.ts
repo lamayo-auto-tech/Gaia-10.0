@@ -1,8 +1,10 @@
+import { isIP } from "node:net";
 import { ApplicationError } from "../../domain/errors.js";
 
 /**
- * PicPay Pix integration boundary, intentionally limited to SANDBOX reads.
- * No production host, payment creation, webhook grants, or entitlement mutations.
+ * PicPay Pix integration boundary, strictly SANDBOX only.
+ * Supports creating test QR codes and reading charge state. No production host,
+ * public checkout route, webhook grants, or entitlement mutations.
  * Credentials must be injected by a server-side secret store, never by the UI.
  */
 export const PICPAY_SANDBOX_ORIGIN = "https://ecommerce-api.svcp.ppay.me";
@@ -10,6 +12,30 @@ export const PICPAY_SANDBOX_ORIGIN = "https://ecommerce-api.svcp.ppay.me";
 export interface PicPaySandboxCredentials {
   clientId: string;
   clientSecret: string;
+}
+
+
+/** A trusted backend must persist the unique reference and approved amount
+ * before using this adapter. Never accept prices or merchantChargeId directly
+ * from a browser; do not send these personal fields to logs.
+ */
+export interface PicPaySandboxChargeRequest {
+  merchantChargeId: string;
+  amountMinor: number;
+  buyer: {
+    name: string;
+    email: string;
+    documentCpf: string;
+    mobileAreaCode: string;
+    mobileNumber: string;
+  };
+  buyerIp: string;
+}
+export interface PicPaySandboxChargeCreated {
+  merchantChargeId: string;
+  amountMinor: number;
+  status: "pending";
+  qrCode: string;
 }
 
 export interface PixReconciliation {
@@ -159,6 +185,116 @@ export class PicPayPixSandbox {
     } finally {
       this.tokenRequest = undefined;
     }
+  }
+
+
+  /**
+   * Create a PIX test QR code on PicPay's sandbox host only.
+   * No retries on ambiguous results. The caller MUST persist the unique
+   * charge reference before invoking this API and reconcile through lookup.
+   * This method never grants paid access or talks to the production host.
+   */
+  async createSandboxPixCharge(
+    charge: PicPaySandboxChargeRequest
+  ): Promise<PicPaySandboxChargeCreated> {
+    const buyer = charge.buyer;
+    if (
+      !/^[a-zA-Z0-9-]{6,36}$/.test(charge.merchantChargeId) ||
+      !Number.isSafeInteger(charge.amountMinor) ||
+      charge.amountMinor < 1 ||
+      charge.amountMinor > 1000000 ||
+      !buyer ||
+      typeof buyer.name !== "string" ||
+      buyer.name.trim().length < 2 ||
+      buyer.name.length > 100 ||
+      !/^[\p{L} &\d]+$/u.test(buyer.name) ||
+      typeof buyer.email !== "string" ||
+      buyer.email.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(buyer.email) ||
+      !/^\d{11}$/.test(buyer.documentCpf ?? "") ||
+      !/^\d{2}$/.test(buyer.mobileAreaCode ?? "") ||
+      !/^\d{8,9}$/.test(buyer.mobileNumber ?? "") ||
+      isIP(charge.buyerIp ?? "") === 0
+    )
+      throw new ApplicationError("INVALID_INPUT");
+
+    const token = await this.token();
+    const body = {
+      paymentSource: "GATEWAY",
+      merchantChargeId: charge.merchantChargeId,
+      customer: {
+        name: buyer.name,
+        email: buyer.email,
+        documentType: "CPF",
+        document: buyer.documentCpf,
+        phone: {
+          countryCode: "55",
+          areaCode: buyer.mobileAreaCode,
+          number: buyer.mobileNumber,
+          type: "MOBILE",
+        },
+      },
+      transactions: [{ amount: charge.amountMinor, pix: { expiration: 900 } }],
+      deviceInformation: { ip: charge.buyerIp },
+    };
+
+    let response: Response;
+    try {
+      response = await this.transport(
+        PICPAY_SANDBOX_ORIGIN + "/sandbox/v1/charge/pix",
+        {
+          method: "POST",
+          redirect: "error",
+          signal: AbortSignal.timeout(10000),
+          headers: {
+            Accept: "application/json",
+            Authorization: "Bearer " + token,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(body),
+        }
+      );
+    } catch {
+      // A timeout may mean the provider created the charge. Never retry POST
+      // blindly; query by merchantChargeId from the durable payment ledger.
+      throw new ApplicationError("BILLING_RECONCILIATION_REQUIRED");
+    }
+    let data: Record<string, unknown>;
+    try {
+      data = await responseObject(response);
+    } catch {
+      throw new ApplicationError("BILLING_RECONCILIATION_REQUIRED");
+    }
+    const tx =
+      Array.isArray(data.transactions) && data.transactions.length === 1
+        ? (data.transactions[0] as Record<string, unknown>)
+        : null;
+    const pix =
+      tx?.pix && typeof tx.pix === "object"
+        ? (tx.pix as Record<string, unknown>)
+        : null;
+    if (
+      data.merchantChargeId !== charge.merchantChargeId ||
+      data.chargeStatus !== "PRE_AUTHORIZED" ||
+      data.amount !== charge.amountMinor ||
+      data.originalAmount !== charge.amountMinor ||
+      data.refundedAmount !== 0 ||
+      !tx ||
+      tx.paymentType !== "PIX" ||
+      tx.amount !== charge.amountMinor ||
+      tx.refundedAmount !== 0 ||
+      !pix ||
+      typeof pix.qrCode !== "string" ||
+      pix.qrCode.length < 20 ||
+      pix.qrCode.length > 4096
+    )
+      throw new ApplicationError("BILLING_RECONCILIATION_REQUIRED");
+    return {
+      merchantChargeId: charge.merchantChargeId,
+      amountMinor: charge.amountMinor,
+      status: "pending",
+      qrCode: pix.qrCode,
+    };
   }
 
   async lookup(

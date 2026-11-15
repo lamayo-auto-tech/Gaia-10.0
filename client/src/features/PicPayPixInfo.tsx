@@ -35,7 +35,7 @@ export default function PicPayPixInfo() {
       </p>
       <p className="notice" role="status">
         {t(
-          "Pix indisponível para cobrança real. O cartão segue administrado pela Stripe no ambiente web configurado."
+          "Pix e cartão pelo PicPay estão em homologação. Nenhuma cobrança real ou assinatura comercial está ativa."
         )}
       </p>
     </article>

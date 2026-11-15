@@ -13,7 +13,7 @@ export const problemCatalog = {
   ],
   BILLING_PROVIDER_UNAVAILABLE: [
     503,
-    "Não foi possível confirmar os dados de cobrança no Stripe. Tente novamente mais tarde.",
+    "Não foi possível confirmar os dados de cobrança no provedor de pagamento. Tente novamente mais tarde.",
   ],
   BILLING_RECONCILIATION_REQUIRED: [
     409,
