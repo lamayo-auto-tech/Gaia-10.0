@@ -702,3 +702,12 @@ missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
 - Adapter de sandbox ganhou criação de cobrança via POST /sandbox/v1/charge/pix com `merchantChargeId` único, valor em centavos, consumidor e IP fornecidos por backend, validação de resposta e **sem retry de POST** em resultado ambíguo.
 - Nenhuma rota pública, entitlement, API web em produção, licenciamento ou processamento de cartão foi ativado. Falta ledger remoto, HTTPS para webhook, confirmação e homologação com credenciais do PicPay Empresas em gestor de segredos.
 - Documentação: `docs/picpay-empresas-sandbox.md`. Novos testes unitários com respostas simuladas. Site Wix atualizado em website/ versão 0.3.
+
+## 2026-11-15 — Serviço remoto de assinaturas local (checkpoint)
+
+- Foram criados `services/licensing/{crypto,catalog,storage,service,start}.mjs`, esquema SQL privado e .env.example sem segredos reais. O serviço usa Node/pg e exige PG TLS e variáveis secretas, com rotas de **sandbox** e bloqueio explícito de produção.
+- Fluxo de teste: persistir id e hash da ativação; POST de Pix com preço exclusivamente de catálogo; webhook token validado; consultar PicPay; após confirmação, gravar `paid_until` e gerar licença Ed25519 vinculada ao primeiro dispositivo por até 72h. O Free não requer licença. Sem operador/admin token não existe endpoint de criação de cobranças.
+- UI da versão Windows na branch apresenta Free/Starter/Pro/Studio como propostas, sem ativar recursos pagos. O antigo instalador estável Windows 1.4.0 permanece inalterado, não contém novas licenças.
+- Instalação original Windows 1.4.0 recuperada de artifact workflow 43573288518 e hash SHA256 confirmado localmente 38c93bc05512d785ffdce0a4f692cadf28886ed74907818c50da96fbbea32c11. Arquivo existente no container da sessão; ainda sem URL pública permanente.
+- Os 6 testes locais de lógica de licença/HTTP mockados passaram (não é teste de banco/PSP real). GitHub Actions permanece bloqueado por faturamento ou spending limit na conta.
+- Pendências não omitidas: backend público HTTPS + banco/segredos autorizados e backup; autenticação comprador; PicPay cartão recorrente; reconciliação de estorno/cancelamento; quotas validadas; camada Electron IPC para cache criptografado e renovação; novo executável Windows assinado/validado; CDN do .exe; homologação de sandbox real. Proíbe disponibilizar checkout ou alegar venda ativa.
