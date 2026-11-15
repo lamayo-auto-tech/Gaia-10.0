@@ -13,7 +13,8 @@ export const HELP_URLS = Object.freeze({
   amazon_ads:
     "https://advertising.amazon.com/API/docs/en-us/reference/2/profiles",
   meta: "https://developers.facebook.com/docs/marketing-api/get-started/",
-  whatsapp: "https://developers.facebook.com/docs/whatsapp/cloud-api/get-started/",
+  whatsapp:
+    "https://developers.facebook.com/docs/whatsapp/cloud-api/get-started/",
   google_oauth:
     "https://developers.google.com/google-ads/api/docs/oauth/overview",
   google_developer_token:
