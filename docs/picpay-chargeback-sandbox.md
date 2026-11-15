@@ -25,3 +25,6 @@ Implementação inicial de **leitura, exclusivamente no sandbox**. Este recurso 
 - Envio de defesa ou aceite de chargeback pode gerar efeitos financeiros, portanto não implementado nem autorizado.
 - Confirmar previamente com PicPay eventual custo do serviço e condição PCI DSS. Sem plano pago nem recursos faturáveis provisionados.
 - O GAIA Windows 1.4.0 estável não inclui este recurso; não foi recompilado.
+
+## Verificação somente operacional (sem endpoints públicos)
+O script `services/licensing/check-chargeback-sandbox.mjs` exige `GAIA_COMMERCE_MODE=sandbox`, `GAIA_PICPAY_CHARGEBACK_SANDBOX_READ_ENABLED=true` e credenciais de **sandbox** disponibilizadas exclusivamente por cofre seguro no backend. Ele executa somente OAuth e GET de leitura de contestações. Por padrão fica desativado. A saída informa apenas sucesso/falha, sem dados privados. O teste local de bloqueio sem configuração retornou `CHARGEBACK_SANDBOX_PROBE_DISABLED`, conforme esperado.
