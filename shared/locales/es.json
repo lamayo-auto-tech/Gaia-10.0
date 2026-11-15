@@ -1377,5 +1377,12 @@
   "Abrir documentação oficial em nova aba ↗": "Abrir documentación oficial en otra pestaña ↗",
   "Endereço oficial para copiar": "Dirección oficial para copiar",
   "Se a janela não abrir, selecione e copie o endereço acima no seu navegador.": "Si no se abre la ventana, seleccione y copie la dirección anterior en su navegador.",
-  "Idioma da conversa por voz": "Idioma de conversación por voz"
+  "Idioma da conversa por voz": "Idioma de conversación por voz",
+  "PIX DIRETO · PICPAY": "PIX DIRECTO · PICPAY",
+  "Pagar por Pix no PicPay": "Pagar con Pix a través de PicPay",
+  "A integração Pix está em preparação. O GAIA ainda não gera cobranças PicPay nem libera assinatura por Pix.": "La integración Pix está en preparación. GAIA todavía no crea cobros PicPay ni activa suscripciones por Pix.",
+  "O Pix deve ser gerado por cobrança individual com identificador único. A confirmação será consultada na API do PicPay antes de qualquer liberação de acesso.": "Cada cobro Pix debe tener un identificador único. El estado del pago se verificará mediante la API de PicPay antes de permitir el acceso.",
+  "Configure sua chave CPF/CNPJ diretamente no aplicativo PicPay. Não informe o documento, senhas nem tokens nesta tela.": "Configure su clave Pix CPF/CNPJ directamente en la aplicación PicPay. No introduzca su documento, contraseñas ni tokens en esta página.",
+  "Como obter credenciais de testes no PicPay ↗": "Cómo obtener credenciales de prueba de PicPay ↗",
+  "Pix indisponível para cobrança real. O cartão segue administrado pela Stripe no ambiente web configurado.": "Pix no está disponible para cobros reales. Los pagos con tarjeta siguen gestionados por Stripe en el entorno web configurado."
 }
