@@ -64,6 +64,16 @@ O GAIA está preparando **planos Free, Starter, Pro e Studio na versão Windows*
 
 **Validação PicPay após configurar segredos (15/11/2026):** operador informou cadastro dos cinco segredos no Supabase `GAIA-Licensing-Sandbox`. Verificador Edge versão 9, `verify_jwt=true` e tabelas privadas vazias. **OAuth verdadeiro ainda não foi confirmado**; deve-se ativar temporariamente `GAIA_CHARGEBACK_SANDBOX_PROBE_ENABLED=true` e executar o botão **Test** da função com `POST` vazio, JWT válido e chave de operador, sem publicar credenciais. [Procedimento seguro](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/infra/PICPAY-SANDBOX-SEGREDOS-PASSO-A-PASSO.md).
 
+## 15/11/2026 — Validação remota PicPay Contestações aguardando teste do operador
+
+- O usuário confirmou o cadastro dos cinco segredos no Dashboard Supabase GAIA, **com o campo de habilitação inicialmente false**. O conector de leitura não consegue verificar os valores ou invocar a função com as credenciais.
+- Supabase GAIA-Licensing-Sandbox consultado: função `gaia-chargeback-sandbox-probe` ACTIVE e `verify_jwt=true`; três tabelas financeiras vazias e com RLS habilitado.
+- Foi criado o script seguro `scripts/verificar-contestacoes-edge-windows.ps1`, que pede ocultamente o JWT `anon` legado e a chave operacional. Ele apenas faz POST sem corpo à Edge Function, que pode executar OAuth (`auth`) e consulta somente leitura (`read`) no sandbox.
+- **Antes do teste** é preciso alterar `GAIA_CHARGEBACK_SANDBOX_PROBE_ENABLED` para `true` no Supabase; depois do teste retornar para `false`. Não enviar chaves ao chat.
+- Não houve autenticação PicPay confirmada nesta sessão: ambiente de desenvolvimento sem DNS externo para PicPay e sem ferramenta para invocar a função usando segredos do cofre. O script foi verificado estaticamente e não executado em Windows.
+- Sem pagamentos, compras, defesas, estornos ou nova infraestrutura paga.
+
+[Guia de teste no Windows](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/infra/TESTE-REMOTO-PICPAY-CONTESTACOES.md).
 ## Estado atual
 
 O código1.4.0 implementa um formato nativo inicial para cada uma das sete integrações adicionais, com revisão/aprovação, publicação pausada, controles e relatórios. As novas funções ainda não estão no instalador1.3.1. A aplicação web e a infraestrutura AWS estão preparadas; o deploy real aguarda uma conexão AWS habilitada nesta conversa. Publicar o ambiente de desenvolvimento não publica a aplicação na AWS.
