@@ -4,6 +4,19 @@
 
 Campanhas, conexões e inteligência para marketing digital. Criado por **David Cruner**.
 
+## Novidades de 15/11/2026: site GAIA e PicPay Empresas
+
+**Site de apresentação publicado:** https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com
+
+- O site estático **GAIA 0.3** tem primeira dobra animada, gradiente e CTAs neon, 3 atalhos, animações de cursor com `prefers-reduced-motion`, logomarcas de 9 redes publicitárias, apresentação do aplicativo Windows e **quatro planos apenas propostos**.
+- O código HTML/CSS/JS que está publicado está versionado em [`website/`](https://github.com/keday49c/Gaia-10.0/tree/feature/gaia-0.7-reconstrucao/website). O site no Wix é uma **vitrine estática**, não a aplicação web hospedada com banco de dados.
+- **PicPay Empresas é o provedor escolhido para a futura comercialização do desktop** nesta fase, sem usar Stripe no novo checkout. A API Pix tem OAuth, criação e consulta **somente no sandbox**, webhook que autentica a notificação sem acreditar em pagamento informado pelo navegador, e testes simulados. **Não há checkout público, cobrança real, renovação Pix automática ou licença paga ativa.**
+- A API PicPay documenta recorrência mensal automática pelo **cartão de crédito** em Checkout (sujeita à habilitação na conta) e cobranças **Pix individuais**. O fluxo definitivo precisa de ledger remoto, segredos protegidos, conciliação e homologação.
+- A versão estável **Windows 1.4.0** documentada abaixo permanece igual. Nenhum novo instalador foi homologado por estas alterações.
+- Nesta rodada, os workflows automáticos ainda falham na conta GitHub, portanto não declarar novas versões verificadas.
+
+[Escopo e segurança PicPay](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/picpay-empresas-sandbox.md) · [Histórico técnico da branch](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/continuidade/ESTADO-ATUAL.md).
+
 ## Estado atual
 
 O código1.4.0 implementa um formato nativo inicial para cada uma das sete integrações adicionais, com revisão/aprovação, publicação pausada, controles e relatórios. As novas funções ainda não estão no instalador1.3.1. A aplicação web e a infraestrutura AWS estão preparadas; o deploy real aguarda uma conexão AWS habilitada nesta conversa. Publicar o ambiente de desenvolvimento não publica a aplicação na AWS.
