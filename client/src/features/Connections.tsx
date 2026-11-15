@@ -1,4 +1,5 @@
 import { t } from "../i18n";
+import { HELP_URLS } from "../../../shared/external-help.mjs";
 import {
   adConnectionNames,
   adConnectionHelp,
@@ -27,6 +28,21 @@ export const providerNames = {
   openai: "OpenAI (IA)",
   anthropic: "Anthropic (IA)",
   whatsapp: "WhatsApp Business",
+};
+const officialHelp: Record<keyof typeof providerNames, string> = {
+  tiktok_ads: HELP_URLS.tiktok_ads,
+  spotify_ads: HELP_URLS.spotify_ads,
+  pinterest_ads: HELP_URLS.pinterest_ads,
+  microsoft_ads: HELP_URLS.microsoft_ads,
+  linkedin_ads: HELP_URLS.linkedin_ads,
+  snapchat_ads: HELP_URLS.snapchat_ads,
+  amazon_ads: HELP_URLS.amazon_ads,
+  meta: HELP_URLS.meta,
+  google_ads: HELP_URLS.google_oauth,
+  gemini: HELP_URLS.gemini,
+  openai: HELP_URLS.openai,
+  anthropic: HELP_URLS.anthropic,
+  whatsapp: HELP_URLS.whatsapp,
 };
 const statusNames: Record<string, string> = {
   not_verified: "Ainda não verificada",
@@ -669,6 +685,30 @@ export default function Connections({
                     </p>
                   </>
                 )}
+                <div className="notice">
+                  <strong>{t("Como obter token ou chave de acesso")}</strong>
+                  <p>
+                    <a
+                      href={officialHelp[provider]}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t("Abrir documentação oficial em nova aba ↗")}
+                    </a>
+                  </p>
+                  <Field label={t("Endereço oficial para copiar")}>
+                    <input
+                      type="text"
+                      readOnly
+                      value={officialHelp[provider]}
+                      onFocus={event => event.currentTarget.select()}
+                      onClick={event => event.currentTarget.select()}
+                    />
+                  </Field>
+                  <p className="muted">
+                    {t("Se a janela não abrir, selecione e copie o endereço acima no seu navegador.")}
+                  </p>
+                </div>
               </div>
             </fieldset>
             <div className="actions">
