@@ -27,7 +27,7 @@ def credentials(path):
     values = []
     for label, pattern in (("client_id", r"[A-Za-z0-9_-]{4,200}"),
                            ("client_secret", r"[A-Za-z0-9_]{4,200}")):
-        match = re.search(rf"(?im)^\\s*{label}\\s*:\\s*([^\\s]+)\\s*$", content)
+        match = re.search(rf"(?im)^\s*{label}\s*:\s*([^\s]+)\s*$", content)
         if not match or not re.fullmatch(pattern, match.group(1)):
             raise ValueError("invalid format")
         values.append(match.group(1))
