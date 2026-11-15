@@ -36,3 +36,23 @@ Se não desejar configurar o Supabase agora, pode rodar no Windows `scripts/vali
 **Limitações:** a conta não foi autenticada nesta conversa: o runtime não resolve DNS do PicPay e a ferramenta disponível não suporta cadastrar Edge Secrets. Não inserir segredos em `deploy_edge_function` ou SQL. O usuário assumiu custos adicionais em geral, mas não houve cotação específica de uso comercial da API e não foi iniciada nenhuma cobrança. Manual PicPay prevê tarifas por ciclo de contestação e exige PCI DSS na integração de produção. Não automatizar defesas sem análise independente.
 
 Documentação: [PicPay autenticação](https://picpay.github.io/picpay-docs-chargeback-seller-external-api/docs/authentication/); [PicPay API](https://picpay.github.io/picpay-docs-chargeback-seller-external-api/docs/api-reference-external/); [PicPay segurança](https://picpay.github.io/picpay-docs-chargeback-seller-external-api/docs/security/); [Supabase segredos](https://supabase.com/docs/guides/functions/secrets).
+
+## Retomada após configurar os cinco segredos (15/11/2026)
+
+**Verificação realizada:** o projeto `GAIA-Licensing-Sandbox` permanece `ACTIVE_HEALTHY`. A Edge Function `gaia-chargeback-sandbox-probe` encontra-se na versão **9**, com `verify_jwt=true`, e seu código corresponde à branch `feature/gaia-0.7-reconstrucao`. Não há forma autorizada, pelas ferramentas MCP disponíveis, de ler o valor dos Edge Secrets ou executar uma invocação assinada com a chave operacional fornecida pelo proprietário. Não afirmar autenticação PicPay bem-sucedida sem o resultado do teste.
+
+**Os segredos foram cadastrados originalmente com `GAIA_CHARGEBACK_SANDBOX_PROBE_ENABLED=false`. Isso é esperado e seguro, mas bloqueia QUALQUER tentativa de autenticação no provedor.** Agora, para o teste, abra [Edge Functions → Secrets](https://supabase.com/dashboard/project/mcyazcafcjefpqawepcy/functions/secrets) e altere SOMENTE essa variável para `true`. Mantenha `GAIA_COMMERCE_MODE=sandbox`. Não envie valores confidenciais pelo chat.
+
+### Testar pela interface do Supabase (sem terminal)
+
+1. Abra a função em [Edge Functions](https://supabase.com/dashboard/project/mcyazcafcjefpqawepcy/functions/gaia-chargeback-sandbox-probe) e clique **Test**.
+2. Método HTTP: `POST`. Solicitação **sem corpo algum**; não use `{}`, `null` ou payload de exemplo. O código rejeita corpos de requisição, inclusive JSON vazio.
+3. Na seção **Authorization**, use a opção **anon JWT** ou um token JWT de usuário autenticado válido no projeto. A função exige `verify_jwt=true` (a nova chave `sb_publishable_...` sozinha não é JWT e não satisfaz esta verificação).
+4. Adicione os headers: `x-gaia-probe-action: auth` e `x-gaia-probe-key: [a chave secreta forte já cadastrada no Supabase]`. Nunca exponha a chave fora do painel.
+5. Clique **Send Request**. Sucesso: HTTP `200`, campo `status: "OAUTH_CONFIRMED"`. Essa verificação faz somente OAuth `client_credentials`, sem cobrança, consulta de caso, PIX ou defesa.
+6. Somente depois de OAuth bem-sucedido, repita mudando `x-gaia-probe-action` para `read` se quiser testar GET `/v2/chargebacks`. Sucesso: HTTP `200` e `status: "READ_ONLY_CONFIRMED"`. O sistema não retorna nem registra dados de contestações.
+7. Encerrado o teste, recoloque `GAIA_CHARGEBACK_SANDBOX_PROBE_ENABLED=false`. A função permanece instalada, mas inativa.
+
+**Diagnóstico sem segredos:** `503 DISABLED_NOT_CONFIGURED` indica configuração incompleta ou chave de habilitação ainda `false`; `403 ACCESS_DENIED` indica chave operacional ausente/incorreta; `401` no gateway indica JWT inválido/ausente; `502 OAUTH_NOT_CONFIRMED` ou `502 PROVIDER_NOT_CONFIRMED` indica falha da API ou credencial/permissão não confirmada. Compartilhe com o assistente apenas o status HTTP e a palavra de status, jamais chaves, tokens, screenshots dos campos ou payloads privados.
+
+**Observação:** a versão 9 não prova que os segredos foram configurados corretamente, apenas que houve novas implantações. O container de testes da conversa continua sem resolução DNS para `acquirer-platform.svc.ppay.me`. Ver [documentação oficial de teste pelo Dashboard](https://supabase.com/docs/guides/functions/quickstart-dashboard) e [autenticação PicPay](https://picpay.github.io/picpay-docs-chargeback-seller-external-api/docs/authentication/).
