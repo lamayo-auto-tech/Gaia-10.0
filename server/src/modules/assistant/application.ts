@@ -23,7 +23,12 @@ export class Assistant {
   async ask(
     actor: Actor,
     workspaceId: string,
-    input: { integrationId: string; message: string; maxRequests: number },
+    input: {
+      integrationId: string;
+      message: string;
+      maxRequests: number;
+      language?: "pt-BR" | "en" | "es";
+    },
     key: string
   ) {
     uuid(key);
@@ -94,7 +99,8 @@ export class Assistant {
       const result = await this.connections.gateway.chat(
         reservation.secret,
         input.message,
-        reservation.campaigns
+        reservation.campaigns,
+        input.language ?? "pt-BR"
       );
       await this.store.run(actor, workspaceId, "editor", async t => {
         await t.client.query(

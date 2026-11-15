@@ -813,6 +813,35 @@ export function commercialRouter(p: Product) {
       )
     )
   );
+  router.post(
+    "/workspaces/:workspaceId/live-voice",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "LiveVoiceSession",
+        await p.liveVoice.create(
+          actor(res),
+          workspace(req),
+          input("LiveVoiceRequest", req.body),
+          key(req)
+        )
+      )
+    )
+  );
+  router.post(
+    "/workspaces/:workspaceId/live-voice/:id/end",
+    wrap(async (req, res) =>
+      send(
+        res,
+        "LiveVoiceEndResult",
+        await p.liveVoice.end(
+          actor(res),
+          workspace(req),
+          uuid(String(req.params.id))
+        )
+      )
+    )
+  );
   router.get(
     "/workspaces/:workspaceId/contacts",
     wrap(async (req, res) =>

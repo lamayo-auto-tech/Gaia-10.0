@@ -1,4 +1,4 @@
-import { t } from "../i18n";
+import { t, getLocale } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, type Schemas } from "../api/product";
 import { Feedback, useAction } from "./ui";
@@ -189,7 +189,7 @@ export default function Inventory({
         <>
           <p className="muted">
             {t("Snapshot local: ")}
-            {new Date(snapshot.generatedAt).toLocaleString()}.
+            {new Date(snapshot.generatedAt).toLocaleString(getLocale())}.
           </p>
           <details>
             <summary>{t("Escopo e cobertura do inventário")}</summary>
@@ -229,9 +229,9 @@ export default function Inventory({
               </p>
               <small>
                 {t("Solicitada em ")}
-                {new Date(j.createdAt).toLocaleString()}
+                {new Date(j.createdAt).toLocaleString(getLocale())}
                 {t("; última atualização ")}
-                {new Date(j.updatedAt).toLocaleString()}.
+                {new Date(j.updatedAt).toLocaleString(getLocale())}.
               </small>
             </article>
           ))}
@@ -264,7 +264,9 @@ export default function Inventory({
                   </p>
                   <p className="muted">
                     {t("Observada em ")}
-                    {new Date(c.lastObservedAt).toLocaleString()}.{" "}
+                    {new Date(c.lastObservedAt).toLocaleString(
+                      getLocale()
+                    )}.{" "}
                     {c.sourceComplete
                       ? t("Origem: listagem concluída.")
                       : t("Origem: consulta com cobertura incompleta.")}

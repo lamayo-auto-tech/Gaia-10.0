@@ -216,7 +216,7 @@ export default function Campaigns({
                   >
                     {Object.entries(objectives).map(([k, v]) => (
                       <option value={k} key={k}>
-                        {v}
+                        {t(v)}
                       </option>
                     ))}
                   </select>
@@ -228,7 +228,7 @@ export default function Campaigns({
                   >
                     {Object.entries(channels).map(([k, v]) => (
                       <option value={k} key={k}>
-                        {v}
+                        {t(v)}
                       </option>
                     ))}
                   </select>
@@ -241,7 +241,7 @@ export default function Campaigns({
                     name="budget"
                     inputMode="decimal"
                     required
-                    pattern="[0-9]{1,10}(,[0-9]{1,2})?"
+                    pattern="[0-9]{1,10}([.,][0-9]{1,2})?"
                     defaultValue={
                       selected
                         ? (Number(selected.budgetMinor) / 100)

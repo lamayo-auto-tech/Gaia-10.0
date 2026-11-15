@@ -93,7 +93,7 @@ export default function AdPlatforms({
                 </p>
                 {p.nativeFormats.map(format => (
                   <p className="muted" key={format.format}>
-                    {format.limitation}
+                    {t(format.limitation)}
                   </p>
                 ))}
                 {p.lastCheckedAt && (

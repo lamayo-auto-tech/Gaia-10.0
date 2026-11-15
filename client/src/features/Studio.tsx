@@ -1,4 +1,4 @@
-import { t, getLocale } from "../i18n";
+import { t, getLocale, decimalSeparator } from "../i18n";
 import { adConnectionNames } from "../api/ad-connections";
 import { userMessage } from "../api/messages";
 import DestinationStatus from "./DestinationStatus";
@@ -2949,7 +2949,7 @@ function BudgetField({
 }) {
   const decimal = (n: string) =>
     (BigInt(n) / 100n).toString() +
-    "," +
+    decimalSeparator() +
     (BigInt(n) % 100n).toString().padStart(2, "0");
   const [display, setDisplay] = useState(() => decimal(amount)),
     local = useRef(amount);
@@ -2967,12 +2967,12 @@ function BudgetField({
       <input
         required
         inputMode="decimal"
-        pattern="[0-9]{1,10}(,[0-9]{1,2})?"
+        pattern="[0-9]{1,10}([.,][0-9]{1,2})?"
         value={display}
         onChange={e => {
           const text = e.target.value;
           setDisplay(text);
-          if (/^\d{1,10}(,\d{1,2})?$/.test(text)) {
+          if (/^\d{1,10}([.,]\d{1,2})?$/.test(text)) {
             local.current = minorUnits(text);
             onChange(local.current);
           }

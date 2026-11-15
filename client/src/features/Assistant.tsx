@@ -1,4 +1,5 @@
-import { t } from "../i18n";
+import { t, getLanguage } from "../i18n";
+import LiveVoice from "./LiveVoice";
 import Voice from "./Voice";
 import { isAiProvider, aiProviderNames } from "../api/ai";
 import { useEffect, useState } from "react";
@@ -7,9 +8,11 @@ import { data, value, Field, Feedback, useAction, Empty } from "./ui";
 export default function Assistant({
   workspace,
   onConnections,
+  onOpenAi,
 }: {
   workspace: Schemas["Workspace"];
   onConnections: () => void;
+  onOpenAi: () => void;
 }) {
   const [connections, setConnections] = useState<Schemas["Integration"][]>([]),
     [loaded, setLoaded] = useState(false),
@@ -23,14 +26,13 @@ export default function Assistant({
       setConnections(
         (await api<"IntegrationList">(base + "/integrations")).items.filter(
           c =>
-            isAiProvider(c.provider) &&
-            c.status === "connected" &&
-            c.settings.model
+            isAiProvider(c.provider) && c.status === "connected" && c.configured
         )
       );
       setLoaded(true);
     });
   }, [workspace.id]);
+  const textConnections = connections.filter(c => c.settings.model);
   return (
     <section>
       <div className="page-heading">
@@ -45,13 +47,20 @@ export default function Assistant({
         </div>
       </div>
       <Feedback action={action} />
+      {loaded && (
+        <LiveVoice
+          workspace={workspace}
+          connections={connections}
+          onSetup={onOpenAi}
+        />
+      )}
       {workspace.role === "analyst" ? (
         <Empty title={t("Acesso de leitura")}>
           {t(
             "Um administrador pode usar o assistente, pois as solicitações podem gerar custos no provedor."
           )}
         </Empty>
-      ) : loaded && connections.length === 0 ? (
+      ) : loaded && textConnections.length === 0 ? (
         <Empty title={t("Configure uma IA para começar")}>
           <span>
             {t(
@@ -91,6 +100,7 @@ export default function Assistant({
                         integrationId: value(f, "integrationId"),
                         message,
                         maxRequests: Number(value(f, "maxRequests")),
+                        language: getLanguage(),
                       }
                     )
                   );
@@ -101,7 +111,7 @@ export default function Assistant({
                 <div className="two">
                   <Field label={t("Conexão e modelo")}>
                     <select name="integrationId">
-                      {connections.map(c => (
+                      {textConnections.map(c => (
                         <option key={c.id} value={c.id}>
                           {c.label} ·{" "}
                           {isAiProvider(c.provider)

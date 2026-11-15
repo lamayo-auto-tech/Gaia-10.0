@@ -23,7 +23,7 @@ export function applyAppearance(input: Preferences) {
     root = document.documentElement;
   const theme =
     p.theme === "system"
-      ? matchMedia(t("(prefers-color-scheme: light)")).matches
+      ? matchMedia("(prefers-color-scheme: light)").matches
         ? "light"
         : "dark"
       : p.theme;

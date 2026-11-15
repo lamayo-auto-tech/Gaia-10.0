@@ -1,4 +1,4 @@
-import { t } from "../i18n";
+import { t, getLocale } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, minorUnits, type Schemas } from "../api/product";
 import { userMessage } from "../api/messages";
@@ -343,7 +343,7 @@ export default function Operations({
               </p>
               <p>
                 {t("Validade: ")}
-                {new Date(review.expiresAt!).toLocaleString()}.{" "}
+                {new Date(review.expiresAt!).toLocaleString(getLocale())}.{" "}
                 {expired ? t("Revisão expirada; revise novamente.") : ""}
               </p>
               <label>
@@ -388,7 +388,7 @@ export default function Operations({
           <h3>
             {t(actions[o.action])} · {t(states[o.state])}
           </h3>
-          <small>{new Date(o.createdAt).toLocaleString()}</small>
+          <small>{new Date(o.createdAt).toLocaleString(getLocale())}</small>
           {o.items.map(i => (
             <div key={i.planId}>
               <h4>

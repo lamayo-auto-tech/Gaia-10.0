@@ -1,4 +1,4 @@
-import { t, getLocale } from "../i18n";
+import { t, getLocale, getLanguage } from "../i18n";
 import { userMessage } from "../api/messages";
 import { useEffect, useRef, useState } from "react";
 import { currentAccess, ApiError, type Schemas } from "../api/product";
@@ -253,7 +253,9 @@ export default function Voice({
               value={voiceName}
               onChange={e => setVoiceName(e.target.value)}
             >
-              <option value="">{t("Português disponível no sistema")}</option>
+              <option value="">
+                {t("Voz do sistema para o idioma escolhido")}
+              </option>
               {voices.map(v => (
                 <option key={v.voiceURI} value={v.voiceURI}>
                   {v.name} · {v.lang}
@@ -282,7 +284,9 @@ export default function Voice({
               utterance.voice =
                 voices.find(v => v.voiceURI === voiceName) ??
                 voices.find(v => v.lang === getLocale()) ??
-                voices.find(v => v.lang.startsWith("pt")) ??
+                voices.find(v =>
+                  v.lang.startsWith(getLanguage().split("-")[0]!)
+                ) ??
                 null;
               utterance.onend = () => setSpeaking(false);
               utterance.onerror = () => setSpeaking(false);

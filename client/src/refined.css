@@ -1687,3 +1687,42 @@ dialog::backdrop {
   padding: 0.8rem 0;
   border-bottom: 1px solid var(--border);
 }
+
+.language-selector {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 9rem;
+  max-width: 22rem;
+}
+.language-selector label {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.language-selector select {
+  width: 100%;
+  min-width: 9rem;
+}
+.welcome > .language-selector {
+  margin-left: auto;
+  margin-bottom: 1rem;
+}
+.app-header .account {
+  flex-wrap: wrap;
+}
+.live-voice {
+  margin-bottom: 1.5rem;
+}
+.live-voice audio {
+  display: block;
+  max-width: 100%;
+  margin-block: 0.75rem;
+}
+.live-transcript {
+  max-height: 22rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.live-transcript li {
+  margin-block: 0.75rem;
+  white-space: pre-wrap;
+}

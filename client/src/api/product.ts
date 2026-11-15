@@ -1,4 +1,4 @@
-import { getLocale, t } from "../i18n";
+import { getLocale } from "../i18n";
 import { userMessage } from "./messages";
 import type { components } from "./generated/schema";
 export type Schemas = components["schemas"];
@@ -129,7 +129,7 @@ export const money = (minor: string, currency: string) =>
 export function minorUnits(value: string) {
   if (!/^\d{1,10}([.,]\d{1,2})?$/.test(value))
     throw new ApiError(
-      t("Informe o orçamento em reais, por exemplo 250,00."),
+      "Informe o orçamento em reais, por exemplo 250,00.",
       "INVALID_INPUT"
     );
   const [whole, fraction = ""] = value.split(/[.,]/);

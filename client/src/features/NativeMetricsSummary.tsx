@@ -1,4 +1,4 @@
-import { t, getLocale } from "../i18n";
+import { t, getLocale, decimalSeparator } from "../i18n";
 function counter(value: unknown) {
   return typeof value === "string" && /^\d{1,80}$/.test(value)
     ? BigInt(value).toLocaleString(getLocale())
@@ -19,7 +19,9 @@ function cost(value: unknown, currency: unknown) {
       .padStart(6, "0")
       .replace(/0+$/, "")
       .padEnd(minimum, "0");
-  return whole + (fraction ? "," + fraction : "") + " " + currency;
+  return (
+    whole + (fraction ? decimalSeparator() + fraction : "") + " " + currency
+  );
 }
 export default function NativeMetricsSummary({
   metrics,

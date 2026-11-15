@@ -1,18 +1,18 @@
-import { t } from "../i18n";
+import { t, getLocale, decimalSeparator } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, ApiError, type Schemas } from "../api/product";
 import { userMessage } from "../api/messages";
 import "./dashboard.css";
 const shownDate = (value: string | null) =>
-  value ? new Date(value).toLocaleString() : "Desconhecido";
+  value ? new Date(value).toLocaleString(getLocale()) : t("Desconhecido");
 const spend = (value: string | null, currency: string) => {
   if (value === null) return t("Indisponível");
   const amount = BigInt(value);
   return (
     currency +
     " " +
-    (amount / 1000000n).toLocaleString() +
-    "," +
+    (amount / 1000000n).toLocaleString(getLocale()) +
+    decimalSeparator() +
     (amount % 1000000n).toString().padStart(6, "0")
   );
 };
@@ -108,7 +108,7 @@ export default function Dashboard({
         <>
           <p className="muted">
             {t("Snapshot local: ")}
-            {new Date(snapshot.generatedAt).toLocaleString()}
+            {new Date(snapshot.generatedAt).toLocaleString(getLocale())}
             {t(
               ". Atualização a cada 15 segundos; não indica atualização dos dados do provedor."
             )}
@@ -310,7 +310,7 @@ export default function Dashboard({
                     <p>
                       {t("Última observação de configuração:")}{" "}
                       {d.lastCheckedAt
-                        ? new Date(d.lastCheckedAt).toLocaleString()
+                        ? new Date(d.lastCheckedAt).toLocaleString(getLocale())
                         : t("Não observada")}
                     </p>
                   </div>
@@ -381,14 +381,14 @@ export default function Dashboard({
                 <p>
                   {t("Verificação:")}{" "}
                   {p.lastCheckedAt
-                    ? new Date(p.lastCheckedAt).toLocaleString()
+                    ? new Date(p.lastCheckedAt).toLocaleString(getLocale())
                     : t("Não realizada")}
                 </p>
                 <details className="dashboard-capabilities">
                   <summary>{t("Capacidades e limitações")}</summary>
                   <ul>
                     {p.limitations.map(l => (
-                      <li key={l}>{l}</li>
+                      <li key={l}>{t(l)}</li>
                     ))}
                   </ul>
                 </details>

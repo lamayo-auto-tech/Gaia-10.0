@@ -62,7 +62,7 @@ export default function App() {
   useEffect(() => {
     applyAppearance(readAppearance());
     void loadNativeAppearance();
-    const query = matchMedia(t("(prefers-color-scheme: light)"));
+    const query = matchMedia("(prefers-color-scheme: light)");
     const update = () => applyAppearance(readAppearance());
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
@@ -78,7 +78,8 @@ export default function App() {
         ? "billing"
         : "home"
     ),
-    [openPlanId, setOpenPlanId] = useState<string>();
+    [openPlanId, setOpenPlanId] = useState<string>(),
+    [requestedConnection, setRequestedConnection] = useState<"openai">();
   const action = useAction();
   const web = bootstrap?.deployment === "web";
   const updateSession = (s: Schemas["Session"] | undefined) => {
@@ -467,6 +468,7 @@ export default function App() {
                   title={t(navigation[k])}
                   key={k}
                   onClick={() => {
+                    setRequestedConnection(undefined);
                     setPage(k);
                     document.getElementById("main-content")?.focus();
                   }}
@@ -538,12 +540,21 @@ export default function App() {
                   onConnections={() => setPage("connections")}
                 />
               )}
-              {page === "connections" && <Connections workspace={workspace} />}
+              {page === "connections" && (
+                <Connections
+                  workspace={workspace}
+                  initialProvider={requestedConnection}
+                />
+              )}
               {page === "billing" && web && <Billing workspace={workspace} />}
               {page === "assistant" && (
                 <Assistant
                   workspace={workspace}
                   onConnections={() => setPage("connections")}
+                  onOpenAi={() => {
+                    setRequestedConnection("openai");
+                    setPage("connections");
+                  }}
                 />
               )}
               {page === "settings" && (

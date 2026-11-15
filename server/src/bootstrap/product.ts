@@ -10,6 +10,7 @@ import { Destinations } from "../modules/marketing/destinations.js";
 import pg from "pg";
 import { Messaging } from "../modules/messaging/application.js";
 import { Voice } from "../modules/commands/voice.js";
+import { LiveVoice } from "../modules/commands/live-voice.js";
 import { Recovery, type NativeRecovery } from "../modules/auth/recovery.js";
 import { AutomaticCampaigns } from "../modules/marketing/automation.js";
 import { Decisions } from "../modules/marketing/decisions.js";
@@ -128,7 +129,8 @@ export async function createProduct(
   worker.start();
   inventoryWorker.start();
   const registry = new PlatformRegistry(nativeExecution.registry),
-    destinations = new Destinations(plans);
+    destinations = new Destinations(plans),
+    liveVoice = new LiveVoice(workspaces, connections, vault);
   return {
     billing,
     nativeExecution,
@@ -141,6 +143,7 @@ export async function createProduct(
     destinations,
     messaging,
     voice: new Voice(workspaces, connections, vault),
+    liveVoice,
     recovery: new Recovery(auth, workspaces, nativeRecovery),
     decisions,
     execution,
@@ -160,6 +163,7 @@ export async function createProduct(
     connections,
     assistant: new Assistant(store, connections, campaigns, vault, audit),
     close: async () => {
+      await liveVoice.close();
       await billing.stop();
       await nativeWorker.stop();
       await inventoryWorker.stop();

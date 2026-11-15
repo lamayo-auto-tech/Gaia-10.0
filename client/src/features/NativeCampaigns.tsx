@@ -487,7 +487,7 @@ export default function NativeCampaigns({
                   {item.operations.length
                     ? item.format
                     : t("Publicação indisponível")}
-                  . {item.limitation}
+                  . {t(item.limitation)}
                 </p>
                 {item.operations.length > 0 && (
                   <p className="muted">
@@ -647,7 +647,7 @@ export default function NativeCampaigns({
                 {selectedIntegration &&
                   formats.map(item => (
                     <p className="muted" key={item.format}>
-                      {item.limitation}
+                      {t(item.limitation)}
                     </p>
                   ))}
                 <Field label={t("Nome da campanha")}>

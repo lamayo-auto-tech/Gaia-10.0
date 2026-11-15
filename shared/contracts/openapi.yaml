@@ -5647,6 +5647,120 @@
           }
         }
       }
+    },
+    "/api/v1/workspaces/{workspaceId}/live-voice": {
+      "post": {
+        "operationId": "start_live_voice",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado validado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveVoiceSession"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveVoiceRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/workspaces/{workspaceId}/live-voice/{id}/end": {
+      "post": {
+        "operationId": "end_live_voice",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado validado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveVoiceEndResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Erro seguro",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7252,6 +7366,10 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 50
+          },
+          "language": {
+            "type": "string",
+            "enum": ["pt-BR", "en", "es"]
           }
         },
         "required": ["integrationId", "message", "maxRequests"]
@@ -12886,6 +13004,94 @@
             "const": true
           }
         }
+      },
+      "LiveVoiceRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "integrationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "offerSdp": {
+            "type": "string",
+            "minLength": 40,
+            "maxLength": 65536
+          },
+          "model": {
+            "type": "string",
+            "enum": ["gpt-realtime-2.1-mini", "gpt-realtime-2.1"]
+          },
+          "language": {
+            "type": "string",
+            "enum": ["pt-BR", "en", "es"]
+          },
+          "voice": {
+            "type": "string",
+            "enum": ["marin", "cedar"]
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "consent": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "integrationId",
+          "offerSdp",
+          "model",
+          "language",
+          "voice",
+          "consent"
+        ]
+      },
+      "LiveVoiceSession": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "answerSdp": {
+            "type": "string",
+            "minLength": 40,
+            "maxLength": 65536
+          },
+          "model": {
+            "type": "string",
+            "enum": ["gpt-realtime-2.1-mini", "gpt-realtime-2.1"]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actionsExecuted": {
+            "type": "boolean",
+            "const": false
+          }
+        },
+        "required": [
+          "sessionId",
+          "answerSdp",
+          "model",
+          "expiresAt",
+          "actionsExecuted"
+        ]
+      },
+      "LiveVoiceEndResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "closed": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": ["closed"]
       }
     },
     "securitySchemes": {

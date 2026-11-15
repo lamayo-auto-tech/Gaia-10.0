@@ -134,7 +134,7 @@ export default function Settings({
                           )
                           .map(([k, v]) => (
                             <option key={k} value={k}>
-                              {v}
+                              {t(v)}
                             </option>
                           ))}
                       </select>
@@ -187,7 +187,7 @@ export default function Settings({
                     )
                     .map(([k, v]) => (
                       <option key={k} value={k}>
-                        {v}
+                        {t(v)}
                       </option>
                     ))}
                 </select>

@@ -37,13 +37,19 @@ const statusNames: Record<string, string> = {
 };
 export default function Connections({
   workspace,
+  initialProvider,
 }: {
   workspace: Schemas["Workspace"];
+  initialProvider?: keyof typeof providerNames;
 }) {
   const [items, setItems] = useState<Schemas["Integration"][]>([]),
     [loaded, setLoaded] = useState(false),
-    [editing, setEditing] = useState<Schemas["Integration"] | "new">(),
-    [provider, setProvider] = useState<keyof typeof providerNames>("meta"),
+    [editing, setEditing] = useState<
+      Schemas["Integration"] | "new" | undefined
+    >(initialProvider ? "new" : undefined),
+    [provider, setProvider] = useState<keyof typeof providerNames>(
+      initialProvider ?? "meta"
+    ),
     [disconnect, setDisconnect] = useState<Schemas["Integration"]>();
   const action = useAction(),
     formAction = useAction(),

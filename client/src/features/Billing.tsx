@@ -1,4 +1,4 @@
-import { t, getLocale } from "../i18n";
+import { t, getLocale, decimalSeparator } from "../i18n";
 import { useEffect, useState } from "react";
 import { api, type Schemas } from "../api/product";
 import { Field, Feedback, useAction } from "./ui";
@@ -11,7 +11,7 @@ function exactMoney(minor: string, currency: string) {
       }).resolvedOptions().maximumFractionDigits ?? 2;
   const unit = 10n ** BigInt(digits),
     absolute = value < 0n ? -value : value;
-  return `${value < 0n ? "−" : ""}${(absolute / unit).toLocaleString(getLocale())}${digits ? "," + (absolute % unit).toString().padStart(digits, "0") : ""} ${currency}`;
+  return `${value < 0n ? "−" : ""}${(absolute / unit).toLocaleString(getLocale())}${digits ? decimalSeparator() + (absolute % unit).toString().padStart(digits, "0") : ""} ${currency}`;
 }
 
 const statusLabels: Record<string, string> = {
