@@ -29,10 +29,33 @@ async function equals(a: string, b: string): Promise<boolean> {
   return diff===0;
 }
 async function safeJson(resp: Response, max: number): Promise<Record<string,unknown>> {
+  // Bound streamed provider bodies even when Content-Length is missing.
   if (!resp.ok || Number(resp.headers.get("Content-Length") || "0") > max)
     throw Error("PROVIDER_REJECTED");
-  const bytes=await resp.arrayBuffer();
-  if (bytes.byteLength>max) throw Error("LARGE_RESPONSE");
+  if (!resp.body) throw Error("EMPTY_RESPONSE");
+  const reader=resp.body.getReader();
+  const chunks: Uint8Array[]=[];
+  let size=0;
+  try {
+    while (true) {
+      const part=await reader.read();
+      if (part.done) break;
+      size+=part.value.byteLength;
+      if (size>max) {
+        await reader.cancel();
+        throw Error("LARGE_RESPONSE");
+      }
+      chunks.push(part.value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes=new Uint8Array(size);
+  let offset=0;
+  for (const chunk of chunks) {
+    bytes.set(chunk,offset);
+    offset+=chunk.byteLength;
+  }
   const parsed: unknown=JSON.parse(new TextDecoder().decode(bytes));
   if (!parsed || typeof parsed!=="object" || Array.isArray(parsed)) throw Error("INVALID_RESPONSE");
   return parsed as Record<string,unknown>;
@@ -41,7 +64,7 @@ async function safeJson(resp: Response, max: number): Promise<Record<string,unkn
 Deno.serve(async (req: Request) => {
   if (req.method!=="POST") return answer(405,"METHOD_NOT_ALLOWED");
   // No request body, custom host, transaction id, or card information is accepted.
-  if (Number(req.headers.get("Content-Length")||"0")>0) return answer(400,"BODY_NOT_ALLOWED");
+  if (req.body!==null) return answer(400,"BODY_NOT_ALLOWED");
 
   const enabled=Deno.env.get("GAIA_CHARGEBACK_SANDBOX_PROBE_ENABLED");
   const mode=Deno.env.get("GAIA_COMMERCE_MODE");
