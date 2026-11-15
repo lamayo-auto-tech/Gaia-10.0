@@ -82,6 +82,11 @@ Deno.serve(async (req: Request) => {
     return answer(403,"ACCESS_DENIED");
   const action=req.headers.get("x-gaia-probe-action")||"auth";
   if (action!=="auth" && action!=="read") return answer(400,"ACTION_NOT_ALLOWED");
+  // Only operator-authenticated sandbox probes emit coarse outcome telemetry.
+  // Never log request headers, buyer data, raw provider replies, or tokens.
+  const audit = (result: "OAUTH_CONFIRMED" | "READ_ONLY_CONFIRMED" | "OAUTH_NOT_CONFIRMED" | "PROVIDER_NOT_CONFIRMED") => {
+    console.info("GAIA_CHARGEBACK_SAFE_RESULT:" + result);
+  };
   try {
     const authResponse=await fetch(OAUTH,{
       method:"POST",redirect:"error",signal:AbortSignal.timeout(10000),
@@ -92,15 +97,17 @@ Deno.serve(async (req: Request) => {
     const token=auth.access_token;
     if (auth.token_type!=="Bearer" || typeof token!=="string" || token.length<20 || token.length>8192 ||
         !Number.isSafeInteger(auth.expires_in) || (auth.expires_in as number)<=0 || (auth.expires_in as number)>3600)
-      return answer(502,"OAUTH_NOT_CONFIRMED");
-    if (action==="auth") return answer(200,"OAUTH_CONFIRMED");
+      { audit("OAUTH_NOT_CONFIRMED"); return answer(502,"OAUTH_NOT_CONFIRMED"); }
+    if (action==="auth") { audit("OAUTH_CONFIRMED"); return answer(200,"OAUTH_CONFIRMED"); }
     const list=await fetch(READ,{
       method:"GET",redirect:"error",signal:AbortSignal.timeout(10000),
       headers:{Accept:"application/json",Authorization:"Bearer "+token}
     });
     await safeJson(list,262144);
+    audit("READ_ONLY_CONFIRMED");
     return answer(200,"READ_ONLY_CONFIRMED");
   } catch {
+    audit("PROVIDER_NOT_CONFIRMED");
     return answer(502,"PROVIDER_NOT_CONFIRMED");
   }
 });
