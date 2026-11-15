@@ -40,7 +40,7 @@ export interface PicPaySandboxChargeCreated {
 
 export interface PixReconciliation {
   merchantChargeId: string;
-  status: "paid" | "pending" | "unverified";
+  status: "paid" | "pending" | "unverified" | "reversed";
   amountMinor: number;
 }
 
@@ -72,8 +72,17 @@ export function reconcilePicPayPix(
   if (v.merchantChargeId !== reference) return summary;
   if (!Number.isSafeInteger(v.amount) || v.amount !== expectedMinor)
     return summary;
-  if (v.originalAmount !== expectedMinor || v.refundedAmount !== 0)
-    return summary;
+  if (v.originalAmount !== expectedMinor) return summary;
+  // A verified reversal prevents further license issuance. The device
+  // may still hold an offline token until its cryptographic expiry.
+  if (
+    v.chargeStatus === "REFUNDED" ||
+    v.chargeStatus === "CHARGEBACK" ||
+    (Number.isSafeInteger(v.refundedAmount) &&
+      (v.refundedAmount as number) > 0)
+  )
+    return { ...summary, status: "reversed" };
+  if (v.refundedAmount !== 0) return summary;
   if (v.chargeStatus !== "PAID")
     return {
       ...summary,
@@ -82,6 +91,17 @@ export function reconcilePicPayPix(
   if (!Array.isArray(v.transactions) || v.transactions.length !== 1)
     return summary;
   const tx = v.transactions[0] as Record<string, unknown> | null;
+  if (
+    tx?.paymentType === "PIX" &&
+    tx.amount === expectedMinor &&
+    tx.originalAmount === expectedMinor &&
+    (tx.transactionStatus === "REFUNDED" ||
+      tx.transactionStatus === "CHARGEBACK" ||
+      tx.transactionStatus === "PARTIALLY_REFUNDED" ||
+      (Number.isSafeInteger(tx.refundedAmount) &&
+        (tx.refundedAmount as number) > 0))
+  )
+    return { ...summary, status: "reversed" };
   if (
     !tx ||
     tx.paymentType !== "PIX" ||

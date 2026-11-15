@@ -40,6 +40,7 @@ export function createLicensingServer({store,picpay,signingPrivateKey,adminSecre
   const reconcile=async(row)=>{
     const answer=await picpay.lookup(row.id,row.amount_minor);
     if(answer.status==="paid")await store.settle(row.id,row.amount_minor);
+    if(answer.status==="reversed")await store.revoke(row.id);
     return store.read(row.id);
   };
   return createServer(async(req,res)=>{

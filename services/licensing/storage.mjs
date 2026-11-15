@@ -20,6 +20,14 @@ export function postgresStore(pool) {
       const r=await pool.query("UPDATE gaia_licensing.orders SET status='paid',paid_at=now(),paid_until=now()+interval '1 month',updated_at=now() WHERE id=$1 AND amount_minor=$2 AND status IN ('pending','uncertain') AND paid_at IS NULL RETURNING id",[id,expectedMinor]);
       return r.rowCount===1;
     },
+    async revoke(id) {
+      // New online entitlement is blocked after verified refund/chargeback.
+      const r=await pool.query(
+        "UPDATE gaia_licensing.orders SET status='revoked',paid_until=LEAST(COALESCE(paid_until,now()),now()),updated_at=now() WHERE id=$1 AND status IN ('paid','pending','uncertain') RETURNING id",
+        [id]
+      );
+      return r.rowCount===1;
+    },
     async bindDevice(id,activationCode,deviceId) {
       const r=await pool.query("UPDATE gaia_licensing.orders SET device_id=COALESCE(device_id,$3),updated_at=now() WHERE id=$1 AND activation_hash=$2 AND status='paid' AND paid_until>now() AND (device_id IS NULL OR device_id=$3) RETURNING id,plan_code,paid_until,device_id",[id,secretHash(activationCode),deviceId]);
       return r.rows[0]??null;

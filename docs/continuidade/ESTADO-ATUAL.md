@@ -711,3 +711,9 @@ missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
 - Instalação original Windows 1.4.0 recuperada de artifact workflow 43573288518 e hash SHA256 confirmado localmente 38c93bc05512d785ffdce0a4f692cadf28886ed74907818c50da96fbbea32c11. Arquivo existente no container da sessão; ainda sem URL pública permanente.
 - Os 6 testes locais de lógica de licença/HTTP mockados passaram (não é teste de banco/PSP real). GitHub Actions permanece bloqueado por faturamento ou spending limit na conta.
 - Pendências não omitidas: backend público HTTPS + banco/segredos autorizados e backup; autenticação comprador; PicPay cartão recorrente; reconciliação de estorno/cancelamento; quotas validadas; camada Electron IPC para cache criptografado e renovação; novo executável Windows assinado/validado; CDN do .exe; homologação de sandbox real. Proíbe disponibilizar checkout ou alegar venda ativa.
+
+## 2026-11-15 — Segurança de credenciais fornecidas pelo usuário e reversão de pagamentos
+- Client ID/Secret do PicPay chegaram por DOCX fora do GitHub. Verificação apenas sintática neste ambiente, sem validação online devido ao bloqueio de DNS externo; não armazenados em código ou site.
+- Testador local `scripts/gaia-picpay-auth-docx.py` autentica somente contra sandbox, sem produzir cobrança. Token de webhook separado e ainda ausente.
+- Reconciliação passa a recusar novas licenças após estorno/chargeback confirmado em consulta autenticada ao PicPay; o token offline já emitido pode permanecer válido pelo TTL de até 72h.
+- Nenhuma infraestrutura com custo, domínio, segredo de nuvem ou pagamento real foi provisionado.
