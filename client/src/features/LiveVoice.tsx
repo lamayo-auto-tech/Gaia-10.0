@@ -24,7 +24,9 @@ export default function LiveVoice({
       "gpt-realtime-2.1-mini"
     ),
     [voice, setVoice] = useState<"marin" | "cedar">("marin"),
-    [conversationLanguage, setConversationLanguage] = useState<"pt-BR" | "en" | "es">(getLanguage()),
+    [conversationLanguage, setConversationLanguage] = useState<
+      "pt-BR" | "en" | "es"
+    >(getLanguage()),
     [instructions, setInstructions] = useState(""),
     [consent, setConsent] = useState(false),
     [phase, setPhase] = useState<Phase>("idle"),
@@ -344,7 +346,9 @@ export default function LiveVoice({
               <select
                 value={conversationLanguage}
                 onChange={event => {
-                  setConversationLanguage(event.target.value as "pt-BR" | "en" | "es");
+                  setConversationLanguage(
+                    event.target.value as "pt-BR" | "en" | "es"
+                  );
                   setConsent(false);
                 }}
               >
