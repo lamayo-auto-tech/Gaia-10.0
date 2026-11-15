@@ -28,6 +28,7 @@ import Assistant from "./features/Assistant";
 import Settings from "./features/Settings";
 import Diagnostics from "./features/Diagnostics";
 import Billing from "./features/Billing";
+import PlanBenefits from "./features/PlanBenefits";
 import LanguageSelector from "./features/LanguageSelector";
 type Page =
   | "home"
@@ -459,7 +460,7 @@ export default function App() {
         <aside className="sidebar">
           <nav aria-label={t("Navegação principal")}>
             {(Object.keys(navigation) as Page[])
-              .filter(k => k !== "diagnostics" && (k !== "billing" || web))
+              .filter(k => k !== "diagnostics")
               .map(k => (
                 <button
                   className={page === k ? "nav-item active" : "nav-item"}
@@ -546,7 +547,7 @@ export default function App() {
                   initialProvider={requestedConnection}
                 />
               )}
-              {page === "billing" && web && <Billing workspace={workspace} />}
+              {page === "billing" && (web ? <Billing workspace={workspace} /> : <section className="stack" aria-label={t("Assinatura e cobrança")}><PlanBenefits deployment="desktop" /></section>)}
               {page === "assistant" && (
                 <Assistant
                   workspace={workspace}
