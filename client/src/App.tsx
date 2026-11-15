@@ -547,7 +547,14 @@ export default function App() {
                   initialProvider={requestedConnection}
                 />
               )}
-              {page === "billing" && (web ? <Billing workspace={workspace} /> : <section className="stack" aria-label={t("Assinatura e cobrança")}><PlanBenefits deployment="desktop" /></section>)}
+              {page === "billing" &&
+                (web ? (
+                  <Billing workspace={workspace} />
+                ) : (
+                  <section className="stack" aria-label={t("Assinatura e cobrança")}>
+                    <PlanBenefits deployment="desktop" />
+                  </section>
+                ))}
               {page === "assistant" && (
                 <Assistant
                   workspace={workspace}
