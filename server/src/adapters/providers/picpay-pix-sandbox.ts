@@ -74,7 +74,9 @@ export function reconcilePicPayPix(
   return { ...summary, status: "paid" };
 }
 
-async function responseObject(response: Response): Promise<Record<string, unknown>> {
+async function responseObject(
+  response: Response
+): Promise<Record<string, unknown>> {
   if (
     !response.ok ||
     Number(response.headers.get("content-length") ?? 0) > 65536
@@ -180,7 +182,10 @@ export class PicPayPixSandbox {
           method: "GET",
           redirect: "error",
           signal: AbortSignal.timeout(10000),
-          headers: { Accept: "application/json", Authorization: "Bearer " + token },
+          headers: {
+            Accept: "application/json",
+            Authorization: "Bearer " + token,
+          },
         }
       );
     } catch {

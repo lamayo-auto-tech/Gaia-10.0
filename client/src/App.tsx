@@ -552,7 +552,10 @@ export default function App() {
                 (web ? (
                   <Billing workspace={workspace} />
                 ) : (
-                  <section className="stack" aria-label={t("Assinatura e cobrança")}>
+                  <section
+                    className="stack"
+                    aria-label={t("Assinatura e cobrança")}
+                  >
                     <PlanBenefits deployment="desktop" />
                     <PicPayPixInfo />
                   </section>
