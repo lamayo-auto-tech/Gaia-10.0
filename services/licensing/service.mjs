@@ -1,0 +1,118 @@
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
+import { createServer } from "node:http";
+import { planAmount, publicCatalog } from "./catalog.mjs";
+import { equalSecretHash, issueLicense } from "./crypto.mjs";
+
+const idPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const devicePattern=/^[a-f0-9]{64}$/;
+function protectedEqual(received,expected) {
+  if(typeof received!=="string"||typeof expected!=="string"||received.length>512||expected.length<16)return false;
+  const digest=x=>createHash("sha256").update(x).digest();
+  return timingSafeEqual(digest(received),digest(expected));
+}
+function bearer(req) {
+  const value=req.headers.authorization;
+  return typeof value==="string"&&value.startsWith("Bearer ")?value.slice(7):"";
+}
+function respond(res,status,data) {
+  res.writeHead(status,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"});
+  res.end(JSON.stringify(data));
+}
+async function jsonBody(req) {
+  let length=0;
+  const parts=[];
+  for await(const part of req) {
+    length+=part.length;
+    if(length>16000)throw new Error("BODY_TOO_LARGE");
+    parts.push(part);
+  }
+  const value=JSON.parse(Buffer.concat(parts).toString("utf8"));
+  if(!value||typeof value!=="object"||Array.isArray(value))throw new Error("INVALID_INPUT");
+  return value;
+}
+function summary(row) {
+  return {id:row.id,plan:row.plan_code,status:row.status,amountMinor:row.amount_minor,currency:"BRL",expiresAt:row.paid_until??null};
+}
+/** This is an operator-only SANDBOX service, not a public checkout server. */
+export function createLicensingServer({store,picpay,signingPrivateKey,adminSecret,webhookSecret,now=()=>Date.now()}) {
+  if(!store||!picpay||!signingPrivateKey||typeof adminSecret!=="string"||adminSecret.length<32||typeof webhookSecret!=="string"||webhookSecret.length<16)throw new Error("LICENSING_NOT_CONFIGURED");
+  const counts=new Map();
+  const reconcile=async(row)=>{
+    const answer=await picpay.lookup(row.id,row.amount_minor);
+    if(answer.status==="paid")await store.settle(row.id,row.amount_minor);
+    return store.read(row.id);
+  };
+  return createServer(async(req,res)=>{
+    try {
+      const tick=Math.floor(now()/60000),key=(req.socket.remoteAddress??"unknown")+":"+tick;
+      for(const keyIn of counts.keys())if(!keyIn.endsWith(":"+tick))counts.delete(keyIn);
+      const visits=(counts.get(key)??0)+1;counts.set(key,visits);
+      if(visits>40)return respond(res,429,{code:"RATE_LIMITED"});
+      const path=new URL(req.url??"/","http://localhost.invalid").pathname;
+      if(req.method==="GET"&&path==="/v1/health/live")return respond(res,200,{status:"live",mode:"sandbox",paymentsEnabled:false});
+      if(req.method==="GET"&&path==="/v1/plans")return respond(res,200,publicCatalog());
+      const admin=protectedEqual(bearer(req),adminSecret);
+      if(req.method==="POST"&&path==="/v1/sandbox/orders") {
+        if(!admin)return respond(res,403,{code:"SANDBOX_ADMIN_REQUIRED"});
+        const input=await jsonBody(req);
+        const amount=planAmount(input.plan);
+        const id=randomUUID(),activationCode=randomBytes(32).toString("base64url");
+        await store.create({id,plan:input.plan,amountMinor:amount,activationCode});
+        try {
+          const payment=await picpay.createSandboxPixCharge({
+            merchantChargeId:id,amountMinor:amount,buyer:input.buyer,buyerIp:input.buyerIp
+          });
+          await store.updateCreated(id,payment.qrCode);
+          return respond(res,201,{orderId:id,plan:input.plan,amountMinor:amount,currency:"BRL",activationCode,qrCode:payment.qrCode,testOnly:true});
+        } catch {
+          // Failure/timeout may have created the charge. DO NOT automatically retry POST.
+          await store.markUncertain(id);
+          return respond(res,409,{code:"RECONCILIATION_REQUIRED",orderId:id});
+        }
+      }
+      const orderMatch=path.match(/^\/v1\/sandbox\/orders\/([a-f0-9-]{36})\/(status|reconcile)$/i);
+      if(orderMatch) {
+        const id=orderMatch[1],operation=orderMatch[2];
+        if(!idPattern.test(id))return respond(res,422,{code:"INVALID_INPUT"});
+        const row=await store.read(id);
+        if(!row)return respond(res,404,{code:"NOT_FOUND"});
+        if(!admin&&!equalSecretHash(bearer(req),row.activation_hash))return respond(res,403,{code:"ACCESS_DENIED"});
+        if(req.method==="GET"&&operation==="status")return respond(res,200,summary(row));
+        if(req.method==="POST"&&operation==="reconcile") {
+          if(row.status==="revoked"||row.status==="expired")return respond(res,409,{code:"ORDER_INACTIVE"});
+          return respond(res,200,summary(await reconcile(row)));
+        }
+      }
+      const licenseMatch=path.match(/^\/v1\/licenses\/([a-f0-9-]{36})$/i);
+      if(req.method==="POST"&&licenseMatch) {
+        const id=licenseMatch[1],input=await jsonBody(req);
+        if(!idPattern.test(id)||!devicePattern.test(input.deviceId??""))return respond(res,422,{code:"INVALID_INPUT"});
+        const row=await store.read(id);
+        if(!row||!equalSecretHash(bearer(req),row.activation_hash))return respond(res,403,{code:"ACCESS_DENIED"});
+        const paid=await store.bindDevice(id,bearer(req),input.deviceId);
+        if(!paid)return respond(res,402,{code:"SUBSCRIPTION_NOT_VERIFIED"});
+        const until=Math.floor(new Date(paid.paid_until).getTime()/1000);
+        const moment=Math.floor(now()/1000);
+        const token=issueLicense({orderId:id,plan:paid.plan_code,deviceId:input.deviceId,paidUntil:until,keyPem:signingPrivateKey,now:moment});
+        return respond(res,200,{token,plan:paid.plan_code,expiresAt:new Date(Math.min(until,moment+72*3600)*1000).toISOString()});
+      }
+      if(req.method==="POST"&&path==="/v1/webhooks/picpay") {
+        const eventType=req.headers.event_type??req.headers["event-type"];
+        if(!protectedEqual(req.headers.authorization,webhookSecret)||eventType!=="TransactionUpdateMessage")return respond(res,403,{code:"WEBHOOK_INVALID"});
+        const body=await jsonBody(req);
+        const id=body?.data?.merchantChargeId;
+        if(body.type!=="PAYMENT"||!idPattern.test(id??"")||!idPattern.test(body.id??""))return respond(res,422,{code:"WEBHOOK_INVALID"});
+        const row=await store.read(id);
+        if(!row)return respond(res,202,{accepted:true});
+        await store.recordWebhook(body.id,id);
+        try {await reconcile(row);await store.handledWebhook(body.id,"handled");}
+        catch {await store.handledWebhook(body.id,"retry");}
+        return respond(res,202,{accepted:true});
+      }
+      return respond(res,404,{code:"NOT_FOUND"});
+    } catch(error) {
+      const code=error?.message==="BODY_TOO_LARGE"?"BODY_TOO_LARGE":error?.message==="PLAN_UNAVAILABLE"?"PLAN_UNAVAILABLE":"REQUEST_FAILED";
+      return respond(res,code==="REQUEST_FAILED"?503:422,{code});
+    }
+  });
+}
