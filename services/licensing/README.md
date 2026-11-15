@@ -42,3 +42,11 @@ Esta pasta contém o serviço remoto de licenciamento em **sandbox**, sem compra
 - Os três projetos Flower foram apenas listados e **não modificados**. Não foi publicado endpoint financeiro nem instalado segredo PicPay neste projeto.
 - **Pendente:** serviço Node HTTPS dedicado (não criado); credenciais PicPay armazenadas em cofre externo confiável; banco SSL e menor privilégio; validar login OAuth e pagamentos via sandbox PicPay, webhook HTTPS, licenças e atualizações Windows. Não há checkout público nem cobrança real.
 - O plano Free não deve ser tratado como garantia de disponibilidade comercial contínua ou backups automáticos. Reavaliar custo antes de upgrade, excedentes ou novos serviços.
+
+## Chargebacks: etapa read-only (2026-11-15)
+- Cliente sandbox de contestações implementado em `chargeback-sandbox.mjs`. Tokens expiram e são renovados; requisições permitidas: OAuth e GET `/v2/chargebacks`. Sem POST de defesa, reversão de pagamentos ou automatismo financeiro.
+- Tabela privada `gaia_licensing.chargeback_reviews` criada no projeto Supabase **GAIA-Licensing-Sandbox**. Sem dados de cartão; 0 registros; RLS e revogação de acesso público conferidos.
+- Credenciais recebidas via DOCX privado e validadas apenas quanto ao formato. Não foi realizado OAuth real: DNS da API PicPay inacessível neste ambiente e o documento não especifica se as chaves são de teste ou produção.
+- A API de Chargeback PicPay exige PCI DSS conforme documentação e pode ter custo adicional. Não houve habilitação de produção ou aquisição de serviço pago.
+- Testes com transporte simulado: 5 passaram. Executar o verificador local `scripts/check-picpay-chargeback-docx.py` somente com credenciais **de teste** se usar `--sandbox-auth`.
+- Guia detalhado: `docs/picpay-chargeback-sandbox.md`.
