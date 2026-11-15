@@ -24,6 +24,7 @@ export default function LiveVoice({
       "gpt-realtime-2.1-mini"
     ),
     [voice, setVoice] = useState<"marin" | "cedar">("marin"),
+    [conversationLanguage, setConversationLanguage] = useState<"pt-BR" | "en" | "es">(getLanguage()),
     [instructions, setInstructions] = useState(""),
     [consent, setConsent] = useState(false),
     [phase, setPhase] = useState<Phase>("idle"),
@@ -101,8 +102,11 @@ export default function LiveVoice({
     };
   }, [workspace.id]);
   useEffect(() => {
-    if (peer.current || microphone.current) void end();
+    setConversationLanguage(getLanguage());
   }, [language]);
+  useEffect(() => {
+    if (peer.current || microphone.current) void end();
+  }, [language, conversationLanguage]);
   function transcript(
     id: string,
     role: Line["role"],
@@ -249,7 +253,7 @@ export default function LiveVoice({
         offerSdp: offer.sdp,
         model,
         voice,
-        language: getLanguage(),
+        language: conversationLanguage,
         instructions,
         consent: true,
       });
@@ -336,6 +340,19 @@ export default function LiveVoice({
                 </select>
               </Field>
             </div>
+            <Field label={t("Idioma da conversa por voz")}>
+              <select
+                value={conversationLanguage}
+                onChange={event => {
+                  setConversationLanguage(event.target.value as "pt-BR" | "en" | "es");
+                  setConsent(false);
+                }}
+              >
+                <option value="pt-BR">Português (Brasil)</option>
+                <option value="en">English</option>
+                <option value="es">Español</option>
+              </select>
+            </Field>
             <Field label={t("Voz do assistente")}>
               <select
                 value={voice}
