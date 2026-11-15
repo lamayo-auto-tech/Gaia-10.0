@@ -25,6 +25,14 @@ CREATE TABLE IF NOT EXISTS gaia_licensing.webhook_events (
   reconciled_at timestamptz,
   status text NOT NULL DEFAULT 'received' CHECK(status IN ('received','handled','retry','ignored'))
 );
-REVOKE ALL ON SCHEMA gaia_licensing FROM PUBLIC;
-REVOKE ALL ON ALL TABLES IN SCHEMA gaia_licensing FROM PUBLIC;
+CREATE INDEX IF NOT EXISTS licensing_webhook_events_order_idx ON gaia_licensing.webhook_events(order_id);
+ALTER TABLE gaia_licensing.orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE gaia_licensing.webhook_events ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON SCHEMA gaia_licensing FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON ALL TABLES IN SCHEMA gaia_licensing FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA gaia_licensing FROM PUBLIC, anon, authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA gaia_licensing
+  REVOKE ALL ON TABLES FROM PUBLIC, anon, authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA gaia_licensing
+  REVOKE ALL ON SEQUENCES FROM PUBLIC, anon, authenticated;
 COMMIT;

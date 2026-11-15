@@ -9,7 +9,7 @@ Data: 2026-11-15. **Proposta não aprovada. Nenhum serviço pago foi provisionad
 - Testes locais de licenças e estorno com simulação de provedor foram executados. Um comprovante, webhook ou QR Code não libera licença sem consulta autenticada ao PicPay e ligação ao ledger da compra.
 - Após configurar o segredo em cofre de segredos e verificar o funcionamento, avaliar rotação do Client Secret compartilhado anteriormente em anexo.
 
-## Ambiente exclusivo proposto (nenhuma criação agora)
+## Banco GAIA de homologação criado; demais recursos propostos
 
 | Serviço | Sandbox | Comercial | Observações |
 |---|---|---|---|
@@ -31,8 +31,8 @@ Referências oficiais:
 
 ## Infraestrutura técnica pendente
 
-1. Obter aprovação de organização Supabase para consulta formal do custo da nova base.
-2. Provisionar projeto exclusivo GAIA e aplicação de migrations em ambiente de teste. Sem tocar Flower.
+1. **Concluído:** cotação do novo projeto Supabase nesta organização: US$ 0/mês, autorização condicional recebida.
+2. **Concluído:** projeto GAIA-Licensing-Sandbox em São Paulo criado separadamente, com esquema privado, RLS e índices; Flower intocado.
 3. Preparar cofre de segredos gerenciado e injetar Client ID/Secret somente no runtime.
 4. Gerar token de webhook PicPay após criar URL HTTPS pública; guardar no cofre e validar evento e consulta na API.
 5. Liberar apenas sandbox: conferir autenticação real, QR Code de teste, estados PAID/PENDING/REFUNDED e reconciliação idempotente; verificar revogação e expiração offline da licença.
@@ -43,3 +43,10 @@ Referências oficiais:
 10. Somente habilitar cobranças reais após aprovação explícita, testes sandbox autenticados e revisão de segurança operacional.
 
 Todos os scripts de homologação devem mascarar tokens e nunca publicar segredos.
+
+## Atualização verificada de 15/11/2026
+
+- Projeto exclusivo **GAIA-Licensing-Sandbox** (ref `mcyazcafcjefpqawepcy`) criado na organização `keday49c's Org` com custo de projeto cotado em **US$ 0/mês**. Estado do projeto: `ACTIVE_HEALTHY`.
+- Migrado esquema privado `gaia_licensing`: tabelas `orders` e `webhook_events`, índices, RLS ativado, acesso público e roles de navegador revogados. Sem dados de compradores ou transações.
+- A API remota de pagamento e os segredos do PicPay **ainda não foram instalados nem ativados**; infraestrutura adicional terá orçamento separado e exigirá nova autorização.
+- [Painel do projeto](https://supabase.com/dashboard/project/mcyazcafcjefpqawepcy).

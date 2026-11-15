@@ -31,3 +31,14 @@ Esta pasta contém o serviço remoto de licenciamento em **sandbox**, sem compra
 - Adaptador passa a diferenciar pagamento estornado/chargeback; o serviço suspende novas licenças usando `store.revoke`, com testes locais de regressão. Licenças assinadas anteriormente permanecem válidas até o TTL offline de até 72h, uma limitação explícita que deve ser considerada na política comercial.
 - O Supabase conectado é Free e já hospeda projetos Flower; não os alterar. Um projeto exclusivo do GAIA deverá ter custo verificado e aprovação antes de provisionamento se houver cobranças.
 - URL provisório Wix Headless continua extenso; não inventar alias ou encurtador sem domínio próprio. Nome de domínio e preço devem ser aprovados antes da compra.
+
+## 2026-11-15: ambiente GAIA-Licensing-Sandbox provisionado (somente Supabase)
+
+- Organização: `keday49c's Org`; **cotação consultada diretamente no Supabase: US$ 0/mês para novo projeto**, aprovada de forma condicional pelo usuário. Nenhum plano pago foi contratado.
+- **Projeto Supabase criado:** `GAIA-Licensing-Sandbox`, ref `mcyazcafcjefpqawepcy`, São Paulo (`sa-east-1`), status `ACTIVE_HEALTHY` na última leitura.
+- [Painel Supabase do GAIA](https://supabase.com/dashboard/project/mcyazcafcjefpqawepcy).
+- Apliquei migrations somente neste projeto: esquema interno `gaia_licensing`, tabelas `orders` e `webhook_events`, índice de busca por `order_id`; **0 registros** em ambas as tabelas após verificação.
+- A estrutura foi conferida com `list_tables` e SQL: RLS ativado em ambas as tabelas; `anon` e `authenticated` **não têm USAGE no esquema nem SELECT nas tabelas**. RLS sem política é proposital para acesso exclusivo de backend privado. A recomendação de índice FK foi corrigida.
+- Os três projetos Flower foram apenas listados e **não modificados**. Não foi publicado endpoint financeiro nem instalado segredo PicPay neste projeto.
+- **Pendente:** serviço Node HTTPS dedicado (não criado); credenciais PicPay armazenadas em cofre externo confiável; banco SSL e menor privilégio; validar login OAuth e pagamentos via sandbox PicPay, webhook HTTPS, licenças e atualizações Windows. Não há checkout público nem cobrança real.
+- O plano Free não deve ser tratado como garantia de disponibilidade comercial contínua ou backups automáticos. Reavaliar custo antes de upgrade, excedentes ou novos serviços.
