@@ -8,6 +8,7 @@ export const HELP_URLS: Readonly<
     | "snapchat_ads"
     | "amazon_ads"
     | "meta"
+    | "whatsapp"
     | "google_oauth"
     | "google_developer_token"
     | "gemini"
