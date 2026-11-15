@@ -4,6 +4,18 @@
 
 Campanhas, conexões e inteligência para marketing digital. Criado por **David Cruner**.
 
+## 15/11/2026 — PicPay Contestações (homologação, sem cobrança)
+
+O GAIA recebeu uma integração inicial **somente de consulta** para a API de Chargeback do PicPay. As credenciais de contestações são **separadas** das credenciais Pix/Checkout; os dois valores secretos foram fornecidos via DOCX privado, mas não foram adicionados ao repositório ou à vitrine pública.
+
+- Cliente protegido: [`services/licensing/chargeback-sandbox.mjs`](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/services/licensing/chargeback-sandbox.mjs), que só autentica no sandbox e faz GET de contestações. Não recebe defesa, não confirma pagamento e não modifica plano ou licença.
+- Cinco testes locais com transporte simulado passaram. A checagem offline do DOCX passou, mas **não houve autenticação real com o PicPay**, porque o endpoint não está acessível por DNS neste ambiente e as credenciais não indicam se são sandbox ou produção.
+- No projeto Supabase gratuito **GAIA-Licensing-Sandbox**, foi criada a tabela privada `gaia_licensing.chargeback_reviews` com 0 registros, RLS ativado e sem acesso direto para `anon` ou `authenticated`. Nenhuma tabela Flower foi alterada.
+- A documentação oficial exige atenção à conformidade **PCI DSS** e o manual informa possível custo adicional da API de contestações. Não houve habilitação comercial, compras, cobranças reais ou contratação de serviços pagos.
+- O executável Windows 1.4.0 permanece inalterado e **não inclui este módulo**. Nenhum checkout foi ativado.
+
+[Documentação de integração e próximos bloqueios](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/picpay-chargeback-sandbox.md).
+
 ## Novidades de 15/11/2026: site GAIA e PicPay Empresas
 
 **Site de apresentação publicado:** https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com
