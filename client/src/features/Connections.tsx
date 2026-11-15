@@ -706,7 +706,9 @@ export default function Connections({
                     />
                   </Field>
                   <p className="muted">
-                    {t("Se a janela não abrir, selecione e copie o endereço acima no seu navegador.")}
+                    {t(
+                      "Se a janela não abrir, selecione e copie o endereço acima no seu navegador."
+                    )}
                   </p>
                 </div>
               </div>
