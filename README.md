@@ -54,6 +54,14 @@ O GAIA está preparando **planos Free, Starter, Pro e Studio na versão Windows*
 
 [Documentação do serviço de licenças](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/services/licensing/README.md).
 
+## 15/11/2026 — Segurança PicPay e preparação para homologação
+
+- Verificador remoto de contestações no Supabase exclusivo **GAIA-Licensing-Sandbox** atualizado para Edge Function **v2**, com autenticação JWT, segredo operacional separado, leitura limitada de respostas externas e modo **desabilitado na ausência de segredos**.
+- A API de contestações é **separada** do Pix/Checkout, opera somente em sandbox e aceita apenas OAuth e consulta GET. Não ativa cobranças, pagamentos ou licenças.
+- **12 testes locais simulados passaram:** 7 testes Node.js e 5 testes Python. O OAuth verdadeiro no PicPay **não foi confirmado** porque não há DNS externo neste runtime e as credenciais não estão instaladas no cofre do Supabase.
+- O responsável autorizou assumir custos adicionais, mas o valor exato de eventual serviço pago deve ser cotado; nenhuma assinatura, domínio ou cobrança adicional foi contratada nesta mudança.
+- Instruções para inserir os segredos de forma protegida: [configuração Supabase Edge Secrets](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/infra/PICPAY-SANDBOX-SEGREDOS-PASSO-A-PASSO.md). **Nunca** versionar DOCX, Client Secret, token ou chave privada.
+
 ## Estado atual
 
 O código1.4.0 implementa um formato nativo inicial para cada uma das sete integrações adicionais, com revisão/aprovação, publicação pausada, controles e relatórios. As novas funções ainda não estão no instalador1.3.1. A aplicação web e a infraestrutura AWS estão preparadas; o deploy real aguarda uma conexão AWS habilitada nesta conversa. Publicar o ambiente de desenvolvimento não publica a aplicação na AWS.
