@@ -1726,3 +1726,37 @@ dialog::backdrop {
   margin-block: 0.75rem;
   white-space: pre-wrap;
 }
+
+
+/* Proposed GAIA desktop subscription choices. No paid entitlement is granted here. */
+.license-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.9rem;
+  margin: 1.3rem 0 1.6rem;
+}
+.license-plan-card {
+  background: #101c2d;
+  border: 1px solid #385073;
+  border-radius: 14px;
+  padding: 1.05rem;
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  min-width: 0;
+}
+.license-plan-card strong {
+  font-size: clamp(1.15rem, 2.3vw, 1.7rem);
+  color: #92f4e7;
+}
+.license-plan-card small {
+  color: #a8bbd5;
+}
+.license-plan-card p {
+  min-height: 2.2rem;
+}
+.license-plan-card button:disabled {
+  cursor: not-allowed;
+  opacity: 0.76;
+  white-space: normal;
+}

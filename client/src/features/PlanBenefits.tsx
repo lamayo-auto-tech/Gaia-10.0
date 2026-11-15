@@ -16,6 +16,12 @@ export default function PlanBenefits({
     "Converse por voz com a IA em português, inglês ou espanhol, conforme acesso à API.",
     "Mantenha registros de auditoria e controles de acesso para sua equipe.",
   ];
+  const plans = [
+    { id: "free", name: "Free", amount: "R$ 0", description: "Uso local disponível" },
+    { id: "starter", name: "Starter", amount: "R$ 39,90", description: "Para começar a organizar campanhas" },
+    { id: "pro", name: "Pro", amount: "R$ 79,90", description: "Para trabalhar com mais frentes" },
+    { id: "studio", name: "Studio", amount: "R$ 159,90", description: "Para equipes e projetos maiores" },
+  ] as const;
   return (
     <article className="card" aria-labelledby="plan-benefits-title">
       <p className="eyebrow">{t(local ? "GAIA LOCAL" : "GAIA ONLINE")}</p>
@@ -27,6 +33,34 @@ export default function PlanBenefits({
             : "Assinatura mensal por espaço de trabalho. As funções dependem das credenciais e permissões de cada plataforma."
         )}
       </p>
+      <p className="notice" role="status">
+        {t(
+          "Planos pagos em preparação. Nenhum pagamento, licença ou renovação está ativo nesta versão."
+        )}
+      </p>
+      <div className="license-plan-grid" aria-label={t("Planos disponíveis para consulta")}>
+        {plans.map(plan => (
+          <section key={plan.id} className="license-plan-card">
+            <p className="eyebrow">GAIA {plan.name}</p>
+            <strong>{plan.amount}</strong>
+            <small>{plan.id === "free" ? t("Gratuito") : t("Valor mensal proposto")}</small>
+            <p>{t(plan.description)}</p>
+            <button
+              type="button"
+              disabled
+              aria-label={
+                plan.id === "free"
+                  ? t("Free já disponível localmente")
+                  : t("Assinatura ainda indisponível")
+              }
+            >
+              {plan.id === "free"
+                ? t("Free já disponível localmente")
+                : t("Assinatura ainda indisponível")}
+            </button>
+          </section>
+        ))}
+      </div>
       <ul>
         {benefits.map(benefit => (
           <li key={benefit}>{t(benefit)}</li>
