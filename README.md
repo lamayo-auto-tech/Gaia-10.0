@@ -17,6 +17,20 @@ Campanhas, conexões e inteligência para marketing digital. Criado por **David 
 
 [Escopo e segurança PicPay](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/picpay-empresas-sandbox.md) · [Histórico técnico da branch](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/continuidade/ESTADO-ATUAL.md).
 
+## 15/11/2026 — Licenciamento do GAIA Local (em desenvolvimento)
+
+O GAIA está preparando **planos Free, Starter, Pro e Studio na versão Windows**, com valores indicativos de R$ 0 / 39,90 / 79,90 / 159,90 por mês. Esta lista é uma **proposta**, ainda não uma assinatura disponível para compra ou uma cobrança ativa.
+
+- Tela de planos na interface local: `client/src/features/PlanBenefits.tsx`. O botão de contratação fica desabilitado até homologação. O executável estável **Windows 1.4.0 não foi alterado** por esse desenvolvimento.
+- Serviço remoto de pagamentos/licenças com PostgreSQL privado: [`services/licensing/`](https://github.com/keday49c/Gaia-10.0/tree/feature/gaia-0.7-reconstrucao/services/licensing). Código de sandbox para criar/consultar Pix, webhook autenticado, controle de estado e licença Ed25519 de até 72 horas de uso offline.
+- A chave privada de assinatura, as credenciais PicPay e o token de webhook não são incluídos no código, site ou executável.
+- **Não há servidor de licenciamento publicado, checkout público, licenças pagas ativas nem cartão recorrente implementado.** Faltam hospedagem autorizada, banco dedicado, canal seguro de segredos, teste sandbox real, cancelamentos/estornos, autenticação de compradores, revisão jurídica e novo instalador Windows homologado.
+- Foi recuperado da execução Windows original o instalador **GAIA 1.4.0** (156.732.334 bytes), com SHA-256 `38c93bc05512d785ffdce0a4f692cadf28886ed74907818c50da96fbbea32c11`. Está disponível como arquivo anexo nesta conversa, **mas ainda não foi hospedado em CDN/download público estável**. Não substituir o link do site por um URL temporário.
+- O site público do Wix é uma vitrine estática. Ele não pode funcionar como serviço remoto de confirmação bancária. Seu checkout continua inativo.
+- Os workflows do GitHub Actions apresentam bloqueio antes da execução dos testes, exigindo regularização de faturamento/limites. Testes básicos do novo serviço foram executados localmente em sandbox controlado, não em uma instância pública ou conta PicPay real.
+
+[Documentação do serviço de licenças](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/services/licensing/README.md).
+
 ## Estado atual
 
 O código1.4.0 implementa um formato nativo inicial para cada uma das sete integrações adicionais, com revisão/aprovação, publicação pausada, controles e relatórios. As novas funções ainda não estão no instalador1.3.1. A aplicação web e a infraestrutura AWS estão preparadas; o deploy real aguarda uma conexão AWS habilitada nesta conversa. Publicar o ambiente de desenvolvimento não publica a aplicação na AWS.
