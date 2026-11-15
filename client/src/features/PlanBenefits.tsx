@@ -1,7 +1,11 @@
 import { t } from "../i18n";
 
 /** Public plan information only. Never grants access or simulates a payment. */
-export default function PlanBenefits({ deployment }: { deployment: "web" | "desktop" }) {
+export default function PlanBenefits({
+  deployment,
+}: {
+  deployment: "web" | "desktop";
+}) {
   const local = deployment === "desktop";
   const benefits = [
     "Organize campanhas e rascunhos em um único espaço de trabalho.",
@@ -24,14 +28,20 @@ export default function PlanBenefits({ deployment }: { deployment: "web" | "desk
         )}
       </p>
       <ul>
-        {benefits.map(benefit => <li key={benefit}>{t(benefit)}</li>)}
+        {benefits.map(benefit => (
+          <li key={benefit}>{t(benefit)}</li>
+        ))}
       </ul>
       <p className="muted">
-        {t("A assinatura não inclui verba de publicidade nem créditos de API de terceiros. Resultados e disponibilidade dependem das plataformas conectadas.")}
+        {t(
+          "A assinatura não inclui verba de publicidade nem créditos de API de terceiros. Resultados e disponibilidade dependem das plataformas conectadas."
+        )}
       </p>
       {local && (
         <p className="notice" role="status">
-          {t("Pagamento do GAIA LOCAL ainda não disponível. Nenhuma cobrança ou ativação de licença será iniciada nesta tela.")}
+          {t(
+            "Pagamento do GAIA LOCAL ainda não disponível. Nenhuma cobrança ou ativação de licença será iniciada nesta tela."
+          )}
         </p>
       )}
     </article>
