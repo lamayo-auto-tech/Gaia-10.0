@@ -9,6 +9,7 @@ export const HELP_URLS: Readonly<
     | "amazon_ads"
     | "meta"
     | "whatsapp"
+    | "picpay_pix_sandbox"
     | "google_oauth"
     | "google_developer_token"
     | "gemini"
