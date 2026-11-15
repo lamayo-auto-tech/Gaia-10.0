@@ -755,3 +755,11 @@ missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
 - Projeto GAIA Supabase confirmou estado ACTIVE_HEALTHY; Edge Function gaia-chargeback-sandbox-probe ACTIVE (versão indicada pelo Supabase: 9), `verify_jwt=true` e 3 tabelas privadas vazias com RLS.
 - Criado `scripts/verificar-contestacoes-edge-windows.ps1`, com entrada oculta da JWT anon legada e chave operacional para autenticação e GET controlados. Testes estáticos locais: URL esperada, corpo ausente, sem credenciais embutidas e ZIP íntegro. Não foi executado em Windows.
 - DNS externo deste container continua indisponível, portanto OAuth verdadeiro PicPay ainda não foi confirmado. A etapa operacional é alterar temporariamente o flag no Supabase para true, executar teste com credenciais da conta sem compartilhá-las, depois voltar o flag a false.
+
+## Checkpoint de diagnóstico (15/11/2026, após usuário informar "feito")
+
+- A função no projeto GAIA está **ACTIVE, versão 12, verify_jwt=true**, com código revisado e sincronizado com GitHub. **O número da versão não confirma sucesso de autenticação**.
+- Os últimos logs acessíveis pelo conector mostraram **11 eventos edge_logs**, mas **nenhum registro identificável de `OAUTH_CONFIRMED` ou `READ_ONLY_CONFIRMED`**; esses eventos podem não ser persistidos no formato anterior. Não considerar homologado sem resposta de teste.
+- Agora a função emite exclusivamente `GAIA_CHARGEBACK_SAFE_RESULT:OAUTH_CONFIRMED`, `GAIA_CHARGEBACK_SAFE_RESULT:READ_ONLY_CONFIRMED`, `GAIA_CHARGEBACK_SAFE_RESULT:OAUTH_NOT_CONFIRMED` ou `GAIA_CHARGEBACK_SAFE_RESULT:PROVIDER_NOT_CONFIRMED` após autenticar a chave operacional. Não registra tokens, credenciais, cabeçalhos HTTP, payload de chargeback ou dados pessoais.
+- Para produzir evidência verificável, rode o botão **Test** mais uma vez depois dessa atualização, primeiro `auth` e só se receber `OAUTH_CONFIRMED` teste `read`. Em seguida desative o probe no cofre (flag `false`). Uma consulta posterior aos logs do GAIA poderá identificar apenas a categoria do resultado.
+- O serviço ainda não processa transações reais, não tem checkout público e não confere licenças pagas. Os projetos Flower não foram tocados; custo adicional não foi contratado.
