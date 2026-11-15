@@ -728,3 +728,11 @@ missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
 - Continua pendente: backend HTTPS próprio, cofre remoto de segredos, confirmação de credenciais/scope, mapeamento seguro entre contestação de cartão e transação, tratamento de risco e revisão manual, implementações do desktop, testes Windows e hospedagem do instalador.
 
 - Comando operacional `services/licensing/check-chargeback-sandbox.mjs` criado, desativado por padrão. Não publica rota, não inclui segredo, não cria cobranças. Verificação local do bloqueio sem `GAIA_PICPAY_CHARGEBACK_SANDBOX_READ_ENABLED=true` aprovada. O teste real com a conta segue pendente, assim como confirmação de que as credenciais são de sandbox.
+
+## 2026-11-15 — PicPay Contestações: verificador remoto protegido e testes offline
+- Confirmação expressa: as credenciais de contestações recebidas são de SANDBOX. Permanecem fora do GitHub, site, banco, instalador e segredos de cloud.
+- Aplicada Edge Function `gaia-chargeback-sandbox-probe` no projeto GAIA-Licensing-Sandbox, `verify_jwt=true`; está implantada porém fail-closed por padrão, aguardando credenciais e chave operacional em `Edge Functions > Secrets`, após confirmação de custo zero da API de testes.
+- Implementados os verificadores `scripts/validar-contestacoes-windows.ps1` e versão Python atualizada com `--sandbox-read` (GET somente de consulta). Windows não executado nesta sessão Linux.
+- Testes localmente: 5 casos Node de cliente de chargebacks + 5 casos Python com mocks aprovados. O OAuth real não foi executado pois DNS externo é indisponível nesta sessão. Não fingir homologação.
+- Fonte oficial confirma host `acquirer-platform.svc.ppay.me`, OAuth `client_credentials` e GET `/v2/chargebacks`. Nenhuma defesa, Pix ou cartão foram processados. Sem cobrança, mudança de plano ou compra de recursos.
+- Próximo gate: provisionamento privado dos segredos no Dashboard Supabase (a ferramenta deste chat não oferece escrita segura de Edge Function secrets); validar token real sem expô-lo; verificar custo opcional/PCI antes de operar API comercial.
