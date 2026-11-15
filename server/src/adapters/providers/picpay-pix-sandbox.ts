@@ -138,7 +138,7 @@ export class PicPayPixSandbox {
       const data = await responseObject(response);
       if (
         typeof data.access_token !== "string" ||
-        !/^[a-zA-Z0-9_+.\/=\-]{20,4096}$/.test(data.access_token) ||
+        !/^[a-zA-Z0-9_+./=-]{20,4096}$/.test(data.access_token) ||
         typeof data.expires_in !== "number" ||
         !Number.isSafeInteger(data.expires_in) ||
         data.expires_in <= 0 ||
