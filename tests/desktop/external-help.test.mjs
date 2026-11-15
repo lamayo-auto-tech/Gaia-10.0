@@ -21,6 +21,7 @@ test("each official provider help URL opens through the approved allowlist", asy
     "openai",
     "anthropic",
     "whatsapp",
+    "picpay_pix_sandbox",
   ];
   for (const provider of required) {
     const url = HELP_URLS[provider];
