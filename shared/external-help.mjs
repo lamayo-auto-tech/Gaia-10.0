@@ -15,6 +15,8 @@ export const HELP_URLS = Object.freeze({
   meta: "https://developers.facebook.com/docs/marketing-api/get-started/",
   whatsapp:
     "https://developers.facebook.com/docs/whatsapp/cloud-api/get-started/",
+  picpay_pix_sandbox:
+    "https://developers-business.picpay.com/pix/docs/sandbox/credentials",
   google_oauth:
     "https://developers.google.com/google-ads/api/docs/oauth/overview",
   google_developer_token:
