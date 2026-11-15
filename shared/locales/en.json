@@ -1384,5 +1384,8 @@
   "O Pix deve ser gerado por cobrança individual com identificador único. A confirmação será consultada na API do PicPay antes de qualquer liberação de acesso.": "Each Pix charge must have a unique identifier. Payment status will be checked through the PicPay API before any access can be granted.",
   "Configure sua chave CPF/CNPJ diretamente no aplicativo PicPay. Não informe o documento, senhas nem tokens nesta tela.": "Set up your CPF/CNPJ Pix key directly in the PicPay app. Do not enter your document, passwords, or tokens on this page.",
   "Como obter credenciais de testes no PicPay ↗": "How to get PicPay test credentials ↗",
-  "Pix indisponível para cobrança real. O cartão segue administrado pela Stripe no ambiente web configurado.": "Pix is not available for real charges. Card payments remain managed by Stripe in the configured web environment."
+  "Pix indisponível para cobrança real. O cartão segue administrado pela Stripe no ambiente web configurado.": "Pix is not available for real charges. Card payments remain managed by Stripe in the configured web environment.",
+  "Esta interface encerra a sessão após cinco minutos. O limite de chamadas de IA também se aplica. Esses limites não são um teto financeiro na OpenAI. Sair desta tela desliga o microfone. O idioma da conversa é independente do idioma da interface.": "This interface ends the session after five minutes. AI call limits also apply. These limits do not cap spending at OpenAI. Leaving this page turns off the microphone. The conversation language is independent of the interface language.",
+  "Conexão instável. Tentando recuperar o áudio por até oito segundos.": "Connection unstable. Trying to restore audio for up to eight seconds.",
+  "A transcrição de um trecho falhou. Você pode continuar falando.": "Transcription failed for part of the conversation. You can keep speaking."
 }

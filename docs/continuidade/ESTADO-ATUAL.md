@@ -680,3 +680,12 @@ missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
   registrada como validação aprovada. Permanecem confirmados build NSIS/CRC,
   estrutura PE, recursos de origem e hash do download remoto; execução Windows
   e extração independente continuam não validadas.
+
+## 2026-11-14 — Revisão de voz ao vivo e três idiomas
+
+- A seleção do idioma de **conversa** (`pt-BR`, `en`, `es`) fica independente do seletor de idioma da interface. Mudar o idioma da interface não cancela a chamada em andamento nem substitui a preferência de fala.
+- O encerramento client-side é idempotente: eventos de fechamento, expiração, desmontagem e clique não geram repetição simultânea do mesmo encerramento remoto. O microfone continua sendo desligado imediatamente.
+- Desconexões WebRTC transitórias recebem até oito segundos de recuperação antes do encerramento; falhas definitivas encerram imediatamente. A interface comunica o problema sem expor detalhes do provedor.
+- Nova normalização explícita de eventos Realtime filtra erros privados, IDs e texto da transcrição, aceita parciais e finais e indica falha de transcrição sem fingir que o serviço foi concluído.
+- Foram adicionados testes unitários das opções dos três idiomas, SDP, transporte autenticado usando fixture e parsing dos eventos. Isto **não equivale** a uma chamada real OpenAI com microfone e crédito de API.
+- Nenhum serviço AWS, Stripe, PicPay ou publicação de anúncios foi acionado nesta frente.

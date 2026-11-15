@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, ApiError, type Schemas } from "../api/product";
 import { getLanguage, t, useLanguage } from "../i18n";
 import { Field } from "./ui";
+import { parseVoiceEvent } from "./live-voice-events";
 type Phase =
   "idle" | "connecting" | "listening" | "closing" | "ended" | "error";
 type Line = { id: string; role: "user" | "assistant"; text: string };
@@ -14,8 +15,8 @@ export default function LiveVoice({
   connections: Schemas["Integration"][];
   onSetup: () => void;
 }) {
-  const language = useLanguage(),
-    base = `/workspaces/${workspace.id}/live-voice`;
+  useLanguage();
+  const base = `/workspaces/${workspace.id}/live-voice`;
   const available = connections.filter(
     c => c.provider === "openai" && c.configured && c.status === "connected"
   );
@@ -33,7 +34,9 @@ export default function LiveVoice({
     [muted, setMuted] = useState(false),
     [error, setError] = useState(""),
     [lines, setLines] = useState<Line[]>([]),
-    [audioBlocked, setAudioBlocked] = useState(false);
+    [audioBlocked, setAudioBlocked] = useState(false),
+    [connectionInterrupted, setConnectionInterrupted] = useState(false),
+    [transcriptUnavailable, setTranscriptUnavailable] = useState(false);
   const peer = useRef<RTCPeerConnection>(),
     microphone = useRef<MediaStream>(),
     events = useRef<RTCDataChannel>(),
@@ -41,12 +44,18 @@ export default function LiveVoice({
     sessionId = useRef<string>(),
     attempt = useRef(0),
     timer = useRef<ReturnType<typeof setTimeout>>(),
+    disconnectTimer = useRef<ReturnType<typeof setTimeout>>(),
+    ending = useRef<Promise<void>>(),
+    starting = useRef(false),
     mounted = useRef(true),
     recent = useRef(new Set<string>());
   const selected = available.find(c => c.id === connectionId) ?? available[0];
   const active = ["connecting", "listening", "closing"].includes(phase);
   function release() {
     if (timer.current) clearTimeout(timer.current);
+    timer.current = undefined;
+    if (disconnectTimer.current) clearTimeout(disconnectTimer.current);
+    disconnectTimer.current = undefined;
     microphone.current?.getTracks().forEach(track => track.stop());
     microphone.current = undefined;
     if (events.current) {
@@ -67,8 +76,10 @@ export default function LiveVoice({
       audio.current.srcObject = null;
     }
   }
-  async function end() {
+  function end(): Promise<void> {
+    if (ending.current) return ending.current;
     attempt.current++;
+    starting.current = false;
     const id = sessionId.current;
     sessionId.current = undefined;
     release();
@@ -76,18 +87,26 @@ export default function LiveVoice({
       setPhase(id ? "closing" : "ended");
       setMuted(false);
       setConsent(false);
+      setConnectionInterrupted(false);
     }
-    try {
-      if (id) await api<"LiveVoiceEndResult">(`${base}/${id}/end`, "POST");
-      if (mounted.current) setPhase("ended");
-    } catch {
-      if (mounted.current) {
-        setPhase("error");
-        setError(
-          "O microfone foi desligado, mas o encerramento remoto não foi confirmado. Confira o uso na OpenAI antes de iniciar outra conversa."
-        );
+    const pending = (async () => {
+      try {
+        if (id) await api<"LiveVoiceEndResult">(`${base}/${id}/end`, "POST");
+        if (mounted.current) setPhase("ended");
+      } catch {
+        if (mounted.current) {
+          setPhase("error");
+          setError(
+            "O microfone foi desligado, mas o encerramento remoto não foi confirmado. Confira o uso na OpenAI antes de iniciar outra conversa."
+          );
+        }
       }
-    }
+    })();
+    ending.current = pending;
+    void pending.then(() => {
+      if (ending.current === pending) ending.current = undefined;
+    });
+    return pending;
   }
   useEffect(() => {
     mounted.current = true;
@@ -104,11 +123,8 @@ export default function LiveVoice({
     };
   }, [workspace.id]);
   useEffect(() => {
-    setConversationLanguage(getLanguage());
-  }, [language]);
-  useEffect(() => {
     if (peer.current || microphone.current) void end();
-  }, [language, conversationLanguage]);
+  }, [conversationLanguage]);
   function transcript(
     id: string,
     role: Line["role"],
@@ -129,13 +145,17 @@ export default function LiveVoice({
     });
   }
   async function start() {
-    if (active || !selected || !consent) return;
+    if (active || starting.current || ending.current || !selected || !consent)
+      return;
+    starting.current = true;
     const current = ++attempt.current;
     setError("");
     setPhase("connecting");
     setLines([]);
     setMuted(false);
     setAudioBlocked(false);
+    setConnectionInterrupted(false);
+    setTranscriptUnavailable(false);
     recent.current.clear();
     try {
       if (
@@ -180,8 +200,23 @@ export default function LiveVoice({
       };
       pc.onconnectionstatechange = () => {
         if (current !== attempt.current) return;
-        if (["failed", "closed", "disconnected"].includes(pc.connectionState))
-          void end();
+        if (pc.connectionState === "disconnected") {
+          setConnectionInterrupted(true);
+          if (!disconnectTimer.current)
+            disconnectTimer.current = setTimeout(() => {
+              disconnectTimer.current = undefined;
+              if (
+                current === attempt.current &&
+                pc.connectionState === "disconnected"
+              )
+                void end();
+            }, 8000);
+          return;
+        }
+        if (disconnectTimer.current) clearTimeout(disconnectTimer.current);
+        disconnectTimer.current = undefined;
+        setConnectionInterrupted(false);
+        if (["failed", "closed"].includes(pc.connectionState)) void end();
       };
       const channel = pc.createDataChannel("oai-events");
       events.current = channel;
@@ -203,42 +238,29 @@ export default function LiveVoice({
         )
           return;
         try {
-          const data = JSON.parse(event.data) as Record<string, unknown>;
-          if (typeof data.event_id === "string") {
-            if (recent.current.has(data.event_id)) return;
-            recent.current.add(data.event_id);
+          const data = JSON.parse(event.data) as unknown;
+          const normalized = parseVoiceEvent(data);
+          if (!normalized) return;
+          if (
+            typeof normalized.eventId === "string" &&
+            recent.current.has(normalized.eventId)
+          )
+            return;
+          if (typeof normalized.eventId === "string") {
+            recent.current.add(normalized.eventId);
             if (recent.current.size > 128)
               recent.current.delete(recent.current.values().next().value!);
           }
-          const id =
-            typeof data.item_id === "string"
-              ? data.item_id
-              : typeof data.response_id === "string"
-                ? data.response_id
-                : "current";
-          if (
-            data.type ===
-              "conversation.item.input_audio_transcription.completed" &&
-            typeof data.transcript === "string"
-          )
-            transcript("user:" + id, "user", data.transcript);
-          if (
-            [
-              "response.output_audio_transcript.delta",
-              "response.audio_transcript.delta",
-            ].includes(String(data.type)) &&
-            typeof data.delta === "string"
-          )
-            transcript("assistant:" + id, "assistant", data.delta, true);
-          if (
-            [
-              "response.output_audio_transcript.done",
-              "response.audio_transcript.done",
-            ].includes(String(data.type)) &&
-            typeof data.transcript === "string"
-          )
-            transcript("assistant:" + id, "assistant", data.transcript);
-          if (data.type === "error") {
+          if (normalized.kind === "transcript")
+            transcript(
+              normalized.id,
+              normalized.role,
+              normalized.text,
+              normalized.append
+            );
+          if (normalized.kind === "transcription_failed")
+            setTranscriptUnavailable(true);
+          if (normalized.kind === "error") {
             setError(
               "A OpenAI interrompeu a conversa. Confira a conexão, a cota e o acesso ao modelo."
             );
@@ -283,6 +305,8 @@ export default function LiveVoice({
         setError(message);
         setPhase("error");
       }
+    } finally {
+      if (current === attempt.current) starting.current = false;
     }
   }
   if (workspace.role === "analyst") return null;
@@ -445,6 +469,20 @@ export default function LiveVoice({
               }[phase]
             )}
           </p>
+          {connectionInterrupted && (
+            <p className="notice" role="status">
+              {t(
+                "Conexão instável. Tentando recuperar o áudio por até oito segundos."
+              )}
+            </p>
+          )}
+          {transcriptUnavailable && (
+            <p className="notice" role="status">
+              {t(
+                "A transcrição de um trecho falhou. Você pode continuar falando."
+              )}
+            </p>
+          )}
           <audio
             ref={audio}
             controls
@@ -469,7 +507,7 @@ export default function LiveVoice({
           )}
           <p className="muted">
             {t(
-              "Esta interface encerra a sessão após cinco minutos. O limite de chamadas de IA também se aplica. Esses limites não são um teto financeiro na OpenAI. Sair desta tela ou trocar o idioma desliga o microfone."
+              "Esta interface encerra a sessão após cinco minutos. O limite de chamadas de IA também se aplica. Esses limites não são um teto financeiro na OpenAI. Sair desta tela desliga o microfone. O idioma da conversa é independente do idioma da interface."
             )}
           </p>
         </>
