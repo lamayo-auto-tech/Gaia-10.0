@@ -749,3 +749,9 @@ missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
 - Teste recomendado, no Supabase Dashboard: mudar apenas flag para `true`; função > Test > POST sem body, JWT legado anon/user válido, headers privados `x-gaia-probe-key` e `x-gaia-probe-action: auth`. Esperado HTTP 200 `OAUTH_CONFIRMED`, depois opcional `read` com `READ_ONLY_CONFIRMED`. Desabilitar flag após a validação.
 - O ambiente local desta conversa continua incapaz de resolver DNS externo do sandbox; o MCP Supabase não fornece escrita/inspeção de segredos ou invocação HTTP com headers privados. Não confundir 9 implantações com nove testes.
 - Guia completo: `docs/infra/PICPAY-SANDBOX-SEGREDOS-PASSO-A-PASSO.md`. Sem cobranças, serviços pagos, acesso a bancos Flower nem licenças comerciais liberadas.
+
+## 2026-11-15 — Verificação remota PicPay e segredo configurado pelo operador
+- Operador informou que cadastrou os cinco segredos no Supabase GAIA, mantendo `GAIA_CHARGEBACK_SANDBOX_PROBE_ENABLED=false` conforme orientação anterior. O conteúdo dos segredos não foi lido nem copiado.
+- Projeto GAIA Supabase confirmou estado ACTIVE_HEALTHY; Edge Function gaia-chargeback-sandbox-probe ACTIVE (versão indicada pelo Supabase: 9), `verify_jwt=true` e 3 tabelas privadas vazias com RLS.
+- Criado `scripts/verificar-contestacoes-edge-windows.ps1`, com entrada oculta da JWT anon legada e chave operacional para autenticação e GET controlados. Testes estáticos locais: URL esperada, corpo ausente, sem credenciais embutidas e ZIP íntegro. Não foi executado em Windows.
+- DNS externo deste container continua indisponível, portanto OAuth verdadeiro PicPay ainda não foi confirmado. A etapa operacional é alterar temporariamente o flag no Supabase para true, executar teste com credenciais da conta sem compartilhá-las, depois voltar o flag a false.
