@@ -29,6 +29,7 @@ import Settings from "./features/Settings";
 import Diagnostics from "./features/Diagnostics";
 import Billing from "./features/Billing";
 import PlanBenefits from "./features/PlanBenefits";
+import PicPayPixInfo from "./features/PicPayPixInfo";
 import LanguageSelector from "./features/LanguageSelector";
 type Page =
   | "home"
@@ -553,6 +554,7 @@ export default function App() {
                 ) : (
                   <section className="stack" aria-label={t("Assinatura e cobrança")}>
                     <PlanBenefits deployment="desktop" />
+                    <PicPayPixInfo />
                   </section>
                 ))}
               {page === "assistant" && (
