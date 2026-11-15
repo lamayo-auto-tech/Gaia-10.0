@@ -45,6 +45,7 @@ export default function LiveVoice({
     attempt = useRef(0),
     timer = useRef<ReturnType<typeof setTimeout>>(),
     disconnectTimer = useRef<ReturnType<typeof setTimeout>>(),
+    handshakeTimer = useRef<ReturnType<typeof setTimeout>>(),
     ending = useRef<Promise<void>>(),
     starting = useRef(false),
     mounted = useRef(true),
@@ -56,6 +57,8 @@ export default function LiveVoice({
     timer.current = undefined;
     if (disconnectTimer.current) clearTimeout(disconnectTimer.current);
     disconnectTimer.current = undefined;
+    if (handshakeTimer.current) clearTimeout(handshakeTimer.current);
+    handshakeTimer.current = undefined;
     microphone.current?.getTracks().forEach(track => track.stop());
     microphone.current = undefined;
     if (events.current) {
@@ -222,6 +225,8 @@ export default function LiveVoice({
       events.current = channel;
       channel.onopen = () => {
         if (current !== attempt.current) return;
+        if (handshakeTimer.current) clearTimeout(handshakeTimer.current);
+        handshakeTimer.current = undefined;
         capture.getAudioTracks().forEach(track => {
           track.enabled = true;
         });
@@ -290,6 +295,16 @@ export default function LiveVoice({
       }
       sessionId.current = result.sessionId;
       await pc.setRemoteDescription({ type: "answer", sdp: result.answerSdp });
+      if (channel.readyState !== "open")
+        handshakeTimer.current = setTimeout(() => {
+          handshakeTimer.current = undefined;
+          if (current === attempt.current && channel.readyState !== "open") {
+            setError(
+              "O canal de áudio não foi estabelecido. O microfone foi desligado."
+            );
+            void end();
+          }
+        }, 20000);
       timer.current = setTimeout(
         () => void end(),
         Math.max(0, Date.parse(result.expiresAt) - Date.now())

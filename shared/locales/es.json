@@ -1387,5 +1387,6 @@
   "Pix indisponível para cobrança real. O cartão segue administrado pela Stripe no ambiente web configurado.": "Pix no está disponible para cobros reales. Los pagos con tarjeta siguen gestionados por Stripe en el entorno web configurado.",
   "Esta interface encerra a sessão após cinco minutos. O limite de chamadas de IA também se aplica. Esses limites não são um teto financeiro na OpenAI. Sair desta tela desliga o microfone. O idioma da conversa é independente do idioma da interface.": "Esta interfaz finaliza la sesión después de cinco minutos. También se aplica el límite de llamadas de IA. Estos límites no restringen el gasto en OpenAI. Salir de esta pantalla apaga el micrófono. El idioma de la conversación es independiente del idioma de la interfaz.",
   "Conexão instável. Tentando recuperar o áudio por até oito segundos.": "Conexión inestable. Intentando recuperar el audio durante un máximo de ocho segundos.",
-  "A transcrição de um trecho falhou. Você pode continuar falando.": "La transcripción de un fragmento falló. Puede seguir hablando."
+  "A transcrição de um trecho falhou. Você pode continuar falando.": "La transcripción de un fragmento falló. Puede seguir hablando.",
+  "O canal de áudio não foi estabelecido. O microfone foi desligado.": "No se pudo establecer el canal de audio. Se ha apagado el micrófono."
 }
