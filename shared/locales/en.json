@@ -1372,5 +1372,10 @@
   "Formatos nativos disponíveis em Publicadores nativos, com seleção de conta, limites e aprovação separados. Consulte as limitações de cada formato.": "Native formats are available in Native publishers, with separate account selection, limits and approval. Check each format’s limitations.",
   "A verificação da conexão é uma consulta anterior, não autorização para publicar.": "Connection verification is a previous query, not authorization to publish.",
   "Publicação depende de recursos, política e aprovação próprios. Homologação real não comprovada pelo catálogo.": "Publishing depends on separate resources, policies and approval. The catalog does not prove live provider validation.",
-  "Requisitos atuais do portal oficial ainda pendentes de verificação.": "Current official portal requirements still need verification."
+  "Requisitos atuais do portal oficial ainda pendentes de verificação.": "Current official portal requirements still need verification.",
+  "Como obter token ou chave de acesso": "How to get an access token or API key",
+  "Abrir documentação oficial em nova aba ↗": "Open official documentation in a new tab ↗",
+  "Endereço oficial para copiar": "Official URL to copy",
+  "Se a janela não abrir, selecione e copie o endereço acima no seu navegador.": "If the window does not open, select and copy the URL above into your browser.",
+  "Idioma da conversa por voz": "Voice conversation language"
 }
