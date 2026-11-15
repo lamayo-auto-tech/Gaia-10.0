@@ -74,3 +74,25 @@ test('never caches an unsuccessful OAuth response', async () => {
   assert.equal(result.authorizedRead,true);
   assert.equal(attempts,3);
 });
+
+
+test('refuses oversized streamed response without content-length, never exposing case data', async () => {
+  const fixture = 'PRIVATE_CASE_DATA_SHOULD_NEVER_LEAK';
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode('{' + 'X'.repeat(280_000) + fixture + '}'));
+      controller.close();
+    },
+  });
+  const client = new PicPayChargebackSandbox(credentials, async (url) =>
+    String(url).endsWith('/oauth2/token') ? auth() : new Response(stream, {status:200}));
+  await assert.rejects(client.probeReadOnly(), error =>
+    error.message === 'CHARGEBACK_SANDBOX_RESPONSE_INVALID' &&
+    !error.message.includes(fixture));
+});
+
+test('rejects array-only malformed chargeback page', async () => {
+  const client = new PicPayChargebackSandbox(credentials, async (url) =>
+    String(url).endsWith('/oauth2/token') ? auth() : new Response('[]', {status:200}));
+  await assert.rejects(client.probeReadOnly(),/CHARGEBACK_SANDBOX_RESPONSE_INVALID/);
+});

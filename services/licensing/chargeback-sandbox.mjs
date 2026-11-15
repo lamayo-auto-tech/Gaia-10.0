@@ -22,10 +22,32 @@ async function responseJson(response, maxBytes) {
   if (!response.ok || Number(response.headers.get('content-length') ?? 0) > maxBytes)
     throw new Error('CHARGEBACK_SANDBOX_PROVIDER_UNAVAILABLE');
   try {
-    const body = await response.text();
-    if (body.length > maxBytes) throw new Error('too large');
-    const json = JSON.parse(body);
-    if (!json || typeof json !== 'object') throw new Error('invalid');
+    if (!response.body) throw new Error('empty response');
+    const reader = response.body.getReader();
+    let total = 0;
+    const parts = [];
+    try {
+      while (true) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        total += chunk.value.byteLength;
+        if (total > maxBytes) {
+          await reader.cancel();
+          throw new Error('response too large');
+        }
+        parts.push(chunk.value);
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    const body = new Uint8Array(total);
+    let offset = 0;
+    for (const part of parts) {
+      body.set(part, offset);
+      offset += part.byteLength;
+    }
+    const json = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(body));
+    if (!json || typeof json !== 'object' || Array.isArray(json)) throw new Error('invalid');
     return json;
   } catch {
     throw new Error('CHARGEBACK_SANDBOX_RESPONSE_INVALID');
