@@ -1,0 +1,21 @@
+{
+  "schema": "gaia.public.release.v1",
+  "channel": "stable",
+  "version": "1.4.0",
+  "product": "GAIA Windows",
+  "platforms": ["Windows 10 x64", "Windows 11 x64"],
+  "artifact": "gaia-1.4.0-windows-x64.exe",
+  "sizeBytes": 156732334,
+  "sha256": "38c93bc05512d785ffdce0a4f692cadf28886ed74907818c50da96fbbea32c11",
+  "signed": false,
+  "signedPublisher": null,
+  "sourceVerified": true,
+  "publicDownloadAvailable": false,
+  "downloadRequiresGitHubRepositoryAccess": true,
+  "restrictedDownloadUrl": "https://github.com/keday49c/Gaia-10.0/blob/45afff821f573a7b9b52b2b24a29d6460af78336/gaia-1.4.0-windows-x64.exe",
+  "releasePage": "https://github.com/keday49c/Gaia-10.0/releases/tag/v1.4.0",
+  "validationRecord": "https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/installer-gaia-1.4.0-windows-validated.json",
+  "currentVersionNotes": "Formatos iniciais de integração, revisões de campanhas e uso local. Veja o changelog do repositório para detalhes.",
+  "publisherApprovalPending": true,
+  "lastReviewed": "2026-11-14"
+}

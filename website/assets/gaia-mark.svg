@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Emblema geométrico da GAIA">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#75f4eb"/><stop offset="1" stop-color="#907dff"/></linearGradient></defs>
+<rect width="64" height="64" rx="19" fill="#121625"/><path d="M32 9 52 20v24L32 55 12 44V20z" fill="none" stroke="url(#g)" stroke-width="3.5"/><path d="M42 24c-2-4-5-6-10-6-8 0-14 7-14 14 0 9 6 15 14 15 7 0 12-5 13-12H33" fill="none" stroke="#e7edf9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

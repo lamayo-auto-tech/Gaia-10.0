@@ -689,3 +689,10 @@ missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
 - Nova normalização explícita de eventos Realtime filtra erros privados, IDs e texto da transcrição, aceita parciais e finais e indica falha de transcrição sem fingir que o serviço foi concluído.
 - Foram adicionados testes unitários das opções dos três idiomas, SDP, transporte autenticado usando fixture e parsing dos eventos. Isto **não equivale** a uma chamada real OpenAI com microfone e crédito de API.
 - Nenhum serviço AWS, Stripe, PicPay ou publicação de anúncios foi acionado nesta frente.
+
+## 2026-11-15 — Site público 0.3 e animações hero neon (Wix)
+- Site Wix único atualizado: https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com (metaSiteId f53fc134-ba63-4896-abaf-8b407d0b18fc).
+- Código-fonte completo da vitrine em `website/` (HTML, CSS, JS, 9 logomarcas SVG, termos, manifesto, documentação). Sempre sincronizar site Wix + branch feature, sem misturar o site de marketing com o app React.
+- Hero: texto e gradiente animados, painel com iluminação e microparallax condicionado a mouse, 3 atalhos neon e feedback nos CTAs. `prefers-reduced-motion` desativa movimento, e botões preservam foco de teclado.
+- Site exibe conexões por API sem alegar homologação de integrações em contas reais, nem resultados ou parceria oficial. Sem checkout ativo.
+- PicPay Empresas é o meio pretendido para Pix direto e cartão na futura venda; adaptadores de sandbox e webhook já existem, mas **não** criam cobrança nem habilitam assinaturas. Não guardar CPF/CNPJ, tokens ou segredo no site.
