@@ -38,6 +38,17 @@ export default function PlanBenefits({
           "Planos pagos em preparação. Nenhum pagamento, licença ou renovação está ativo nesta versão."
         )}
       </p>
+      {local && (
+        <section aria-label={t("Como funcionará a assinatura no GAIA Windows")}>
+          <h3>{t("Como funcionará a contratação pelo GAIA Windows")}</h3>
+          <ol>
+            <li>{t("Escolha seu plano no aplicativo instalado.")}</li>
+            <li>{t("Confira o pagamento em ambiente protegido, quando disponível.")}</li>
+            <li>{t("A licença será ativada somente após confirmação do pagamento pelo servidor.")}</li>
+          </ol>
+          <p className="muted">{t("Fluxo em preparação: os botões de assinatura permanecem desativados. Não há cobrança ou ativação nesta versão.")}</p>
+        </section>
+      )}
       <div className="license-plan-grid" aria-label={t("Planos disponíveis para consulta")}>
         {plans.map(plan => (
           <section key={plan.id} className="license-plan-card">
