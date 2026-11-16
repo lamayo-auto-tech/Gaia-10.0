@@ -34,7 +34,7 @@ function summary(row) {
   return {id:row.id,plan:row.plan_code,status:row.status,amountMinor:row.amount_minor,currency:"BRL",expiresAt:row.paid_until??null};
 }
 /** This is an operator-only SANDBOX service, not a public checkout server. */
-export function createLicensingServer({store,picpay,signingPrivateKey,adminSecret,webhookSecret,now=()=>Date.now()}) {
+export function createLicensingServer({store,picpay,signingPrivateKey,adminSecret,webhookSecret,walletWorkflow=null,now=()=>Date.now()}) {
   if(!store||!picpay||!signingPrivateKey||typeof adminSecret!=="string"||adminSecret.length<32||typeof webhookSecret!=="string"||webhookSecret.length<16)throw new Error("LICENSING_NOT_CONFIGURED");
   const counts=new Map();
   const reconcile=async(row)=>{
@@ -96,6 +96,20 @@ export function createLicensingServer({store,picpay,signingPrivateKey,adminSecre
         const moment=Math.floor(now()/1000);
         const token=issueLicense({orderId:id,plan:paid.plan_code,deviceId:input.deviceId,paidUntil:until,keyPem:signingPrivateKey,now:moment});
         return respond(res,200,{token,plan:paid.plan_code,expiresAt:new Date(Math.min(until,moment+72*3600)*1000).toISOString()});
+      }
+      if(req.method==="POST"&&path==="/v1/webhooks/picpay-wallet") {
+        // Disarmed until wallet mode is explicitly enabled and reconciler deployed.
+        if(!walletWorkflow)return respond(res,503,{code:"WALLET_COMMERCE_DISABLED"});
+        const payload=await jsonBody(req);
+        try {
+          const outcome=await walletWorkflow.acceptCallback({
+            receivedSellerToken:req.headers["x-seller-token"],payload
+          });
+          // PicPay expects HTTP 200 for acknowledged callbacks.
+          return respond(res,200,{accepted:outcome.accepted});
+        } catch {
+          return respond(res,403,{code:"WALLET_CALLBACK_REJECTED"});
+        }
       }
       if(req.method==="POST"&&path==="/v1/webhooks/picpay") {
         const eventType=req.headers.event_type??req.headers["event-type"];
