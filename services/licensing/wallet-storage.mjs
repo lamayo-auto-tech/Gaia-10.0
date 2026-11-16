@@ -23,6 +23,29 @@ export function walletPostgresStore(pool) {
       if(r.rowCount!==1) throw new Error("ORDER_DUPLICATE");
       return referenceId;
     },
+    async markCreateAttempt(referenceId) {
+      const result=await pool.query(
+        `UPDATE gaia_licensing.wallet_orders
+         SET status='creating',create_attempted_at=now(),updated_at=now()
+         WHERE reference_id=$1 AND status='created' AND create_attempted_at IS NULL
+         RETURNING reference_id`,[referenceId]);
+      // Reject duplicate POST attempts. Resolve unknown states through authenticated status.
+      return result.rowCount===1;
+    },
+    async markProviderIntentCreated(referenceId,paymentUrl) {
+      const result=await pool.query(
+        `UPDATE gaia_licensing.wallet_orders
+         SET status='pending',payment_url=$2,provider_intent_created_at=now(),updated_at=now()
+         WHERE reference_id=$1 AND status='creating'
+         RETURNING reference_id`,[referenceId,paymentUrl]);
+      if(result.rowCount!==1)throw new Error("WALLET_INTENT_STATE_CONFLICT");
+    },
+    async markCreateUncertain(referenceId) {
+      await pool.query(
+        `UPDATE gaia_licensing.wallet_orders
+         SET status='uncertain',updated_at=now() WHERE reference_id=$1 AND status='creating'`,
+        [referenceId]);
+    },
     async enqueue({referenceId,authorizationId}) {
       const client=await pool.connect();
       try {
