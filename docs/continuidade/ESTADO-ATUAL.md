@@ -773,3 +773,15 @@ missão integral 0.7 não deve ser marcada como finalizada neste checkpoint.
 - Testes unitários da defesa de request body: **9/9**, incluindo POST sem stream, string vazia, `{}`, JSON de exemplo rejeitado, payload com token rejeitado, stream excessivo e várias mensagens vazias. Testes locais, não OAuth real.
 - Código fonte e helper: `supabase/functions/gaia-chargeback-sandbox-probe/{index.ts,body-guard.mjs}` e `tests/security/gaia-probe-body.test.mjs`. Supabase versão 14 `ACTIVE`, `verify_jwt=true`.
 - Se receber `403 ACCESS_DENIED`, rever a chave **sem a revelar**; se `503 DISABLED_NOT_CONFIGURED`, conferir o modo sandbox, flag e formato dos segredos; se `401`, conferir JWT do painel. Se `200 OAUTH_CONFIRMED`, o sandbox autenticou, sem pagamento.
+
+## 2026-11-15 — Diagnóstico protegido do erro 503 (configurações)
+
+Após múltiplos `503 DISABLED_NOT_CONFIGURED` no teste do Supabase, identificou-se que a função valida cinco condições conjuntamente, sem dizer qual falhou. Foi publicada a Edge Function **versão 21** no projeto exclusivo `GAIA-Licensing-Sandbox`, com `verify_jwt=true` e código sincronizado ao GitHub.
+
+- `supabase/functions/gaia-chargeback-sandbox-probe/config-diagnostics.mjs` verifica apenas os formatos/flags dos cinco segredos e retorna seus **nomes**, nunca valores.
+- Se alguma configuração falhar, a função mantém a mesma resposta pública `503 DISABLED_NOT_CONFIGURED`, mas grava uma mensagem administrativa `GAIA_PROBE_CONFIG_CHECK_FAIL:GAIA_...` nos Edge Function Logs. Não registra Client Secret, token, chave operacional, headers, payload ou identificadores de clientes.
+- Se passar nas cinco verificações, continua exigindo JWT e `x-gaia-probe-key`, modo sandbox, `POST` sem corpo ou `{}`. Só então chama OAuth de sandbox.
+- **Oito testes locais Node.js passaram** para valores corretos, flag desabilitada, modo inválido, chave curta, Client ID/Secret incorretos, falhas múltiplas e entrada malformada. Não houve autenticação real no PicPay.
+- **Operação seguinte:** o proprietário deve executar **uma única vez** `POST` com `x-gaia-probe-action: auth` e chave longa no campo Headers (não Query Parameters), sem incluir segredos no chat. Depois consultar `Edge Functions > Logs` do GAIA ou pedir ao assistente para consultar o diagnóstico gerado. `503` significa configurações inválidas, `403` chave do header divergente, `502` falha OAuth/provedor, `200 OAUTH_CONFIRMED` sucesso.
+- A chave operacional publicada em captura anterior foi exposta; **rotacioná-la no Supabase** e também no cabeçalho de teste. Ao terminar, retornar `GAIA_CHARGEBACK_SANDBOX_PROBE_ENABLED=false`.
+- Nenhum serviço pago, cobrança, emissão de licença ou modificação de Flower nesta mudança.
