@@ -108,3 +108,17 @@ test("Wallet OAuth probe refuses unauthenticated operation without contacting th
   assert.notEqual(body.result,"OAUTH_CONFIRMED");
   assert.equal(Object.hasOwn(body,"access_token"),false);
 });
+
+test("Supabase Auth configuration requires verified email before commerce",async(t)=>{
+  const key=process.env.GAIA_SUPABASE_PUBLISHABLE_KEY;
+  if(!key){t.skip("Project publishable key not configured in this CI");return;}
+  const response=await fetch("https://mcyazcafcjefpqawepcy.supabase.co/auth/v1/settings",{
+    method:"GET",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(15000),
+    headers:{apikey:key}
+  });
+  assert.equal(response.status,200,"Auth settings endpoint not accessible with publishable key");
+  const raw=await response.text();
+  assert.ok(raw.length<16384);
+  const settings=JSON.parse(raw);
+  assert.equal(settings.mailer_autoconfirm,false,"Unsafe: commercial signup email auto-confirm is enabled or unverifiable");
+});
