@@ -75,7 +75,7 @@ export function picpayBrlToMinor(amount) {
   if(typeof amount!=="number" || !Number.isFinite(amount) || amount<0)
     return null;
   const value=String(amount);
-  if(!/^\\d+(?:\\.\\d{1,2})?$/.test(value)) return null;
+  if(!/^\d+(?:\.\d{1,2})?$/.test(value)) return null;
   const [integer,fraction=""]=value.split(".");
   const cents=BigInt(integer)*100n+BigInt(fraction.padEnd(2,"0"));
   return cents<=BigInt(Number.MAX_SAFE_INTEGER)?Number(cents):null;
