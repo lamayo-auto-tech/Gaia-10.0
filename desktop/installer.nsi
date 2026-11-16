@@ -136,11 +136,6 @@ FunctionEnd
 
 Section "Uninstall"
   SetShellVarContext current
-  Delete "$DESKTOP\${GAIA_INSTALL_NAME}.lnk"
-  Delete "$SMPROGRAMS\${GAIA_INSTALL_NAME}\GAIA.lnk"
-  RMDir "$SMPROGRAMS\${GAIA_INSTALL_NAME}"
-  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${GAIA_REG_NAME}"
-  DeleteRegKey HKCU "Software\${GAIA_REG_NAME}"
   ; Refuse to remove a directory owned by the other GAIA channel,
   ; including when an uninstaller binary has been moved or invoked manually.
   IfFileExists "$INSTDIR\gaia-install.id" 0 keep_unknown
@@ -153,6 +148,11 @@ Section "Uninstall"
   StrCmp $1 "${GAIA_MARKER}" uninstall_owned
   Abort
   uninstall_owned:
+  Delete "$DESKTOP\${GAIA_INSTALL_NAME}.lnk"
+  Delete "$SMPROGRAMS\${GAIA_INSTALL_NAME}\GAIA.lnk"
+  RMDir "$SMPROGRAMS\${GAIA_INSTALL_NAME}"
+  DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${GAIA_REG_NAME}"
+  DeleteRegKey HKCU "Software\${GAIA_REG_NAME}"
   RMDir /r "$INSTDIR"
   keep_unknown:
   ; User data in APPDATA\GAIA is intentionally preserved.
