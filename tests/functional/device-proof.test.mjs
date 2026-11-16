@@ -8,11 +8,11 @@ import {createWalletDeviceProof,deviceChallengeMessage,DEVICE_PROOF_VERSION}
 const tenantId="123e4567-e89b-42d3-a456-426614174000";
 const userId="123e4567-e89b-42d3-a456-426614174001";
 const referenceId="123e4567-e89b-42d3-a456-426614174002";
-const deviceId=createHash("sha256").update(spkiBytes).digest("hex");
 const identity={verified:true,tenantMembershipVerified:true,tenantId,userId};
 const keys=generateKeyPairSync("ec",{namedCurve:"prime256v1"});
 const spkiBytes=keys.publicKey.export({format:"der",type:"spki"});
 const spki=spkiBytes.toString("base64");
+const deviceId=createHash("sha256").update(spkiBytes).digest("hex");
 
 function mockDatabase({enrolled=true,expired=false}={}) {
   const state={row:null,consumed:false,queries:[],rollbacks:0,commits:0,released:0};
