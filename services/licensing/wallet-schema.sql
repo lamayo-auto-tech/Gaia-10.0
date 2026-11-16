@@ -4,6 +4,7 @@ BEGIN;
 CREATE TABLE IF NOT EXISTS gaia_licensing.wallet_orders (
   reference_id text PRIMARY KEY CHECK (length(reference_id) BETWEEN 1 AND 64 AND reference_id ~ '^[A-Za-z0-9_-]+$'),
   tenant_id uuid NOT NULL,
+  buyer_id uuid,
   plan_code text NOT NULL CHECK (plan_code IN ('starter','pro','studio')),
   amount_minor integer NOT NULL CHECK (amount_minor > 0),
   currency text NOT NULL DEFAULT 'BRL' CHECK (currency = 'BRL'),
@@ -31,6 +32,7 @@ CREATE TABLE IF NOT EXISTS gaia_licensing.wallet_callback_inbox (
 );
 CREATE INDEX IF NOT EXISTS wallet_callback_pending_idx ON gaia_licensing.wallet_callback_inbox(next_attempt_at,id) WHERE status IN ('queued','retry');
 CREATE INDEX IF NOT EXISTS wallet_callback_processing_idx ON gaia_licensing.wallet_callback_inbox(processing_started_at,id) WHERE status='processing';
+CREATE INDEX IF NOT EXISTS wallet_orders_buyer_idx ON gaia_licensing.wallet_orders(buyer_id,created_at);
 CREATE INDEX IF NOT EXISTS wallet_orders_tenant_idx ON gaia_licensing.wallet_orders(tenant_id,created_at);
 ALTER TABLE gaia_licensing.wallet_orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE gaia_licensing.wallet_callback_inbox ENABLE ROW LEVEL SECURITY;
