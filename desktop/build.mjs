@@ -205,7 +205,9 @@ function signWindows(file) {
   execFileSync(tool, ["verify", "/pa", file], { stdio: "inherit" });
 }
 signWindows(join(distribution, "GAIA.exe"));
-const outputName = "gaia-1.4.0-windows-x64.exe";
+const outputName = process.env.GAIA_WINDOWS_BUILD_CHANNEL === "candidate"
+  ? `gaia-${pkg.version}-candidate-${sourceCommit.slice(0,12)}-windows-x64.exe`
+  : "gaia-1.4.0-windows-x64.exe";
 const output = join(root, outputName);
 const args = [
   `${process.platform === "win32" ? "/" : "-"}INPUTCHARSET`,
