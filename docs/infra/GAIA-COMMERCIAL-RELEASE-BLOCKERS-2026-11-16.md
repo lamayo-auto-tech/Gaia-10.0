@@ -233,3 +233,20 @@ Não habilitar flags financeiras nem declarar produção pronta com base somente
 - **Comercial:** documentos jurídicos e suporte sem aprovação; botão público de instalador continua desativado.
 
 **Estado final:** NÃO HOMOLOGADO PARA VENDAS. Sem emissão de licença paga, cobranças, exportação de chaves ou instalação que substitua GAIA 1.4.0.
+
+
+## Checkpoint adicional: adaptador nativo TPM do GAIA Windows Candidate
+
+- `desktop/tpm-signer.ps1` criado: operações `ensure`, `public` e `sign` sobre `Microsoft Platform Crypto Provider` e chave ECDSA-P256 nomeada `GAIA.DeviceProof.v1`; política sem exportação privada; exporta somente SPKI DER público; formato de assinatura SHA-256/IEEE-P1363. Não há fallback para Software KSP.
+- `desktop/tpm-device.mjs` criado: invoca PowerShell com execução limitada, sem registrar erros de CNG, e confere fornecedor, algoritmo, hash SHA256(SPKI) e mensagem canonical de sete linhas compatível com o backend.
+- `services/licensing/device-proof.mjs` reforçado para exigir que o identificador do dispositivo seja exatamente SHA256 da chave pública SPKI registrada, bloqueando a substituição de uma chave distinta sob identificador copiado.
+- `desktop/build.mjs` copia esses componentes **somente para GAIA Candidate**; não modifica o GAIA 1.4.0 estável.
+- `tests/desktop/tpm-device.test.mjs` adiciona verificações de igualdade do payload entre Windows/backend, assinatura P1363 simulada, rejeição de outro provedor, atestação falsa e ausência de fallback de software.
+- `tests/desktop/tpm-hardware-smoke.mjs` oferece prova local em máquina Windows com TPM **somente com opt-in explícito** `GAIA_TPM_SMOKE_APPROVED=true`; nenhuma cobrança, pedido, inscrição remota ou emissão paga. **Não foi executado em hardware real neste ambiente**.
+- Atualizado o workflow de candidato Windows para incluir os novos arquivos e testes estáticos; a execução Windows continua pendente por falha prévia no GitHub Actions.
+- Documentação e instruções em `docs/infra/GAIA-TPM-DEVICE-PROOF-V1.md`.
+
+### Segurança / GO-NO-GO
+- A execução Linux do Render com mocks demonstra consistência de protocolo, não atestação TPM. A criação do par de chaves por Platform KSP **não basta** como prova de atestação remota confiável.
+- Ainda faltam mecanismo de validação de atestação, inscrição autenticada de chave pública, endpoint HTTPS de desafio, vinculação de verificador ao emissor, teste físico Windows e transferência auditada entre computadores.
+- Continuar bloqueando `GAIA_WALLET_LICENSE_ENABLED`, PicPay real, checkout e publicação de instalador comercial.
