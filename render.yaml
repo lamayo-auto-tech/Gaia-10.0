@@ -6,7 +6,7 @@ services:
     name: gaia-site-staging
     runtime: static
     branch: feature/gaia-0.7-reconstrucao
-    buildCommand: echo "GAIA marketing site uses reviewed static HTML, CSS and JS"
+    buildCommand: node --test tests/functional/site-download.test.mjs
     staticPublishPath: ./website
     headers:
       - path: /*
