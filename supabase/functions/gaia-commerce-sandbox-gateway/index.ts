@@ -30,7 +30,8 @@ function json(data: unknown, status = 200, origin: string | null = null) {
 }
 function acceptedOrigin(value: string | null): boolean {
   if (!value) return true;
-  if (value === "https://gaia10vercel.app") return true;
+  if (value === "https://gaia10vercel.app" ||
+      value === "https://gaia-site-staging.onrender.com") return true;
   return /^http:\/\/(?:localhost|127\.0\.0\.1):\d{1,5}$/.test(value);
 }
 async function confirmedUser(req: Request): Promise<string|null> {
