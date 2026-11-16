@@ -37,6 +37,7 @@ export function walletStatusClient({clientId,clientSecret,fetchImpl=fetch}) {
     try{return await ongoing;}finally{ongoing=null;}
   }
   return Object.freeze({
+    getAccessToken:()=>token(),
     async getDetails(referenceId) {
       if(typeof referenceId!=="string" || !/^[A-Za-z0-9_-]{1,64}$/.test(referenceId))
         throw new Error("WALLET_REFERENCE_INVALID");
