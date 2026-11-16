@@ -23,7 +23,8 @@ export default function CommerceAccount() {
   const authOrigin = (import.meta.env.VITE_GAIA_COMMERCE_AUTH_URL ?? "").trim();
   const publicKey = (import.meta.env.VITE_GAIA_COMMERCE_PUBLIC_KEY ?? "").trim();
   const apiOrigin = (import.meta.env.VITE_GAIA_LICENSING_API_URL ?? "").trim();
-  const configured = import.meta.env.VITE_GAIA_COMMERCE_ENABLED === "true" &&\n    /^https:\/\//.test(authOrigin) &&
+  const configured = import.meta.env.VITE_GAIA_COMMERCE_ENABLED === "true" &&
+    /^https:\/\//.test(authOrigin) &&
     /^https:\/\//.test(apiOrigin) && publicKey.length > 10;
   const [mode,setMode]=useState<Mode>("login");
   const [email,setEmail]=useState("");
