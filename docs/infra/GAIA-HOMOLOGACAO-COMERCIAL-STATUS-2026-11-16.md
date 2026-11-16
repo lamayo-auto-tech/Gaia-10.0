@@ -71,3 +71,16 @@
 
 ## Política de execução
 As funções remotas de conta na sandbox só devem ser usadas com credenciais e contas de teste. Não transportar segredos em commits, frontend, mensagens ou logs. Não publicar uma versão comercial ou ativar cobranças enquanto houver bloqueios acima.
+
+## Checkpoint adicional de homologação: correções e verificação final
+- Corrigido o instalador NSIS para recusar diretórios de outra edição mesmo quando o usuário seleciona manualmente uma pasta existente. O marcador instalado `gaia-install.id` agora é lido e precisa corresponder a `GAIA_MARKER`, que distingue GAIA de GAIA Candidate.
+- Atualizado `tests/desktop/candidate-isolation.test.mjs`; as três verificações estáticas foram executadas novamente e passaram, incluindo a nova checagem do marcador.
+- Atualizado `.github/workflows/licensing-security.yml` para testar no CI o HTTPS do gateway de homologação, exigir `paymentsEnabled=false`, `licensesEnabled=false`, `deviceLimit=1` e HTTP 503 em checkout e licença. **O resultado desse CI ainda não está confirmado**.
+- Tentativa de acessar `/functions/v1/gaia-commerce-sandbox-gateway/health` diretamente não obteve uma resposta HTTP neste ambiente devido à indisponibilidade de acesso externo/DNS. A função consta como ACTIVE no Supabase, mas não como homologada ponta a ponta.
+- Banco verificado: `wallet_orders=0`, `wallet_callback_inbox=0`, `account_memberships=0`, `wallet_device_bindings=0`, índice `wallet_orders_one_open_checkout_per_tenant=1`.
+- Supabase registra também as funções isoladas `gaia-wallet-oauth-probe` e `gaia-chargeback-sandbox-probe` como ACTIVE. Elas são diagnósticos administrativos, **não confirmação de OAuth bem-sucedido**; não foram invocadas com segredos nem efetuaram cobranças.
+- O status mais recente da Vercel consultado neste checkpoint para o commit `a405beef631ac5273d60fc4ed3ead096b2f1a80e` foi **failure** com link informando `upgradeToPro=build-rate-limit`; é bloqueio de limite de builds, não prova de teste de qualidade e não significa que o site foi atualizado.
+- Sem evidência de novo instalador Windows gerado, assinado, executado e disponível para download. Nenhuma cobrança ou licença real foi ativada.
+
+### Consequência
+**NO-GO COMERCIAL** permanece. Dependências externas concretas: remover/aguardar limite Vercel, configurar o banco privado para o gateway Supabase e validar HTTP, configurar SMTP/recuperação, homologar PicPay com autenticação real em ambiente controlado, implementar prova criptográfica de computador, confirmar CI Windows e disponibilizar EXE real. Todas as flags financeiras ficam desabilitadas.
