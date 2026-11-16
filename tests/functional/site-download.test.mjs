@@ -8,6 +8,7 @@ import "./wallet-schema.test.mjs";
 import "./device-proof.test.mjs";
 import "./commerce-account.test.mjs";
 import "../desktop/candidate-isolation.test.mjs";
+import "../desktop/tpm-device.test.mjs";
 // Real staging HTTPS integration: no credentials, no money movements.
 import "../integration/gaia-supabase-live.test.mjs";
 
