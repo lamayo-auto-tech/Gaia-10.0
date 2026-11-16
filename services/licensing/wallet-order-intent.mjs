@@ -20,8 +20,15 @@ export async function prepareWalletOrder({
   if(!(now instanceof Date) || !Number.isFinite(now.getTime()))
     throw new Error("ORDER_DATE_INVALID");
   const periodStart=new Date(now);
-  const periodEnd=new Date(now);
-  periodEnd.setUTCMonth(periodEnd.getUTCMonth()+1);
+  // Clamp to the last day of the next month (Jan 31 -> Feb 28/29).
+  const year=periodStart.getUTCFullYear();
+  const month=periodStart.getUTCMonth();
+  const day=periodStart.getUTCDate();
+  const daysInNextMonth=new Date(Date.UTC(year,month+2,0)).getUTCDate();
+  const periodEnd=new Date(periodStart);
+  periodEnd.setUTCDate(1);
+  periodEnd.setUTCMonth(month+1);
+  periodEnd.setUTCDate(Math.min(day,daysInNextMonth));
   // Unique reference: no customer PII and no guessable sequential ID.
   const referenceId=randomUUID();
   await store.registerOrder({
