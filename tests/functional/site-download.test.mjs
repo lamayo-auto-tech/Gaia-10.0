@@ -1,3 +1,12 @@
+// Portable verification subset: runs on Render's Linux static-site build
+// when GitHub Actions runners are unavailable. All provider/network calls in
+// these tests are mocked; no payments or outbound financial operations occur.
+import "./wallet-storage.test.mjs";
+import "./wallet-checkout.test.mjs";
+import "./wallet-license.test.mjs";
+import "./commerce-account.test.mjs";
+import "../desktop/candidate-isolation.test.mjs";
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
