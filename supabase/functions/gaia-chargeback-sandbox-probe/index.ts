@@ -1,3 +1,4 @@
+import { invalidSandboxSettings } from "./config-diagnostics.mjs";
 import { allowedProbeBody } from "./body-guard.mjs";
 /**
  * GAIA PicPay Chargeback / operator-only SANDBOX probe.
@@ -72,11 +73,13 @@ Deno.serve(async (req: Request) => {
   const operator=Deno.env.get("GAIA_CHARGEBACK_SANDBOX_PROBE_KEY")||"";
   const clientId=Deno.env.get("GAIA_PICPAY_CHARGEBACK_SANDBOX_CLIENT_ID")||"";
   const clientSecret=Deno.env.get("GAIA_PICPAY_CHARGEBACK_SANDBOX_CLIENT_SECRET")||"";
-  if (enabled!=="true" || mode!=="sandbox" ||
-      !/^[a-zA-Z0-9_-]{43,128}$/.test(operator) ||
-      !/^[a-zA-Z0-9_-]{12,200}$/.test(clientId) ||
-      !/^[a-zA-Z0-9_]{16,200}$/.test(clientSecret))
+  // Log fixed, non-secret setting names to the project's private Edge Logs.
+  // Do not send diagnostic details to unauthenticated clients.
+  const invalidSettings=invalidSandboxSettings({enabled,mode,operator,clientId,clientSecret});
+  if (invalidSettings.length > 0) {
+    console.warn("GAIA_PROBE_CONFIG_CHECK_FAIL:" + invalidSettings.join(","));
     return answer(503,"DISABLED_NOT_CONFIGURED");
+  }
 
   const incoming=req.headers.get("x-gaia-probe-key")||"";
   if (incoming.length<43 || incoming.length>128 || !(await equals(incoming,operator)))
