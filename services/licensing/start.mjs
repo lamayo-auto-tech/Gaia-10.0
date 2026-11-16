@@ -63,6 +63,7 @@ if(env.GAIA_COMMERCE_ACCOUNT_ENABLED==="true") {
 // Wallet callback + reconciliation are opt-in only. Default remains disabled.
 // Never treat the Wallet credentials as Pix sandbox credentials.
 let walletWorkflow=null;
+let walletReconciliationStore=null;
 if(env.GAIA_WALLET_CALLBACK_ENABLED==="true") {
   if(env.GAIA_COMMERCE_MODE!=="sandbox" || env.GAIA_WALLET_LIVE_APPROVED!=="true")
     throw new Error("WALLET_LIVE_APPROVAL_REQUIRED");
@@ -74,6 +75,7 @@ if(env.GAIA_WALLET_CALLBACK_ENABLED==="true") {
     import("./wallet-provider.mjs")
   ]);
   const walletStore=walletPostgresStore(pool);
+  walletReconciliationStore=walletStore;
   const provider=walletStatusClient({
     clientId:env.GAIA_PICPAY_WALLET_CLIENT_ID,
     clientSecret:env.GAIA_PICPAY_WALLET_CLIENT_SECRET
@@ -110,5 +112,9 @@ const walletTimer=walletWorkflow?setInterval(async()=>{
   catch {console.warn("GAIA_WALLET_RECONCILIATION_RETRY");}
   finally {walletBusy=false;}
 },15000):null;
+const walletSweepTimer=walletReconciliationStore?setInterval(async()=>{
+  try{await walletReconciliationStore.enqueueMissingNotifications();}
+  catch{console.warn("GAIA_WALLET_SWEEP_RETRY");}
+},300000):null;
 for(const signal of ["SIGTERM","SIGINT"])
-  process.on(signal,()=>service.close(async()=>{if(walletTimer)clearInterval(walletTimer);await pool.end();process.exit(0)}));
+  process.on(signal,()=>service.close(async()=>{if(walletTimer)clearInterval(walletTimer);if(walletSweepTimer)clearInterval(walletSweepTimer);await pool.end();process.exit(0)}));
