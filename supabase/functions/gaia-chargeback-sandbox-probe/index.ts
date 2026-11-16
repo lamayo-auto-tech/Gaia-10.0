@@ -1,3 +1,4 @@
+import { classifyProviderStage } from "./provider-diagnostics.mjs";
 import { invalidSandboxSettings } from "./config-diagnostics.mjs";
 import { allowedProbeBody } from "./body-guard.mjs";
 /**
@@ -104,26 +105,39 @@ Deno.serve(async (req: Request) => {
   const audit = (result: "OAUTH_CONFIRMED" | "READ_ONLY_CONFIRMED" | "OAUTH_NOT_CONFIRMED" | "PROVIDER_NOT_CONFIRMED") => {
     console.info("GAIA_CHARGEBACK_SAFE_RESULT:" + result);
   };
+  let providerStage = "oauth_fetch";
+  let providerHttpStatus = 0;
   try {
     const authResponse=await fetch(OAUTH,{
       method:"POST",redirect:"error",signal:AbortSignal.timeout(10000),
       headers:{"Content-Type":"application/json",Accept:"application/json"},
       body:JSON.stringify({grant_type:"client_credentials",client_id:clientId,client_secret:clientSecret})
     });
+    providerStage = "oauth_response";
+    providerHttpStatus = authResponse.status;
     const auth=await safeJson(authResponse,16384);
     const token=auth.access_token;
     if (auth.token_type!=="Bearer" || typeof token!=="string" || token.length<20 || token.length>8192 ||
         !Number.isSafeInteger(auth.expires_in) || (auth.expires_in as number)<=0 || (auth.expires_in as number)>3600)
-      { audit("OAUTH_NOT_CONFIRMED"); return answer(502,"OAUTH_NOT_CONFIRMED"); }
+      {
+        console.warn("GAIA_PICPAY_PROVIDER_STAGE:OAUTH_RESPONSE_INVALID");
+        audit("OAUTH_NOT_CONFIRMED");
+        return answer(502,"OAUTH_NOT_CONFIRMED");
+      }
     if (action==="auth") { audit("OAUTH_CONFIRMED"); return answer(200,"OAUTH_CONFIRMED"); }
+    providerStage = "list_fetch";
+    providerHttpStatus = 0;
     const list=await fetch(READ,{
       method:"GET",redirect:"error",signal:AbortSignal.timeout(10000),
       headers:{Accept:"application/json",Authorization:"Bearer "+token}
     });
+    providerStage = "list_response";
+    providerHttpStatus = list.status;
     await safeJson(list,262144);
     audit("READ_ONLY_CONFIRMED");
     return answer(200,"READ_ONLY_CONFIRMED");
   } catch {
+    console.warn("GAIA_PICPAY_PROVIDER_STAGE:" + classifyProviderStage(providerStage, providerHttpStatus));
     audit("PROVIDER_NOT_CONFIRMED");
     return answer(502,"PROVIDER_NOT_CONFIRMED");
   }
