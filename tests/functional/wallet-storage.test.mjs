@@ -118,10 +118,28 @@ test("zero-row paid promotion cannot silently process callback or grant access",
   assert.ok(x.statements.some(x=>x.sql==="ROLLBACK"));
   assert.equal(x.statements.some(x=>x.sql.includes("SET status='processed'")),false);
 });
+test("paid device binding requires an attested, unrevoked key locked with the order",async()=>{
+  const x=pool(sql=>{
+    if(sql.includes("SELECT o.reference_id,o.plan_code,o.billing_period_end,o.device_id"))
+      return {rowCount:0,rows:[]}; // revoked/missing TPM registration
+    return empty;
+  });
+  const result=await walletPostgresStore(x).bindPaidWalletDevice({
+    referenceId,tenantId,buyerId,deviceId:"a".repeat(64)
+  });
+  assert.equal(result,null);
+  const gate=x.statements.find(x=>x.sql.includes("FROM gaia_licensing.wallet_orders o"));
+  assert.ok(gate?.sql.includes("JOIN gaia_licensing.wallet_device_keys k"));
+  assert.ok(gate.sql.includes("k.revoked_at IS NULL"));
+  assert.ok(gate.sql.includes("k.hardware_attestation_verified_at IS NOT NULL"));
+  assert.ok(gate.sql.includes("FOR UPDATE OF o,k"));
+  assert.equal(x.statements.some(x=>x.sql.includes("INSERT INTO gaia_licensing.wallet_device_bindings")),false);
+  assert.ok(x.statements.some(x=>x.sql==="ROLLBACK"));
+});
 test("another device ID never replaces tenant's first binding",async()=>{
   const first="a".repeat(64),second="b".repeat(64);
   const x=pool(sql=>{
-    if(sql.includes("SELECT reference_id,plan_code,billing_period_end,device_id"))
+    if(sql.includes("SELECT o.reference_id,o.plan_code,o.billing_period_end,o.device_id"))
       return {rowCount:1,rows:[{reference_id:referenceId}]};
     if(sql.includes("SELECT device_id FROM gaia_licensing.wallet_device_bindings"))
       return {rowCount:1,rows:[{device_id:first}]};
