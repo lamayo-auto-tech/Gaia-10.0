@@ -1,4 +1,4 @@
-import {createPublicKey,randomBytes,randomUUID,verify} from "node:crypto";
+import {createHash,createPublicKey,randomBytes,randomUUID,verify} from "node:crypto";
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const device=/^[a-f0-9]{64}$/;
@@ -96,10 +96,12 @@ export function createWalletDeviceProof({pool}) {
         [proof.challengeId,identity.tenantId,referenceId,deviceId,identity.userId]
       );
       if(r.rowCount!==1)throw new Error("DEVICE_PROOF_NOT_VALID");
-      const key=createPublicKey({
-        key:Buffer.from(r.rows[0].public_key_spki,"base64"),
-        format:"der",type:"spki"
-      });
+      const spki=Buffer.from(r.rows[0].public_key_spki,"base64");
+      if(spki.length<90 || spki.length>256 ||
+         spki.toString("base64")!==r.rows[0].public_key_spki ||
+         createHash("sha256").update(spki).digest("hex")!==deviceId)
+        throw new Error("DEVICE_PROOF_KEY_IDENTITY_MISMATCH");
+      const key=createPublicKey({key:spki,format:"der",type:"spki"});
       if(key.asymmetricKeyType!=="ec" ||
          key.asymmetricKeyDetails?.namedCurve!=="prime256v1")
         throw new Error("DEVICE_PROOF_INVALID_CURVE");
