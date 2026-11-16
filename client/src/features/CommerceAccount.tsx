@@ -68,7 +68,7 @@ export default function CommerceAccount() {
     try {
       if(mode==="reset") {
         if(!otpConfigured)throw new Error("Recuperação por código não configurada.");
-        await completeCommercePasswordRecovery({authOrigin,publishableKey,email,otp:recoveryCode,newPassword:password});
+        await completeCommercePasswordRecovery({authOrigin,publishableKey:publicKey,email,otp:recoveryCode,newPassword:password});
         setRecoveryCode("");
         setNotice("Senha atualizada. Entre com a nova senha.");
         setMode("login");
