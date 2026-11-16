@@ -60,16 +60,24 @@ jobs:
           if (-not $candidate) { throw 'Candidate installer missing' }
           $stable = Join-Path $env:LOCALAPPDATA 'Programs\GAIA'
           $candidateDir = Join-Path $env:LOCALAPPDATA 'Programs\GAIA Candidate'
-          $stableExisted = Test-Path $stable
+          # Emulate an existing stable installation with the stable channel
+          # ownership marker. The candidate must not alter its contents.
+          New-Item -ItemType Directory -Path $stable -Force | Out-Null
+          Set-Content -NoNewline -Path (Join-Path $stable 'gaia-install.id') -Value 'br.gaia.desktop'
+          Set-Content -NoNewline -Path (Join-Path $stable 'stable-sentinel.txt') -Value 'stable-do-not-touch'
+          $stableMarkerHash = (Get-FileHash -Algorithm SHA256 (Join-Path $stable 'gaia-install.id')).Hash
+          $stableSentinelHash = (Get-FileHash -Algorithm SHA256 (Join-Path $stable 'stable-sentinel.txt')).Hash
           $installer = Start-Process -FilePath $candidate.FullName -ArgumentList '/S' -Wait -PassThru
           if ($installer.ExitCode -ne 0) { throw 'Candidate silent install failed' }
           if (-not (Test-Path (Join-Path $candidateDir 'GAIA.exe'))) { throw 'Candidate executable missing after install' }
-          if ($stableExisted -ne (Test-Path $stable)) { throw 'Stable installation directory was modified' }
+          if ((Get-FileHash -Algorithm SHA256 (Join-Path $stable 'gaia-install.id')).Hash -ne $stableMarkerHash) { throw 'Stable channel marker was modified' }
+          if ((Get-FileHash -Algorithm SHA256 (Join-Path $stable 'stable-sentinel.txt')).Hash -ne $stableSentinelHash) { throw 'Stable channel sentinel was modified' }
           $uninstallerPath = Join-Path $candidateDir 'Desinstalar GAIA Candidate.exe'
           if (-not (Test-Path $uninstallerPath)) { throw 'Candidate uninstaller missing' }
           $uninstaller = Start-Process -FilePath $uninstallerPath -ArgumentList '/S' -Wait -PassThru
           if ($uninstaller.ExitCode -ne 0) { throw 'Candidate uninstall failed' }
-          if ($stableExisted -ne (Test-Path $stable)) { throw 'Stable path changed after candidate uninstall' }
+          if ((Get-FileHash -Algorithm SHA256 (Join-Path $stable 'gaia-install.id')).Hash -ne $stableMarkerHash) { throw 'Stable marker changed after uninstall' }
+          if ((Get-FileHash -Algorithm SHA256 (Join-Path $stable 'stable-sentinel.txt')).Hash -ne $stableSentinelHash) { throw 'Stable sentinel changed after uninstall' }
           'Windows candidate silent install/uninstall smoke completed' | Out-File -Encoding utf8 candidate-smoke.txt
       - uses: actions/upload-artifact@v4
         with:
