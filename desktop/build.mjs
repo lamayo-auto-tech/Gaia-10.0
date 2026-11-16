@@ -131,6 +131,10 @@ for (const file of [
 const candidateBuild = process.env.GAIA_WINDOWS_BUILD_CHANNEL === "candidate";
 if (candidateBuild) {
   await writeFile(join(app, "desktop/candidate.marker"), "GAIA development candidate\\n");
+  // TPM signing helper ships only in the development candidate. It does not
+  // enroll keys or enable paid licenses; 1.4.0 stable stays untouched.
+  await cp(join(root, "desktop/tpm-device.mjs"), join(app, "desktop/tpm-device.mjs"));
+  await cp(join(root, "desktop/tpm-signer.ps1"), join(app, "desktop/tpm-signer.ps1"));
 }
 const pkg = JSON.parse(await readFile(join(app, "package.json"), "utf8"));
 pkg.name = "gaia-desktop";
