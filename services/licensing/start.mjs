@@ -42,6 +42,18 @@ if(env.GAIA_COMMERCE_IDENTITY_ENABLED==="true") {
   });
   walletAccountStore=walletPostgresStore(pool);
 }
+// Commercial signup/login/recovery remain disabled until SMTP, email
+// confirmation and the HTTPS client proxy have been reviewed.
+let commerceAccount=null;
+if(env.GAIA_COMMERCE_ACCOUNT_ENABLED==="true") {
+  if(env.GAIA_COMMERCE_IDENTITY_ENABLED!=="true")
+    throw new Error("COMMERCE_IDENTITY_REQUIRED");
+  const {createCommerceAccountService}=await import("./commerce-account.mjs");
+  commerceAccount=createCommerceAccountService({
+    supabaseUrl:env.GAIA_SUPABASE_AUTH_URL,
+    publishableKey:env.GAIA_SUPABASE_PUBLISHABLE_KEY
+  });
+}
 // Wallet callback + reconciliation are opt-in only. Default remains disabled.
 // Never treat the Wallet credentials as Pix sandbox credentials.
 let walletWorkflow=null;
@@ -74,7 +86,8 @@ const service=createLicensingServer({
   webhookSecret:env.GAIA_PICPAY_WEBHOOK_TOKEN,
   walletWorkflow,
   verifyBuyer,
-  walletAccountStore
+  walletAccountStore,
+  commerceAccount
 });
 const port=Number(env.GAIA_LICENSE_PORT??"3851");
 if(!Number.isSafeInteger(port)||port<1024||port>65535)throw new Error("PORT_INVALID");
