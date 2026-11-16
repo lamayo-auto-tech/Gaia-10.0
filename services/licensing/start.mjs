@@ -29,6 +29,7 @@ const picpay=new PicPayPixSandbox({
 // No user_metadata or client-supplied tenant is trusted.
 let verifyBuyer=null;
 let walletAccountStore=null;
+let commerceEnrollment=null;
 if(env.GAIA_COMMERCE_IDENTITY_ENABLED==="true") {
   if(!env.GAIA_SUPABASE_AUTH_URL || !env.GAIA_SUPABASE_PUBLISHABLE_KEY)
     throw new Error("COMMERCE_AUTH_CONFIG_MISSING");
@@ -41,6 +42,11 @@ if(env.GAIA_COMMERCE_IDENTITY_ENABLED==="true") {
     pool
   });
   walletAccountStore=walletPostgresStore(pool);
+  const {createCommerceEnrollment}=await import("./commerce-enroll.mjs");
+  commerceEnrollment=createCommerceEnrollment({
+    supabaseUrl:env.GAIA_SUPABASE_AUTH_URL,
+    publishableKey:env.GAIA_SUPABASE_PUBLISHABLE_KEY,pool
+  });
 }
 // Commercial signup/login/recovery remain disabled until SMTP, email
 // confirmation and the HTTPS client proxy have been reviewed.
@@ -87,7 +93,8 @@ const service=createLicensingServer({
   walletWorkflow,
   verifyBuyer,
   walletAccountStore,
-  commerceAccount
+  commerceAccount,
+  commerceEnrollment
 });
 const port=Number(env.GAIA_LICENSE_PORT??"3851");
 if(!Number.isSafeInteger(port)||port<1024||port>65535)throw new Error("PORT_INVALID");
