@@ -16,6 +16,7 @@ import "../desktop/candidate-isolation.test.mjs";
 import "../desktop/tpm-device.test.mjs";
 // Real staging HTTPS integration: no credentials, no money movements.
 import "../integration/gaia-supabase-live.test.mjs";
+import "../integration/candidate-download-live.test.mjs";
 
 import test from "node:test";
 import assert from "node:assert/strict";
