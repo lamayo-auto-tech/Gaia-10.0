@@ -9,6 +9,8 @@ import "./wallet-schema.test.mjs";
 import "./device-proof.test.mjs";
 import "./device-proof-http.test.mjs";
 import "./device-transfer.test.mjs";
+import "./commerce-mfa.test.mjs";
+import "./device-transfer-http.test.mjs";
 import "./commerce-account.test.mjs";
 import "../desktop/candidate-isolation.test.mjs";
 import "../desktop/tpm-device.test.mjs";
