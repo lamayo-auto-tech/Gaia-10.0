@@ -1,3 +1,4 @@
+import CommerceAccount from "./CommerceAccount";
 import { t } from "../i18n";
 
 /** Public plan information only. Never grants access or simulates a payment. */
@@ -50,6 +51,7 @@ export default function PlanBenefits({
           <p className="muted">{t("Fluxo em preparação: os botões de assinatura permanecem desativados. Não há cobrança ou ativação nesta versão.")}</p>
         </section>
       )}
+      {local && <CommerceAccount />}
       {local && (
         <section className="card" aria-label={t("Minha assinatura GAIA Windows")}>
           <p className="eyebrow">{t("MINHA ASSINATURA")}</p>
