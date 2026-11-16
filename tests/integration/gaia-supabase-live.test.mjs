@@ -70,11 +70,24 @@ test("CORS preflight is enabled only for the approved origin",async()=>{
   assert.equal(response.headers.get("access-control-allow-origin"),allowedOrigin);
 });
 
-test("Supabase Auth API responds over HTTPS without creating an account",async()=>{
+test("Supabase Auth does not expose its health endpoint without an API key",async()=>{
   const response=await fetch("https://mcyazcafcjefpqawepcy.supabase.co/auth/v1/health",{
     method:"GET",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(15000)
   });
-  assert.equal(response.status,200,"Supabase Auth health endpoint unavailable");
+  assert.equal(response.status,401,"Unexpected anonymous access to Auth endpoint");
+});
+test("Supabase Auth is reachable with its publishable project key",async(t)=>{
+  // Public/publishable project key is not a merchant token or service_role.
+  // Inject it as a Render build-only environment variable, never in JS served
+  // by website/ or in logs. CI environments without it explicitly skip.
+  const key=process.env.GAIA_SUPABASE_PUBLISHABLE_KEY;
+  if(!key) {t.skip("Project publishable key not configured in this CI");return;}
+  assert.ok(key.startsWith("sb_publishable_"));
+  const response=await fetch("https://mcyazcafcjefpqawepcy.supabase.co/auth/v1/health",{
+    method:"GET",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(15000),
+    headers:{apikey:key}
+  });
+  assert.equal(response.status,200,"Supabase Auth health request with key unavailable");
   const text=await response.text();
   assert.ok(text.length<8192,"Unexpected auth health response size");
 });
