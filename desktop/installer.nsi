@@ -82,6 +82,21 @@ Function .onVerifyInstDir
 FunctionEnd
 
 Section "GAIA"
+  ; Directory-page verification is skipped by silent installs. Check again
+  ; before copying any files to prevent /S /D= from crossing channels.
+  IfFileExists "$INSTDIR\gaia-install.id" 0 install_unmarked
+  FileOpen $0 "$INSTDIR\gaia-install.id" r
+  IfErrors 0 install_read_marker
+    Abort
+  install_read_marker:
+  FileRead $0 $1
+  FileClose $0
+  StrCmp $1 "${GAIA_MARKER}" install_checked
+  Abort
+  install_unmarked:
+  IfFileExists "$INSTDIR\*.*" 0 install_checked
+  Abort
+  install_checked:
   SetShellVarContext current
   SetDetailsPrint textonly
   DetailPrint "Instalando o GAIA e seus componentes..."
@@ -126,7 +141,18 @@ Section "Uninstall"
   RMDir "$SMPROGRAMS\${GAIA_INSTALL_NAME}"
   DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${GAIA_REG_NAME}"
   DeleteRegKey HKCU "Software\${GAIA_REG_NAME}"
+  ; Refuse to remove a directory owned by the other GAIA channel,
+  ; including when an uninstaller binary has been moved or invoked manually.
   IfFileExists "$INSTDIR\gaia-install.id" 0 keep_unknown
+  FileOpen $0 "$INSTDIR\gaia-install.id" r
+  IfErrors 0 uninstall_read_marker
+    Abort
+  uninstall_read_marker:
+  FileRead $0 $1
+  FileClose $0
+  StrCmp $1 "${GAIA_MARKER}" uninstall_owned
+  Abort
+  uninstall_owned:
   RMDir /r "$INSTDIR"
   keep_unknown:
   ; User data in APPDATA\GAIA is intentionally preserved.
