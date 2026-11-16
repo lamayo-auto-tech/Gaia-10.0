@@ -250,3 +250,16 @@ Não habilitar flags financeiras nem declarar produção pronta com base somente
 - A execução Linux do Render com mocks demonstra consistência de protocolo, não atestação TPM. A criação do par de chaves por Platform KSP **não basta** como prova de atestação remota confiável.
 - Ainda faltam mecanismo de validação de atestação, inscrição autenticada de chave pública, endpoint HTTPS de desafio, vinculação de verificador ao emissor, teste físico Windows e transferência auditada entre computadores.
 - Continuar bloqueando `GAIA_WALLET_LICENSE_ENABLED`, PicPay real, checkout e publicação de instalador comercial.
+
+
+## Checkpoint: desafio HTTP autenticado e proteção contra revogação de chave
+
+- **API Node de homologação:** `POST /v1/wallet/device/challenge` acrescentada com autenticação comercial validada por `verifyBuyer`, entrada restrita UUID/hash e mensagem HTTP genérica para qualquer chave/assinatura sem matrícula ou pagamento. Desativada sem serviço `walletDeviceProof` injetado.
+- **Ambiente privado:** `start.mjs` só configura `createWalletDeviceProof` quando `GAIA_WALLET_DEVICE_CHALLENGE_ENABLED=true` **e** as proteções existentes de sandbox/identidade/operador já são satisfeitas. A licença paga não inicializa se o verificador não estiver disponível, e sempre consome um desafio assinado de uso único.
+- **Revogação:** o verificador bloqueia transacionalmente nonce, chave e pedido financeiro (`FOR UPDATE OF c,k,o`). A rotina de vinculação de dispositivo reconsulta e bloqueia chave **atestada e não revogada** junto com o pedido antes de vincular. Uma revogação entre o desafio e a concessão não é ignorada.
+- **Testes unitários/HTTP Node:** adicionados 5 testes de autenticação, indisponibilidade, identidade, validação da entrada e bloqueio de cadastro não autorizado, além de teste de chave revogada.
+- **Testes PostgreSQL reais de homologação:** transação com pedido fictício, chave fictícia e revogação comprovou bloqueio sem chave e após revogação, com habilitação somente para chave de teste ainda ativa. Transação inteira foi revertida (ROLLBACK).
+- **Render staging:** deploy `dep-dbtmovou01pc73cffn3g` terminou LIVE; logs confirmam **63 testes, 63 aprovados, 0 falhas**, incluindo HTTP Node local e chamadas HTTPS reais ao Supabase (somente leitura/rotas bloqueadas).
+- **Estado do Supabase após os testes:** zero pedidos, zero chaves atestadas, zero desafios, zero dispositivos vinculados e zero callbacks de pagamento.
+
+**Não homologado para vendas:** o backend financeiro permanece local/privado; ainda não há inscrição com evidência verificável de atestação TPM, aprovação de transferência, SMTP comercial validado, PicPay OAuth/estornos reais, build/instalação Windows validada ou EXE publicável. Não alterar GAIA 1.4.0 nem ligar pagamentos.
