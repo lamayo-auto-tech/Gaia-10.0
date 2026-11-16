@@ -45,7 +45,30 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.on("web-contents-created", (_event, contents) => {
     contents.setWindowOpenHandler(({ url }) => {
-      if (externalHelpUrl(url))
+      // Never embed payment in Electron. Only allow the PicPay hosted
+      // checkout to open in the OS browser; all other URLs remain blocked.
+      let approvedPicPayCheckout = false;
+      try {
+        const payment = new URL(url);
+        approvedPicPayCheckout =
+          payment.protocol === "https:" &&
+          payment.hostname === "app.picpay.com" &&
+          payment.port === "" &&
+          !payment.username && !payment.password &&
+          payment.pathname.startsWith("/checkout/");
+      } catch {
+        approvedPicPayCheckout = false;
+      }
+      if (approvedPicPayCheckout)
+        void shell.openExternal(url).catch(() => {
+          if (window && !window.isDestroyed())
+            void dialog.showMessageBox(window, {
+              type: "error",
+              title: "GAIA",
+              message: translate("Não foi possível abrir o navegador.", language),
+            });
+        });
+      else if (externalHelpUrl(url))
         void openExternalHelp(url, target => shell.openExternal(target)).then(
           opened => {
             if (!opened && window && !window.isDestroyed())
