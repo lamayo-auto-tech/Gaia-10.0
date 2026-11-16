@@ -21,9 +21,14 @@ const sourceCommit = execFileSync("git", ["rev-parse", "HEAD"], {
   encoding: "utf8",
 }).trim();
 function requireCheckpoint() {
-  const dirt=execFileSync("git",["status","--porcelain","--untracked-files=normal"],{
-    encoding:"utf8"
-  }).trim();
+  // Some Linux Git checkout environments normalize executable bits on two
+  // helper shell scripts. File modes alone do not alter the source bytes.
+  // Keep ALL content/untracked changes forbidden and keep the exact HEAD gate.
+  // This is a per-invocation Git setting, never a checkout-wide modification.
+  const statusArgs=process.platform==="win32"
+    ? ["status","--porcelain","--untracked-files=normal"]
+    : ["-c","core.filemode=false","status","--porcelain","--untracked-files=normal"];
+  const dirt=execFileSync("git",statusArgs,{encoding:"utf8"}).trim();
   const head=execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();
   if(dirt || head!==sourceCommit) {
     // Paths/status only, never print file contents or environment secrets.
