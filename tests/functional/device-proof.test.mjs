@@ -62,7 +62,7 @@ function proofFor(challenge,{privateKey=keys.privateKey,device=deviceId,tenant=t
     referenceId,deviceId:device
   });
   return {challengeId:challenge.challengeId,
-    signature:sign("sha256",payload,privateKey).toString("base64url")};
+    signature:sign("sha256",payload,{key:privateKey,dsaEncoding:"ieee-p1363"}).toString("base64url")};
 }
 
 test("device challenge is generated only for a verified enrolled paid buyer",async()=>{
@@ -93,7 +93,7 @@ test("copied device ID and mismatched key cannot verify signed challenge",async(
   const wrongProof=proofFor(challenge,{privateKey:other.privateKey});
   assert.equal(await service.verifyAndConsume({identity,referenceId,deviceId,proof:wrongProof}),false);
   assert.equal(state.consumed,false);
-  const mismatch={...proofFor(challenge),signature:"a".repeat(90)};
+  const mismatch={...proofFor(challenge),signature:"a".repeat(86)};
   assert.equal(await service.verifyAndConsume({identity,referenceId,deviceId,proof:mismatch}),false);
   assert.equal(state.consumed,false);
 });
