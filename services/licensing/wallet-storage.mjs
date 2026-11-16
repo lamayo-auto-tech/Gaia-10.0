@@ -184,6 +184,34 @@ export function walletPostgresStore(pool) {
         throw error;
       } finally {client.release();}
     },
+    async subscriptionOverview({tenantId,buyerId}) {
+      const r=await pool.query(
+        `SELECT o.reference_id,o.plan_code,o.status,o.billing_period_end,
+                o.binding_verified_at, b.device_id
+         FROM gaia_licensing.wallet_orders o
+         LEFT JOIN gaia_licensing.wallet_device_bindings b ON b.tenant_id=o.tenant_id
+         WHERE o.tenant_id=$1 AND o.buyer_id=$2
+         ORDER BY o.created_at DESC LIMIT 20`,[tenantId,buyerId]);
+      const orders=r.rows;
+      const current=orders.find(o=>o.status==='paid' && o.binding_verified_at &&
+        new Date(o.billing_period_end).getTime()>Date.now())??null;
+      return {
+        plan:current?.plan_code??'free',
+        status:current?'active':'none',
+        expiresAt:current?.billing_period_end??null,
+        deviceLinked:Boolean(current?.device_id),
+        deviceLimit:1,
+        transactions:orders.map(o=>({
+          referenceId:o.reference_id,
+          plan:o.plan_code,
+          status:o.status,
+          expiresAt:o.billing_period_end
+        })),
+        paymentsEnabled:false,
+        cancellationsEnabled:false,
+        transferEnabled:false
+      };
+    },
     async retry(id) {
       await pool.query(
         `UPDATE gaia_licensing.wallet_callback_inbox
