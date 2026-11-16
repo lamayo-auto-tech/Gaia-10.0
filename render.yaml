@@ -1,0 +1,26 @@
+# GAIA marketing site: independent of Vercel. Staging only until approved.
+# Connect the private GitHub repository to a Render account, then sync this
+# Blueprint manually. Does not publish a Windows installer or enable billing.
+services:
+  - type: web
+    name: gaia-site-staging
+    runtime: static
+    branch: feature/gaia-0.7-reconstrucao
+    buildCommand: echo "GAIA marketing site uses reviewed static HTML, CSS and JS"
+    staticPublishPath: ./website
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /release.json
+        name: Cache-Control
+        value: no-cache, no-store, must-revalidate
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=()
