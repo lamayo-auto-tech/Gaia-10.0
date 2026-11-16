@@ -40,7 +40,16 @@ export function createWalletPaymentAdapter({getAccessToken, fetchImpl=fetch}) {
       const body=await response.text();
       if(body.length>65536)throw new Error("WALLET_PAYMENT_UNCERTAIN");
       let data;try{data=JSON.parse(body);}catch{throw new Error("WALLET_PAYMENT_UNCERTAIN");}
-      if(!data || data.referenceId!==referenceId || !httpsUrl(data.paymentUrl))
+      // Never forward an arbitrary payment link supplied by a provider
+      // response. Only the hosted PicPay checkout is permitted.
+      let payment;
+      try { payment=new URL(data?.paymentUrl); }
+      catch { throw new Error("WALLET_PAYMENT_UNCERTAIN"); }
+      if(!data || data.referenceId!==referenceId ||
+         !httpsUrl(data.paymentUrl) ||
+         payment.hostname!=="app.picpay.com" ||
+         !payment.pathname.startsWith("/checkout/") ||
+         payment.search || payment.hash)
         throw new Error("WALLET_PAYMENT_UNCERTAIN");
       return Object.freeze({referenceId,paymentUrl:data.paymentUrl});
     }
