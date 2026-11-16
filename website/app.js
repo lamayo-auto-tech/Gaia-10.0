@@ -62,7 +62,7 @@
         if (release.publicDownloadAvailable !== true ||
             !/^[a-f0-9]{64}$/i.test(release.sha256 ?? '') ||
             typeof release.downloadUrl !== 'string' ||
-            !/^gaia-[a-zA-Z0-9._-]+-windows-x64\\.exe$/.test(release.artifact ?? ''))
+            !/^gaia-[a-zA-Z0-9._-]+-windows-x64\.exe$/.test(release.artifact ?? ''))
           return;
         let url;
         try { url = new URL(release.downloadUrl); } catch { return; }
