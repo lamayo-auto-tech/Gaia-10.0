@@ -39,7 +39,12 @@ export function createWalletPaymentWorkflow({
       let proof=null;
       if(providerDecision==="verify_order_binding") {
         const details=await getAuthenticatedDetails(event.reference_id);
-        if(verifyWalletPaidDetails({order,event,details})) {
+        const refunded=picpayBrlToMinor(details.summary?.refunded);
+        if(details.referenceId===order.reference_id && refunded!==null && refunded>0) {
+          // PicPay may keep partially refunded orders in "paid" status.
+          // Revoke current entitlement instead of leaving access active.
+          decision="revoke_after_order_binding";
+        } else if(verifyWalletPaidDetails({order,event,details})) {
           proof={
             referenceId:details.referenceId,
             authorizationId:details.authorizationId,
