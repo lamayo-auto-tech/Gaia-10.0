@@ -131,17 +131,58 @@ export function walletPostgresStore(pool) {
       } finally {client.release();}
     },
     async bindPaidWalletDevice({referenceId,tenantId,buyerId,deviceId}) {
-      const result=await pool.query(
-        `UPDATE gaia_licensing.wallet_orders
-         SET device_id=COALESCE(device_id,$4), updated_at=now()
-         WHERE reference_id=$1 AND tenant_id=$2 AND buyer_id=$3
-           AND status='paid' AND binding_verified_at IS NOT NULL
-           AND provider_intent_created_at IS NOT NULL
-           AND paid_at IS NOT NULL AND billing_period_end>now()
-           AND (device_id IS NULL OR device_id=$4)
-         RETURNING reference_id,plan_code,billing_period_end,device_id`,
-        [referenceId,tenantId,buyerId,deviceId]);
-      return result.rows[0]??null;
+      if(!/^[a-f0-9]{64}$/.test(deviceId??""))throw new Error("DEVICE_ID_INVALID");
+      const client=await pool.connect();
+      try {
+        await client.query("BEGIN");
+        // The subscription must already be financially confirmed and owned by
+        // the authenticated buyer. This query alone does not grant paid status.
+        const owned=await client.query(
+          `SELECT reference_id,plan_code,billing_period_end,device_id
+           FROM gaia_licensing.wallet_orders
+           WHERE reference_id=$1 AND tenant_id=$2 AND buyer_id=$3
+             AND status='paid' AND binding_verified_at IS NOT NULL
+             AND provider_intent_created_at IS NOT NULL
+             AND paid_at IS NOT NULL AND billing_period_end>now()
+             AND (device_id IS NULL OR device_id=$4)
+           FOR UPDATE`,
+          [referenceId,tenantId,buyerId,deviceId]);
+        if(owned.rowCount!==1) {
+          await client.query("ROLLBACK");
+          return null;
+        }
+        // PK(tenant_id) enforces a single device across renewals, upgrades,
+        // and concurrent orders. ON CONFLICT DO NOTHING cannot replace it.
+        await client.query(
+          `INSERT INTO gaia_licensing.wallet_device_bindings
+             (tenant_id,device_id,first_order_reference)
+           VALUES ($1,$2,$3) ON CONFLICT (tenant_id) DO NOTHING`,
+          [tenantId,deviceId,referenceId]);
+        const binding=await client.query(
+          `SELECT device_id FROM gaia_licensing.wallet_device_bindings
+           WHERE tenant_id=$1 FOR UPDATE`,[tenantId]);
+        if(binding.rowCount!==1 || binding.rows[0].device_id.trim()!==deviceId) {
+          await client.query("ROLLBACK");
+          return null;
+        }
+        const result=await client.query(
+          `UPDATE gaia_licensing.wallet_orders
+           SET device_id=COALESCE(device_id,$4),updated_at=now()
+           WHERE reference_id=$1 AND tenant_id=$2 AND buyer_id=$3
+             AND status='paid' AND binding_verified_at IS NOT NULL
+             AND (device_id IS NULL OR device_id=$4)
+           RETURNING reference_id,plan_code,billing_period_end,device_id`,
+          [referenceId,tenantId,buyerId,deviceId]);
+        if(result.rowCount!==1) {
+          await client.query("ROLLBACK");
+          return null;
+        }
+        await client.query("COMMIT");
+        return result.rows[0];
+      } catch(error) {
+        await client.query("ROLLBACK");
+        throw error;
+      } finally {client.release();}
     },
     async retry(id) {
       await pool.query(
