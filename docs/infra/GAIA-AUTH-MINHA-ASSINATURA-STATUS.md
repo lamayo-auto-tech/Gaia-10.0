@@ -28,3 +28,15 @@
 5. Depois finalizar reconciliação financeira, licenciamento, testes e empacotamento do EXE.
 
 Documentação oficial: https://supabase.com/docs/guides/auth/passwords
+
+## Checkpoint de desenvolvimento seguinte: cadastro e login comerciais
+- `services/licensing/commerce-account.mjs`: operações de cadastro (e-mail/senha), login e recuperação usando endpoints oficiais Supabase Auth, sem concessão automática de planos ou vínculos financeiros. Senhas não são persistidas pelo GAIA e refresh tokens não são retornados pelo módulo.
+- `services/licensing/service.mjs`: adicionadas rotas `POST /v1/account/signup`, `POST /v1/account/login`, `POST /v1/account/recover` no servidor de licenciamento, com retorno 503 quando desabilitadas.
+- `services/licensing/start.mjs`: `GAIA_COMMERCE_ACCOUNT_ENABLED=false` por padrão, exige `GAIA_COMMERCE_IDENTITY_ENABLED=true` quando ativada.
+- `client/src/features/CommerceAccount.tsx`: seção comercial separada, com cadastro, login, recuperação e consulta de assinatura, sob `VITE_GAIA_COMMERCE_ENABLED=false` por padrão. Se habilitada, valida a identidade com a instância Supabase GAIA e tenta consultar o backend HTTPS.
+- `client/src/features/PlanBenefits.tsx`: exibe o componente comercial no desktop, sem substituir o login local do GAIA. Quando não configurado, exibe aviso explicando que a assinatura remota ainda não está ativada.
+- `client/.env.commerce.example`: variáveis públicas para URL de autenticação, publishable key e URL HTTPS do licenciamento; nenhuma credencial privada de PicPay ou service_role deve ser inserida no build Windows.
+- `tests/functional/commerce-account.test.mjs`: testes criados para cadastro com senha forte, login sem refresh token, recuperação sem enumeração e rejeição de erros.
+- TSConfig cliente verificado: inclui `vite/client`. Novos testes **não foram executados** nesta sessão nem houve compilação Windows. O backend remoto HTTPS e CORS ainda NÃO estão implantados.
+- A URL de recuperação de senha deve ser configurada e permitir completar o reset em uma página segura; a etapa de recuperação no Windows continua parcial até esse fluxo existir. A validação de conta/tenant também permanece sem provisionamento automático.
+- Nunca colocar segredo PicPay no desktop; não considerar essas telas uma ativação comercial.
