@@ -40,7 +40,15 @@ export default function CommerceAccount() {
   const [buyerLastName,setBuyerLastName]=useState("");
   const [buyerCpf,setBuyerCpf]=useState("");
   const [checkoutUrl,setCheckoutUrl]=useState("");
-  const checkoutEnabled=import.meta.env.VITE_GAIA_COMMERCE_CHECKOUT_ENABLED === "true";
+  const approvedTermsVersion=(import.meta.env.VITE_GAIA_APPROVED_TERMS_VERSION??"").trim();
+  const approvedPrivacyVersion=(import.meta.env.VITE_GAIA_APPROVED_PRIVACY_VERSION??"").trim();
+  const legalDocumentsUrl=(import.meta.env.VITE_GAIA_APPROVED_LEGAL_URL??"").trim();
+  const policyVersionValid=(value:string)=>/^gaia-[a-z0-9][a-z0-9.-]{7,79}$/.test(value);
+  const checkoutEnabled=import.meta.env.VITE_GAIA_COMMERCE_CHECKOUT_ENABLED === "true" &&
+    policyVersionValid(approvedTermsVersion) &&
+    policyVersionValid(approvedPrivacyVersion) &&
+    /^https:\/\//.test(legalDocumentsUrl);
+  const [acceptedPolicies,setAcceptedPolicies]=useState(false);
 
   function licensingEndpoint(path:string): URL {
     const base=new URL(apiOrigin);
@@ -122,7 +130,7 @@ export default function CommerceAccount() {
   async function startCheckout(e:FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if(!configured || !checkoutEnabled || !subscription?.paymentsEnabled ||
-       !accessToken || busy)return;
+       !accessToken || !acceptedPolicies || busy)return;
     setBusy(true);setNotice("");setCheckoutUrl("");
     try {
       const result=await fetch(licensingEndpoint("/v1/wallet/checkout"),{
@@ -130,6 +138,7 @@ export default function CommerceAccount() {
         headers:{"Content-Type":"application/json",Authorization:"Bearer "+accessToken},
         body:JSON.stringify({
           plan:selectedPlan,
+          termsVersion:approvedTermsVersion,privacyVersion:approvedPrivacyVersion,
           buyer:{firstName:buyerFirstName.trim(),lastName:buyerLastName.trim(),document:buyerCpf}
         })
       });
@@ -209,7 +218,14 @@ export default function CommerceAccount() {
                     autoComplete="off" value={buyerCpf} onChange={e=>setBuyerCpf(e.target.value)}/>
                 </label>
                 <p className="muted">{t("A assinatura autoriza 1 computador. O pagamento é processado fora do GAIA, pelo PicPay.")}</p>
-                <button type="submit">{t("Prosseguir para o PicPay")}</button>
+                <label>
+                  <input type="checkbox" required checked={acceptedPolicies}
+                    onChange={e=>setAcceptedPolicies(e.target.checked)}/>
+                  Li e aceito os <a href={legalDocumentsUrl} target="_blank" rel="noopener noreferrer">
+                    Termos de Uso e a Política de Privacidade
+                  </a> aplicáveis à contratação.
+                </label>
+                <button type="submit" disabled={!acceptedPolicies}>{t("Prosseguir para o PicPay")}</button>
               </fieldset>
             </form>
           )}
