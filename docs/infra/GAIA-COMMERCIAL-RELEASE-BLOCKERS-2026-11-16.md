@@ -55,3 +55,17 @@
 6. **Comercial/jurídico**: completar dados do fornecedor, política contratual e suporte.
 
 Sem comprovação dos critérios acima, manter o lançamento comercial bloqueado.
+
+
+## Atualização: autorização Render e implantação confirmada
+
+- O proprietário concedeu à instalação do Render acesso ao GitHub privado.
+- Site estático Render criado: gaia-site-staging, serviço srv-dbtajfm1egvs73ftpuu0.
+- Branch: feature/gaia-0.7-reconstrucao; publicação automática desativada.
+- Origem: keday49c/Gaia-10.0; diretório ./website; build node --test tests/functional/site-download.test.mjs.
+- Deploy inicial dep-dbtajfu1egvs73ftq4e0: **live**, verificado no Render em 16/11/2026.
+- Nova URL: https://gaia-site-staging.onrender.com
+- O impedimento Render/GitHub foi resolvido e a hospedagem de homologação do site não depende mais de novos builds da Vercel.
+- A tentativa de acesso HTTP a partir do ambiente desta ferramenta falhou por DNS; por isso ainda falta conferir navegador, imagens e arquivos na URL pública.
+- A versão 1.4.0 e o domínio original não foram alterados; o site não oferece checkout nem download público sem um EXE real verificado.
+- Permanecem pendentes: backend financeiro, conexão privada e readiness, validação OAuth/PicPay, Supabase SMTP, antifraude por dispositivo, CI Windows e conformidade comercial.
