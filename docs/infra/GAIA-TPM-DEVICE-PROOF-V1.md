@@ -70,3 +70,18 @@ Remove-Item Env:GAIA_TPM_SMOKE_APPROVED
 O script `tests/desktop/tpm-hardware-smoke.mjs` cria ou reabre a chave persistente de desenvolvimento e verifica localmente uma assinatura. Não usa PicPay, API ou licenças reais, e exibe apenas o sufixo do fingerprint do dispositivo. **Executar somente com conhecimento do operador, pois uma chave persistente é criada no TPM.** Requer permissões de usuário e o Platform KSP habilitado. Em computador sem TPM/algoritmo compatível, deve falhar sem fallback para chaves de software.
 
 **Atenção:** ser capaz de assinar com Microsoft Platform Crypto Provider ainda NÃO constitui atestação remota por um servidor confiável. Não inserir `hardware_attestation_verified_at` no banco sem evidência validada. Não habilitar emissão paga, inscrição de dispositivo ou transferência de licença.
+
+
+## Checkpoint: challenge HTTP e conexão com emissor de licença
+
+- `services/licensing/service.mjs` agora implementa **POST /v1/wallet/device/challenge** somente no backend sandbox e somente quando `walletDeviceProof` e a função de autenticação `verifyBuyer` estiverem explicitamente configurados. O endpoint exige Bearer do comprador, valida IDs e solicita desafio apenas para um dispositivo cadastrado e atestado de forma confiável.
+- Sem identidade válida, retorna HTTP 403; sem configuração, HTTP 503; com dispositivo ainda não atestado, HTTP 403 genérico. Ele **não** aceita chave pública fornecida na requisição nem cria cadastro de dispositivo.
+- `services/licensing/start.mjs` usa `GAIA_WALLET_DEVICE_CHALLENGE_ENABLED=false` por padrão. Somente quando já existem identidade comercial, callback autorizado no sandbox e flag explicitamente ligada a camada de desafio é criada. Nenhum teste ativa essas flags.
+- Emissão paga `GAIA_WALLET_LICENSE_ENABLED` **recusa inicialização** se não houver `walletDeviceProof`. Quando configurada, recebe o verificador `verifyAndConsume` que valida assinatura P-256 e consome o nonce de uso único antes de emitir.
+- `services/licensing/device-proof.mjs` bloqueia em uma mesma transação o desafio, a chave de dispositivo e o pedido pago (`FOR UPDATE OF c,k,o`), impedindo revogações e mudanças de pagamento enquanto a prova é verificada.
+- `services/licensing/wallet-storage.mjs` exige **nova verificação de chave atestada e não revogada no momento exato de vincular** a assinatura, mantendo bloqueio transacional de chave e pedido (`FOR UPDATE OF o,k`). Assim, uma chave revogada após a assinatura mas antes da vinculação não pode ativar o GAIA.
+- Testes HTTP da rota real, usando servidor local Node e serviços simulados, estão em `tests/functional/device-proof-http.test.mjs`. Teste unitário de ausência/revogação de chave em `tests/functional/wallet-storage.test.mjs`.
+- Teste transacional PostgreSQL em homologação comprovou que: sem chave, pedido pago não qualifica; com chave de teste qualifica; após revogação não qualifica. Tudo foi encerrado com ROLLBACK e sem persistência dos dados fictícios.
+- **Não há endpoint de matrícula automática ou validação completa de atestação física TPM**. A prova criptográfica não substitui essa etapa. O backend financeiro público também não está publicado; o serviço Node continua restrito a loopback.
+
+**GO/NO-GO:** NO-GO. Não ativar licença paga, envio de cobrança, token de assinatura, transferência de computadores ou publicação do EXE até a homologação financeira, SMTP, Windows TPM, atestação e CI Windows.
