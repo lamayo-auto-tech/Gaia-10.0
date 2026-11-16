@@ -46,6 +46,7 @@ export default function PlanBenefits({
             <li>{t("Confira o pagamento em ambiente protegido, quando disponível.")}</li>
             <li>{t("A licença será ativada somente após confirmação do pagamento pelo servidor.")}</li>
           </ol>
+          <p>{t("Cada assinatura GAIA permite a ativação em 1 computador. Renovações e upgrades preservam o computador autorizado; outro dispositivo requer uma transferência aprovada.")}</p>
           <p className="muted">{t("Fluxo em preparação: os botões de assinatura permanecem desativados. Não há cobrança ou ativação nesta versão.")}</p>
         </section>
       )}
