@@ -92,7 +92,7 @@ export function createWalletDeviceProof({pool}) {
            AND o.billing_period_end>now()
            AND k.revoked_at IS NULL AND k.hardware_attestation_verified_at IS NOT NULL
            AND c.consumed_at IS NULL AND c.expires_at>now()
-         FOR UPDATE OF c`,
+         FOR UPDATE OF c,k,o`,
         [proof.challengeId,identity.tenantId,referenceId,deviceId,identity.userId]
       );
       if(r.rowCount!==1)throw new Error("DEVICE_PROOF_NOT_VALID");
