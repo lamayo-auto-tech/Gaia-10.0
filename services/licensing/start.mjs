@@ -67,6 +67,8 @@ let walletReconciliationStore=null;
 let walletCheckout=null;
 let walletLicenseIssuer=null;
 let walletDeviceProof=null;
+let walletTransferRequests=null;
+let verifyTransferOwner=null;
 if(env.GAIA_WALLET_CALLBACK_ENABLED==="true") {
   if(env.GAIA_COMMERCE_MODE!=="sandbox" || env.GAIA_WALLET_LIVE_APPROVED!=="true")
     throw new Error("WALLET_LIVE_APPROVAL_REQUIRED");
@@ -87,6 +89,20 @@ if(env.GAIA_WALLET_CALLBACK_ENABLED==="true") {
       throw new Error("WALLET_DEVICE_AUTHENTICATION_REQUIRED");
     const {createWalletDeviceProof}=await import("./device-proof.mjs");
     walletDeviceProof=createWalletDeviceProof({pool});
+  }
+  if(env.GAIA_WALLET_TRANSFER_REQUEST_ENABLED==="true") {
+    if(!walletDeviceProof || typeof verifyBuyer!=="function")
+      throw new Error("WALLET_TRANSFER_DEVICE_AND_IDENTITY_REQUIRED");
+    // Signed JWT verification is required. HS256 legacy sessions cannot
+    // approve transfers. No token, TOTP or user-supplied MFA flag is trusted.
+    const [{createDeviceTransferRequests},{createGaiaTransferMfaVerifier}]=await Promise.all([
+      import("./transfer-request.mjs"),import("./commerce-mfa.mjs")
+    ]);
+    walletTransferRequests=createDeviceTransferRequests({pool});
+    verifyTransferOwner=createGaiaTransferMfaVerifier({
+      supabaseUrl:env.GAIA_SUPABASE_AUTH_URL,
+      verifyBuyer
+    });
   }
   const provider=walletStatusClient({
     clientId:env.GAIA_PICPAY_WALLET_CLIENT_ID,
@@ -140,6 +156,8 @@ const service=createLicensingServer({
   walletCheckout,
   walletLicenseIssuer,
   walletDeviceProof,
+  walletTransferRequests,
+  verifyTransferOwner,
   verifyBuyer,
   walletAccountStore,
   commerceAccount,
