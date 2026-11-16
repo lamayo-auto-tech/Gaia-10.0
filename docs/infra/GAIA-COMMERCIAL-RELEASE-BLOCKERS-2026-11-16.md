@@ -313,3 +313,25 @@ Não habilitar flags financeiras nem declarar produção pronta com base somente
 - GitHub Actions Windows de desenvolvimento ainda não comprovou execução; workflow foi atualizado para incluir fontes de licenciamento e gerar `candidate-windows-validation.json` somente após teste Windows aprovado.
 - Contratos finais de uso, privacidade, suporte, direito do consumidor e política de cancelamentos devem ser aprovados.
 - Nenhum pagamento efetuado nem ativação real do GAIA foi iniciada. Permanecer NO-GO para cobranças, ainda que o download experimental já exista no site.
+
+
+## Auditoria de homologação solicitada: comprovado versus impedimentos externos
+
+### Evidências objetivas desta nova rodada
+- Artifact GAIA Candidate: `gaia-1.4.0-candidate-34170e9c9e06-windows-x64.exe` publicado no Render no deploy `dep-dbtovaou01pc73clpr70`, commit `34170e9c9e0619347c40e7efe98f896c24cb8364`, 156.867.867 bytes.
+- **Teste externo independente:** pipeline do site principal `dep-dbtpd7lckfvc73944thg` realizou GET HTTPS completo da URL do Candidate, transferiu **156.867.867 bytes**, validou o SHA-256 `2b5165de399707c242aea977ef8580e805a935d9ebad83f185fa40fbef27548c` byte a byte. O log confirmou `GAIA_CANDIDATE_PUBLIC_DOWNLOAD_VERIFIED`. **86 testes / 86 pass / 0 fail; LIVE**.
+- Manifesto `website/candidate-release.json` passou a declarar `externalDownloadIndependentlyConfirmed: true`, mantendo `windowsExecutionValidated:false`, `signed:false` e `commercialReleaseApproved:false`.
+- **GitHub Windows CI ainda falha antes dos passos.** Executei uma nova tentativa do workflow `43979945677`: tentativa **2**, `failure`; job `windows-candidate` sem etapas. Download de logs `133693523235` retornou `BlobNotFound`. Não há evidência de compilação, execução ou desinstalação Windows da versão Candidate.
+- **Credenciais PicPay e cobrança:** Supabase `gaia-wallet-oauth-probe` ACTIVE v3, mas logs recentes mostram `POST 503`, sem OAuth credenciado; gateway de checkout e licença responde `503` por segurança. `services/licensing/start.mjs` explicitamente rejeita `production` com `COMMERCIAL_PRODUCTION_NOT_IMPLEMENTED`. Não há teste de transação/estorno real nem autorização de produção.
+- Banco Supabase licensing: **0 pedidos financeiros, 0 registros de chaves TPM, 0 dispositivos vinculados**.
+- Arquivo antigo `gaia-1.4.0-windows-x64.exe` recuperado de artefato GitHub Actions 43573288518 com SHA-256 próprio, mas é uma versão estável anterior, não a Candidate. Não substituí nem alterei a versão 1.4.0.
+- Código, workflow e ponteiro/manifesto do novo binário constam do repositório GitHub. O próprio binário Candidate **ainda não foi distribuído em Git LFS ou anexado a Release**; ele está hospedado na URL direta do Render.
+
+### Portões que ainda impedem o GO comercial
+1. **Windows:** desbloquear GitHub Actions (jobs sem passos/logs) ou fornecer runner Windows, instalar e desinstalar a Candidate, validar isolamento, execução e componentes reais; obter certificado Authenticode confiável.
+2. **PicPay:** configurar credenciais da modalidade correta Carteira E-commerce em cofre do servidor, executar OAuth autorizado, validar test payment, webhooks/autenticidade, reembolso, reconciliação; implantar serviço financeiro HTTPS de produção com segredos.
+3. **Licença:** atestação de chave TPM realmente validada em hardware, matrícula segura, resgate/transferência, revogação e disciplina de uso offline. Não liberar licença por hash/copiar arquivos.
+4. **SMTP/Auth:** configurar SMTP do domínio comercial, templates e flows de email real, recuperação/MFA TOTP com conta de teste.
+5. **Jurídico/negócio:** aprovação final dos termos e privacidade, política de cancelamento/reembolso, identidade e atendimento, valores e direitos dos assinantes.
+
+**GO: NÃO.** Download HTTPS do Candidate está comprovado, mas não qualifica o software para cobrança. Nunca alterar `website/release.json` para `publicDownloadAvailable:true`, nunca ativar `GAIA_WALLET_LIVE_APPROVED`, nem afirmar que cobranças comerciais estão ocorrendo sem essas evidências.
