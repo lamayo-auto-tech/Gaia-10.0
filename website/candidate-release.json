@@ -17,5 +17,7 @@
   "commercialReleaseApproved": false,
   "status": "experimental-preview-not-for-sales",
   "provenance": "Render deploy dep-dbtovaou01pc73clpr70; SHA256 verified in pipeline",
-  "externalDownloadIndependentlyConfirmed": false
+  "externalDownloadIndependentlyConfirmed": true,
+  "publicGetVerifiedFrom": "Render site build dep-dbtpd7lckfvc73944thg",
+  "publicGetVerification": "156867867 bytes streamed over HTTPS; SHA256 matched pinned release metadata"
 }
