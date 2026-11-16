@@ -40,3 +40,11 @@ Documentação oficial: https://supabase.com/docs/guides/auth/passwords
 - TSConfig cliente verificado: inclui `vite/client`. Novos testes **não foram executados** nesta sessão nem houve compilação Windows. O backend remoto HTTPS e CORS ainda NÃO estão implantados.
 - A URL de recuperação de senha deve ser configurada e permitir completar o reset em uma página segura; a etapa de recuperação no Windows continua parcial até esse fluxo existir. A validação de conta/tenant também permanece sem provisionamento automático.
 - Nunca colocar segredo PicPay no desktop; não considerar essas telas uma ativação comercial.
+
+## Checkpoint adicional: recuperação por código no GAIA Windows
+- Criado `client/src/features/commerceRecovery.ts`: recuperação por OTP digitado pelo próprio cliente, verificação em `/auth/v1/verify` com `type=recovery`, seguida de `PUT /auth/v1/user` usando exclusivamente o token de recuperação validado pelo Supabase. Não grava senhas, OTP, JWT ou refresh token em disco.
+- Atualizada `client/src/features/CommerceAccount.tsx`: a tela oferece campo de código e nova senha apenas quando `VITE_GAIA_COMMERCE_RECOVERY_OTP_ENABLED=true`. Por padrão, a recuperação mantém apenas a solicitação por e-mail.
+- Atualizado `client/.env.commerce.example`: flag de recuperação desligada até conferência do modelo de e-mail de recuperação Supabase com o código de uso único `{{ .Token }}`; o modelo padrão de link, sozinho, não autoriza ativá-la.
+- Criado `tests/unit/commerce-recovery.test.ts`: casos de OTP inválido, sucesso de atualização e ausência de requisição indevida com código incorreto. Testes adicionados, **sem execução/CI confirmada**.
+- Confirmados os arquivos e versões no GitHub por nova leitura. Nenhuma função comercial ou pagamento foi ativado.
+- Pendências: SMTP de produção, modelos e redirecionamentos de e-mail, vinculação administrativa do comprador com tenant, proteção de sessão de longo prazo, revisão de CORS e HTTPS, validação de execução/Windows e novo build assinado.
