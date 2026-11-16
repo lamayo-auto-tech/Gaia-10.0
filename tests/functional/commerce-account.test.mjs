@@ -2,10 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {createCommerceAccountService} from "../../services/licensing/commerce-account.mjs";
 
-function harness({ok=true,payload={}}={}) {
+function harness({ok=true,payload={},verifiedUser={id:"123e4567-e89b-42d3-a456-426614174000",email:"user@example.com",email_confirmed_at:"2026-11-16T12:00:00Z"}}={}) {
   const calls=[];
   const fetchImpl=async(url,options)=>{
     calls.push({url,options});
+    if(String(url).endsWith("/auth/v1/user")) return {ok:true,headers:new Headers(),text:async()=>JSON.stringify(verifiedUser)};
     return {ok,headers:new Headers(),text:async()=>JSON.stringify(payload)};
   };
   return {
@@ -32,6 +33,23 @@ test("login accepts only valid session tokens and omits refresh token",async()=>
   assert.equal(result.accessToken,"x".repeat(80));
   assert.equal(Object.hasOwn(result,"refreshToken"),false);
   assert.match(h.calls[0].url,/token\?grant_type=password$/);
+  assert.equal(h.calls[1].url,"https://gaia-test.supabase.co/auth/v1/user");
+  assert.equal(h.calls[1].options.headers.Authorization,"Bearer "+"x".repeat(80));
+});
+test("commercial login denies a valid token without email confirmation",async()=>{
+  const h=harness({
+    payload:{access_token:"x".repeat(80),expires_in:3600},
+    verifiedUser:{id:"123e4567-e89b-42d3-a456-426614174000",email:"user@example.com",email_confirmed_at:null}
+  });
+  await assert.rejects(h.service.signIn({email:"user@example.com",password:"correctpass"}),/EMAIL_NOT_VERIFIED/);
+  assert.equal(h.calls.length,2);
+});
+test("commercial login denies anonymous accounts",async()=>{
+  const h=harness({
+    payload:{access_token:"x".repeat(80),expires_in:3600},
+    verifiedUser:{id:"123e4567-e89b-42d3-a456-426614174000",email:"user@example.com",email_confirmed_at:"2026-11-16T12:00:00Z",is_anonymous:true}
+  });
+  await assert.rejects(h.service.signIn({email:"user@example.com",password:"correctpass"}),/EMAIL_NOT_VERIFIED/);
 });
 test("recovery does not disclose if email exists",async()=>{
   const a=harness({ok:true,payload:{}});
