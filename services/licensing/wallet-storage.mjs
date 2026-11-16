@@ -134,7 +134,7 @@ export function walletPostgresStore(pool) {
         [referenceId]);
       return r.rows[0]??null;
     },
-    async applyResult({id,referenceId,authorizationId,decision,reversalKind,proof=null}) {
+    async applyResult({id,referenceId,authorizationId,decision,reversalKind,providerStatus=null,proof=null}) {
       const client=await pool.connect();
       try {
         await client.query("BEGIN");
@@ -175,6 +175,14 @@ export function walletPostgresStore(pool) {
             `UPDATE gaia_licensing.wallet_orders
              SET status='needs_review',reconciled_at=now(),updated_at=now()
              WHERE reference_id=$1 AND status NOT IN ('paid','refunded','chargeback')`,
+            [referenceId]);
+        } else if(decision==="not_paid" && providerStatus==="expired") {
+          // Only an authenticated provider read may close an unpaid intent.
+          // A paid or reversed order must never be reopened/expired here.
+          await client.query(
+            `UPDATE gaia_licensing.wallet_orders
+             SET status='expired',reconciled_at=now(),updated_at=now()
+             WHERE reference_id=$1 AND status IN ('pending','uncertain','creating')`,
             [referenceId]);
         } else {
           await client.query(
