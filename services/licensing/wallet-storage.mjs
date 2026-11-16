@@ -7,12 +7,15 @@ import {planAmount} from "./catalog.mjs";
 export function walletPostgresStore(pool) {
   if (!pool || typeof pool.connect !== "function") throw new Error("WALLET_DB_REQUIRED");
   return {
-    async registerOrder({referenceId,tenantId,buyerId,plan,amountMinor,periodStart,periodEnd}) {
+    async registerOrder({referenceId,tenantId,buyerId,plan,amountMinor,periodStart,periodEnd,termsVersion,privacyVersion,acceptedPoliciesAt}) {
       // Intent is persisted before a provider payment request. No client-controlled prices.
       if (!/^[A-Za-z0-9_-]{1,64}$/.test(referenceId) || !/^[0-9a-f-]{36}$/i.test(tenantId) ||
           !["starter","pro","studio"].includes(plan) || !Number.isSafeInteger(amountMinor) || amountMinor!==planAmount(plan) ||
           !/^[0-9a-f-]{36}$/i.test(buyerId??"") || !Number.isFinite(new Date(periodStart).getTime()) ||
-          !Number.isFinite(new Date(periodEnd).getTime()) || new Date(periodEnd)<=new Date(periodStart))
+          !Number.isFinite(new Date(periodEnd).getTime()) || new Date(periodEnd)<=new Date(periodStart) ||
+          !/^gaia-[a-z0-9][a-z0-9.-]{7,79}$/.test(termsVersion??"") ||
+          !/^gaia-[a-z0-9][a-z0-9.-]{7,79}$/.test(privacyVersion??"") ||
+          !(acceptedPoliciesAt instanceof Date) || !Number.isFinite(acceptedPoliciesAt.getTime()))
         throw new Error("ORDER_INVALID");
       const client=await pool.connect();
       try {
@@ -29,10 +32,12 @@ export function walletPostgresStore(pool) {
         if(already.rowCount>0)throw new Error("WALLET_ACTIVE_ORDER_EXISTS");
         const inserted=await client.query(
           `INSERT INTO gaia_licensing.wallet_orders
-             (reference_id,tenant_id,buyer_id,plan_code,amount_minor,billing_period_start,billing_period_end)
-           VALUES ($1,$2,$3,$4,$5,$6,$7)
+             (reference_id,tenant_id,buyer_id,plan_code,amount_minor,billing_period_start,billing_period_end,
+              terms_version,privacy_version,accepted_policies_at)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
            RETURNING reference_id`,
-          [referenceId,tenantId,buyerId,plan,amountMinor,periodStart,periodEnd]);
+          [referenceId,tenantId,buyerId,plan,amountMinor,periodStart,periodEnd,
+           termsVersion,privacyVersion,acceptedPoliciesAt]);
         if(inserted.rowCount!==1)throw new Error("ORDER_CREATE_FAILED");
         await client.query("COMMIT");
         return referenceId;
