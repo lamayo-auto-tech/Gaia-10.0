@@ -37,6 +37,24 @@ export function walletStatusClient({clientId,clientSecret,fetchImpl=fetch}) {
     try{return await ongoing;}finally{ongoing=null;}
   }
   return Object.freeze({
+    async getDetails(referenceId) {
+      if(typeof referenceId!=="string" || !/^[A-Za-z0-9_-]{1,64}$/.test(referenceId))
+        throw new Error("WALLET_REFERENCE_INVALID");
+      const access=await token();
+      const response=await fetchImpl(ORIGIN+"/ecommerce/v2/payments/"+encodeURIComponent(referenceId),{
+        method:"GET",redirect:"error",signal:AbortSignal.timeout(10000),
+        headers:{Accept:"application/json",Authorization:"Bearer "+access}
+      });
+      const data=await jsonResponse(response);
+      // Expose only fields needed for reconciliation. No PII or provider secrets.
+      if(data.referenceId!==referenceId || typeof data.status!=="string")
+        throw new Error("WALLET_DETAILS_INVALID");
+      return {
+        referenceId:data.referenceId,status:data.status,
+        authorizationId:data.authorizationId,
+        summary:data.summary
+      };
+    },
     async getStatus(referenceId) {
       if(typeof referenceId!=="string" || !/^[A-Za-z0-9_-]{1,64}$/.test(referenceId))
         throw new Error("WALLET_REFERENCE_INVALID");
