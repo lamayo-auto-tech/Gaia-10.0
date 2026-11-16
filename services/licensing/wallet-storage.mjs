@@ -88,12 +88,12 @@ export function walletPostgresStore(pool) {
     async order(referenceId) {
       const r=await pool.query(
         `SELECT reference_id,tenant_id,buyer_id,plan_code,amount_minor,currency,status,
-          billing_period_start,billing_period_end,paid_at
+          billing_period_start,billing_period_end,paid_at,provider_intent_created_at
          FROM gaia_licensing.wallet_orders WHERE reference_id=$1`,
         [referenceId]);
       return r.rows[0]??null;
     },
-    async applyResult({id,referenceId,authorizationId,decision,reversalKind}) {
+    async applyResult({id,referenceId,authorizationId,decision,reversalKind,proof=null}) {
       const client=await pool.connect();
       try {
         await client.query("BEGIN");
@@ -102,8 +102,28 @@ export function walletPostgresStore(pool) {
         if(order.rowCount!==1) throw new Error("ORDER_NOT_FOUND");
         const current=order.rows[0];
         if(decision==="verify_order_binding") {
-          // No amount/payer binding yet: reject promotion to paid.
-          throw new Error("WALLET_PAYMENT_BINDING_NOT_VERIFIED");
+          // A trusted backend worker has already checked the authenticated
+          // provider detail response. Repeat all available durable invariants
+          // inside the locked transaction, preventing concurrent upgrades.
+          if(current.status==="refunded" || current.status==="chargeback" ||
+             !current.provider_intent_created_at || !current.buyer_id ||
+             !current.tenant_id || !Number.isSafeInteger(current.amount_minor) ||
+             current.amount_minor!==planAmount(current.plan_code) ||
+             !proof || proof.amountMinor!==current.amount_minor ||
+             proof.referenceId!==referenceId ||
+             typeof proof.authorizationId!=="string" ||
+             proof.authorizationId.length<1 ||
+             (authorizationId!=="no-authorization" &&
+                authorizationId!==proof.authorizationId))
+            throw new Error("WALLET_PAYMENT_BINDING_NOT_VERIFIED");
+          await client.query(
+            `UPDATE gaia_licensing.wallet_orders
+             SET status='paid',provider_authorization_id=$2,
+                 paid_at=COALESCE(paid_at,now()),
+                 binding_verified_at=COALESCE(binding_verified_at,now()),
+                 reconciled_at=now(),updated_at=now()
+             WHERE reference_id=$1 AND status IN ('pending','uncertain','paid')`,
+            [referenceId,proof.authorizationId]);
         } else if(decision==="revoke_after_order_binding") {
           await client.query(
             `UPDATE gaia_licensing.wallet_orders
