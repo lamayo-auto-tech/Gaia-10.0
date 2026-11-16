@@ -60,6 +60,30 @@ jobs:
             tests/functional/commerce-enroll.test.mjs \
             tests/functional/commerce-account.test.mjs \
             tests/unit/commerce-recovery.test.ts
+      - name: Probe GAIA sandbox HTTPS health and payment fail-closed
+        env:
+          GAIA_SANDBOX_GATEWAY: https://mcyazcafcjefpqawepcy.supabase.co/functions/v1/gaia-commerce-sandbox-gateway
+        run: |
+          node --input-type=module <<'EOF'
+          const root=process.env.GAIA_SANDBOX_GATEWAY;
+          const get=await fetch(root+"/health",{signal:AbortSignal.timeout(12000)});
+          if(!get.ok)throw Error("SANDBOX_HEALTH_UNAVAILABLE_"+get.status);
+          const state=await get.json();
+          if(state.status!=="staging" || state.paymentsEnabled!==false ||
+             state.licensesEnabled!==false || state.deviceLimit!==1)
+            throw Error("SANDBOX_HEALTH_POLICY_MISMATCH");
+          const checkout=await fetch(root+"/v1/wallet/checkout",{
+            method:"POST",headers:{"Content-Type":"application/json"},
+            body:"{}",signal:AbortSignal.timeout(12000)
+          });
+          if(checkout.status!==503)throw Error("SANDBOX_CHECKOUT_NOT_DISABLED_"+checkout.status);
+          const license=await fetch(root+"/v1/wallet/license",{
+            method:"POST",headers:{"Content-Type":"application/json"},
+            body:"{}",signal:AbortSignal.timeout(12000)
+          });
+          if(license.status!==503)throw Error("SANDBOX_LICENSE_NOT_DISABLED_"+license.status);
+          console.log("HTTPS staging gateway healthy; payments and licenses disabled");
+          EOF
       - name: Validate TypeScript
         run: npm run type-check
       - name: Build web client and GAIA server
