@@ -35,6 +35,25 @@ CREATE TABLE IF NOT EXISTS gaia_licensing.wallet_callback_inbox (
   status text NOT NULL DEFAULT 'queued' CHECK(status IN ('queued','processing','retry','processed','needs_review')),
   UNIQUE(reference_id,authorization_id)
 );
+CREATE TABLE IF NOT EXISTS gaia_licensing.wallet_device_bindings (
+  tenant_id uuid PRIMARY KEY,
+  device_id char(64) NOT NULL CHECK(device_id ~ '^[a-f0-9]{64} ON gaia_licensing.wallet_callback_inbox(next_attempt_at,id) WHERE status IN ('queued','retry');
+CREATE INDEX IF NOT EXISTS wallet_callback_processing_idx ON gaia_licensing.wallet_callback_inbox(processing_started_at,id) WHERE status='processing';
+CREATE INDEX IF NOT EXISTS wallet_orders_reconciled_idx ON gaia_licensing.wallet_orders(reconciled_at) WHERE binding_verified_at IS NOT NULL AND status='paid';
+CREATE INDEX IF NOT EXISTS wallet_orders_buyer_idx ON gaia_licensing.wallet_orders(buyer_id,created_at);
+CREATE INDEX IF NOT EXISTS wallet_orders_tenant_idx ON gaia_licensing.wallet_orders(tenant_id,created_at);
+ALTER TABLE gaia_licensing.wallet_orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE gaia_licensing.wallet_callback_inbox ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON gaia_licensing.wallet_orders,gaia_licensing.wallet_callback_inbox FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON SEQUENCE gaia_licensing.wallet_callback_inbox_id_seq FROM PUBLIC,anon,authenticated;
+COMMIT;
+),
+  first_order_reference text NOT NULL REFERENCES gaia_licensing.wallet_orders(reference_id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE gaia_licensing.wallet_device_bindings ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON gaia_licensing.wallet_device_bindings FROM PUBLIC,anon,authenticated;
 CREATE INDEX IF NOT EXISTS wallet_callback_pending_idx ON gaia_licensing.wallet_callback_inbox(next_attempt_at,id) WHERE status IN ('queued','retry');
 CREATE INDEX IF NOT EXISTS wallet_callback_processing_idx ON gaia_licensing.wallet_callback_inbox(processing_started_at,id) WHERE status='processing';
 CREATE INDEX IF NOT EXISTS wallet_orders_reconciled_idx ON gaia_licensing.wallet_orders(reconciled_at) WHERE binding_verified_at IS NOT NULL AND status='paid';
