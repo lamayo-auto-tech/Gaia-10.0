@@ -60,6 +60,9 @@
       })
       .then(release => {
         if (release.publicDownloadAvailable !== true ||
+            release.signed !== true ||
+            release.windowsExecutionValidated !== true ||
+            release.publisherApprovalPending !== false ||
             !/^[a-f0-9]{64}$/i.test(release.sha256 ?? '') ||
             typeof release.downloadUrl !== 'string' ||
             !/^gaia-[a-zA-Z0-9._-]+-windows-x64\.exe$/.test(release.artifact ?? ''))
