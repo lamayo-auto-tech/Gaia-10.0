@@ -130,6 +130,19 @@ export function walletPostgresStore(pool) {
         throw error;
       } finally {client.release();}
     },
+    async bindPaidWalletDevice({referenceId,tenantId,buyerId,deviceId}) {
+      const result=await pool.query(
+        `UPDATE gaia_licensing.wallet_orders
+         SET device_id=COALESCE(device_id,$4), updated_at=now()
+         WHERE reference_id=$1 AND tenant_id=$2 AND buyer_id=$3
+           AND status='paid' AND binding_verified_at IS NOT NULL
+           AND provider_intent_created_at IS NOT NULL
+           AND paid_at IS NOT NULL AND billing_period_end>now()
+           AND (device_id IS NULL OR device_id=$4)
+         RETURNING reference_id,plan_code,billing_period_end,device_id`,
+        [referenceId,tenantId,buyerId,deviceId]);
+      return result.rows[0]??null;
+    },
     async retry(id) {
       await pool.query(
         `UPDATE gaia_licensing.wallet_callback_inbox
