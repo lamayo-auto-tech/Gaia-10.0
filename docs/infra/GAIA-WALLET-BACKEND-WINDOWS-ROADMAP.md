@@ -1,0 +1,41 @@
+# GAIA Wallet: backend e empacotamento Windows
+
+Estado: desenvolvimento, sem homologação; checkpoints técnicos de 16/11/2026.
+
+## Backend implementado, inativo
+- `wallet-provider.mjs`: OAuth e consulta autenticada `GET /ecommerce/v2/payments/{referenceId}/status`; nunca cria uma compra, captura, estorna ou renova.
+- `wallet-guard.mjs`: autenticação `x-seller-token` e validação estrita de `referenceId` e `authorizationId`; callback NÃO é prova de pagamento.
+- `wallet-storage.mjs`: fila persistente no PostgreSQL, deduplicação, reabertura de eventos repetidos, bloqueio concorrente, retries, recuperação após reinício, tratamento de estornos e chargebacks.
+- `wallet-workflow.mjs`: caminho de callback -> fila -> leitura bancária -> estado interno. Nunca emite licenças diretamente.
+- `service.mjs`: rota `POST /v1/webhooks/picpay-wallet`, responde `503` quando desabilitada. HTTPS e endereço público não foram implantados.
+- `start.mjs`: carregamento de credenciais do ambiente servidor e worker (15 s), somente se os dois bloqueios explícitos permitirem. O modo padrão não executa o worker.
+- `wallet-schema.sql`: migração de pedidos e eventos. Duas tabelas já provisionadas no banco exclusivo Supabase `GAIA-Licensing-Sandbox`, não nos projetos Flower; RLS e revogação de acesso público habilitados.
+
+## Bloqueios comerciais intencionais
+- `GAIA_WALLET_CALLBACK_ENABLED=false` e `GAIA_WALLET_LIVE_APPROVED=false` por padrão.
+- Os segredos PicPay cadastrados pelo usuário em Supabase **não são automaticamente passados** para um processo Node executado fora do Supabase. O serviço Node exige injeção pelo gerenciador de segredos da sua hospedagem; não copiar valores para arquivos versionados.
+- A Carteira E-commerce utiliza endpoint de produção para autenticação/status. Nenhuma autenticação real foi confirmada. A documentação não apresenta sandbox transacional isolado nessa modalidade.
+- Falta registro backend de pedido associado a comprador autenticado, criação de pagamento Wallet, vinculação da titularidade da licença, emissão de licença Wallet, interface de checkout e plano de cancelamento/reembolso. Não permitir compra real antes disso.
+- Callback real requer HTTPS público com URL provisionada no pedido, logging minimizado, rate limits, deploy, acesso protegido ao banco, worker e monitoramento.
+
+## Caminho de empacotamento
+1. Manter `client/src/features/PlanBenefits.tsx` com Free/Starter/Pro/Studio **apenas no GAIA desktop** e botões de pagamento desabilitados. Valores mensais propostos, não venda ativa.
+2. Concluir vínculo de licenças ao usuário/dispositivo e a migração do banco sem quebrar o instalador 1.4.0 existente.
+3. Integrar contrato cliente-licenças no executável com permissões, atualização segura e tratamento offline.
+4. Por último: testes unitários, integração, autenticação real, callback duplicado/atrasado, reversões, migração, Windows e instalador. Não avançar para venda se falharem.
+5. Gerar **novo instalador com número de versão novo** somente após testes, assinar digitalmente se possível, validar o hash SHA-256 e testar instalação/upgrade/desinstalação.
+6. Publicar **arquivo instalador real** em hospedagem pública adequada e ligar o botão de download do site Wix ao binário. Nunca expor link de repositório privado como download público.
+
+## Estado de entrega
+- Código e banco preparados: SIM.
+- Protocolo integrado ao servidor Node atrás de flags: SIM.
+- Endpoint publicamente implantado: NÃO.
+- Pagamento confirmado por API PicPay: NÃO.
+- Compra, ativação de licença paga e renovação automática: NÃO.
+- Pacote Windows novo compilado: NÃO.
+- Testes de execução da implementação recente: PENDENTES (fase final solicitada pelo usuário).
+
+Fontes:
+- https://developers-business.picpay.com/wallet/checkout/authentication
+- https://developers-business.picpay.com/wallet/checkout/guides/notifications
+- https://developers-business.picpay.com/wallet/checkout/guides/order-status
