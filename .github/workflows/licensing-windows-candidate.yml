@@ -1,0 +1,62 @@
+name: GAIA Windows candidate installer
+
+on:
+  push:
+    branches:
+      - feature/gaia-0.7-reconstrucao
+    paths:
+      - 'client/src/features/CommerceAccount.tsx'
+      - 'client/src/features/PlanBenefits.tsx'
+      - 'client/src/features/commerceRecovery.ts'
+      - 'desktop/build.mjs'
+      - '.github/workflows/licensing-windows-candidate.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-candidate:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      GAIA_WINDOWS_BUILD_CHANNEL: candidate
+      VITE_GAIA_COMMERCE_ENABLED: 'false'
+      VITE_GAIA_COMMERCE_RECOVERY_OTP_ENABLED: 'false'
+      GAIA_WALLET_CALLBACK_ENABLED: 'false'
+      GAIA_WALLET_CHECKOUT_ENABLED: 'false'
+      GAIA_WALLET_LICENSE_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Typecheck and build
+        run: npm run type-check
+      - name: Build GAIA Windows candidate
+        run: npm run desktop:build
+      - name: Verify candidate checksum
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -File 'gaia-*-candidate-*-windows-x64.exe' | Select-Object -First 1
+          if (-not $exe) { throw 'No Windows candidate installer generated' }
+          $expected = (Get-Content ($exe.FullName + '.sha256')).Split(' ')[0].Trim().ToLowerInvariant()
+          $actual = (Get-FileHash -Algorithm SHA256 $exe.FullName).Hash.ToLowerInvariant()
+          if ($expected -ne $actual) { throw 'Windows candidate checksum mismatch' }
+          $meta = Get-Content ($exe.FullName + '.build.json') -Raw | ConvertFrom-Json
+          if ($meta.windowsExecutionValidated -ne $false) { throw 'Unexpected Windows validation claim' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gaia-windows-development-candidate
+          path: |
+            gaia-*-candidate-*-windows-x64.exe
+            gaia-*-candidate-*-windows-x64.exe.sha256
+            gaia-*-candidate-*-windows-x64.exe.build.json
+          retention-days: 7
+          if-no-files-found: error
