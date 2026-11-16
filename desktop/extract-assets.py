@@ -1,6 +1,7 @@
 """Verify and reuse pinned runtimes; never truncate libraries of a running app."""
 from pathlib import Path
 import hashlib
+import inspect
 import io
 import json
 import os
@@ -63,6 +64,41 @@ def safe_zip(source, destination):
         archive.extractall(destination)
 
 
+def safe_tar_extract(archive, destination, members=None):
+    """Extract only safe regular data, including on older Python without PEP 706.
+
+    Reject path escapes, special devices, unsafe link targets and elevated
+    permission bits. Retain Python's data filter wherever supported.
+    """
+    base = destination.resolve()
+    supports_filter = "filter" in inspect.signature(archive.extract).parameters
+    for member in (archive.getmembers() if members is None else members):
+        if not member.name:
+            continue
+        path = Path(member.name)
+        if path.is_absolute() or ".." in path.parts or "\\\\" in member.name:
+            raise RuntimeError("DESKTOP_UNSAFE_ARCHIVE_PATH")
+        target = (base / path).resolve()
+        if not target.is_relative_to(base):
+            raise RuntimeError("DESKTOP_UNSAFE_ARCHIVE_PATH")
+        if not (member.isdir() or member.isfile() or member.issym() or member.islnk()):
+            raise RuntimeError("DESKTOP_UNSAFE_ARCHIVE_MEMBER")
+        if member.issym():
+            link = (target.parent / member.linkname).resolve()
+            if not link.is_relative_to(base):
+                raise RuntimeError("DESKTOP_UNSAFE_ARCHIVE_LINK")
+        elif member.islnk():
+            link = (base / member.linkname).resolve()
+            if not link.is_relative_to(base):
+                raise RuntimeError("DESKTOP_UNSAFE_ARCHIVE_LINK")
+        if supports_filter:
+            archive.extract(member, destination, filter="data")
+        else:
+            # On Python 3.11 and earlier, avoid tarfile's unsafe defaults.
+            # Do not preserve setuid/setgid or group/world writable bits.
+            member.mode &= 0o755
+            archive.extract(member, destination)
+
 def prepare(destination, inputs, extract):
     # This function only owns extracted distributions, never a user's database.
     identity = {p.name: digest(p) for p in inputs}
@@ -111,7 +147,7 @@ def extract_all():
             with zipfile.ZipFile(inputs[0]) as jar:
                 inner = next(name for name in jar.namelist() if name.endswith(".txz"))
                 with tarfile.open(fileobj=io.BytesIO(jar.read(inner)), mode="r:xz") as archive:
-                    archive.extractall(stage, filter="data")
+                    safe_tar_extract(archive, stage)
             if platform == "windows":
                 notices = stage / "licenses"
                 notices.mkdir(exist_ok=True)
@@ -133,7 +169,7 @@ def extract_all():
                 for member in archive.getmembers():
                     member.name = "/".join(member.name.split("/")[1:])
                     if member.name:
-                        archive.extract(member, stage, filter="data")
+                        safe_tar_extract(archive, stage, [member])
             if platform == "windows":
                 notices = stage / "licenses"
                 notices.mkdir(exist_ok=True)
