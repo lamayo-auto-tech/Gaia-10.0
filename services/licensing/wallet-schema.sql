@@ -140,8 +140,8 @@ CREATE TABLE IF NOT EXISTS gaia_licensing.wallet_device_transfer_requests (
   request_id uuid PRIMARY KEY,
   tenant_id uuid NOT NULL,
   requested_by uuid NOT NULL,
-  from_device_id char(64) NOT NULL CHECK(from_device_id ~ '^[a-f0-9]{64}),
-  to_device_id char(64) NOT NULL CHECK(to_device_id ~ '^[a-f0-9]{64}),
+  from_device_id char(64) NOT NULL CHECK(from_device_id ~ '^[a-f0-9]{64}$'),
+  to_device_id char(64) NOT NULL CHECK(to_device_id ~ '^[a-f0-9]{64}$'),
   reason_code text NOT NULL CHECK(reason_code IN ('new_computer','old_computer_lost','hardware_failure')),
   status text NOT NULL DEFAULT 'requested'
     CHECK(status IN ('requested','under_review','denied','cancelled','approved_for_attestation','completed')),
