@@ -812,3 +812,12 @@ Nenhum OAuth PicPay, chargeback real, transação, licença, contratação ou mu
 - A ferramenta não pode confirmar o erro exato para as solicitações anteriores, pois a versão 24 não tinha os diagnósticos de etapa. Requer **um novo teste autenticado apenas de OAuth** com `x-gaia-probe-action: auth`, em método `POST` e corpo vazio, para produzir log interpretável.
 - Classificador de erros verificado com Node 22: 8 de 8 testes locais passaram, sem autenticação real. Fonte do Supabase v25 e GitHub confirmadas iguais; `verify_jwt=true`.
 - Não habilitar compra, assinatura, cartão ou ambiente produtivo antes da autenticação do sandbox. Chave operacional exposta em capturas anteriores precisa estar rotacionada. Após teste, desativar `GAIA_CHARGEBACK_SANDBOX_PROBE_ENABLED`.
+
+## 2026-11-15 23:34 BRT — PicPay Chargeback Sandbox respondeu OAuth 401
+
+- Captura enviada pelo usuário: HTTP 502 `PROVIDER_NOT_CONFIRMED` no Supabase GAIA.
+- Diagnóstico da Edge Function v25 confirmado pelos logs privados: `GAIA_PICPAY_PROVIDER_STAGE:OAUTH_HTTP_401` em 2026-11-16T02:34:22.662Z. O PicPay **respondeu HTTP 401 à solicitação OAuth**, após a função passar pelos testes locais de flag, modo sandbox e chave operacional. Isso NÃO confirma autenticação autorizada nem uma falha DNS.
+- O código utiliza o endpoint oficial `POST https://acquirer-platform.svc.ppay.me/oauth2/token` com body JSON `grant_type=client_credentials`, `client_id`, `client_secret`, como documentado em https://picpay.github.io/picpay-docs-chargeback-seller-external-api/docs/authentication/.
+- Hipóteses a verificar diretamente no cofre Supabase: uso correto do par da seção **Credenciais de teste → Contestações**, Client Secret vigente não rotacionado, ausência de espaços extras/aspas na configuração e permissão/ativação do sandbox junto ao PicPay.
+- **Não armazenar nem solicitar valores secretos no chat, logs, código ou documentos versionados.** Não repetir a solicitação até conferir esses pontos; após a correção, executar uma única validação de OAuth e desabilitar `GAIA_CHARGEBACK_SANDBOX_PROBE_ENABLED` após o teste.
+- Nenhuma transação, compra ou cobrança realizada. Chargeback sandbox é integração separada de Pix/Checkout; uma autenticação futura nessa API não significa que o pagamento do GAIA está homologado.
