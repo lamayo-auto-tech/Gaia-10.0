@@ -31,12 +31,15 @@ jobs:
       - name: Syntax-check static site scripts
         run: |
           node --check website/app.js
+          node --check website/diagnostico.js
           node --check website/assets/hero-neon.js
       - name: Confirm release manifest does not leak private GitHub access
         run: node --test tests/functional/site-download.test.mjs
       - name: Verify static site assets are present
         run: |
           test -f website/index.html
+          test -f website/diagnostico.html
+          test -f website/diagnostico.js
           test -f website/pagamentos.html
           test -f website/release.json
           test -f website/assets/gaia-mark.svg
