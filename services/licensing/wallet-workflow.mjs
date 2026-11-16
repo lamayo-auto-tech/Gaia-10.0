@@ -37,7 +37,8 @@ export function createWalletPaymentWorkflow({
       // check the tenant, plan, amount, period and the verified stored order.
       await store.applyResult({
         id:event.id,referenceId:event.reference_id,
-        authorizationId:event.authorization_id,decision
+        authorizationId:event.authorization_id,decision,
+        reversalKind:provider.status === 'chargeback' ? 'chargeback' : 'refunded'
       });
       return {processed:true,decision};
     } catch {
