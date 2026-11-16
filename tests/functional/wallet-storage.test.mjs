@@ -38,7 +38,7 @@ test("checkout locks manual-review orders against duplicate financial intent",as
   await assert.rejects(walletPostgresStore(x).registerOrder(order),/WALLET_ACTIVE_ORDER_EXISTS/);
   const query=x.statements.find(x=>x.sql.includes("SELECT reference_id FROM gaia_licensing.wallet_orders"));
   assert.ok(query);
-  assert.match(query.sql,/status IN \\('created','creating','pending','uncertain','needs_review'\\)/);
+  assert.ok(query.sql.includes("status IN ('created','creating','pending','uncertain','needs_review')"));
   assert.equal(x.statements.some(x=>x.sql.includes("INSERT INTO gaia_licensing.wallet_orders")),false);
 });
 test("duplicate or paid tenant cannot initiate another checkout",async()=>{
