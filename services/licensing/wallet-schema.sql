@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS gaia_licensing.wallet_orders (
   payment_url text,
   create_attempted_at timestamptz,
   paid_at timestamptz,
+  binding_verified_at timestamptz,
+  device_id char(64),
   reconciled_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
@@ -35,6 +37,7 @@ CREATE TABLE IF NOT EXISTS gaia_licensing.wallet_callback_inbox (
 );
 CREATE INDEX IF NOT EXISTS wallet_callback_pending_idx ON gaia_licensing.wallet_callback_inbox(next_attempt_at,id) WHERE status IN ('queued','retry');
 CREATE INDEX IF NOT EXISTS wallet_callback_processing_idx ON gaia_licensing.wallet_callback_inbox(processing_started_at,id) WHERE status='processing';
+CREATE INDEX IF NOT EXISTS wallet_orders_reconciled_idx ON gaia_licensing.wallet_orders(reconciled_at) WHERE binding_verified_at IS NOT NULL AND status='paid';
 CREATE INDEX IF NOT EXISTS wallet_orders_buyer_idx ON gaia_licensing.wallet_orders(buyer_id,created_at);
 CREATE INDEX IF NOT EXISTS wallet_orders_tenant_idx ON gaia_licensing.wallet_orders(tenant_id,created_at);
 ALTER TABLE gaia_licensing.wallet_orders ENABLE ROW LEVEL SECURITY;
