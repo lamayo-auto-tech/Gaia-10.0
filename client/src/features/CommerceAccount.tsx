@@ -1,7 +1,8 @@
+import { completeCommercePasswordRecovery } from "./commerceRecovery";
 import { useState, type FormEvent } from "react";
 import { t } from "../i18n";
 
-type Mode = "login" | "signup" | "recover";
+type Mode = "login" | "signup" | "recover" | "reset";
 type Subscription = {
   plan: string;
   status: string;
@@ -27,6 +28,8 @@ export default function CommerceAccount() {
   const [mode,setMode]=useState<Mode>("login");
   const [email,setEmail]=useState("");
   const [password,setPassword]=useState("");
+  const [recoveryCode,setRecoveryCode]=useState("");
+  const otpConfigured=import.meta.env.VITE_GAIA_COMMERCE_RECOVERY_OTP_ENABLED === "true";
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState("");
   const [accessToken,setAccessToken]=useState("");
@@ -46,15 +49,23 @@ export default function CommerceAccount() {
     if(!configured||busy)return;
     setBusy(true);setNotice("");
     try {
-      if(mode==="signup") {
+      if(mode==="reset") {
+        if(!otpConfigured)throw new Error("Recuperação por código não configurada.");
+        await completeCommercePasswordRecovery({authOrigin,publishableKey,email,otp:recoveryCode,newPassword:password});
+        setRecoveryCode("");
+        setNotice("Senha atualizada. Entre com a nova senha.");
+        setMode("login");
+      } else if(mode==="signup") {
         if(password.length<12)throw new Error("Use uma senha de pelo menos 12 caracteres.");
         await accountRequest("/auth/v1/signup",{email,password});
         setNotice("Confira seu e-mail e confirme seu cadastro antes de entrar.");
         setMode("login");
       } else if(mode==="recover") {
         await accountRequest("/auth/v1/recover",{email});
-        setNotice("Se o e-mail estiver cadastrado, você receberá instruções de recuperação.");
-        setMode("login");
+        setNotice(otpConfigured
+          ? "Se o e-mail estiver cadastrado, insira o código de recuperação recebido."
+          : "Se o e-mail estiver cadastrado, você receberá instruções de recuperação.");
+        setMode(otpConfigured?"reset":"login");
       } else {
         const response=await accountRequest("/auth/v1/token?grant_type=password",{email,password});
         const token=response.access_token;
@@ -109,19 +120,23 @@ export default function CommerceAccount() {
                 <input type="email" required autoComplete="email" maxLength={254}
                   value={email} onChange={e=>setEmail(e.target.value)}/>
               </label>
+              {mode==="reset" && <label>{t("Código de recuperação")}
+                <input type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6,8}"
+                  required maxLength={8} value={recoveryCode} onChange={e=>setRecoveryCode(e.target.value)}/>
+              </label>}
               {mode!=="recover" && <label>{t("Senha")}
                 <input type="password" required autoComplete={mode==="signup"?"new-password":"current-password"}
-                  minLength={mode==="signup"?12:1} value={password} onChange={e=>setPassword(e.target.value)}/>
+                  minLength={mode==="signup"||mode==="reset"?12:1} value={password} onChange={e=>setPassword(e.target.value)}/>
               </label>}
-              <button type="submit">{mode==="login"?t("Entrar na assinatura"):mode==="signup"?t("Criar conta comercial"):t("Recuperar acesso")}</button>
+              <button type="submit">{mode==="login"?t("Entrar na assinatura"):mode==="signup"?t("Criar conta comercial"):mode==="reset"?t("Atualizar senha"):t("Recuperar acesso")}</button>
             </fieldset>
           </form>
           <div className="actions">
             <button type="button" className="quiet" onClick={()=>{setMode(mode==="signup"?"login":"signup");setNotice("");}}>
               {mode==="signup"?t("Já tenho conta"):t("Criar conta")}
             </button>
-            <button type="button" className="quiet" onClick={()=>{setMode(mode==="recover"?"login":"recover");setNotice("");}}>
-              {mode==="recover"?t("Voltar ao login"):t("Esqueci minha senha")}
+            <button type="button" className="quiet" onClick={()=>{setMode(mode==="recover"||mode==="reset"?"login":"recover");setNotice("");}}>
+              {mode==="recover"||mode==="reset"?t("Voltar ao login"):t("Esqueci minha senha")}
             </button>
           </div>
         </>
