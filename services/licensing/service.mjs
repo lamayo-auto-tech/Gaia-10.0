@@ -151,7 +151,8 @@ export function createLicensingServer({store,picpay,signingPrivateKey,adminSecre
         if(!identity?.verified||!identity?.tenantMembershipVerified)
           return respond(res,403,{code:"BUYER_NOT_AUTHENTICATED"});
         const input=await jsonBody(req);
-        const order=await walletCheckout.prepareAndCreate({identity,plan:input.plan,buyer:input.buyer});
+        const order=await walletCheckout.prepareAndCreate({identity,plan:input.plan,buyer:input.buyer,
+          termsVersion:input.termsVersion,privacyVersion:input.privacyVersion});
         return respond(res,order.status==="reconciliation_required"?409:201,order);
       }
       if(req.method==="POST"&&path==="/v1/wallet/license") {
