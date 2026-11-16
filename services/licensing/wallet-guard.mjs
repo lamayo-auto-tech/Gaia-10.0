@@ -20,11 +20,12 @@ export function parseWalletCallback({ sellerToken, expectedSellerToken, payload 
   if (!secureEqual(sellerToken, expectedSellerToken)) throw new Error("WALLET_CALLBACK_UNAUTHORIZED");
   if (!payload || typeof payload !== "object" || Array.isArray(payload) ||
       typeof payload.referenceId !== "string" || !referencePattern.test(payload.referenceId) ||
-      typeof payload.authorizationId !== "string" || !authorizationPattern.test(payload.authorizationId))
+      (payload.authorizationId !== undefined &&
+       (typeof payload.authorizationId !== "string" || !authorizationPattern.test(payload.authorizationId))))
     throw new Error("WALLET_CALLBACK_INVALID");
   return Object.freeze({
     referenceId: payload.referenceId,
-    authorizationId: payload.authorizationId,
+    authorizationId: payload.authorizationId ?? "no-authorization",
     // Not a payment receipt. No 'paid' or 'licensed' here.
     requiresAuthenticatedLookup: true
   });
@@ -92,7 +93,9 @@ export function verifyWalletPaidDetails({order,event,details}) {
      !order.provider_intent_created_at ||
      details.referenceId!==order.reference_id ||
      details.referenceId!==event.reference_id ||
-     details.authorizationId!==event.authorization_id ||
+     (event.authorization_id!=="no-authorization" &&
+      details.authorizationId!==event.authorization_id) ||
+     typeof details.authorizationId!=="string" || !authorizationPattern.test(details.authorizationId) ||
      details.status!=="paid" ||
      picpayBrlToMinor(details.summary?.paid)!==order.amount_minor ||
      picpayBrlToMinor(details.summary?.refunded)!==0 ||
