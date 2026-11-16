@@ -48,7 +48,7 @@ export default function CommerceAccount() {
     // otherwise discard /functions/v1/<function-name>.
     if(base.pathname.startsWith("/functions/v1/")) {
       const href=base.href.endsWith("/")?base.href:base.href+"/";
-      return new URL(path.replace(/^\\/+/, ""),href);
+      return new URL(path.replace(/^\/+/, ""),href);
     }
     return new URL(path,base);
   }
