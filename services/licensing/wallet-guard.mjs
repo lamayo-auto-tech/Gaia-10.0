@@ -66,3 +66,38 @@ export function mayIssueWalletLicense({decision, order, verified}) {
     order.amountMinor === order.expectedAmountMinor &&
     order.currency === "BRL";
 }
+
+/** Convert a PicPay BRL decimal number to cents without float rounding.
+ * Reject fractions finer than a cent, negative amounts and exponent notation.
+ */
+export function picpayBrlToMinor(amount) {
+  if(typeof amount!=="number" || !Number.isFinite(amount) || amount<0)
+    return null;
+  const value=String(amount);
+  if(!/^\\d+(?:\\.\\d{1,2})?$/.test(value)) return null;
+  const [integer,fraction=""]=value.split(".");
+  const cents=BigInt(integer)*100n+BigInt(fraction.padEnd(2,"0"));
+  return cents<=BigInt(Number.MAX_SAFE_INTEGER)?Number(cents):null;
+}
+
+/** Require independent authenticated payment details plus the persisted
+ * GAIA order. No callback alone and no status-only receipt can grant access.
+ */
+export function verifyWalletPaidDetails({order,event,details}) {
+  if(!order || !event || !details || typeof details!=="object")
+    return false;
+  if(order.status==="refunded" || order.status==="chargeback")return false;
+  if(typeof order.tenant_id!=="string" || !order.tenant_id ||
+     typeof order.buyer_id!=="string" || !order.buyer_id ||
+     !order.provider_intent_created_at ||
+     details.referenceId!==order.reference_id ||
+     details.referenceId!==event.reference_id ||
+     details.authorizationId!==event.authorization_id ||
+     details.status!=="paid" ||
+     picpayBrlToMinor(details.summary?.paid)!==order.amount_minor ||
+     picpayBrlToMinor(details.summary?.refunded)!==0 ||
+     picpayBrlToMinor(details.summary?.authorized)===null ||
+     picpayBrlToMinor(details.summary?.authorized)<order.amount_minor)
+    return false;
+  return true;
+}
