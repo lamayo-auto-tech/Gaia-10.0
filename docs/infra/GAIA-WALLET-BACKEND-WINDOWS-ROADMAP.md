@@ -39,3 +39,12 @@ Fontes:
 - https://developers-business.picpay.com/wallet/checkout/authentication
 - https://developers-business.picpay.com/wallet/checkout/guides/notifications
 - https://developers-business.picpay.com/wallet/checkout/guides/order-status
+
+## Checkpoint 2026-11-16 (etapa seguinte, testes reservados para o fim)
+- Corrigido erro de texto literal de quebra de linha em `services/licensing/start.mjs`, que impediria o parsing do Node.
+- Foi encontrado um risco de liberação indevida: a API de status Wallet traz status, sem dados de pagador/valor. A conciliação agora classifica `paid` como **needs_review**, nunca como `paid` interno. O storage recusa a transição `verify_order_binding` até existir verificador independente de valor/comprador e registro de intenção vinculada. Nenhuma licença Wallet é emitida.
+- Adicionado `wallet-order-intent.mjs`: criação de intenção (SEM POST financeiro) somente a partir de usuário e tenant previamente autenticados pelo backend, preço fixo no catálogo, referência aleatória, período mensal com correção de fim de mês e persistência antes de eventual integração real.
+- Novo campo `buyer_id` na tabela privada `gaia_licensing.wallet_orders` por migração Supabase isolada, e fonte `wallet-schema.sql` espelhada. O servidor recusa ordens sem comprador identificado e montantes divergentes do catálogo.
+- **Não executados testes de fluxo ou integração**, conforme solicitação do proprietário. As migrações aplicadas foram apenas conferidas estruturalmente. O próximo `.exe` depende de conclusão do contrato de checkout + autenticação do comprador + validação de titular/valor e então de testes de ponta a ponta.
+- Observação: `buyer_id` ainda pode ser nulo no esquema por compatibilidade com registros antigos; a API privada `registerOrder` exige buyerId. Endurecer NOT NULL após migração de dados/homologação.
+- Estado do comércio continua bloqueado por padrão, sem webhook público e sem cobrança real. Não anunciar pagamento ou licença concluídos.
