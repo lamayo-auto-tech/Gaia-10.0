@@ -69,3 +69,29 @@ test("CORS preflight is enabled only for the approved origin",async()=>{
   assert.equal(response.status,204);
   assert.equal(response.headers.get("access-control-allow-origin"),allowedOrigin);
 });
+
+test("Supabase Auth API responds over HTTPS without creating an account",async()=>{
+  const response=await fetch("https://mcyazcafcjefpqawepcy.supabase.co/auth/v1/health",{
+    method:"GET",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(15000)
+  });
+  assert.equal(response.status,200,"Supabase Auth health endpoint unavailable");
+  const text=await response.text();
+  assert.ok(text.length<8192,"Unexpected auth health response size");
+});
+test("Wallet OAuth probe refuses unauthenticated operation without contacting the provider",async()=>{
+  const base="https://mcyazcafcjefpqawepcy.supabase.co/functions/v1/gaia-wallet-oauth-probe";
+  const response=await fetch(base,{
+    method:"POST",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(15000),
+    headers:{"Content-Type":"application/json"},body:"{}"
+  });
+  // Explicitly disabled means 503, configured-but-unauthorized means 403.
+  // Neither path may return a token or call the PicPay provider.
+  assert.ok([403,503].includes(response.status),"Wallet OAuth was exposed anonymously");
+  const text=await response.text();
+  assert.ok(text.length<2048);
+  const body=JSON.parse(text);
+  assert.equal(body.chargesCreated,false);
+  assert.equal(body.licenseActivated,false);
+  assert.notEqual(body.result,"OAUTH_CONFIRMED");
+  assert.equal(Object.hasOwn(body,"access_token"),false);
+});
