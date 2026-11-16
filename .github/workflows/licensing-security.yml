@@ -1,0 +1,61 @@
+name: GAIA licensing security checks
+
+on:
+  push:
+    branches:
+      - feature/gaia-0.7-reconstrucao
+    paths:
+      - 'services/licensing/**'
+      - 'client/src/features/CommerceAccount.tsx'
+      - 'client/src/features/commerceRecovery.ts'
+      - 'tests/functional/*wallet*.test.mjs'
+      - 'tests/functional/commerce-*.test.mjs'
+      - 'tests/unit/commerce-recovery.test.ts'
+      - '.github/workflows/licensing-security.yml'
+  pull_request:
+    paths:
+      - 'services/licensing/**'
+      - 'client/src/features/CommerceAccount.tsx'
+      - 'client/src/features/commerceRecovery.ts'
+      - 'tests/functional/*wallet*.test.mjs'
+      - 'tests/functional/commerce-*.test.mjs'
+      - 'tests/unit/commerce-recovery.test.ts'
+      - '.github/workflows/licensing-security.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  licensing:
+    name: Licensing unit tests, typecheck, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      GAIA_COMMERCE_MODE: sandbox
+      GAIA_COMMERCE_IDENTITY_ENABLED: 'false'
+      GAIA_COMMERCE_ACCOUNT_ENABLED: 'false'
+      GAIA_WALLET_CALLBACK_ENABLED: 'false'
+      GAIA_WALLET_LIVE_APPROVED: 'false'
+      VITE_GAIA_COMMERCE_ENABLED: 'false'
+      VITE_GAIA_COMMERCE_RECOVERY_OTP_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Wallet payment, authentication and license tests
+        run: |
+          node --import tsx --test --test-concurrency=1 \
+            tests/functional/wallet-guard.test.mjs \
+            tests/functional/wallet-checkout.test.mjs \
+            tests/functional/wallet-license.test.mjs \
+            tests/functional/commerce-auth.test.mjs \
+            tests/functional/commerce-account.test.mjs \
+            tests/unit/commerce-recovery.test.ts
+      - name: Validate TypeScript
+        run: npm run type-check
+      - name: Build web client and GAIA server
+        run: npm run build
