@@ -46,3 +46,27 @@ Referências técnicas:
 - https://learn.microsoft.com/en-us/windows/security/hardware-security/tpm/how-windows-uses-the-tpm
 - https://learn.microsoft.com/en-us/windows/win32/seccertenroll/cng-key-storage-providers
 - https://nodejs.org/api/crypto.html
+
+
+## Implementação Windows Candidate: 16/11/2026
+
+- Novo helper experimental `desktop/tpm-signer.ps1`: usa .NET CNG com **Microsoft Platform Crypto Provider**; pede chave P-256 persistente e sem exportação privada; exporta apenas a chave pública SPKI DER e assina com ECDSA/SHA-256, IEEE-P1363 de 64 bytes.
+- `desktop/tpm-device.mjs`: adaptador seguro de subprocesso PowerShell, sanitização de erros, verificação estrita do provedor, chave pública P-256 e identificador calculado por SHA-256(SPKI DER). Nenhum fallback para Software KSP; resultado **nunca** afirma ter realizado atestação do hardware.
+- O backend `services/licensing/device-proof.mjs` também exige que `deviceId` seja o hash exato da chave pública registrada. Assinaturas com outra chave, ainda que usem um identificador copiado, não podem passar.
+- O build `desktop/build.mjs` inclui esses arquivos **somente** no pacote `GAIA Candidate`; a edição GAIA 1.4.0 estável não é alterada.
+- Testes `tests/desktop/tpm-device.test.mjs` foram executados com processos Windows simulados no Linux do Render. Verificam igualdade de mensagens com servidor, SPKI, P-256, assinatura, sem fallback de software e erros sem dados sensíveis.
+- **Não houve execução do PowerShell/CNG no Windows** e o TPM real ainda depende da confirmação abaixo.
+
+### Teste de laboratório em Windows real (opt-in, não comercial)
+
+Em uma máquina de testes Windows 10/11 com TPM e Node 24, no checkout isolado da branch `feature/gaia-0.7-reconstrucao`:
+
+```powershell
+$env:GAIA_TPM_SMOKE_APPROVED = "true"
+node tests/desktop/tpm-hardware-smoke.mjs
+Remove-Item Env:GAIA_TPM_SMOKE_APPROVED
+```
+
+O script `tests/desktop/tpm-hardware-smoke.mjs` cria ou reabre a chave persistente de desenvolvimento e verifica localmente uma assinatura. Não usa PicPay, API ou licenças reais, e exibe apenas o sufixo do fingerprint do dispositivo. **Executar somente com conhecimento do operador, pois uma chave persistente é criada no TPM.** Requer permissões de usuário e o Platform KSP habilitado. Em computador sem TPM/algoritmo compatível, deve falhar sem fallback para chaves de software.
+
+**Atenção:** ser capaz de assinar com Microsoft Platform Crypto Provider ainda NÃO constitui atestação remota por um servidor confiável. Não inserir `hardware_attestation_verified_at` no banco sem evidência validada. Não habilitar emissão paga, inscrição de dispositivo ou transferência de licença.
