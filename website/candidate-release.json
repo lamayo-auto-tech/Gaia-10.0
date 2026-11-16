@@ -1,0 +1,21 @@
+{
+  "schema": "gaia.public.candidate.v1",
+  "channel": "candidate",
+  "version": "1.4.0",
+  "artifact": "gaia-1.4.0-candidate-34170e9c9e06-windows-x64.exe",
+  "sourceCommit": "34170e9c9e0619347c40e7efe98f896c24cb8364",
+  "sizeBytes": 156867867,
+  "sha256": "2b5165de399707c242aea977ef8580e805a935d9ebad83f185fa40fbef27548c",
+  "downloadUrl": "https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-34170e9c9e06-windows-x64.exe",
+  "previewPage": "https://gaia-candidate-installer-preview.onrender.com/",
+  "buildPlatform": "linux",
+  "crossCompiledFor": "Windows 10/11 x64",
+  "signed": false,
+  "windowsExecutionValidated": false,
+  "commercialBillingEnabled": false,
+  "licenseActivationEnabled": false,
+  "commercialReleaseApproved": false,
+  "status": "experimental-preview-not-for-sales",
+  "provenance": "Render deploy dep-dbtovaou01pc73clpr70; SHA256 verified in pipeline",
+  "externalDownloadIndependentlyConfirmed": false
+}
