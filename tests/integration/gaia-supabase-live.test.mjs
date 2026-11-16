@@ -1,0 +1,71 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+/**
+ * Integration smoke checks against the deployed Supabase staging function.
+ * These requests are read-only or deliberately disabled endpoints, never
+ * authenticated customer actions. No secrets, personal data or orders.
+ * Run from Render build (outbound HTTPS supported), not in production UI.
+ */
+const root="https://mcyazcafcjefpqawepcy.supabase.co/functions/v1/gaia-commerce-sandbox-gateway";
+const allowedOrigin="https://gaia-site-staging.onrender.com";
+const rejectedOrigin="https://untrusted-gaia.example";
+async function probe(path,{method="GET",origin,body}={}) {
+  const response=await fetch(root+path,{
+    method,redirect:"error",cache:"no-store",signal:AbortSignal.timeout(15000),
+    headers:{
+      ...(origin?{Origin:origin}:{}),
+      ...(body?{"Content-Type":"application/json"}:{})
+    },
+    ...(body?{body:JSON.stringify(body)}:{})
+  });
+  const raw=await response.text();
+  assert.ok(raw.length<8192,"Unexpectedly large public response");
+  return {status:response.status,body:raw?JSON.parse(raw):{},headers:response.headers};
+}
+test("Supabase HTTPS health and actual private PostgreSQL readiness",async()=>{
+  const health=await probe("/health");
+  assert.equal(health.status,200);
+  assert.equal(health.body.status,"staging");
+  assert.equal(health.body.paymentsEnabled,false);
+  assert.equal(health.body.licensesEnabled,false);
+  assert.equal(health.body.deviceLimit,1);
+  const ready=await probe("/ready");
+  assert.equal(ready.status,200,"DB not connected or unavailable");
+  assert.equal(ready.body.ready,true);
+  assert.equal(ready.body.paymentsEnabled,false);
+  assert.equal(ready.body.licensesEnabled,false);
+});
+test("PicPay checkout and paid license cannot be activated via public API",async()=>{
+  for(const path of ["/v1/wallet/checkout","/v1/wallet/license"]) {
+    const x=await probe(path,{method:"POST",body:{}});
+    assert.equal(x.status,503,path);
+    assert.equal(x.body.code,"COMMERCIAL_PAYMENTS_DISABLED");
+  }
+});
+test("Commercial account enrollment and subscription require verified login",async()=>{
+  const enroll=await probe("/v1/account/enroll",{method:"POST"});
+  assert.equal(enroll.status,401);
+  assert.equal(enroll.body.code,"CONFIRMED_LOGIN_REQUIRED");
+  const account=await probe("/v1/wallet/my-subscription");
+  assert.equal(account.status,401);
+  assert.equal(account.body.code,"CONFIRMED_LOGIN_REQUIRED");
+});
+test("CORS strictly permits GAIA Render origin, rejects another website",async()=>{
+  const okay=await probe("/health",{origin:allowedOrigin});
+  assert.equal(okay.status,200);
+  assert.equal(okay.headers.get("access-control-allow-origin"),allowedOrigin);
+  const rejected=await probe("/health",{origin:rejectedOrigin});
+  assert.equal(rejected.status,403);
+  assert.equal(rejected.body.code,"ORIGIN_NOT_ALLOWED");
+  assert.equal(rejected.headers.get("access-control-allow-origin"),null);
+});
+test("CORS preflight is enabled only for the approved origin",async()=>{
+  const response=await fetch(root+"/v1/account/enroll",{
+    method:"OPTIONS",redirect:"error",signal:AbortSignal.timeout(15000),
+    headers:{Origin:allowedOrigin,"Access-Control-Request-Method":"POST",
+      "Access-Control-Request-Headers":"authorization"}
+  });
+  assert.equal(response.status,204);
+  assert.equal(response.headers.get("access-control-allow-origin"),allowedOrigin);
+});
