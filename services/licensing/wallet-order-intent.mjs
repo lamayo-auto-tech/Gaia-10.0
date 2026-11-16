@@ -9,7 +9,7 @@ import { planAmount } from "./catalog.mjs";
  * Always persist intent before attempting provider payment creation.
  */
 export async function prepareWalletOrder({
-  store, authenticatedTenantId, authenticatedUserId, plan, now=new Date()
+  store, authenticatedTenantId, authenticatedUserId, plan, termsVersion, privacyVersion, now=new Date()
 }) {
   if(!store || typeof store.registerOrder!=="function") throw new Error("ORDER_STORE_REQUIRED");
   const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -35,7 +35,8 @@ export async function prepareWalletOrder({
     referenceId,
     tenantId:authenticatedTenantId,
     buyerId:authenticatedUserId,
-    plan,amountMinor,periodStart,periodEnd
+    plan,amountMinor,periodStart,periodEnd,
+    termsVersion,privacyVersion,acceptedPoliciesAt:new Date(now)
   });
   return Object.freeze({
     referenceId,plan,amountMinor,currency:"BRL",
