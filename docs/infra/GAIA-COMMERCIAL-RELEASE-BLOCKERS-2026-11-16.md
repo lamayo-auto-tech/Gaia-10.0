@@ -263,3 +263,18 @@ Não habilitar flags financeiras nem declarar produção pronta com base somente
 - **Estado do Supabase após os testes:** zero pedidos, zero chaves atestadas, zero desafios, zero dispositivos vinculados e zero callbacks de pagamento.
 
 **Não homologado para vendas:** o backend financeiro permanece local/privado; ainda não há inscrição com evidência verificável de atestação TPM, aprovação de transferência, SMTP comercial validado, PicPay OAuth/estornos reais, build/instalação Windows validada ou EXE publicável. Não alterar GAIA 1.4.0 nem ligar pagamentos.
+
+
+## Checkpoint 16/11/2026: solicitações de transferência com MFA e auditoria
+
+- Migração privada `services/licensing/migrations/20261116_device_transfer_requests.sql` aplicada no Supabase, com tabela de pedidos, trilha de auditoria, índice único por tenant, RLS e grants de cliente negados.
+- `services/licensing/transfer-request.mjs` implementa **somente solicitação/cancelamento** após prova de MFA TOTP recente e proprietário em membership ativo; verifica pedido pago, vínculo original e chave não revogada. Não altera dispositivos ou licenças.
+- `services/licensing/commerce-mfa.mjs` confirma JWT Supabase AAL2 TOTP e assinatura pela JWKS assimétrica pública. HS256 legado, tokens adulterados, TOTP antigo e usuários sem membership proprietário falham fechados.
+- Rotas de POST request/cancel adicionadas somente com injeção explícita de `walletTransferRequests` e `verifyTransferOwner`. Flag `GAIA_WALLET_TRANSFER_REQUEST_ENABLED=false` no exemplo de ambiente; não ativada em nenhum deployment.
+- Teste SQL na própria base validou bloqueio de pedidos simultâneos por tenant, cancelamento e auditoria, sem qualquer troca de equipamento. Finalizado por ROLLBACK.
+- Primeiro build desta etapa no Render foi bloqueado por erro de cópia de SQL em `wallet-schema.sql` e regex de teste; ambos **corrigidos**, snapshot SQL reexecutado com ROLLBACK.
+- Último build validado: Render `dep-dbtoko2fngtc739opblg`, `LIVE`, **84 testes aprovados, zero falhas**, incluindo testes unitários criptográficos e HTTP local.
+- Consulta final no Supabase: **0 solicitações, 0 eventos de auditoria, 0 chaves registradas, 0 vínculos e 0 ordens**.
+- Guia: `docs/infra/GAIA-TRANSFERENCIA-LICENCA-SEGURA.md`.
+
+**Ainda pendente:** MFA TOTP real no aplicativo e em conta Supabase; chave JWT assimétrica confirmada em produção; atestação remota TPM; cadastro de chave confiável; aprovação do operador; revogação e transferência atômica; impedir uso offline após revogação (JWT atual até 72 h); PicPay, SMTP, Windows CI/EXE e jurídico. Sem qualquer liberação comercial, token de licença ou cobrança real. Preservado GAIA 1.4.0.
