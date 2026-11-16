@@ -82,6 +82,8 @@ test("real ECDSA P-256 signature is consumed exactly once",async()=>{
   assert.equal(await service.verifyAndConsume({identity,referenceId,deviceId,proof}),true);
   assert.equal(state.commits,1);
   assert.equal(state.consumed,true);
+  assert.ok(state.queries.some(sql=>sql.includes("FOR UPDATE OF c,k,o")),
+    "nonce, attested key and paid order must be locked together");
   assert.equal(await service.verifyAndConsume({identity,referenceId,deviceId,proof}),false);
   assert.equal(state.commits,1);
   assert.equal(state.released,2);
