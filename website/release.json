@@ -21,5 +21,6 @@
   "publisherApprovalPending": true,
   "lastReviewed": "2026-11-14",
   "downloadUrl": null,
-  "downloadHostPolicy": "Only HTTPS public object storage or CDN, never the private source repository"
+  "downloadHostPolicy": "Only HTTPS public object storage or CDN, never the private source repository",
+  "windowsExecutionValidated": false
 }
