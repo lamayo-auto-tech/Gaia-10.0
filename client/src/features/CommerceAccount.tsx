@@ -35,6 +35,12 @@ export default function CommerceAccount() {
   const [notice,setNotice]=useState("");
   const [accessToken,setAccessToken]=useState("");
   const [subscription,setSubscription]=useState<Subscription|null>(null);
+  const [selectedPlan,setSelectedPlan]=useState<"starter"|"pro"|"studio">("starter");
+  const [buyerFirstName,setBuyerFirstName]=useState("");
+  const [buyerLastName,setBuyerLastName]=useState("");
+  const [buyerCpf,setBuyerCpf]=useState("");
+  const [checkoutUrl,setCheckoutUrl]=useState("");
+  const checkoutEnabled=import.meta.env.VITE_GAIA_COMMERCE_CHECKOUT_ENABLED === "true";
 
   async function accountRequest(path:string,body:object) {
     const res=await fetch(new URL(path,authOrigin),{
@@ -103,8 +109,36 @@ export default function CommerceAccount() {
       setBusy(false);
     }
   }
+  async function startCheckout(e:FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if(!configured || !checkoutEnabled || !subscription?.paymentsEnabled ||
+       !accessToken || busy)return;
+    setBusy(true);setNotice("");setCheckoutUrl("");
+    try {
+      const result=await fetch(new URL("/v1/wallet/checkout",apiOrigin),{
+        method:"POST",cache:"no-store",redirect:"error",
+        headers:{"Content-Type":"application/json",Authorization:"Bearer "+accessToken},
+        body:JSON.stringify({
+          plan:selectedPlan,
+          buyer:{firstName:buyerFirstName.trim(),lastName:buyerLastName.trim(),document:buyerCpf}
+        })
+      });
+      if(!result.ok)throw new Error("A contratação não pôde ser concluída. Verifique o pedido antes de tentar novamente.");
+      const payload=await result.json() as {paymentUrl?:unknown;referenceId?:unknown};
+      const url=typeof payload.paymentUrl==="string"?new URL(payload.paymentUrl):null;
+      if(!url || url.protocol!=="https:" || url.hostname!=="app.picpay.com")
+        throw new Error("O retorno do pagamento precisa de conferência.");
+      setCheckoutUrl(url.toString());
+      setNotice("Pedido criado. Abra o pagamento do PicPay e aguarde a confirmação.");
+    } catch(error) {
+      setNotice(error instanceof Error?error.message:"Falha ao iniciar contratação.");
+    } finally {
+      setBusy(false);
+      setBuyerCpf("");
+    }
+  }
   function signOut() {
-    setAccessToken("");setSubscription(null);setPassword("");setNotice("Sessão comercial encerrada neste aplicativo.");
+    setAccessToken("");setSubscription(null);setPassword("");setCheckoutUrl("");setBuyerCpf("");setNotice("Sessão comercial encerrada neste aplicativo.");
   }
   return (
     <section className="card" aria-label={t("Conta de assinatura GAIA")}>
@@ -122,6 +156,38 @@ export default function CommerceAccount() {
             <div><dt>{t("Computador vinculado")}</dt><dd>{subscription.deviceLinked?t("Sim"):t("Não")}</dd></div>
             <div><dt>{t("Validade")}</dt><dd>{subscription.expiresAt?new Date(subscription.expiresAt).toLocaleDateString("pt-BR"):"—"}</dd></div>
           </dl>
+          {checkoutEnabled && subscription.paymentsEnabled && (
+            <form onSubmit={e=>void startCheckout(e)}>
+              <fieldset disabled={busy}>
+                <label>{t("Plano")}
+                  <select value={selectedPlan} onChange={e=>setSelectedPlan(e.target.value as "starter"|"pro"|"studio")}>
+                    <option value="starter">Starter · R$ 39,90</option>
+                    <option value="pro">Pro · R$ 79,90</option>
+                    <option value="studio">Studio · R$ 159,90</option>
+                  </select>
+                </label>
+                <label>{t("Nome")}
+                  <input required maxLength={80} value={buyerFirstName} onChange={e=>setBuyerFirstName(e.target.value)}/>
+                </label>
+                <label>{t("Sobrenome")}
+                  <input required maxLength={80} value={buyerLastName} onChange={e=>setBuyerLastName(e.target.value)}/>
+                </label>
+                <label>{t("CPF para pagamento")}
+                  <input required inputMode="numeric" pattern="[0-9]{11}" maxLength={11}
+                    autoComplete="off" value={buyerCpf} onChange={e=>setBuyerCpf(e.target.value)}/>
+                </label>
+                <p className="muted">{t("A assinatura autoriza 1 computador. O pagamento é processado fora do GAIA, pelo PicPay.")}</p>
+                <button type="submit">{t("Prosseguir para o PicPay")}</button>
+              </fieldset>
+            </form>
+          )}
+          {checkoutUrl && (
+            <p className="notice">
+              <a href={checkoutUrl} target="_blank" rel="noopener noreferrer">
+                {t("Abrir pagamento seguro no PicPay")}
+              </a>
+            </p>
+          )}
           <button type="button" className="secondary" onClick={signOut}>{t("Desconectar conta comercial")}</button>
           {!subscription.paymentsEnabled && <p className="muted">{t("Contratação paga ainda não disponível.")}</p>}
         </>
