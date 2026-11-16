@@ -163,7 +163,7 @@ export function createLicensingServer({store,picpay,signingPrivateKey,adminSecre
           return respond(res,403,{code:"BUYER_NOT_AUTHENTICATED"});
         const input=await jsonBody(req);
         const license=await walletLicenseIssuer.issue({
-          identity,referenceId:input.referenceId,deviceId:input.deviceId
+          identity,referenceId:input.referenceId,deviceId:input.deviceId,deviceProof:input.deviceProof
         });
         return respond(res,200,license);
       }
