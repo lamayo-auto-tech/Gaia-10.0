@@ -785,3 +785,15 @@ Após múltiplos `503 DISABLED_NOT_CONFIGURED` no teste do Supabase, identificou
 - **Operação seguinte:** o proprietário deve executar **uma única vez** `POST` com `x-gaia-probe-action: auth` e chave longa no campo Headers (não Query Parameters), sem incluir segredos no chat. Depois consultar `Edge Functions > Logs` do GAIA ou pedir ao assistente para consultar o diagnóstico gerado. `503` significa configurações inválidas, `403` chave do header divergente, `502` falha OAuth/provedor, `200 OAUTH_CONFIRMED` sucesso.
 - A chave operacional publicada em captura anterior foi exposta; **rotacioná-la no Supabase** e também no cabeçalho de teste. Ao terminar, retornar `GAIA_CHARGEBACK_SANDBOX_PROBE_ENABLED=false`.
 - Nenhum serviço pago, cobrança, emissão de licença ou modificação de Flower nesta mudança.
+
+## 2026-11-15 22:37 BRT — diagnóstico do 503 obtido nos logs privados
+
+O registro de função da versão 21 (2026-11-16T01:37:41.067Z) mostrou, **apenas com os nomes das variáveis e sem valores secretos**:
+
+- `GAIA_CHARGEBACK_SANDBOX_PROBE_ENABLED`: diferente de `true`, provavelmente ainda desativada.
+- `GAIA_CHARGEBACK_SANDBOX_PROBE_KEY`: ausente ou fora do padrão base64url de 43–128 caracteres. A chave curta que apareceu em capturas anteriores deve ser descartada e substituída.
+- `GAIA_COMMERCE_MODE`, `GAIA_PICPAY_CHARGEBACK_SANDBOX_CLIENT_ID` e `GAIA_PICPAY_CHARGEBACK_SANDBOX_CLIENT_SECRET`: passaram apenas na validação de *formato*, não na autenticação oficial.
+
+**Ação do proprietário:** no Supabase do projeto GAIA, Edge Functions → Secrets, corrigir o flag para `true`, gerar e salvar uma nova chave operacional longa no mesmo nome, e usar a mesma chave em **Headers** (`x-gaia-probe-key`); `POST` sem corpo, `x-gaia-probe-action: auth`. Não passar valores pelo chat/GitHub. Após o teste, retornar flag para `false`.
+
+Nenhum OAuth PicPay, chargeback real, transação, licença, contratação ou mudança nos projetos Flower foi confirmado nesta verificação.
