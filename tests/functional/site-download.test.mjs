@@ -6,6 +6,7 @@ import "./wallet-checkout.test.mjs";
 import "./wallet-license.test.mjs";
 import "./wallet-schema.test.mjs";
 import "./device-proof.test.mjs";
+import "./device-proof-http.test.mjs";
 import "./commerce-account.test.mjs";
 import "../desktop/candidate-isolation.test.mjs";
 import "../desktop/tpm-device.test.mjs";
