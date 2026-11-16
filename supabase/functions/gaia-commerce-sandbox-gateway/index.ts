@@ -147,6 +147,22 @@ Deno.serve(async (req: Request) => {
   if (req.method==="GET" && path.endsWith("/health"))
     return json({service:"gaia-commerce-sandbox-gateway",status:"staging",
       paymentsEnabled:false,licensesEnabled:false,deviceLimit:1},200,origin);
+  // Operational readiness must require a real database roundtrip, unlike
+  // /health. Expose only fixed readiness statuses, never credentials or SQL.
+  if (req.method==="GET" && path.endsWith("/ready")) {
+    if (!Deno.env.get("SUPABASE_DB_URL"))
+      return json({ready:false,code:"PRIVATE_DB_NOT_CONFIGURED"},503,origin);
+    try {
+      const connection=await database().connect();
+      try {
+        const check=await connection.queryObject<{ok:number}>("SELECT 1::int AS ok");
+        if (check.rows[0]?.ok!==1)throw new Error("DB_PING_FAILED");
+      } finally { connection.release(); }
+      return json({ready:true,paymentsEnabled:false,licensesEnabled:false},200,origin);
+    } catch {
+      return json({ready:false,code:"PRIVATE_DB_UNAVAILABLE"},503,origin);
+    }
+  }
   if (req.method==="POST" &&
      (path.endsWith("/v1/wallet/checkout") || path.endsWith("/v1/wallet/license")))
     return json({code:"COMMERCIAL_PAYMENTS_DISABLED"},503,origin);
