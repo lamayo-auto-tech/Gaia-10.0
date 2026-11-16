@@ -85,3 +85,19 @@ Sem comprovação dos critérios acima, manter o lançamento comercial bloqueado
 
 ### Próxima evidência decisiva
 Testar com HTTP real o gateway `/ready`, validar identidade de usuário de teste e os emails de confirmação, verificar OAuth PicPay seguro sob credenciais de servidor, obter CI Windows aprovado e um executável gerado/instalado com hash e assinatura.
+
+
+## Checkpoint: manual review reconciliation and HTTPS diagnosis
+
+- Corrected `services/licensing/wallet-storage.mjs`: authenticated, price-verified `needs_review` orders can now settle to `paid`; payment updates must affect one row or abort, and `needs_review` orders are re-queued in periodic provider reconciliation.
+- Authenticated provider expiry can close unpaid `needs_review` orders; states `paid/refunded/chargeback` cannot be expired through that path.
+- Added regression tests in `tests/functional/wallet-storage.test.mjs` for these transitions and zero-row settlement failures.
+- Executed isolated JavaScript model checks: confirmed valid review->paid, prevented zero-row paid transition and verified periodic sweep includes review orders.
+- Executed a Postgres transaction containing a synthetic review->paid update and rolled it back after checking the result; no test customer record was retained.
+- Post-test Supabase query confirmed `orders=0`, `callbacks=0`, `accounts=0`, `devices=0`; unique checkout index still includes `needs_review`.
+- Created read-only `website/diagnostico.html` + `website/diagnostico.js` to check `/health` and `/ready` from the browser, without auth/payment credentials.
+- Simulated diagnostic-browser outcomes in JavaScript: healthy gateway+DB yields two green results; 503 database yields health green/database red.
+- Updated `.github/workflows/site-portability.yml` to verify the new diagnostic assets and JS syntax.
+- Render staging deployment `dep-dbtaut9srm7s73aonrl0` reached **live** using commit `cb691fb1857be6a3348c5bb961bb2fd0ff097191`.
+- Diagnostic URL: `https://gaia-site-staging.onrender.com/diagnostico.html`. The page is deployed; **its response to `/ready` still needs real browser evidence** because the execution container cannot resolve the API host.
+- No authorization to charge real customers or publish an unverified Windows installer. Commercial status remains NO-GO.
