@@ -137,6 +137,28 @@ export default function CommerceAccount() {
       setBuyerCpf("");
     }
   }
+  async function refreshSubscription() {
+    if(!configured || !accessToken || busy)return;
+    setBusy(true);setNotice("");
+    try {
+      const response=await fetch(new URL("/v1/wallet/my-subscription",apiOrigin),{
+        method:"GET",cache:"no-store",redirect:"error",
+        headers:{Authorization:"Bearer "+accessToken}
+      });
+      if(response.status===401 || response.status===403) {
+        setAccessToken("");setSubscription(null);
+        throw new Error("Sua sessão comercial expirou. Entre novamente.");
+      }
+      if(!response.ok)throw new Error("Serviço de licenciamento temporariamente indisponível.");
+      const next=await response.json() as Subscription;
+      setSubscription(next);
+      setNotice(next.status==="active"
+        ? "Assinatura confirmada pelo servidor GAIA."
+        : "Nenhum plano pago confirmado. Aguarde a conciliação bancária.");
+    } catch(error) {
+      setNotice(error instanceof Error?error.message:"Falha ao consultar assinatura.");
+    } finally {setBusy(false);}
+  }
   function signOut() {
     setAccessToken("");setSubscription(null);setPassword("");setCheckoutUrl("");setBuyerCpf("");setNotice("Sessão comercial encerrada neste aplicativo.");
   }
@@ -188,6 +210,9 @@ export default function CommerceAccount() {
               </a>
             </p>
           )}
+          <button type="button" className="secondary" disabled={busy} onClick={()=>void refreshSubscription()}>
+            {t("Atualizar status da assinatura")}
+          </button>
           <button type="button" className="secondary" onClick={signOut}>{t("Desconectar conta comercial")}</button>
           {!subscription.paymentsEnabled && <p className="muted">{t("Contratação paga ainda não disponível.")}</p>}
         </>
