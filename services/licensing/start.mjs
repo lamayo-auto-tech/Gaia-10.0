@@ -82,6 +82,7 @@ if(env.GAIA_WALLET_CALLBACK_ENABLED==="true") {
     store:walletStore,
     sellerToken:env.GAIA_PICPAY_WALLET_SELLER_TOKEN,
     getAuthenticatedStatus:reference=>provider.getStatus(reference),
+    getAuthenticatedDetails:reference=>provider.getDetails(reference),
     commerceEnabled:true
   });
 }
