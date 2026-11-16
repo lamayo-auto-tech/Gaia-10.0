@@ -16,11 +16,13 @@ async function equal(a: string, b: string) {
 Deno.serve(async (request: Request) => {
   if(request.method!=="POST") return result(405,"METHOD_NOT_ALLOWED");
   if(Deno.env.get("GAIA_COMMERCE_MODE")!=="sandbox") return result(503,"TEST_MODE_REQUIRED");
+  if(Deno.env.get("GAIA_WALLET_OAUTH_PROBE_ENABLED")!=="true") return result(503,"PROBE_DISABLED");
   const id=Deno.env.get("GAIA_PICPAY_WALLET_CLIENT_ID")??"";
   const secret=Deno.env.get("GAIA_PICPAY_WALLET_CLIENT_SECRET")??"";
-  const seller=Deno.env.get("GAIA_PICPAY_WALLET_SELLER_TOKEN")??"";
-  const operator=Deno.env.get("GAIA_CHARGEBACK_SANDBOX_PROBE_KEY")??"";
-  if(!id || !secret || !seller || !/^[A-Za-z0-9_-]{43,128}$/.test(operator)) return result(503,"SECRETS_NOT_CONFIGURED");
+  // Only Wallet's dedicated operator key authorizes this test. Chargeback
+  // credentials and seller callback tokens are unrelated to OAuth validation.
+  const operator=Deno.env.get("GAIA_WALLET_OAUTH_PROBE_KEY")??"";
+  if(!id || !secret || !/^[A-Za-z0-9_-]{43,128}$/.test(operator)) return result(503,"SECRETS_NOT_CONFIGURED");
   if(!(await equal(request.headers.get("x-gaia-probe-key")??"",operator))) return result(403,"ACCESS_DENIED");
   if(request.body) {
     let input="";
