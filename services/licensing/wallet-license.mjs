@@ -11,7 +11,7 @@ export function createWalletLicenseIssuer({store, signingPrivateKey, verifyDevic
      typeof verifyDevicePossession!=="function")
     throw new Error("WALLET_LICENSE_ISSUER_NOT_CONFIGURED");
   return Object.freeze({
-    async issue({identity,referenceId,deviceId}) {
+    async issue({identity,referenceId,deviceId,deviceProof}) {
       if(!identity || identity.verified!==true || identity.tenantMembershipVerified!==true ||
          !/^[0-9a-f-]{36}$/i.test(identity.tenantId??"") ||
          !/^[0-9a-f-]{36}$/i.test(identity.userId??""))
@@ -23,8 +23,11 @@ export function createWalletLicenseIssuer({store, signingPrivateKey, verifyDevic
       // possession of a physical device. Require a trusted, server-side
       // verifier of an enrolled non-exportable device key and fresh nonce.
       // Until such a verifier is deployed, paid license issuance fails closed.
+      if(!/^[0-9a-f-]{36}$/i.test(deviceProof?.challengeId??"") ||
+         !/^[A-Za-z0-9_-]{80,160}$/.test(deviceProof?.signature??""))
+        throw new Error("WALLET_DEVICE_PROOF_REQUIRED");
       const possession=await verifyDevicePossession({
-        identity,referenceId,deviceId
+        identity,referenceId,deviceId,proof:deviceProof
       });
       if(possession!==true)
         throw new Error("WALLET_DEVICE_POSSESSION_NOT_VERIFIED");
