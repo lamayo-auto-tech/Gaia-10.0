@@ -15,8 +15,8 @@ test("canonical Wallet SQL is one complete transactional snapshot",()=>{
   assert.match(schema,/CREATE TABLE IF NOT EXISTS gaia_licensing\.wallet_device_keys/);
   assert.match(schema,/CREATE TABLE IF NOT EXISTS gaia_licensing\.wallet_device_challenges/);
   assert.match(schema,/wallet_device_challenges ENABLE ROW LEVEL SECURITY/);
-  assert.match(schema,/CREATE TABLE IF NOT EXISTS gaia_licensing\\.wallet_device_transfer_requests/);
-  assert.match(schema,/CREATE TABLE IF NOT EXISTS gaia_licensing\\.wallet_device_transfer_audit/);
+  assert.match(schema,/CREATE TABLE IF NOT EXISTS gaia_licensing\.wallet_device_transfer_requests/);
+  assert.match(schema,/CREATE TABLE IF NOT EXISTS gaia_licensing\.wallet_device_transfer_audit/);
   assert.match(schema,/ALTER TABLE gaia_licensing\.wallet_orders ENABLE ROW LEVEL SECURITY/);
   assert.match(schema,/FROM PUBLIC,anon,authenticated/);
 });
