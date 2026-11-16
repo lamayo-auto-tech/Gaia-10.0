@@ -69,3 +69,19 @@ Sem comprovação dos critérios acima, manter o lançamento comercial bloqueado
 - A tentativa de acesso HTTP a partir do ambiente desta ferramenta falhou por DNS; por isso ainda falta conferir navegador, imagens e arquivos na URL pública.
 - A versão 1.4.0 e o domínio original não foram alterados; o site não oferece checkout nem download público sem um EXE real verificado.
 - Permanecem pendentes: backend financeiro, conexão privada e readiness, validação OAuth/PicPay, Supabase SMTP, antifraude por dispositivo, CI Windows e conformidade comercial.
+
+
+## Checkpoint posterior à conferência do site pelo proprietário
+
+- O proprietário informou que conferiu visualmente o site GAIA no Render.
+- Supabase gateway `gaia-commerce-sandbox-gateway` atualizado para versão **3**, status `ACTIVE`, agora com allowlist explícita `https://gaia-site-staging.onrender.com` além da origem previamente autorizada.
+- O teste HTTP de `/ready` ainda não foi obtido deste ambiente por falha de resolução DNS; portanto, o caminho público da API e a conexão Postgres por Edge Function não estão homologados.
+- Reforço financeiro aplicado em banco, backend e esquema SQL: ordens `needs_review` também impedem novas intenções de checkout para o mesmo tenant, evitando duplicar compras enquanto um pagamento exige análise manual.
+- Teste SQL transacional com dois pedidos fictícios para o mesmo tenant confirmou bloqueio `unique_violation` e terminou com `ROLLBACK`, sem criar compras reais.
+- Consulta de banco após o teste: zero ordens, zero callbacks, zero memberships e zero dispositivos.
+- Adicionado teste regressivo de bloqueio de pedidos sob análise manual em `tests/functional/wallet-storage.test.mjs`; ainda depende de execução completa de CI.
+- Segundo deploy manual de staging Render: `dep-dbtaoku1egvs73fu9ki0`, commit `43601aa43fb89915c994832f7afdbbcfd1a9631b`, estado **live**. AutoDeploy permanece desligado.
+- Nenhuma configuração de PicPay, SMTP, assinatura ou cobrança foi habilitada e nenhum instalador foi publicado.
+
+### Próxima evidência decisiva
+Testar com HTTP real o gateway `/ready`, validar identidade de usuário de teste e os emails de confirmação, verificar OAuth PicPay seguro sob credenciais de servidor, obter CI Windows aprovado e um executável gerado/instalado com hash e assinatura.
