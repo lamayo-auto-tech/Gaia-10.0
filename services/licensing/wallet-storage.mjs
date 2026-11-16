@@ -22,7 +22,7 @@ export function walletPostgresStore(pool) {
         const already=await client.query(
           `SELECT reference_id FROM gaia_licensing.wallet_orders
            WHERE tenant_id=$1 AND (
-             status IN ('created','creating','pending','uncertain') OR
+             status IN ('created','creating','pending','uncertain','needs_review') OR
              (status='paid' AND binding_verified_at IS NOT NULL AND billing_period_end>now())
            ) LIMIT 1`,
           [tenantId]);
