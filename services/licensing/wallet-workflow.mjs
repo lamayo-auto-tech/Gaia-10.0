@@ -28,11 +28,15 @@ export function createWalletPaymentWorkflow({
       // Only the backend may call the provider with a Bearer token; the response
       // contains order status but NOT a trustworthy independent amount receipt.
       const provider=await getAuthenticatedStatus(event.reference_id);
-      const decision=classifyWalletStatus({
+      const providerDecision=classifyWalletStatus({
         referenceId:event.reference_id,
         expectedReferenceId:order.reference_id,
         statusResponse:provider
       });
+      // The Wallet status endpoint does not return amount or payer details.
+      // Until an independently verified payment-intent binding is implemented,
+      // even an authenticated PAID is only a manual-review candidate.
+      const decision=providerDecision==="verify_order_binding"?"review":providerDecision;
       // No automatic license issuance here. A separate entitlement service must
       // check the tenant, plan, amount, period and the verified stored order.
       await store.applyResult({
