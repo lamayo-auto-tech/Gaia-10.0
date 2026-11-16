@@ -1,0 +1,59 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {runInNewContext} from "node:vm";
+const javascript=readFileSync(new URL("../../website/app.js",import.meta.url),"utf8");
+const manifest=JSON.parse(readFileSync(new URL("../../website/release.json",import.meta.url),"utf8"));
+const index=readFileSync(new URL("../../website/index.html",import.meta.url),"utf8");
+const sha="a".repeat(64);
+
+async function simulate(release) {
+  const attributes={};
+  const link={
+    href:undefined,
+    removeAttribute(name){delete attributes[name];if(name==="href")this.href=undefined;},
+    setAttribute(name,value){attributes[name]=value;},
+    textContent:""
+  };
+  const document={
+    getElementById(id){return id==="gaia-direct-download"?link:null;},
+    querySelectorAll(){return [];}
+  };
+  const fetch=async()=>({ok:true,json:async()=>release});
+  runInNewContext(javascript,{document,fetch,URL});
+  await new Promise(resolve=>setImmediate(resolve));
+  return {enabled:attributes["aria-disabled"]==="false"&&typeof link.href==="string",link};
+}
+
+test("site never embeds a private repository download link",()=>{
+  assert.match(index,/id="gaia-direct-download"/);
+  assert.equal(manifest.publicDownloadAvailable,false);
+  assert.equal(manifest.downloadUrl,null);
+  assert.equal(Object.hasOwn(manifest,"restrictedDownloadUrl"),false);
+});
+test("GAIA site keeps download disabled without verified release URL",async()=>{
+  const r=await simulate(manifest);
+  assert.equal(r.enabled,false);
+});
+test("GAIA site rejects fake links, insecure scheme, missing hash and wrong filename",async()=>{
+  const base={publicDownloadAvailable:true,sha256:sha,artifact:"gaia-1.4.0-windows-x64.exe"};
+  for(const patch of [
+    {downloadUrl:"https://github.com/owner/private/gaia-1.4.0-windows-x64.exe"},
+    {downloadUrl:"http://cdn.example.com/gaia-1.4.0-windows-x64.exe"},
+    {downloadUrl:"https://cdn.example.com/other-file.exe"},
+    {downloadUrl:"https://cdn.example.com/gaia-1.4.0-windows-x64.exe?redirect=https://bad.test"},
+    {sha256:"broken",downloadUrl:"https://cdn.example.com/gaia-1.4.0-windows-x64.exe"}
+  ]) {
+    const r=await simulate({...base,...patch});
+    assert.equal(r.enabled,false,JSON.stringify(patch));
+  }
+});
+test("GAIA site unlocks actual EXE URL only on explicit public release manifest",async()=>{
+  const r=await simulate({
+    publicDownloadAvailable:true,sha256:sha,
+    artifact:"gaia-1.4.0-windows-x64.exe",
+    downloadUrl:"https://cdn.example.com/releases/gaia-1.4.0-windows-x64.exe"
+  });
+  assert.equal(r.enabled,true);
+  assert.equal(r.link.href,"https://cdn.example.com/releases/gaia-1.4.0-windows-x64.exe");
+});
