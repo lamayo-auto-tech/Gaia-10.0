@@ -30,7 +30,11 @@ export function walletPostgresStore(pool) {
         if(found.rowCount!==1) { await client.query("ROLLBACK"); return "unknown_order"; }
         await client.query(
           `INSERT INTO gaia_licensing.wallet_callback_inbox(reference_id,authorization_id)
-           VALUES ($1,$2) ON CONFLICT(reference_id,authorization_id) DO NOTHING`,
+           VALUES ($1,$2) ON CONFLICT(reference_id,authorization_id) DO UPDATE
+           SET status=CASE WHEN gaia_licensing.wallet_callback_inbox.status='processing' THEN 'processing' ELSE 'queued' END,
+               next_attempt_at=now(),
+               processed_at=NULL,
+               attempts=CASE WHEN gaia_licensing.wallet_callback_inbox.status='processing' THEN gaia_licensing.wallet_callback_inbox.attempts ELSE 0 END`,
           [referenceId,authorizationId]);
         await client.query("COMMIT");
         return "accepted";
@@ -44,11 +48,13 @@ export function walletPostgresStore(pool) {
       const r=await pool.query(
         `WITH claim AS (
           SELECT id FROM gaia_licensing.wallet_callback_inbox
-          WHERE status IN ('queued','retry') AND next_attempt_at<=now() AND attempts<20
+          WHERE ((status IN ('queued','retry') AND next_attempt_at<=now())
+            OR (status='processing' AND processing_started_at<now()-interval '2 minutes'))
+            AND attempts<20
           ORDER BY next_attempt_at,id FOR UPDATE SKIP LOCKED LIMIT 1
         )
         UPDATE gaia_licensing.wallet_callback_inbox i
-        SET status='processing',attempts=attempts+1
+        SET status='processing',processing_started_at=now(),attempts=attempts+1
         FROM claim WHERE i.id=claim.id
         RETURNING i.id,i.reference_id,i.authorization_id,i.attempts`);
       return r.rows[0]??null;
@@ -96,7 +102,7 @@ export function walletPostgresStore(pool) {
         }
         await client.query(
           `UPDATE gaia_licensing.wallet_callback_inbox
-           SET status='processed',processed_at=now() WHERE id=$1 AND reference_id=$2 AND status='processing'`,
+           SET status='processed',processed_at=now(),processing_started_at=NULL WHERE id=$1 AND reference_id=$2 AND status='processing'`,
           [id,referenceId]);
         await client.query("COMMIT");
       } catch(error) {
@@ -108,6 +114,7 @@ export function walletPostgresStore(pool) {
       await pool.query(
         `UPDATE gaia_licensing.wallet_callback_inbox
          SET status=CASE WHEN attempts>=20 THEN 'needs_review' ELSE 'retry' END,
+             processing_started_at=NULL,
              next_attempt_at=now()+make_interval(secs => LEAST(3600,30*attempts))
          WHERE id=$1 AND status='processing'`,[id]);
     },
