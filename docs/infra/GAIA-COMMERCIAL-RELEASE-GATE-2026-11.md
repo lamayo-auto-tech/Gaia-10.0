@@ -49,3 +49,13 @@ VITE_GAIA_COMMERCE_CHECKOUT_ENABLED=false
 - A paid status alone never grants a license.
 - Do not trust the user's machine clock to determine financial validity.
 - Existing offline licenses may remain usable until the signed token expires, even after refund or revocation.
+
+## Nova verificação de infraestrutura e código — 16/11/2026
+- Acesso administrativo ao projeto Vercel `gaia-10-0` (`prj_6FdnCVPS4tgEm03fe3cPmfIGhmYW`) restabelecido neste conector. Deployment de preview de commit `9dd0d966e267cecd9be25aa60a1176dbb138fa45` no status `READY`, **não** um backend seguro de licenças e **não** produção comercial.
+- Projeto Vercel é `vite`, possui domínio verificado `gaia10vercel.app` e consulta não descriptografada de environment variables retornou coleção vazia. Nenhuma credencial deve ser copiada para a interface web.
+- GitHub Actions: arquivos de workflow de segurança e instalador candidato existentes, porém o conector forneceu `workflow_runs: []` para os commits consultados (consulta do conector limitada a runs de PR). Isso **não comprova aprovação de testes** nem build do Windows.
+- `wallet-create-payment.mjs` reforçado: o `paymentUrl` recebido deve pertencer ao host `app.picpay.com`, usar HTTPS e caminho `/checkout/`. Outros links são rejeitados.
+- `tests/functional/wallet-checkout-url.test.mjs` cobre domínio falso, caminhos incorretos, HTTP e credenciais embutidas em URL. Teste adicionado ao workflow por wildcard, mas falta resultado de execução.
+- `client/src/features/CommerceAccount.tsx` inclui botão de atualização da assinatura do servidor e exige autenticação, sem ativar licença só pelo retorno do checkout.
+- Checagem Supabase isolado: `wallet_orders=0`, `wallet_callback_inbox=0`, `account_memberships=0`, `wallet_device_bindings=0`. Não há pagamentos ou compradores reais criados neste processo.
+- Pendente: deploy HTTPS para serviço de licenças com credenciais no servidor, configuração SMTP e callback, validação real PicPay (sem cobrança), homologação funcional end-to-end e geração/publicação de EXE verdadeiro. Não habilitar as flags até conclusão.
