@@ -86,3 +86,24 @@ test("GAIA site unlocks actual EXE URL only on explicit public release manifest"
   assert.equal(r.enabled,true);
   assert.equal(r.link.href,"https://cdn.example.com/releases/gaia-1.4.0-windows-x64.exe");
 });
+
+// Staging Candidate is downloadable but must never be advertised as an
+// approved commercial release. The main stable CTA remains fail-closed.
+test("GAIA candidate download is labeled noncommercial and preserves stable gate",()=>{
+  const candidate=JSON.parse(readFileSync(new URL("../../website/candidate-release.json",import.meta.url),"utf8"));
+  const html=readFileSync(new URL("../../website/index.html",import.meta.url),"utf8");
+  const stable=JSON.parse(readFileSync(new URL("../../website/release.json",import.meta.url),"utf8"));
+  assert.equal(candidate.channel,"candidate");
+  assert.equal(candidate.commercialReleaseApproved,false);
+  assert.equal(candidate.commercialBillingEnabled,false);
+  assert.equal(candidate.licenseActivationEnabled,false);
+  assert.equal(candidate.signed,false);
+  assert.equal(candidate.windowsExecutionValidated,false);
+  assert.match(candidate.downloadUrl,/^https:\/\/gaia-candidate-installer-preview\.onrender\.com\/gaia-[0-9.]+-candidate-[a-f0-9]{12}-windows-x64\.exe$/);
+  assert.match(candidate.sha256,/^[a-f0-9]{64}$/);
+  assert.equal(stable.publicDownloadAvailable,false);
+  assert.equal(stable.downloadUrl,null);
+  assert.ok(html.includes(candidate.downloadUrl));
+  assert.match(html,/Candidate para testes/);
+  assert.match(html,/não permite cobranças ou licenças pagas/);
+});
