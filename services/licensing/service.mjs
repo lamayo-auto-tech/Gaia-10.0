@@ -34,7 +34,7 @@ function summary(row) {
   return {id:row.id,plan:row.plan_code,status:row.status,amountMinor:row.amount_minor,currency:"BRL",expiresAt:row.paid_until??null};
 }
 /** This is an operator-only SANDBOX service, not a public checkout server. */
-export function createLicensingServer({store,picpay,signingPrivateKey,adminSecret,webhookSecret,walletWorkflow=null,walletCheckout=null,walletLicenseIssuer=null,verifyBuyer=null,walletAccountStore=null,commerceAccount=null,commerceEnrollment=null,now=()=>Date.now()}) {
+export function createLicensingServer({store,picpay,signingPrivateKey,adminSecret,webhookSecret,walletWorkflow=null,walletCheckout=null,walletLicenseIssuer=null,walletDeviceProof=null,verifyBuyer=null,walletAccountStore=null,commerceAccount=null,commerceEnrollment=null,now=()=>Date.now()}) {
   if(!store||!picpay||!signingPrivateKey||typeof adminSecret!=="string"||adminSecret.length<32||typeof webhookSecret!=="string"||webhookSecret.length<16)throw new Error("LICENSING_NOT_CONFIGURED");
   const counts=new Map();
   const reconcile=async(row)=>{
@@ -154,6 +154,29 @@ export function createLicensingServer({store,picpay,signingPrivateKey,adminSecre
         const order=await walletCheckout.prepareAndCreate({identity,plan:input.plan,buyer:input.buyer,
           termsVersion:input.termsVersion,privacyVersion:input.privacyVersion});
         return respond(res,order.status==="reconciliation_required"?409:201,order);
+      }
+      if(req.method==="POST"&&path==="/v1/wallet/device/challenge") {
+        // Prove ownership of a previously attested device, never enroll a key
+        // supplied by the client. This endpoint is opt-in for sandbox only.
+        if(!walletDeviceProof || typeof verifyBuyer!=="function")
+          return respond(res,503,{code:"WALLET_DEVICE_CHALLENGE_DISABLED"});
+        const identity=await verifyBuyer(bearer(req));
+        if(!identity?.verified || !identity?.tenantMembershipVerified)
+          return respond(res,403,{code:"BUYER_NOT_AUTHENTICATED"});
+        const input=await jsonBody(req);
+        if(!idPattern.test(input.referenceId??"") ||
+           !devicePattern.test(input.deviceId??""))
+          return respond(res,422,{code:"INVALID_INPUT"});
+        try {
+          const challenge=await walletDeviceProof.issueChallenge({
+            identity,referenceId:input.referenceId,deviceId:input.deviceId
+          });
+          return respond(res,201,challenge);
+        } catch {
+          // The response must not reveal whether a buyer, key, order or paid
+          // entitlement exists when no attested enrollment is present.
+          return respond(res,403,{code:"DEVICE_CHALLENGE_NOT_AVAILABLE"});
+        }
       }
       if(req.method==="POST"&&path==="/v1/wallet/license") {
         if(!walletLicenseIssuer||typeof verifyBuyer!=="function")
