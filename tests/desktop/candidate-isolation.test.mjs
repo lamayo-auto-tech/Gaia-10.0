@@ -18,6 +18,20 @@ test("candidate cannot share stable install directory and uninstall identity",()
 
 });
 
+test("silent install validates owner marker before copying application files",()=>{
+  const section=installer.split('Section "GAIA"')[1]?.split("SectionEnd")[0]??"";
+  assert.ok(section.includes('StrCmp $1 "${GAIA_MARKER}" install_checked'));
+  assert.ok(section.includes('IfFileExists "$INSTDIR\\*.*" 0 install_checked'));
+  assert.ok(section.indexOf('install_checked:') < section.indexOf('File /r'));
+});
+test("uninstaller validates channel before deleting registry, shortcuts or directory",()=>{
+  const section=installer.split('Section "Uninstall"')[1]?.split("SectionEnd")[0]??"";
+  assert.ok(section.includes('StrCmp $1 "${GAIA_MARKER}" uninstall_owned'));
+  for(const destructive of ['Delete "$DESKTOP','DeleteRegKey HKCU','RMDir /r "$INSTDIR"']) {
+    assert.ok(section.indexOf(destructive)>section.indexOf('uninstall_owned:'),destructive);
+  }
+  assert.ok(section.indexOf('uninstall_owned:')>section.indexOf('StrCmp $1'));
+});
 test("candidate build packages a marker and only candidate NSIS flag",()=>{
   assert.match(build,/GAIA_WINDOWS_BUILD_CHANNEL === "candidate"/);
   assert.match(build,/desktop\/candidate\.marker/);
