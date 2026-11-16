@@ -24,7 +24,7 @@ export function createWalletLicenseIssuer({store, signingPrivateKey, verifyDevic
       // verifier of an enrolled non-exportable device key and fresh nonce.
       // Until such a verifier is deployed, paid license issuance fails closed.
       if(!/^[0-9a-f-]{36}$/i.test(deviceProof?.challengeId??"") ||
-         !/^[A-Za-z0-9_-]{80,160}$/.test(deviceProof?.signature??""))
+         !/^[A-Za-z0-9_-]{86}$/.test(deviceProof?.signature??""))
         throw new Error("WALLET_DEVICE_PROOF_REQUIRED");
       const possession=await verifyDevicePossession({
         identity,referenceId,deviceId,proof:deviceProof
