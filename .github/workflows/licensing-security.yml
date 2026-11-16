@@ -9,6 +9,7 @@ on:
       - 'client/src/features/CommerceAccount.tsx'
       - 'client/src/features/commerceRecovery.ts'
       - 'tests/functional/*wallet*.test.mjs'
+      - 'tests/functional/wallet-*.test.mjs'
       - 'tests/functional/commerce-*.test.mjs'
       - 'tests/unit/commerce-recovery.test.ts'
       - '.github/workflows/licensing-security.yml'
@@ -52,7 +53,9 @@ jobs:
             tests/functional/wallet-guard.test.mjs \
             tests/functional/wallet-checkout.test.mjs \
             tests/functional/wallet-license.test.mjs \
+            tests/functional/wallet-details.test.mjs \
             tests/functional/commerce-auth.test.mjs \
+            tests/functional/commerce-enroll.test.mjs \
             tests/functional/commerce-account.test.mjs \
             tests/unit/commerce-recovery.test.ts
       - name: Validate TypeScript
