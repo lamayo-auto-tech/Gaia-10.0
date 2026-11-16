@@ -32,6 +32,15 @@ test("new checkout is inserted once under tenant advisory lock",async()=>{
   assert.ok(x.statements.some(x=>x.sql.includes("pg_advisory_xact_lock")));
   assert.ok(x.statements.some(x=>x.sql==="COMMIT"));
 });
+test("checkout locks manual-review orders against duplicate financial intent",async()=>{
+  const x=pool(sql=>sql.includes("SELECT reference_id FROM gaia_licensing.wallet_orders")
+    ? {rowCount:1,rows:[{reference_id:"needs-review"}]}:empty);
+  await assert.rejects(walletPostgresStore(x).registerOrder(order),/WALLET_ACTIVE_ORDER_EXISTS/);
+  const query=x.statements.find(x=>x.sql.includes("SELECT reference_id FROM gaia_licensing.wallet_orders"));
+  assert.ok(query);
+  assert.match(query.sql,/status IN \\('created','creating','pending','uncertain','needs_review'\\)/);
+  assert.equal(x.statements.some(x=>x.sql.includes("INSERT INTO gaia_licensing.wallet_orders")),false);
+});
 test("duplicate or paid tenant cannot initiate another checkout",async()=>{
   const x=pool(sql=>sql.includes("SELECT reference_id FROM gaia_licensing.wallet_orders")
     ? {rowCount:1,rows:[{reference_id:"already-open"}]}:empty);
