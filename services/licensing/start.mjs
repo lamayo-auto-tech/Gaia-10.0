@@ -54,7 +54,8 @@ const service=createLicensingServer({
   store:postgresStore(pool),
   picpay,signingPrivateKey:privateKey,
   adminSecret:env.GAIA_LICENSE_ADMIN_SECRET,
-  webhookSecret:env.GAIA_PICPAY_WEBHOOK_TOKEN,\n  walletWorkflow
+  webhookSecret:env.GAIA_PICPAY_WEBHOOK_TOKEN,
+  walletWorkflow
 });
 const port=Number(env.GAIA_LICENSE_PORT??"3851");
 if(!Number.isSafeInteger(port)||port<1024||port>65535)throw new Error("PORT_INVALID");
