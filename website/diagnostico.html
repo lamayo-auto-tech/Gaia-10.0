@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>GAIA | Diagnóstico de homologação</title>
+  <link rel="icon" href="assets/gaia-mark.svg" type="image/svg+xml">
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,Arial,sans-serif;background:#080d18;color:#eff6ff}
+    body{max-width:730px;margin:8vh auto;padding:0 22px;line-height:1.55}
+    h1{font-size:clamp(1.8rem,5vw,2.8rem)}p{color:#b5bfd1}
+    .panel{background:#101c2c;border:1px solid #33465c;border-radius:15px;padding:20px;margin:15px 0}
+    .label{font-weight:700}.state{display:inline-block;font-weight:700;margin-left:10px;color:#fdcf88}
+    .ok{color:#91ebc9}.bad{color:#ffb5a8}
+    button,a{font:inherit}button{border:0;background:#90eddb;color:#04221b;padding:12px 18px;border-radius:9px;cursor:pointer;font-weight:700}
+    a{color:#9eebf4}small{color:#a9b6c7}code{overflow-wrap:anywhere}
+  </style>
+</head>
+<body>
+  <p><a href="./">← Voltar ao GAIA</a></p>
+  <h1>Diagnóstico de homologação</h1>
+  <p>Consulta pública e somente leitura à API de testes do GAIA. Não realiza cadastro, pagamento ou emissão de licenças.</p>
+  <section class="panel" aria-labelledby="health-head">
+    <h2 id="health-head">1. Servidor HTTPS <span id="health-state" class="state" role="status">Aguardando</span></h2>
+    <p id="health-detail">Verifica se a função Supabase responde.</p>
+  </section>
+  <section class="panel" aria-labelledby="ready-head">
+    <h2 id="ready-head">2. Banco PostgreSQL <span id="ready-state" class="state" role="status">Aguardando</span></h2>
+    <p id="ready-detail">A API executa uma consulta real ao banco para comprovar disponibilidade.</p>
+  </section>
+  <button id="check" type="button">Testar agora</button>
+  <p><small>Este resultado é apenas diagnóstico de infraestrutura. Mesmo com dois indicadores positivos, a venda do GAIA continua bloqueada até completar PicPay, autenticação, segurança, Windows e revisão comercial.</small></p>
+  <script src="diagnostico.js" defer></script>
+</body>
+</html>
