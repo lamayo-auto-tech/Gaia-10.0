@@ -140,7 +140,7 @@ export function createLicensingServer({store,picpay,signingPrivateKey,adminSecre
         const overview=await walletAccountStore.subscriptionOverview({
           tenantId:identity.tenantId,buyerId:identity.userId
         });
-        return respond(res,200,overview);
+        return respond(res,200,{...overview,paymentsEnabled:Boolean(walletCheckout)});
       }
       if(req.method==="POST"&&path==="/v1/wallet/checkout") {
         // No checkout until a real GAIA identity verifier and payment backend
