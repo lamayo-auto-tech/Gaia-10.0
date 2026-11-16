@@ -75,7 +75,10 @@ export function walletPostgresStore(pool) {
           "SELECT * FROM gaia_licensing.wallet_orders WHERE reference_id=$1 FOR UPDATE",[referenceId]);
         if(order.rowCount!==1) throw new Error("ORDER_NOT_FOUND");
         const current=order.rows[0];
-        if(decision==="verify_order_binding" && current.status!=="refunded" && current.status!=="chargeback") {
+        if(decision==="verify_order_binding") {
+          // Fail closed until a server-verified value/payer binding exists.
+          throw new Error("WALLET_PAYMENT_BINDING_NOT_VERIFIED");
+        } else if(false) {
           // Only valid for a previously persisted server-side order; an authenticated
           // GET is required in reconciler before arriving at this branch.
           await client.query(
