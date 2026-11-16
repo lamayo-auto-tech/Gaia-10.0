@@ -128,3 +128,16 @@ Testar com HTTP real o gateway `/ready`, validar identidade de usuário de teste
 - EXE público real, contrato, privacidade e suporte homologados.
 
 Não habilitar flags financeiras nem declarar produção pronta com base somente nos testes de saúde.
+
+
+## Checkpoint: proteção de login comercial e reexecução do CI
+
+- O serviço `services/licensing/commerce-account.mjs` recebeu uma checagem autenticada independente `GET /auth/v1/user` após o Supabase emitir o token de login.
+- Agora só devolve o token comercial quando o identificador do usuário é válido, o e-mail está confirmado e a conta não é anônima. Caso contrário falha fechado (`COMMERCE_AUTH_EMAIL_NOT_VERIFIED`).
+- A correção preserva as chaves e tokens em memória, não concede membership e não interfere no login local estável 1.4.0.
+- `tests/functional/commerce-account.test.mjs` atualizado com casos de e-mail não confirmado e usuário anônimo. Duas simulações isoladas executadas: conta confirmada aceita, conta não confirmada rejeitada. A aprovação integral da suíte ainda depende do CI.
+- A PR #1 de validação continua isolada da branch `master`.
+- Reexecução solicitada e aceita para os jobs falhos da execução GitHub Actions `43818766867`.
+- Jobs da nova tentativa: `133159293788` (foundation) e `133159294027` (functional), ambos concluídos com falha sem passos visíveis.
+- Busca dos logs dos dois jobs respondeu `BlobNotFound` (HTTP 404). Isso **não demonstra uma falha do teste de código**. É necessário inspecionar no GitHub Actions interface o possível impedimento de quota/billing/permissões/runner para obter uma causa concreta.
+- Nenhum checkout, pagamento real, emissão de licença nem novo instalador Windows foram ativados; lançamento comercial permanece NO-GO.
