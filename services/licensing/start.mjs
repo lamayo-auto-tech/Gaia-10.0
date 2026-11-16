@@ -25,14 +25,49 @@ const picpay=new PicPayPixSandbox({
   clientId:env.GAIA_PICPAY_SANDBOX_CLIENT_ID,
   clientSecret:env.GAIA_PICPAY_SANDBOX_CLIENT_SECRET
 });
+// Wallet callback + reconciliation are opt-in only. Default remains disabled.
+// Never treat the Wallet credentials as Pix sandbox credentials.
+let walletWorkflow=null;
+if(env.GAIA_WALLET_CALLBACK_ENABLED==="true") {
+  if(env.GAIA_COMMERCE_MODE!=="sandbox" || env.GAIA_WALLET_LIVE_APPROVED!=="true")
+    throw new Error("WALLET_LIVE_APPROVAL_REQUIRED");
+  const walletNames=["GAIA_PICPAY_WALLET_CLIENT_ID","GAIA_PICPAY_WALLET_CLIENT_SECRET","GAIA_PICPAY_WALLET_SELLER_TOKEN"];
+  for(const name of walletNames)if(!env[name])throw new Error("WALLET_CONFIG_MISSING_"+name);
+  const [{walletPostgresStore},{createWalletPaymentWorkflow},{walletStatusClient}]=await Promise.all([
+    import("./wallet-storage.mjs"),
+    import("./wallet-workflow.mjs"),
+    import("./wallet-provider.mjs")
+  ]);
+  const walletStore=walletPostgresStore(pool);
+  const provider=walletStatusClient({
+    clientId:env.GAIA_PICPAY_WALLET_CLIENT_ID,
+    clientSecret:env.GAIA_PICPAY_WALLET_CLIENT_SECRET
+  });
+  walletWorkflow=createWalletPaymentWorkflow({
+    store:walletStore,
+    sellerToken:env.GAIA_PICPAY_WALLET_SELLER_TOKEN,
+    getAuthenticatedStatus:reference=>provider.getStatus(reference),
+    commerceEnabled:true
+  });
+}
 const service=createLicensingServer({
   store:postgresStore(pool),
   picpay,signingPrivateKey:privateKey,
   adminSecret:env.GAIA_LICENSE_ADMIN_SECRET,
-  webhookSecret:env.GAIA_PICPAY_WEBHOOK_TOKEN
+  webhookSecret:env.GAIA_PICPAY_WEBHOOK_TOKEN,\n  walletWorkflow
 });
 const port=Number(env.GAIA_LICENSE_PORT??"3851");
 if(!Number.isSafeInteger(port)||port<1024||port>65535)throw new Error("PORT_INVALID");
 service.listen(port,"127.0.0.1",()=>console.log("GAIA license service: sandbox mode, loopback only, no real charges"));
+// Worker disabled unless explicit Wallet live approval; never launches a charge.
+// One tick at a time: no concurrent provider lookup from this process.
+let walletBusy=false;
+const walletTimer=walletWorkflow?setInterval(async()=>{
+  if(walletBusy)return;
+  walletBusy=true;
+  try {await walletWorkflow.reconcileNext();}
+  catch {console.warn("GAIA_WALLET_RECONCILIATION_RETRY");}
+  finally {walletBusy=false;}
+},15000):null;
 for(const signal of ["SIGTERM","SIGINT"])
-  process.on(signal,()=>service.close(async()=>{await pool.end();process.exit(0)}));
+  process.on(signal,()=>service.close(async()=>{if(walletTimer)clearInterval(walletTimer);await pool.end();process.exit(0)}));
