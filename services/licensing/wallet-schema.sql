@@ -69,7 +69,7 @@ CREATE INDEX IF NOT EXISTS account_memberships_tenant_idx
 
 CREATE UNIQUE INDEX IF NOT EXISTS wallet_orders_one_open_checkout_per_tenant
   ON gaia_licensing.wallet_orders(tenant_id)
-  WHERE status IN ('created','creating','pending','uncertain');
+  WHERE status IN ('created','creating','pending','uncertain','needs_review');
 CREATE INDEX IF NOT EXISTS wallet_orders_active_paid_tenant
   ON gaia_licensing.wallet_orders(tenant_id,billing_period_end)
   WHERE status='paid' AND binding_verified_at IS NOT NULL;
