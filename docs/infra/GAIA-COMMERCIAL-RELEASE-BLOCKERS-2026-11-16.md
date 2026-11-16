@@ -278,3 +278,38 @@ Não habilitar flags financeiras nem declarar produção pronta com base somente
 - Guia: `docs/infra/GAIA-TRANSFERENCIA-LICENCA-SEGURA.md`.
 
 **Ainda pendente:** MFA TOTP real no aplicativo e em conta Supabase; chave JWT assimétrica confirmada em produção; atestação remota TPM; cadastro de chave confiável; aprovação do operador; revogação e transferência atômica; impedir uso offline após revogação (JWT atual até 72 h); PicPay, SMTP, Windows CI/EXE e jurídico. Sem qualquer liberação comercial, token de licença ou cobrança real. Preservado GAIA 1.4.0.
+
+
+## Checkpoint final: instalador Windows Candidate compilado e disponibilizado no site
+
+### Artefato REAL gerado no Render (não homologado para uso comercial)
+- Compilei em Linux o pacote GAIA Candidate com `GAIA_WINDOWS_BUILD_CHANNEL=candidate`, NSIS/Electron e todos os recursos fixados por SHA-256.
+- O build `dep-dbtovaou01pc73clpr70` do novo serviço `gaia-candidate-installer-preview` terminou **LIVE**.
+- Arquivo: `gaia-1.4.0-candidate-34170e9c9e06-windows-x64.exe`
+- Bytes: **156867867**
+- SHA-256 confirmado no pipeline: `2b5165de399707c242aea977ef8580e805a935d9ebad83f185fa40fbef27548c`
+- Commit de origem: `34170e9c9e0619347c40e7efe98f896c24cb8364`.
+- Página de testes: https://gaia-candidate-installer-preview.onrender.com/
+- URL HTTPS direta do instalador: https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-34170e9c9e06-windows-x64.exe
+- Manifesto versionado no repositório: `website/candidate-release.json`. O arquivo `.exe` é servido pela hospedagem Render Preview, **não foi incorporado aos blobs/Git LFS do GitHub**.
+- O acesso HTTP externo direto ao arquivo **não pôde ser testado pela ferramenta de navegação desta sessão**, apesar do `LIVE` do Render e do log de upload do pacote.
+
+### Site GAIA atualizado
+- Página principal https://gaia-site-staging.onrender.com agora inclui um botão de download do **Candidate de testes**, com aviso sobre ausência de assinatura, validação Windows e cobrança.
+- Deploy do site `dep-dbtp4fg8v5cc73auhbl0` terminou **LIVE**.
+- 85 testes executados, **85 aprovados e 0 falhas**, incluindo as integrações Supabase HTTPS/DB e a verificação que a prévia Candidate não desbloqueia a edição comercial.
+- `website/release.json` da edição estável permanece bloqueado (`publicDownloadAvailable=false`, `signed=false` e URL pública estável ainda ausente).
+
+### Instalação anterior recuperada
+- GitHub Actions run `43573288518` conservava artefato `gaia-1.4.0-windows-x64` sem expiração, baixado e validado localmente (156732334 bytes, SHA-256 `38c93bc05512d785ffdce0a4f692cadf28886ed74907818c50da96fbbea32c11`).
+- É o executável antigo, não tem funcionalidades de licenciamento desenvolvidas depois, e não está assinado. Não o divulgar como versão Candidate comercial.
+
+### Segurança e pontos de bloqueio reais
+- `services/licensing/start.mjs` rejeita modo comercial de produção com `COMMERCIAL_PRODUCTION_NOT_IMPLEMENTED`. Não removi esse bloqueio.
+- Serviço financeiro HTTPS de produção, credenciais PicPay OAuth Carteira, confirmações de cobranças, webhook, conciliação, estorno, renovação e licenças pagas não foram homologados.
+- Supabase Auth SMTP comercial, templates de confirmação/recuperação e teste com usuário real continuam pendentes.
+- Chaves TPM com atestação real, transferência auditada aprovada e licença contra cópia offline continuam pendentes.
+- GAIA Candidate compilado em Linux precisa de **execução/instalação/desinstalação Windows real**, Authenticode e revisão antes de marketing comercial; a prévia tem flags de pagamentos/licenças desativadas.
+- GitHub Actions Windows de desenvolvimento ainda não comprovou execução; workflow foi atualizado para incluir fontes de licenciamento e gerar `candidate-windows-validation.json` somente após teste Windows aprovado.
+- Contratos finais de uso, privacidade, suporte, direito do consumidor e política de cancelamentos devem ser aprovados.
+- Nenhum pagamento efetuado nem ativação real do GAIA foi iniciada. Permanecer NO-GO para cobranças, ainda que o download experimental já exista no site.
