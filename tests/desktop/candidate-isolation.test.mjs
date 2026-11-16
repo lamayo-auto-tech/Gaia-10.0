@@ -13,6 +13,9 @@ test("candidate cannot share stable install directory and uninstall identity",()
   assert.match(installer,/InstallDir "\$LOCALAPPDATA\\Programs\\\$\{GAIA_INSTALL_NAME\}"/);
   assert.match(installer,/Uninstall\\\$\{GAIA_REG_NAME\}/);
   assert.match(installer,/\$DESKTOP\\\$\{GAIA_INSTALL_NAME\}\.lnk/);
+  assert.match(installer,/FileRead \\$0 \\$1/);
+  assert.match(installer,/StrCmp \\$1 "\\\$\\{GAIA_MARKER\\}" allowed/);
+
 });
 
 test("candidate build packages a marker and only candidate NSIS flag",()=>{
