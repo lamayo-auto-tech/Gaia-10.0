@@ -96,7 +96,7 @@ export function walletPostgresStore(pool) {
            (reference_id,authorization_id)
          SELECT o.reference_id,'no-authorization'
          FROM gaia_licensing.wallet_orders o
-         WHERE o.status IN ('pending','uncertain','paid')
+         WHERE o.status IN ('pending','uncertain','needs_review','paid')
            AND o.provider_intent_created_at IS NOT NULL
            AND (o.reconciled_at IS NULL OR o.reconciled_at < now()-interval '5 minutes')
            AND o.created_at > now()-interval '45 days'
