@@ -200,3 +200,36 @@ Não habilitar flags financeiras nem declarar produção pronta com base somente
 - Termos e privacidade finais, suporte, atendimento e aprovação de venda.
 
 **NO-GO** comercial mantido; `GAIA_WALLET_LIVE_APPROVED`, checkout, callback e licenças permanecem desativados. O build do Render verifica o gateway; não substitui homologação real de cobrança e Windows.
+
+
+## Continuação do desenvolvimento: base criptográfica de dispositivo (16/11/2026)
+
+### SQL corrigido e conferido
+- Identificado arquivo `services/licensing/wallet-schema.sql` com restrição incompleta e blocos SQL duplicados; reconstruído como **uma transação e seis tabelas**.
+- Script completo de criação de esquema executado na conexão PostgreSQL de homologação com `ROLLBACK`, sem alterações permanentes.
+- Teste `tests/functional/wallet-schema.test.mjs` impede repetição dessa corrupção.
+- Migração `services/licensing/migrations/20261116_device_challenge_v1.sql` aplicada com sucesso ao projeto `mcyazcafcjefpqawepcy`.
+
+### Prova criptográfica do dispositivo
+- Criado `services/licensing/device-proof.mjs` com chave pública ECDSA P-256 previamente atestada e desafio com nonce de 256 bits, válido por 3 minutos.
+- A assinatura exige estrutura IEEE-P1363 de 64 bytes (base64url sem padding, 86 caracteres), sobre contexto de tenant, pedido, dispositivo, nonce e expiração.
+- O desafio só é criado para pedido pago e confirmado associado ao comprador/tenant correto e a chave não revogada já atestada.
+- Verificação de assinatura com chave pública SPKI DER, domínio separado e consumo transacional exclusivo do desafio (`SELECT ... FOR UPDATE` e `UPDATE ... WHERE consumed_at IS NULL`).
+- Emissor de licença pago agora recebe `deviceProof` e recusa assinatura sem verificação de posse. Rota Node repassa prova; fluxo de emissão permanece desabilitado.
+- As tabelas `gaia_licensing.wallet_device_keys` e `gaia_licensing.wallet_device_challenges` têm RLS ativo, sem privilégios diretos de leitura de `anon` ou `authenticated`.
+- Teste PostgreSQL de nonce de uso único passou: primeira atualização afetou 1 linha, repetição afetou 0 linhas; transação foi revertida.
+- Guia específico: `docs/infra/GAIA-TPM-DEVICE-PROOF-V1.md`, com integração necessária ao Microsoft Platform Crypto Provider e comprovação de hardware.
+
+### Evidência de execução
+- Render site staging: **LIVE** deploy `dep-dbtma7mk1f9s73b3q93g`, executando 51 testes, **51 aprovados e 0 falhas**.
+- Banco financeiro após testes: 0 ordens, 0 callbacks, 0 chaves inscritas, 0 desafios, 0 dispositivos vinculados.
+- Security Advisor registra 9 avisos informativos de RLS sem policy, configuração intencional no esquema privado sem acesso público. Verificar novamente quando existirem fluxos de acesso restrito.
+
+### Dependências ainda não homologadas
+- **Windows/TPM:** não há implementação nativa CNG de chave privada não exportável nem verificação de atestação, inscrição confiável de chave pública ou transferência auditada entre computadores. Não afirmar anticlonagem pronta.
+- **PicPay:** falta credencial OAuth de Carteira e transações reais controladas.
+- **SMTP:** falta servidor autorizado, template de recuperação e teste de entrega real.
+- **CI e EXE:** GitHub Actions Windows continua com jobs falhos sem logs; instalador de candidato não foi comprovado em equipamento Windows.
+- **Comercial:** documentos jurídicos e suporte sem aprovação; botão público de instalador continua desativado.
+
+**Estado final:** NÃO HOMOLOGADO PARA VENDAS. Sem emissão de licença paga, cobranças, exportação de chaves ou instalação que substitua GAIA 1.4.0.
