@@ -214,14 +214,18 @@ export function walletPostgresStore(pool) {
         // The subscription must already be financially confirmed and owned by
         // the authenticated buyer. This query alone does not grant paid status.
         const owned=await client.query(
-          `SELECT reference_id,plan_code,billing_period_end,device_id
-           FROM gaia_licensing.wallet_orders
-           WHERE reference_id=$1 AND tenant_id=$2 AND buyer_id=$3
-             AND status='paid' AND binding_verified_at IS NOT NULL
-             AND provider_intent_created_at IS NOT NULL
-             AND paid_at IS NOT NULL AND billing_period_end>now()
-             AND (device_id IS NULL OR device_id=$4)
-           FOR UPDATE`,
+          `SELECT o.reference_id,o.plan_code,o.billing_period_end,o.device_id
+           FROM gaia_licensing.wallet_orders o
+           JOIN gaia_licensing.wallet_device_keys k
+             ON k.tenant_id=o.tenant_id AND k.device_id=$4
+             AND k.revoked_at IS NULL
+             AND k.hardware_attestation_verified_at IS NOT NULL
+           WHERE o.reference_id=$1 AND o.tenant_id=$2 AND o.buyer_id=$3
+             AND o.status='paid' AND o.binding_verified_at IS NOT NULL
+             AND o.provider_intent_created_at IS NOT NULL
+             AND o.paid_at IS NOT NULL AND o.billing_period_end>now()
+             AND (o.device_id IS NULL OR o.device_id=$4)
+           FOR UPDATE OF o,k`,
           [referenceId,tenantId,buyerId,deviceId]);
         if(owned.rowCount!==1) {
           await client.query("ROLLBACK");
