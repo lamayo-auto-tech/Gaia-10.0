@@ -44,6 +44,43 @@
     info.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest'});
   }));
 
+  // Only publish a genuine Windows installer from a versioned public HTTPS
+  // artifact URL after the release manifest and checksum are verified.
+  const directDownload = document.getElementById('gaia-direct-download');
+  if (directDownload) {
+    const disabled = () => {
+      directDownload.removeAttribute('href');
+      directDownload.setAttribute('aria-disabled', 'true');
+    };
+    disabled();
+    fetch('release.json', {cache:'no-store'})
+      .then(response => {
+        if (!response.ok) throw new Error('release-unavailable');
+        return response.json();
+      })
+      .then(release => {
+        if (release.publicDownloadAvailable !== true ||
+            !/^[a-f0-9]{64}$/i.test(release.sha256 ?? '') ||
+            typeof release.downloadUrl !== 'string' ||
+            !/^gaia-[a-zA-Z0-9._-]+-windows-x64\\.exe$/.test(release.artifact ?? ''))
+          return;
+        let url;
+        try { url = new URL(release.downloadUrl); } catch { return; }
+        if (url.protocol !== 'https:' || url.username || url.password ||
+            url.hash || url.search ||
+            url.hostname === 'github.com' ||
+            url.hostname.endsWith('.github.com') ||
+            !url.pathname.endsWith('/' + release.artifact))
+          return;
+        directDownload.href = url.href;
+        directDownload.setAttribute('aria-disabled','false');
+        directDownload.removeAttribute('style');
+        directDownload.removeAttribute('aria-label');
+        directDownload.textContent = 'Baixar GAIA Windows (.exe) ↗';
+      })
+      .catch(disabled);
+  }
+
   const year = document.getElementById('year');
   if (year) year.textContent = String(new Date().getFullYear());
   const copy = document.getElementById('copy-hash');
