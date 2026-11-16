@@ -1,0 +1,43 @@
+name: GAIA public site portability and EXE safety
+
+on:
+  push:
+    branches: [feature/gaia-0.7-reconstrucao]
+    paths:
+      - 'website/**'
+      - 'render.yaml'
+      - 'tests/functional/site-download.test.mjs'
+      - '.github/workflows/site-portability.yml'
+  pull_request:
+    paths:
+      - 'website/**'
+      - 'render.yaml'
+      - 'tests/functional/site-download.test.mjs'
+      - '.github/workflows/site-portability.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Syntax-check static site scripts
+        run: |
+          node --check website/app.js
+          node --check website/assets/hero-neon.js
+      - name: Confirm release manifest does not leak private GitHub access
+        run: node --test tests/functional/site-download.test.mjs
+      - name: Verify static site assets are present
+        run: |
+          test -f website/index.html
+          test -f website/pagamentos.html
+          test -f website/release.json
+          test -f website/assets/gaia-mark.svg
+          test -f website/styles.css
