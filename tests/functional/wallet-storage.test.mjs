@@ -8,7 +8,9 @@ const referenceId="123e4567-e89b-42d3-a456-426614174002";
 const order={
   referenceId,tenantId,buyerId,plan:"starter",amountMinor:3990,
   periodStart:new Date("2026-11-16T12:00:00Z"),
-  periodEnd:new Date("2026-12-16T12:00:00Z")
+  periodEnd:new Date("2026-12-16T12:00:00Z"),
+  termsVersion:"gaia-terms-2026.11.16",privacyVersion:"gaia-privacy-2026.11.16",
+  acceptedPoliciesAt:new Date("2026-11-16T12:00:00Z")
 };
 function pool(reply) {
   const statements=[];
