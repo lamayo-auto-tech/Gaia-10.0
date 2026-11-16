@@ -1,0 +1,39 @@
+-- GAIA Wallet E-commerce. Dedicated GAIA licensing DB only.
+-- Reapply via the project's controlled database migration workflow.
+BEGIN;
+CREATE TABLE IF NOT EXISTS gaia_licensing.wallet_orders (
+  reference_id text PRIMARY KEY CHECK (length(reference_id) BETWEEN 1 AND 64 AND reference_id ~ '^[A-Za-z0-9_-]+$'),
+  tenant_id uuid NOT NULL,
+  plan_code text NOT NULL CHECK (plan_code IN ('starter','pro','studio')),
+  amount_minor integer NOT NULL CHECK (amount_minor > 0),
+  currency text NOT NULL DEFAULT 'BRL' CHECK (currency = 'BRL'),
+  billing_period_start timestamptz NOT NULL,
+  billing_period_end timestamptz NOT NULL,
+  status text NOT NULL DEFAULT 'created' CHECK(status IN ('created','pending','paid','refunded','chargeback','expired','needs_review')),
+  provider_authorization_id text,
+  paid_at timestamptz,
+  reconciled_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (billing_period_end>billing_period_start)
+);
+CREATE TABLE IF NOT EXISTS gaia_licensing.wallet_callback_inbox (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  reference_id text NOT NULL REFERENCES gaia_licensing.wallet_orders(reference_id),
+  authorization_id text NOT NULL CHECK(length(authorization_id) BETWEEN 1 AND 128),
+  received_at timestamptz NOT NULL DEFAULT now(),
+  next_attempt_at timestamptz NOT NULL DEFAULT now(),
+  processing_started_at timestamptz,
+  processed_at timestamptz,
+  attempts integer NOT NULL DEFAULT 0 CHECK(attempts BETWEEN 0 AND 20),
+  status text NOT NULL DEFAULT 'queued' CHECK(status IN ('queued','processing','retry','processed','needs_review')),
+  UNIQUE(reference_id,authorization_id)
+);
+CREATE INDEX IF NOT EXISTS wallet_callback_pending_idx ON gaia_licensing.wallet_callback_inbox(next_attempt_at,id) WHERE status IN ('queued','retry');
+CREATE INDEX IF NOT EXISTS wallet_callback_processing_idx ON gaia_licensing.wallet_callback_inbox(processing_started_at,id) WHERE status='processing';
+CREATE INDEX IF NOT EXISTS wallet_orders_tenant_idx ON gaia_licensing.wallet_orders(tenant_id,created_at);
+ALTER TABLE gaia_licensing.wallet_orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE gaia_licensing.wallet_callback_inbox ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON gaia_licensing.wallet_orders,gaia_licensing.wallet_callback_inbox FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON SEQUENCE gaia_licensing.wallet_callback_inbox_id_seq FROM PUBLIC,anon,authenticated;
+COMMIT;
