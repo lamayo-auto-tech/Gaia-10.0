@@ -797,3 +797,9 @@ O registro de função da versão 21 (2026-11-16T01:37:41.067Z) mostrou, **apena
 **Ação do proprietário:** no Supabase do projeto GAIA, Edge Functions → Secrets, corrigir o flag para `true`, gerar e salvar uma nova chave operacional longa no mesmo nome, e usar a mesma chave em **Headers** (`x-gaia-probe-key`); `POST` sem corpo, `x-gaia-probe-action: auth`. Não passar valores pelo chat/GitHub. Após o teste, retornar flag para `false`.
 
 Nenhum OAuth PicPay, chargeback real, transação, licença, contratação ou mudança nos projetos Flower foi confirmado nesta verificação.
+
+## 2026-11-15 — Erro 403 ACCESS_DENIED no verificador de contestações
+- A captura recebida mostrou `403 ACCESS_DENIED` em vez do erro anterior `503 DISABLED_NOT_CONFIGURED`. Isso prova apenas que o verificador passou pelas verificações locais de formato/configuração, **não** que fez OAuth contra o PicPay.
+- No código em produção, o 403 decorre da ausência do header `x-gaia-probe-key`, de seu tamanho fora do intervalo de 43-128 caracteres, ou de diferença em relação ao valor de `GAIA_CHARGEBACK_SANDBOX_PROBE_KEY` do cofre.
+- Função Supabase `gaia-chargeback-sandbox-probe` atualizada para **versão 24**, JWT obrigatório. Logs administrativos agora distinguem apenas `GAIA_PROBE_HEADER_CHECK:HEADER_MISSING`, `HEADER_LENGTH_INVALID` ou `HEADER_MISMATCH`; continuam sem registrar valor, hash, tamanho exato ou parte de qualquer chave.
+- Repetir **uma única vez** o teste com `POST`, corpo vazio, `x-gaia-probe-action: auth` e `x-gaia-probe-key` em **Headers**, nunca em Query Parameters, e chave recém-rotacionada igual ao cofre. Consultar os novos logs para identificar o motivo exato caso persista 403. Não alterar o Client ID/Secret do PicPay nem inserir segredo neste repositório ou no chat.
