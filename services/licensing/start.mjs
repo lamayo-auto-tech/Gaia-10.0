@@ -66,6 +66,7 @@ let walletWorkflow=null;
 let walletReconciliationStore=null;
 let walletCheckout=null;
 let walletLicenseIssuer=null;
+let walletDeviceProof=null;
 if(env.GAIA_WALLET_CALLBACK_ENABLED==="true") {
   if(env.GAIA_COMMERCE_MODE!=="sandbox" || env.GAIA_WALLET_LIVE_APPROVED!=="true")
     throw new Error("WALLET_LIVE_APPROVAL_REQUIRED");
@@ -78,6 +79,15 @@ if(env.GAIA_WALLET_CALLBACK_ENABLED==="true") {
   ]);
   const walletStore=walletPostgresStore(pool);
   walletReconciliationStore=walletStore;
+  // Independent operator approval is required even after the Wallet gateway
+  // and buyer authentication are enabled. No keys can self-enroll: the private
+  // database only recognizes hardware attestation verified by a trusted admin.
+  if(env.GAIA_WALLET_DEVICE_CHALLENGE_ENABLED==="true") {
+    if(env.GAIA_COMMERCE_IDENTITY_ENABLED!=="true")
+      throw new Error("WALLET_DEVICE_AUTHENTICATION_REQUIRED");
+    const {createWalletDeviceProof}=await import("./device-proof.mjs");
+    walletDeviceProof=createWalletDeviceProof({pool});
+  }
   const provider=walletStatusClient({
     clientId:env.GAIA_PICPAY_WALLET_CLIENT_ID,
     clientSecret:env.GAIA_PICPAY_WALLET_CLIENT_SECRET
@@ -104,9 +114,13 @@ if(env.GAIA_WALLET_CALLBACK_ENABLED==="true") {
   if(env.GAIA_WALLET_LICENSE_ENABLED==="true") {
     if(env.GAIA_COMMERCE_IDENTITY_ENABLED!=="true")
       throw new Error("WALLET_LICENSE_IDENTITY_REQUIRED");
+    if(!walletDeviceProof)
+      throw new Error("WALLET_DEVICE_PROOF_GATE_REQUIRED");
     const {createWalletLicenseIssuer}=await import("./wallet-license.mjs");
     walletLicenseIssuer=createWalletLicenseIssuer({
-      store:walletStore,signingPrivateKey:privateKey
+      store:walletStore,signingPrivateKey:privateKey,
+      verifyDevicePossession:({identity,referenceId,deviceId,proof})=>
+        walletDeviceProof.verifyAndConsume({identity,referenceId,deviceId,proof})
     });
   }
   walletWorkflow=createWalletPaymentWorkflow({
@@ -125,6 +139,7 @@ const service=createLicensingServer({
   walletWorkflow,
   walletCheckout,
   walletLicenseIssuer,
+  walletDeviceProof,
   verifyBuyer,
   walletAccountStore,
   commerceAccount,
