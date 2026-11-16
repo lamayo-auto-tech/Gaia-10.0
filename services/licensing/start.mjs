@@ -64,6 +64,8 @@ if(env.GAIA_COMMERCE_ACCOUNT_ENABLED==="true") {
 // Never treat the Wallet credentials as Pix sandbox credentials.
 let walletWorkflow=null;
 let walletReconciliationStore=null;
+let walletCheckout=null;
+let walletLicenseIssuer=null;
 if(env.GAIA_WALLET_CALLBACK_ENABLED==="true") {
   if(env.GAIA_COMMERCE_MODE!=="sandbox" || env.GAIA_WALLET_LIVE_APPROVED!=="true")
     throw new Error("WALLET_LIVE_APPROVAL_REQUIRED");
@@ -80,6 +82,31 @@ if(env.GAIA_WALLET_CALLBACK_ENABLED==="true") {
     clientId:env.GAIA_PICPAY_WALLET_CLIENT_ID,
     clientSecret:env.GAIA_PICPAY_WALLET_CLIENT_SECRET
   });
+  if(env.GAIA_WALLET_CHECKOUT_ENABLED==="true") {
+    if(env.GAIA_COMMERCE_IDENTITY_ENABLED!=="true" ||
+       !env.GAIA_WALLET_CALLBACK_URL || !env.GAIA_WALLET_RETURN_URL)
+      throw new Error("WALLET_CHECKOUT_IDENTITY_HTTPS_REQUIRED");
+    const [{createWalletCheckout},{createWalletPaymentAdapter}]=await Promise.all([
+      import("./wallet-checkout.mjs"),import("./wallet-create-payment.mjs")
+    ]);
+    walletCheckout=createWalletCheckout({
+      store:walletStore,
+      paymentAdapter:createWalletPaymentAdapter({
+        getAccessToken:()=>provider.getAccessToken()
+      }),
+      callbackUrl:env.GAIA_WALLET_CALLBACK_URL,
+      returnUrl:env.GAIA_WALLET_RETURN_URL,
+      enabled:true
+    });
+  }
+  if(env.GAIA_WALLET_LICENSE_ENABLED==="true") {
+    if(env.GAIA_COMMERCE_IDENTITY_ENABLED!=="true")
+      throw new Error("WALLET_LICENSE_IDENTITY_REQUIRED");
+    const {createWalletLicenseIssuer}=await import("./wallet-license.mjs");
+    walletLicenseIssuer=createWalletLicenseIssuer({
+      store:walletStore,signingPrivateKey:privateKey
+    });
+  }
   walletWorkflow=createWalletPaymentWorkflow({
     store:walletStore,
     sellerToken:env.GAIA_PICPAY_WALLET_SELLER_TOKEN,
@@ -94,6 +121,8 @@ const service=createLicensingServer({
   adminSecret:env.GAIA_LICENSE_ADMIN_SECRET,
   webhookSecret:env.GAIA_PICPAY_WEBHOOK_TOKEN,
   walletWorkflow,
+  walletCheckout,
+  walletLicenseIssuer,
   verifyBuyer,
   walletAccountStore,
   commerceAccount,
