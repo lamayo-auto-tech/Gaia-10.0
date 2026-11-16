@@ -157,14 +157,16 @@ export function walletPostgresStore(pool) {
              (authorizationId!=="no-authorization" &&
                 authorizationId!==proof.authorizationId))
             throw new Error("WALLET_PAYMENT_BINDING_NOT_VERIFIED");
-          await client.query(
+          const confirmed=await client.query(
             `UPDATE gaia_licensing.wallet_orders
              SET status='paid',provider_authorization_id=$2,
                  paid_at=COALESCE(paid_at,now()),
                  binding_verified_at=COALESCE(binding_verified_at,now()),
                  reconciled_at=now(),updated_at=now()
-             WHERE reference_id=$1 AND status IN ('pending','uncertain','paid')`,
+             WHERE reference_id=$1 AND status IN ('pending','uncertain','needs_review','paid')`,
             [referenceId,proof.authorizationId]);
+          if(confirmed.rowCount!==1)
+            throw new Error("WALLET_PAYMENT_STATE_TRANSITION_REJECTED");
         } else if(decision==="revoke_after_order_binding") {
           await client.query(
             `UPDATE gaia_licensing.wallet_orders
@@ -182,7 +184,7 @@ export function walletPostgresStore(pool) {
           await client.query(
             `UPDATE gaia_licensing.wallet_orders
              SET status='expired',reconciled_at=now(),updated_at=now()
-             WHERE reference_id=$1 AND status IN ('pending','uncertain','creating')`,
+             WHERE reference_id=$1 AND status IN ('pending','uncertain','creating','needs_review')`,
             [referenceId]);
         } else {
           await client.query(
