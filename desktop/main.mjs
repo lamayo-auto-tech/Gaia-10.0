@@ -15,19 +15,23 @@ import {
 } from "electron";
 import { safeStartupDiagnostic, startupGuidance } from "./native-process.mjs";
 import { writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { join, isAbsolute } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 const directory = fileURLToPath(new URL(".", import.meta.url));
-
-app.setName("GAIA");
+const candidate = existsSync(join(directory,"candidate.marker"));
+app.setName(candidate ? "GAIA Candidate" : "GAIA");
 
 app.disableHardwareAcceleration();
 const profile = app.commandLine.getSwitchValue("user-data-dir");
 if (profile) {
   if (!isAbsolute(profile)) throw new Error("DESKTOP_PROFILE_PATH_INVALID");
   app.setPath("userData", profile);
+} else if (candidate) {
+  // The candidate never touches the stable Windows profile by default.
+  app.setPath("userData", join(app.getPath("appData"),"GAIA Candidate"));
 }
-app.setAppUserModelId("br.gaia.desktop");
+app.setAppUserModelId(candidate ? "br.gaia.desktop.candidate" : "br.gaia.desktop");
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
