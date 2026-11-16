@@ -96,6 +96,8 @@ if(env.GAIA_WALLET_CALLBACK_ENABLED==="true") {
       }),
       callbackUrl:env.GAIA_WALLET_CALLBACK_URL,
       returnUrl:env.GAIA_WALLET_RETURN_URL,
+      approvedTermsVersion:env.GAIA_APPROVED_TERMS_VERSION,
+      approvedPrivacyVersion:env.GAIA_APPROVED_PRIVACY_VERSION,
       enabled:true
     });
   }
