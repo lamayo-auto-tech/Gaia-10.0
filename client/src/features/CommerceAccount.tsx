@@ -42,6 +42,16 @@ export default function CommerceAccount() {
   const [checkoutUrl,setCheckoutUrl]=useState("");
   const checkoutEnabled=import.meta.env.VITE_GAIA_COMMERCE_CHECKOUT_ENABLED === "true";
 
+  function licensingEndpoint(path:string): URL {
+    const base=new URL(apiOrigin);
+    // Supabase Edge Functions have a path prefix; a leading slash would
+    // otherwise discard /functions/v1/<function-name>.
+    if(base.pathname.startsWith("/functions/v1/")) {
+      const href=base.href.endsWith("/")?base.href:base.href+"/";
+      return new URL(path.replace(/^\\/+/, ""),href);
+    }
+    return new URL(path,base);
+  }
   async function accountRequest(path:string,body:object) {
     const res=await fetch(new URL(path,authOrigin),{
       method:"POST",cache:"no-store",redirect:"error",
@@ -79,7 +89,7 @@ export default function CommerceAccount() {
         if(typeof token!=="string"||token.length<40)throw new Error("Sessão não confirmada.");
         // Supabase identity is verified server-side before GAIA creates a
         // separate commerce tenant. The client cannot choose its own tenant.
-        const enrolled=await fetch(new URL("/v1/account/enroll",apiOrigin),{
+        const enrolled=await fetch(licensingEndpoint("/v1/account/enroll"),{
           method:"POST",
           headers:{Authorization:"Bearer "+token},
           cache:"no-store",redirect:"error"
@@ -91,7 +101,7 @@ export default function CommerceAccount() {
           return;
         }
         // Validate commercial ownership on the private GAIA backend.
-        const result=await fetch(new URL("/v1/wallet/my-subscription",apiOrigin),{
+        const result=await fetch(licensingEndpoint("/v1/wallet/my-subscription"),{
           headers:{Authorization:"Bearer "+token},cache:"no-store"
         });
         if(!result.ok) {
@@ -115,7 +125,7 @@ export default function CommerceAccount() {
        !accessToken || busy)return;
     setBusy(true);setNotice("");setCheckoutUrl("");
     try {
-      const result=await fetch(new URL("/v1/wallet/checkout",apiOrigin),{
+      const result=await fetch(licensingEndpoint("/v1/wallet/checkout"),{
         method:"POST",cache:"no-store",redirect:"error",
         headers:{"Content-Type":"application/json",Authorization:"Bearer "+accessToken},
         body:JSON.stringify({
@@ -141,7 +151,7 @@ export default function CommerceAccount() {
     if(!configured || !accessToken || busy)return;
     setBusy(true);setNotice("");
     try {
-      const response=await fetch(new URL("/v1/wallet/my-subscription",apiOrigin),{
+      const response=await fetch(licensingEndpoint("/v1/wallet/my-subscription"),{
         method:"GET",cache:"no-store",redirect:"error",
         headers:{Authorization:"Bearer "+accessToken}
       });
