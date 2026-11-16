@@ -67,7 +67,7 @@ export function walletPostgresStore(pool) {
         [referenceId]);
       return r.rows[0]??null;
     },
-    async applyResult({id,referenceId,authorizationId,decision}) {
+    async applyResult({id,referenceId,authorizationId,decision,reversalKind}) {
       const client=await pool.connect();
       try {
         await client.query("BEGIN");
@@ -87,8 +87,8 @@ export function walletPostgresStore(pool) {
         } else if(decision==="revoke_after_order_binding") {
           await client.query(
             `UPDATE gaia_licensing.wallet_orders
-             SET status='refunded',reconciled_at=now(),updated_at=now() WHERE reference_id=$1`,
-            [referenceId]);
+             SET status=$2,reconciled_at=now(),updated_at=now() WHERE reference_id=$1`,
+            [referenceId,reversalKind==='chargeback'?'chargeback':'refunded']);
         } else if(decision==="review") {
           await client.query(
             `UPDATE gaia_licensing.wallet_orders
