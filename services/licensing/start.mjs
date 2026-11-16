@@ -25,6 +25,23 @@ const picpay=new PicPayPixSandbox({
   clientId:env.GAIA_PICPAY_SANDBOX_CLIENT_ID,
   clientSecret:env.GAIA_PICPAY_SANDBOX_CLIENT_SECRET
 });
+// Optional commerce-account identity, separate from the GAIA local login.
+// No user_metadata or client-supplied tenant is trusted.
+let verifyBuyer=null;
+let walletAccountStore=null;
+if(env.GAIA_COMMERCE_IDENTITY_ENABLED==="true") {
+  if(!env.GAIA_SUPABASE_AUTH_URL || !env.GAIA_SUPABASE_PUBLISHABLE_KEY)
+    throw new Error("COMMERCE_AUTH_CONFIG_MISSING");
+  const [{createGaiaCommerceIdentityVerifier},{walletPostgresStore}]=await Promise.all([
+    import("./commerce-auth.mjs"),import("./wallet-storage.mjs")
+  ]);
+  verifyBuyer=createGaiaCommerceIdentityVerifier({
+    supabaseUrl:env.GAIA_SUPABASE_AUTH_URL,
+    publishableKey:env.GAIA_SUPABASE_PUBLISHABLE_KEY,
+    pool
+  });
+  walletAccountStore=walletPostgresStore(pool);
+}
 // Wallet callback + reconciliation are opt-in only. Default remains disabled.
 // Never treat the Wallet credentials as Pix sandbox credentials.
 let walletWorkflow=null;
@@ -55,7 +72,9 @@ const service=createLicensingServer({
   picpay,signingPrivateKey:privateKey,
   adminSecret:env.GAIA_LICENSE_ADMIN_SECRET,
   webhookSecret:env.GAIA_PICPAY_WEBHOOK_TOKEN,
-  walletWorkflow
+  walletWorkflow,
+  verifyBuyer,
+  walletAccountStore
 });
 const port=Number(env.GAIA_LICENSE_PORT??"3851");
 if(!Number.isSafeInteger(port)||port<1024||port>65535)throw new Error("PORT_INVALID");
