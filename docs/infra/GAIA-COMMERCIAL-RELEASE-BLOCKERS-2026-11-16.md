@@ -175,3 +175,28 @@ Não habilitar flags financeiras nem declarar produção pronta com base somente
 6. Jurídico: fornecedor, termos e privacidade finais, cancelamento, suporte, direito de arrependimento e retenção de dados precisam de aprovação.
 
 **Regra de segurança:** manter pagamentos reais, checkout e emissão paga desativados, preservar GAIA estável 1.4.0, não efetuar merge automático de feature com master.
+
+
+## Checkpoint de integração externa real: Render + Supabase Auth + PostgreSQL
+
+**Em 16/11/2026**, a hospedagem de homologação `gaia-site-staging` no Render foi usada para executar uma suíte de **testes HTTPS reais**, sem pagamentos nem criação de dados pessoais:
+
+- Serviço Supabase `gaia-commerce-sandbox-gateway`: GET `/health` HTTP 200 e GET `/ready` HTTP 200, com SELECT 1 no banco privado.
+- POST `/v1/wallet/checkout` e POST `/v1/wallet/license`: HTTP **503**, sinalizando bloqueio de vendas e licenças.
+- POST `/v1/account/enroll` e GET `/v1/wallet/my-subscription` sem identidade: HTTP **401**.
+- Origin HTTPS `gaia-site-staging.onrender.com` permitido, origin externo arbitrário rejeitado com HTTP **403**, preflight válido HTTP 204.
+- `GET /auth/v1/health` sem apikey: HTTP **401**, conforme configuração da API. Com chave `sb_publishable_...` válida do próprio projeto, injetada no build do Render sem gravar a chave no site: HTTP **200**.
+- `GET /auth/v1/settings` com chave pública de projeto confirmou `mailer_autoconfirm=false`: a confirmação de e-mail está **obrigatória na configuração atual** do Auth.
+- `POST /functions/v1/gaia-wallet-oauth-probe` sem chave administrativa: recusado, sem acesso anônimo ao diagnóstico OAuth e sem criar pagamentos.
+- Primeira tentativa de health do Auth sem apikey esperava incorretamente 200; o build falhou, foi corrigido e revalidado. Comportamento da segurança confirmado com autenticação adequada.
+- **Deploy final LIVE:** `dep-dbtbp1hsrm7s73aqro2g`, commit `01edfee8dd58552d12c172f476cda00385a4dbac`.
+- **Logs do Render:** 44 testes executados, **44 aprovados, 0 falhas**, cobrindo testes isolados e integração externa com o Supabase.
+
+### Ainda NÃO validado
+- Entrega de mensagens por SMTP, template OTP, cadastro e recuperação usando uma pessoa de teste.
+- OAuth de comerciante no PicPay Carteira com credenciais reais, ordem financeira, webhook, estorno, conciliação e recorrência.
+- Prova criptográfica em chave Windows não exportável, transferência de dispositivo e revogação segura.
+- GitHub Actions Windows e build/assinatura/execução de instalador real `.exe`, upload público e SHA-256.
+- Termos e privacidade finais, suporte, atendimento e aprovação de venda.
+
+**NO-GO** comercial mantido; `GAIA_WALLET_LIVE_APPROVED`, checkout, callback e licenças permanecem desativados. O build do Render verifica o gateway; não substitui homologação real de cobrança e Windows.
