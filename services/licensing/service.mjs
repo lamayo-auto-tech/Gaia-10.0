@@ -34,7 +34,7 @@ function summary(row) {
   return {id:row.id,plan:row.plan_code,status:row.status,amountMinor:row.amount_minor,currency:"BRL",expiresAt:row.paid_until??null};
 }
 /** This is an operator-only SANDBOX service, not a public checkout server. */
-export function createLicensingServer({store,picpay,signingPrivateKey,adminSecret,webhookSecret,walletWorkflow=null,walletCheckout=null,walletLicenseIssuer=null,walletDeviceProof=null,verifyBuyer=null,walletAccountStore=null,commerceAccount=null,commerceEnrollment=null,now=()=>Date.now()}) {
+export function createLicensingServer({store,picpay,signingPrivateKey,adminSecret,webhookSecret,walletWorkflow=null,walletCheckout=null,walletLicenseIssuer=null,walletDeviceProof=null,walletTransferRequests=null,verifyTransferOwner=null,verifyBuyer=null,walletAccountStore=null,commerceAccount=null,commerceEnrollment=null,now=()=>Date.now()}) {
   if(!store||!picpay||!signingPrivateKey||typeof adminSecret!=="string"||adminSecret.length<32||typeof webhookSecret!=="string"||webhookSecret.length<16)throw new Error("LICENSING_NOT_CONFIGURED");
   const counts=new Map();
   const reconcile=async(row)=>{
@@ -177,6 +177,41 @@ export function createLicensingServer({store,picpay,signingPrivateKey,adminSecre
           // entitlement exists when no attested enrollment is present.
           return respond(res,403,{code:"DEVICE_CHALLENGE_NOT_AVAILABLE"});
         }
+      }
+      if(req.method==="POST" && path.startsWith("/v1/wallet/device/transfer/")) {
+        // These routes only queue/cancel a reviewed request. They never
+        // transfer a subscription, revoke a key, or enroll another device.
+        if(!walletTransferRequests || typeof verifyTransferOwner!=="function")
+          return respond(res,503,{code:"DEVICE_TRANSFER_DISABLED"});
+        const identity=await verifyTransferOwner(bearer(req));
+        if(!identity?.verified || !identity?.mfaVerified ||
+           !identity?.tenantMembershipVerified || identity?.role!=="owner")
+          return respond(res,403,{code:"DEVICE_TRANSFER_STEP_UP_REQUIRED"});
+        const input=await jsonBody(req);
+        try {
+          if(path==="/v1/wallet/device/transfer/request") {
+            const result=await walletTransferRequests.request({
+              identity,fromDeviceId:input.fromDeviceId,
+              toDeviceId:input.toDeviceId,reasonCode:input.reasonCode
+            });
+            return respond(res,202,result);
+          }
+          if(path==="/v1/wallet/device/transfer/cancel") {
+            const result=await walletTransferRequests.cancel({
+              identity,requestId:input.requestId
+            });
+            return respond(res,200,result);
+          }
+        } catch(error) {
+          if(error?.message==="DEVICE_TRANSFER_STEP_UP_REQUIRED")
+            return respond(res,403,{code:"DEVICE_TRANSFER_STEP_UP_REQUIRED"});
+          if(error?.message==="DEVICE_TRANSFER_INVALID_REQUEST")
+            return respond(res,422,{code:"INVALID_INPUT"});
+          // Deliberately conceal membership, devices, billing state and any
+          // unique-constraint conflicts from potentially compromised users.
+          return respond(res,409,{code:"DEVICE_TRANSFER_NOT_AVAILABLE"});
+        }
+        return respond(res,404,{code:"NOT_FOUND"});
       }
       if(req.method==="POST"&&path==="/v1/wallet/license") {
         if(!walletLicenseIssuer||typeof verifyBuyer!=="function")
