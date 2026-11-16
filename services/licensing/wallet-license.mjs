@@ -5,9 +5,10 @@ import { issueLicense } from "./crypto.mjs";
  * A paid status is insufficient: wallet_orders.binding_verified_at must be
  * populated by a future independent audited settlement process.
  */
-export function createWalletLicenseIssuer({store, signingPrivateKey, now=()=>Date.now()}) {
+export function createWalletLicenseIssuer({store, signingPrivateKey, verifyDevicePossession, now=()=>Date.now()}) {
   if(typeof store?.bindPaidWalletDevice!=="function" ||
-     typeof signingPrivateKey!=="string" || signingPrivateKey.length<64)
+     typeof signingPrivateKey!=="string" || signingPrivateKey.length<64 ||
+     typeof verifyDevicePossession!=="function"
     throw new Error("WALLET_LICENSE_ISSUER_NOT_CONFIGURED");
   return Object.freeze({
     async issue({identity,referenceId,deviceId}) {
@@ -18,6 +19,15 @@ export function createWalletLicenseIssuer({store, signingPrivateKey, now=()=>Dat
       if(!/^[0-9a-f-]{36}$/i.test(referenceId??"") ||
          !/^[a-f0-9]{64}$/.test(deviceId??""))
         throw new Error("WALLET_LICENSE_INPUT_INVALID");
+      // A hash supplied by the caller is copyable and cannot establish
+      // possession of a physical device. Require a trusted, server-side
+      // verifier of an enrolled non-exportable device key and fresh nonce.
+      // Until such a verifier is deployed, paid license issuance fails closed.
+      const possession=await verifyDevicePossession({
+        identity,referenceId,deviceId
+      });
+      if(possession!==true)
+        throw new Error("WALLET_DEVICE_POSSESSION_NOT_VERIFIED");
       const row=await store.bindPaidWalletDevice({
         referenceId, tenantId:identity.tenantId,
         buyerId:identity.userId, deviceId
