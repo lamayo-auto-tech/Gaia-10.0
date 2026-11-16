@@ -82,8 +82,20 @@ Deno.serve(async (req: Request) => {
   }
 
   const incoming=req.headers.get("x-gaia-probe-key")||"";
-  if (incoming.length<43 || incoming.length>128 || !(await equals(incoming,operator)))
+  // Operator-only diagnostics: never log header contents, digests, length,
+  // partial key, Authorization token, or provider details.
+  if (incoming.length===0) {
+    console.warn("GAIA_PROBE_HEADER_CHECK:HEADER_MISSING");
     return answer(403,"ACCESS_DENIED");
+  }
+  if (incoming.length<43 || incoming.length>128) {
+    console.warn("GAIA_PROBE_HEADER_CHECK:HEADER_LENGTH_INVALID");
+    return answer(403,"ACCESS_DENIED");
+  }
+  if (!(await equals(incoming,operator))) {
+    console.warn("GAIA_PROBE_HEADER_CHECK:HEADER_MISMATCH");
+    return answer(403,"ACCESS_DENIED");
+  }
   const action=req.headers.get("x-gaia-probe-action")||"auth";
   if (action!=="auth" && action!=="read") return answer(400,"ACTION_NOT_ALLOWED");
   if (!(await allowedProbeBody(req))) return answer(400,"BODY_NOT_ALLOWED");
