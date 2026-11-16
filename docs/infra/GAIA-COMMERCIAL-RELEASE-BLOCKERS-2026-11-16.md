@@ -101,3 +101,30 @@ Testar com HTTP real o gateway `/ready`, validar identidade de usuário de teste
 - Render staging deployment `dep-dbtaut9srm7s73aonrl0` reached **live** using commit `cb691fb1857be6a3348c5bb961bb2fd0ff097191`.
 - Diagnostic URL: `https://gaia-site-staging.onrender.com/diagnostico.html`. The page is deployed; **its response to `/ready` still needs real browser evidence** because the execution container cannot resolve the API host.
 - No authorization to charge real customers or publish an unverified Windows installer. Commercial status remains NO-GO.
+
+
+## Checkpoint adicional: prontidão HTTPS comprovada e OAuth Carteira isolado
+
+### Backend Supabase: teste real confirmado
+- Consulta dos logs unificados do próprio projeto Supabase encontrou em **2026-11-16T07:28:37Z**:
+  - `GET /functions/v1/gaia-commerce-sandbox-gateway/health` → **200**
+  - `GET /functions/v1/gaia-commerce-sandbox-gateway/ready` → **200**
+- Na função implantada, `/ready` só devolve HTTP 200 se estabelecer conexão privada e executar `SELECT 1::int AS ok`; portanto, isso prova disponibilidade do PostgreSQL **naquele instante**.
+- A confirmação não equivale a homologação do servidor financeiro Node, nem dos fluxos de Auth, webhook e checkout.
+
+### PicPay: separação de autenticação e diagnóstico
+- Os logs de `gaia-chargeback-sandbox-probe` incluíram `GAIA_PICPAY_PROVIDER_STAGE:OAUTH_HTTP_401`, com respostas HTTP 502 nas tentativas daquela API de **chargeback**. Isso não prova falha na API de **Carteira** ou na API de Checkout/Pix, que usam integrações distintas.
+- Função `gaia-wallet-oauth-probe` corrigida e implantada como **versão 2 ACTIVE**.
+- O teste de OAuth Carteira exige `GAIA_WALLET_OAUTH_PROBE_ENABLED=true`, `GAIA_COMMERCE_MODE=sandbox`, credenciais privadas de Carteira e uma chave de operador exclusiva `GAIA_WALLET_OAUTH_PROBE_KEY`.
+- A função não depende mais de `GAIA_CHARGEBACK_SANDBOX_PROBE_KEY` nem exige o token de vendedor para simplesmente verificar OAuth.
+- A configuração segura por padrão é **desativada**, não implica confirmação de OAuth nem cria pagamento. Credenciais e chave de operador devem ser configuradas por pessoa autorizada apenas nos Edge Secrets do Supabase.
+- Referência oficial da Carteira: https://developers-business.picpay.com/wallet/checkout/authentication
+
+### Restante do bloqueio
+- E-mail Supabase e recuperação de conta reais;
+- OAuth Carteira credenciado e testes de pagamento/reembolso controlados;
+- segurança criptográfica do dispositivo e fluxo de transferência;
+- testes GitHub Actions e instalador Windows comprovados;
+- EXE público real, contrato, privacidade e suporte homologados.
+
+Não habilitar flags financeiras nem declarar produção pronta com base somente nos testes de saúde.
