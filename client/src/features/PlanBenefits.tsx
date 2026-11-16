@@ -50,6 +50,21 @@ export default function PlanBenefits({
           <p className="muted">{t("Fluxo em preparação: os botões de assinatura permanecem desativados. Não há cobrança ou ativação nesta versão.")}</p>
         </section>
       )}
+      {local && (
+        <section className="card" aria-label={t("Minha assinatura GAIA Windows")}>
+          <p className="eyebrow">{t("MINHA ASSINATURA")}</p>
+          <h3>{t("Conta e dispositivos")}</h3>
+          <dl className="detail-grid">
+            <div><dt>{t("Assinatura remota")}</dt><dd>{t("Ainda não ativada nesta versão")}</dd></div>
+            <div><dt>{t("Limite de computadores")}</dt><dd>1</dd></div>
+            <div><dt>{t("Validação de pagamento")}</dt><dd>{t("Aguardando integração")}</dd></div>
+            <div><dt>{t("Troca de computador")}</dt><dd>{t("Exigirá autorização do titular")}</dd></div>
+          </dl>
+          <p className="muted">
+            {t("Esta é uma prévia de interface. Os dados de conta, renovação e licença serão consultados no serviço remoto seguro depois da ativação e dos testes.")}
+          </p>
+        </section>
+      )}
       <div className="license-plan-grid" aria-label={t("Planos disponíveis para consulta")}>
         {plans.map(plan => (
           <section key={plan.id} className="license-plan-card">
