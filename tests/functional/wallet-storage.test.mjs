@@ -54,7 +54,7 @@ test("provider-confirmed expiry closes pending orders, not paid subscriptions",a
   await walletPostgresStore(x).applyResult({
     id:7,referenceId,authorizationId:"no-authorization",decision:"not_paid",providerStatus:"expired"
   });
-  assert.ok(x.statements.some(x=>x.sql.includes("SET status='expired'")&&x.sql.includes("status IN ('pending','uncertain','creating')")));
+  assert.ok(x.statements.some(x=>x.sql.includes("SET status='expired'")&&x.sql.includes("status IN ('pending','uncertain','creating','needs_review')")));
   assert.ok(x.statements.some(x=>x.sql==="COMMIT"));
 });
 test("paid promotion requires reference, amount, server intent and buyer",async()=>{
@@ -62,8 +62,13 @@ test("paid promotion requires reference, amount, server intent and buyer",async(
     status:"pending",provider_intent_created_at:"2026-11-16T12:00:00Z",
     tenant_id:tenantId,buyer_id:buyerId,amount_minor:3990,plan_code:"starter"
   };
-  const make=()=>pool(sql=>sql.includes("SELECT * FROM gaia_licensing.wallet_orders")
-    ? {rowCount:1,rows:[current]}:empty);
+  const make=()=>pool(sql=>{
+    if(sql.includes("SELECT * FROM gaia_licensing.wallet_orders"))
+      return {rowCount:1,rows:[current]};
+    if(sql.includes("SET status='paid',provider_authorization_id"))
+      return {rowCount:1,rows:[]};
+    return empty;
+  });
   const denied=make();
   await assert.rejects(walletPostgresStore(denied).applyResult({
     id:7,referenceId,authorizationId:"no-authorization",decision:"verify_order_binding",
@@ -77,6 +82,39 @@ test("paid promotion requires reference, amount, server intent and buyer",async(
   });
   assert.ok(approved.statements.some(x=>x.sql.includes("binding_verified_at=COALESCE")));
   assert.ok(approved.statements.some(x=>x.sql==="COMMIT"));
+});
+test("manual-review order can settle only with independently verified proof",async()=>{
+  const current={
+    status:"needs_review",provider_intent_created_at:"2026-11-16T12:00:00Z",
+    tenant_id:tenantId,buyer_id:buyerId,amount_minor:3990,plan_code:"starter"
+  };
+  const x=pool(sql=>{
+    if(sql.includes("SELECT * FROM gaia_licensing.wallet_orders"))
+      return {rowCount:1,rows:[current]};
+    if(sql.includes("SET status='paid',provider_authorization_id"))
+      return {rowCount:1,rows:[]};
+    return empty;
+  });
+  await walletPostgresStore(x).applyResult({
+    id:7,referenceId,authorizationId:"valid-auth",decision:"verify_order_binding",
+    proof:{referenceId,authorizationId:"valid-auth",amountMinor:3990}
+  });
+  assert.ok(x.statements.some(x=>x.sql.includes("status IN ('pending','uncertain','needs_review','paid')")));
+  assert.ok(x.statements.some(x=>x.sql==="COMMIT"));
+});
+test("zero-row paid promotion cannot silently process callback or grant access",async()=>{
+  const current={
+    status:"needs_review",provider_intent_created_at:"2026-11-16T12:00:00Z",
+    tenant_id:tenantId,buyer_id:buyerId,amount_minor:3990,plan_code:"starter"
+  };
+  const x=pool(sql=>sql.includes("SELECT * FROM gaia_licensing.wallet_orders")
+    ? {rowCount:1,rows:[current]}:empty);
+  await assert.rejects(walletPostgresStore(x).applyResult({
+    id:7,referenceId,authorizationId:"valid-auth",decision:"verify_order_binding",
+    proof:{referenceId,authorizationId:"valid-auth",amountMinor:3990}
+  }),/WALLET_PAYMENT_STATE_TRANSITION_REJECTED/);
+  assert.ok(x.statements.some(x=>x.sql==="ROLLBACK"));
+  assert.equal(x.statements.some(x=>x.sql.includes("SET status='processed'")),false);
 });
 test("another device ID never replaces tenant's first binding",async()=>{
   const first="a".repeat(64),second="b".repeat(64);
