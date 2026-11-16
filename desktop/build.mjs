@@ -21,14 +21,16 @@ const sourceCommit = execFileSync("git", ["rev-parse", "HEAD"], {
   encoding: "utf8",
 }).trim();
 function requireCheckpoint() {
-  if (
-    execFileSync("git", ["status", "--porcelain", "--untracked-files=normal"], {
-      encoding: "utf8",
-    }).trim() ||
-    execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim() !==
-      sourceCommit
-  )
+  const dirt=execFileSync("git",["status","--porcelain","--untracked-files=normal"],{
+    encoding:"utf8"
+  }).trim();
+  const head=execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();
+  if(dirt || head!==sourceCommit) {
+    // Paths/status only, never print file contents or environment secrets.
+    console.error("DESKTOP_DIRTY_FILES",dirt.split("\n").slice(0,20));
+    console.error("DESKTOP_COMMIT_CHANGED",head!==sourceCommit);
     throw new Error("DESKTOP_SOURCE_CHECKPOINT_REQUIRED");
+  }
 }
 requireCheckpoint();
 requireCommittedMigrationBytes(root);
