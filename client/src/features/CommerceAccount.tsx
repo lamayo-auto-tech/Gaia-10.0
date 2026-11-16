@@ -71,6 +71,19 @@ export default function CommerceAccount() {
         const response=await accountRequest("/auth/v1/token?grant_type=password",{email,password});
         const token=response.access_token;
         if(typeof token!=="string"||token.length<40)throw new Error("Sessão não confirmada.");
+        // Supabase identity is verified server-side before GAIA creates a
+        // separate commerce tenant. The client cannot choose its own tenant.
+        const enrolled=await fetch(new URL("/v1/account/enroll",apiOrigin),{
+          method:"POST",
+          headers:{Authorization:"Bearer "+token},
+          cache:"no-store",redirect:"error"
+        });
+        if(!enrolled.ok) {
+          setNotice(enrolled.status===503
+            ? "O serviço remoto de cadastro do GAIA ainda não está ativo."
+            : "Confirme seu e-mail para concluir o cadastro da assinatura.");
+          return;
+        }
         // Validate commercial ownership on the private GAIA backend.
         const result=await fetch(new URL("/v1/wallet/my-subscription",apiOrigin),{
           headers:{Authorization:"Bearer "+token},cache:"no-store"
