@@ -69,6 +69,29 @@ export function walletPostgresStore(pool) {
         throw error;
       } finally { client.release(); }
     },
+    async enqueueMissingNotifications() {
+      // Read-only provider reconciliation fallback: never creates a payment.
+      // Recheck pending, uncertain and recently paid orders at most once per
+      // five minutes when webhook delivery is delayed or lost.
+      const result=await pool.query(
+        `INSERT INTO gaia_licensing.wallet_callback_inbox
+           (reference_id,authorization_id)
+         SELECT o.reference_id,'no-authorization'
+         FROM gaia_licensing.wallet_orders o
+         WHERE o.status IN ('pending','uncertain','paid')
+           AND o.provider_intent_created_at IS NOT NULL
+           AND (o.reconciled_at IS NULL OR o.reconciled_at < now()-interval '5 minutes')
+           AND o.created_at > now()-interval '45 days'
+         ON CONFLICT(reference_id,authorization_id) DO UPDATE
+         SET status=CASE WHEN gaia_licensing.wallet_callback_inbox.status='processing'
+                    THEN 'processing' ELSE 'queued' END,
+             next_attempt_at=now(),
+             attempts=CASE WHEN gaia_licensing.wallet_callback_inbox.status='processing'
+                      THEN gaia_licensing.wallet_callback_inbox.attempts ELSE 0 END,
+             processed_at=NULL
+         RETURNING id`);
+      return result.rowCount;
+    },
     async claim() {
       // Concurrency-safe, one event per transaction. Locked rows are skipped.
       const r=await pool.query(
