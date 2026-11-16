@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {generateKeyPairSync,sign} from "node:crypto";
+import {createHash,generateKeyPairSync,sign} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {createWalletDeviceProof,deviceChallengeMessage,DEVICE_PROOF_VERSION}
   from "../../services/licensing/device-proof.mjs";
@@ -8,10 +8,11 @@ import {createWalletDeviceProof,deviceChallengeMessage,DEVICE_PROOF_VERSION}
 const tenantId="123e4567-e89b-42d3-a456-426614174000";
 const userId="123e4567-e89b-42d3-a456-426614174001";
 const referenceId="123e4567-e89b-42d3-a456-426614174002";
-const deviceId="f".repeat(64);
+const deviceId=createHash("sha256").update(spkiBytes).digest("hex");
 const identity={verified:true,tenantMembershipVerified:true,tenantId,userId};
 const keys=generateKeyPairSync("ec",{namedCurve:"prime256v1"});
-const spki=keys.publicKey.export({format:"der",type:"spki"}).toString("base64");
+const spkiBytes=keys.publicKey.export({format:"der",type:"spki"});
+const spki=spkiBytes.toString("base64");
 
 function mockDatabase({enrolled=true,expired=false}={}) {
   const state={row:null,consumed:false,queries:[],rollbacks:0,commits:0,released:0};
@@ -95,6 +96,19 @@ test("copied device ID and mismatched key cannot verify signed challenge",async(
   assert.equal(state.consumed,false);
   const mismatch={...proofFor(challenge),signature:"a".repeat(86)};
   assert.equal(await service.verifyAndConsume({identity,referenceId,deviceId,proof:mismatch}),false);
+  assert.equal(state.consumed,false);
+});
+test("server binds device ID to SHA-256 of its enrolled SPKI",async()=>{
+  const {state,service}=mockDatabase();
+  const challenge=await service.issueChallenge({identity,referenceId,deviceId});
+  const copy={...state.row,deviceId:"f".repeat(64)};
+  state.row=copy;
+  // Both the database reference and proof must match: arbitrary copied hashes
+  // cannot claim the enrolled signing key's identity.
+  const forgedProof=proofFor(challenge,{device:"f".repeat(64)});
+  assert.equal(await service.verifyAndConsume({
+    identity,referenceId,deviceId:"f".repeat(64),proof:forgedProof
+  }),false);
   assert.equal(state.consumed,false);
 });
 test("expired challenge is rejected and does not issue a license",async()=>{
