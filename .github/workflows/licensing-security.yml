@@ -54,6 +54,8 @@ jobs:
             tests/functional/wallet-checkout.test.mjs \
             tests/functional/wallet-license.test.mjs \
             tests/functional/wallet-details.test.mjs \
+            tests/functional/wallet-checkout-url.test.mjs \
+            tests/functional/wallet-storage.test.mjs \
             tests/functional/commerce-auth.test.mjs \
             tests/functional/commerce-enroll.test.mjs \
             tests/functional/commerce-account.test.mjs \
