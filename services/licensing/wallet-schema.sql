@@ -59,10 +59,12 @@ CREATE TABLE IF NOT EXISTS gaia_licensing.account_memberships (
   tenant_id uuid NOT NULL,
   role text NOT NULL CHECK(role IN ('owner','billing_admin','member')),
   state text NOT NULL DEFAULT 'active' CHECK(state IN ('active','suspended','revoked')),
+  provisioned_by text NOT NULL DEFAULT 'operator' CHECK(provisioned_by IN ('operator','self_signup','invitation')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY(user_id,tenant_id)
 );
+CREATE UNIQUE INDEX IF NOT EXISTS gaia_commerce_one_home_tenant_per_user ON gaia_licensing.account_memberships(user_id) WHERE provisioned_by='self_signup';
 CREATE INDEX IF NOT EXISTS account_memberships_tenant_idx ON gaia_licensing.account_memberships(tenant_id,state);
 ALTER TABLE gaia_licensing.account_memberships ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON gaia_licensing.account_memberships FROM PUBLIC,anon,authenticated;
