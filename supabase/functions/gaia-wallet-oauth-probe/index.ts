@@ -17,6 +17,11 @@ Deno.serve(async (request: Request) => {
   if(request.method!=="POST") return result(405,"METHOD_NOT_ALLOWED");
   if(Deno.env.get("GAIA_COMMERCE_MODE")!=="sandbox") return result(503,"TEST_MODE_REQUIRED");
   if(Deno.env.get("GAIA_WALLET_OAUTH_PROBE_ENABLED")!=="true") return result(503,"PROBE_DISABLED");
+  // Wallet E-commerce has no isolated sandbox: the OAuth URL is a LIVE PicPay endpoint.
+  // Internal GAIA sandbox mode alone never authorizes this outbound request.
+  // This approval only permits a token diagnostic, not charges or license activation.
+  if(Deno.env.get("GAIA_WALLET_OAUTH_PRODUCTION_ENDPOINT_APPROVED")!=="true")
+    return result(503,"LIVE_OAUTH_APPROVAL_REQUIRED");
   const id=Deno.env.get("GAIA_PICPAY_WALLET_CLIENT_ID")??"";
   const secret=Deno.env.get("GAIA_PICPAY_WALLET_CLIENT_SECRET")??"";
   // Only Wallet's dedicated operator key authorizes this test. Chargeback
