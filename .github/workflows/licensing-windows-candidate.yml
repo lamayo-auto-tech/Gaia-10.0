@@ -8,6 +8,10 @@ on:
       - 'client/src/features/CommerceAccount.tsx'
       - 'client/src/features/PlanBenefits.tsx'
       - 'client/src/features/commerceRecovery.ts'
+      - 'services/licensing/**'
+      - 'tests/functional/**'
+      - 'desktop/**'
+      - 'tests/desktop/**'
       - 'desktop/build.mjs'
       - 'desktop/tpm-device.mjs'
       - 'desktop/tpm-signer.ps1'
@@ -82,6 +86,25 @@ jobs:
           if ((Get-FileHash -Algorithm SHA256 (Join-Path $stable 'gaia-install.id')).Hash -ne $stableMarkerHash) { throw 'Stable marker changed after uninstall' }
           if ((Get-FileHash -Algorithm SHA256 (Join-Path $stable 'stable-sentinel.txt')).Hash -ne $stableSentinelHash) { throw 'Stable sentinel changed after uninstall' }
           'Windows candidate silent install/uninstall smoke completed' | Out-File -Encoding utf8 candidate-smoke.txt
+      - name: Record verified Windows candidate smoke provenance
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -File 'gaia-*-candidate-*-windows-x64.exe' | Select-Object -First 1
+          $meta = Get-Content ($exe.FullName + '.build.json') -Raw | ConvertFrom-Json
+          $signature = Get-AuthenticodeSignature $exe.FullName
+          $proof = [ordered]@{
+            artifact = $exe.Name
+            sourceCommit = $meta.sourceCommit
+            sha256 = (Get-FileHash -Algorithm SHA256 $exe.FullName).Hash.ToLowerInvariant()
+            windowsExecutionValidated = $true
+            stableInstallationPreserved = $true
+            installedAndUninstalled = $true
+            signed = ($signature.Status -eq 'Valid')
+            commercialReleaseApproved = $false
+            checkoutEnabledInBuild = $false
+            validatedAt = (Get-Date).ToUniversalTime().ToString('o')
+          }
+          $proof | ConvertTo-Json -Depth 5 | Out-File -Encoding utf8 'candidate-windows-validation.json'
       - uses: actions/upload-artifact@v4
         with:
           name: gaia-windows-development-candidate
@@ -89,6 +112,7 @@ jobs:
             gaia-*-candidate-*-windows-x64.exe
             gaia-*-candidate-*-windows-x64.exe.sha256
             gaia-*-candidate-*-windows-x64.exe.build.json
+            candidate-windows-validation.json
             candidate-smoke.txt
           retention-days: 7
           if-no-files-found: error
