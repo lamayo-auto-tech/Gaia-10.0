@@ -7,6 +7,8 @@ import {classifyWalletStatus} from "../../services/licensing/wallet-guard.mjs";
 const tenantId="123e4567-e89b-42d3-a456-426614174000";
 const userId="123e4567-e89b-42d3-a456-426614174001";
 const buyer={firstName:"Maria",lastName:"Silva",document:"12345678901"};
+const policies={termsVersion:"gaia-terms-2026.11.16",privacyVersion:"gaia-privacy-2026.11.16"};
+const approvedPolicies={approvedTermsVersion:policies.termsVersion,approvedPrivacyVersion:policies.privacyVersion};
 const makeStore=()=>{
   const intents=[];
   const state=new Map();
@@ -24,7 +26,7 @@ test("checkout disabled by default and unauthenticated buyer rejected",async()=>
   const unavailable=createWalletCheckout({store,paymentAdapter});
   await assert.rejects(unavailable.prepareAndCreate({identity:{},plan:"starter",buyer}),/DISABLED/);
   assert.equal(store.intents.length,0);
-  const checkout=createWalletCheckout({store,paymentAdapter,enabled:true});
+  const checkout=createWalletCheckout({store,paymentAdapter,enabled:true,...approvedPolicies});
   await assert.rejects(checkout.prepareAndCreate({identity:{userId,tenantId},plan:"starter",buyer}),/AUTHENTICATED/);
   assert.equal(store.intents.length,0);
 });
@@ -34,15 +36,26 @@ test("authenticated request persists exact plan amount before sending payment",a
     assert.equal(store.state.get(x.referenceId),"creating");
     assert.equal(x.amountMinor,7990);
     return {paymentUrl:"https://app.picpay.com/checkout/example"};}};
-  const checkout=createWalletCheckout({store,paymentAdapter:adapter,enabled:true,callbackUrl:"https://example.org/callback",returnUrl:"https://example.org/return"});
-  const r=await checkout.prepareAndCreate({identity:{verified:true,tenantMembershipVerified:true,tenantId,userId},plan:"pro",buyer});
+  const checkout=createWalletCheckout({store,paymentAdapter:adapter,enabled:true,...approvedPolicies,callbackUrl:"https://example.org/callback",returnUrl:"https://example.org/return"});
+  const r=await checkout.prepareAndCreate({identity:{verified:true,tenantMembershipVerified:true,tenantId,userId},plan:"pro",buyer,...policies});
   assert.equal(sent,true);assert.equal(store.intents[0].buyerId,userId);
   assert.equal(r.licenseActivated,false);assert.equal(store.state.get(r.referenceId),"pending");
 });
+test("checkout refuses missing or unapproved policy versions before creating an intent",async()=>{
+  const store=makeStore();let calls=0;
+  const paymentAdapter={async create(){calls++;return {paymentUrl:"https://app.picpay.com/checkout/test"};}};
+  const identity={verified:true,tenantMembershipVerified:true,tenantId,userId};
+  const disabled=createWalletCheckout({store,paymentAdapter,enabled:true});
+  await assert.rejects(disabled.prepareAndCreate({identity,plan:"starter",buyer,...policies}),/LEGAL_DOCUMENTS_NOT_APPROVED/);
+  const configured=createWalletCheckout({store,paymentAdapter,enabled:true,...approvedPolicies});
+  await assert.rejects(configured.prepareAndCreate({identity,plan:"starter",buyer}),/LEGAL_ACCEPTANCE_REQUIRED/);
+  await assert.rejects(configured.prepareAndCreate({identity,plan:"starter",buyer,termsVersion:"gaia-terms-wrong",privacyVersion:policies.privacyVersion}),/LEGAL_ACCEPTANCE_REQUIRED/);
+  assert.equal(calls,0);assert.equal(store.intents.length,0);
+});
 test("ambiguous provider error never retries or issues license",async()=>{
   const store=makeStore();let attempts=0;
-  const checkout=createWalletCheckout({store,paymentAdapter:{async create(){attempts++;throw Error("network timeout");}},enabled:true});
-  const r=await checkout.prepareAndCreate({identity:{verified:true,tenantMembershipVerified:true,tenantId,userId},plan:"starter",buyer});
+  const checkout=createWalletCheckout({store,paymentAdapter:{async create(){attempts++;throw Error("network timeout");}},enabled:true,...approvedPolicies});
+  const r=await checkout.prepareAndCreate({identity:{verified:true,tenantMembershipVerified:true,tenantId,userId},plan:"starter",buyer,...policies});
   assert.equal(attempts,1);assert.equal(r.status,"reconciliation_required");
   assert.equal(store.state.get(r.referenceId),"uncertain");assert.equal(r.licenseActivated,false);
 });
