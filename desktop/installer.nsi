@@ -64,7 +64,18 @@ Function .onInit
 FunctionEnd
 
 Function .onVerifyInstDir
-  IfFileExists "$INSTDIR\gaia-install.id" allowed
+  ; Never permit one channel to overwrite the other's directory,
+  ; even if the user manually selects a different install path.
+  IfFileExists "$INSTDIR\gaia-install.id" 0 directory_unmarked
+  FileOpen $0 "$INSTDIR\gaia-install.id" r
+  IfErrors 0 read_marker
+    Abort
+  read_marker:
+  FileRead $0 $1
+  FileClose $0
+  StrCmp $1 "${GAIA_MARKER}" allowed
+  Abort
+  directory_unmarked:
   IfFileExists "$INSTDIR\*.*" 0 allowed
   Abort
   allowed:
