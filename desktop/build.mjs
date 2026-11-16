@@ -128,6 +128,10 @@ for (const file of [
   "loading.css",
 ])
   await cp(join(root, "desktop", file), join(app, "desktop", file));
+const candidateBuild = process.env.GAIA_WINDOWS_BUILD_CHANNEL === "candidate";
+if (candidateBuild) {
+  await writeFile(join(app, "desktop/candidate.marker"), "GAIA development candidate\\n");
+}
 const pkg = JSON.parse(await readFile(join(app, "package.json"), "utf8"));
 pkg.name = "gaia-desktop";
 pkg.main = "desktop/main.mjs";
@@ -205,7 +209,7 @@ function signWindows(file) {
   execFileSync(tool, ["verify", "/pa", file], { stdio: "inherit" });
 }
 signWindows(join(distribution, "GAIA.exe"));
-const outputName = process.env.GAIA_WINDOWS_BUILD_CHANNEL === "candidate"
+const outputName = candidateBuild
   ? `gaia-${pkg.version}-candidate-${sourceCommit.slice(0,12)}-windows-x64.exe`
   : "gaia-1.4.0-windows-x64.exe";
 const output = join(root, outputName);
@@ -216,6 +220,7 @@ const args = [
   `${process.platform === "win32" ? "/" : "-"}DAPP_DIRECTORY=${distribution}`,
   `${process.platform === "win32" ? "/" : "-"}DOUTPUT_EXE=${output}`,
   `${process.platform === "win32" ? "/" : "-"}DBRAND_DIRECTORY=${join(root, "desktop/branding")}`,
+  ...(candidateBuild ? [process.platform === "win32" ? "/DGAIA_CANDIDATE" : "-DGAIA_CANDIDATE"] : []),
   join(root, "desktop/installer.nsi"),
 ];
 requireCheckpoint();
