@@ -76,17 +76,8 @@ export function walletPostgresStore(pool) {
         if(order.rowCount!==1) throw new Error("ORDER_NOT_FOUND");
         const current=order.rows[0];
         if(decision==="verify_order_binding") {
-          // Fail closed until a server-verified value/payer binding exists.
+          // No amount/payer binding yet: reject promotion to paid.
           throw new Error("WALLET_PAYMENT_BINDING_NOT_VERIFIED");
-        } else if(false) {
-          // Only valid for a previously persisted server-side order; an authenticated
-          // GET is required in reconciler before arriving at this branch.
-          await client.query(
-            `UPDATE gaia_licensing.wallet_orders
-             SET status='paid',provider_authorization_id=$2,paid_at=COALESCE(paid_at,now()),
-                 reconciled_at=now(),updated_at=now()
-             WHERE reference_id=$1 AND status IN ('created','pending','paid')`,
-            [referenceId,authorizationId]);
         } else if(decision==="revoke_after_order_binding") {
           await client.query(
             `UPDATE gaia_licensing.wallet_orders
