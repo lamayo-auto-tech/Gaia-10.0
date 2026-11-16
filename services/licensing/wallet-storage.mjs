@@ -14,14 +14,32 @@ export function walletPostgresStore(pool) {
           !/^[0-9a-f-]{36}$/i.test(buyerId??"") || !Number.isFinite(new Date(periodStart).getTime()) ||
           !Number.isFinite(new Date(periodEnd).getTime()) || new Date(periodEnd)<=new Date(periodStart))
         throw new Error("ORDER_INVALID");
-      const r=await pool.query(
-        `INSERT INTO gaia_licensing.wallet_orders
-          (reference_id,tenant_id,buyer_id,plan_code,amount_minor,billing_period_start,billing_period_end)
-         VALUES ($1,$2,$3,$4,$5,$6,$7)
-         ON CONFLICT DO NOTHING RETURNING reference_id`,
-        [referenceId,tenantId,buyerId,plan,amountMinor,periodStart,periodEnd]);
-      if(r.rowCount!==1) throw new Error("ORDER_DUPLICATE");
-      return referenceId;
+      const client=await pool.connect();
+      try {
+        await client.query("BEGIN");
+        // Lock on tenant to serialize first purchase, upgrades and retries.
+        await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 11))",[tenantId]);
+        const already=await client.query(
+          `SELECT reference_id FROM gaia_licensing.wallet_orders
+           WHERE tenant_id=$1 AND (
+             status IN ('created','creating','pending','uncertain') OR
+             (status='paid' AND binding_verified_at IS NOT NULL AND billing_period_end>now())
+           ) LIMIT 1`,
+          [tenantId]);
+        if(already.rowCount>0)throw new Error("WALLET_ACTIVE_ORDER_EXISTS");
+        const inserted=await client.query(
+          `INSERT INTO gaia_licensing.wallet_orders
+             (reference_id,tenant_id,buyer_id,plan_code,amount_minor,billing_period_start,billing_period_end)
+           VALUES ($1,$2,$3,$4,$5,$6,$7)
+           RETURNING reference_id`,
+          [referenceId,tenantId,buyerId,plan,amountMinor,periodStart,periodEnd]);
+        if(inserted.rowCount!==1)throw new Error("ORDER_CREATE_FAILED");
+        await client.query("COMMIT");
+        return referenceId;
+      } catch(error) {
+        await client.query("ROLLBACK");
+        throw error;
+      } finally {client.release();}
     },
     async markCreateAttempt(referenceId) {
       const result=await pool.query(
