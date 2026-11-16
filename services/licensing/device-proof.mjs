@@ -2,7 +2,7 @@ import {createPublicKey,randomBytes,randomUUID,verify} from "node:crypto";
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const device=/^[a-f0-9]{64}$/;
-const signaturePattern=/^[A-Za-z0-9_-]{80,160}$/;
+const signaturePattern=/^[A-Za-z0-9_-]{86}$/;
 export const DEVICE_PROOF_VERSION="gaia-device-p256-v1";
 
 function buyer(identity) {
@@ -109,8 +109,8 @@ export function createWalletDeviceProof({pool}) {
       });
       const bytes=Buffer.from(proof.signature,"base64url");
       if(bytes.toString("base64url")!==proof.signature ||
-         bytes.length<64 || bytes.length>80 ||
-         !verify("sha256",payload,key,bytes))
+         bytes.length!==64 ||
+         !verify("sha256",payload,{key,dsaEncoding:"ieee-p1363"},bytes))
         throw new Error("DEVICE_PROOF_SIGNATURE_REJECTED");
       const consumed=await client.query(
         `UPDATE gaia_licensing.wallet_device_challenges
