@@ -1,3 +1,4 @@
+import { allowedProbeBody } from "./body-guard.mjs";
 /**
  * GAIA PicPay Chargeback / operator-only SANDBOX probe.
  * Fail closed until explicit secrets are configured in Supabase Edge Secrets.
@@ -64,7 +65,7 @@ async function safeJson(resp: Response, max: number): Promise<Record<string,unkn
 Deno.serve(async (req: Request) => {
   if (req.method!=="POST") return answer(405,"METHOD_NOT_ALLOWED");
   // No request body, custom host, transaction id, or card information is accepted.
-  if (req.body!==null) return answer(400,"BODY_NOT_ALLOWED");
+  // Body is checked after operator authentication to avoid accepting data from anonymous callers.
 
   const enabled=Deno.env.get("GAIA_CHARGEBACK_SANDBOX_PROBE_ENABLED");
   const mode=Deno.env.get("GAIA_COMMERCE_MODE");
@@ -82,6 +83,7 @@ Deno.serve(async (req: Request) => {
     return answer(403,"ACCESS_DENIED");
   const action=req.headers.get("x-gaia-probe-action")||"auth";
   if (action!=="auth" && action!=="read") return answer(400,"ACTION_NOT_ALLOWED");
+  if (!(await allowedProbeBody(req))) return answer(400,"BODY_NOT_ALLOWED");
   // Only operator-authenticated sandbox probes emit coarse outcome telemetry.
   // Never log request headers, buyer data, raw provider replies, or tokens.
   const audit = (result: "OAUTH_CONFIRMED" | "READ_ONLY_CONFIRMED" | "OAUTH_NOT_CONFIRMED" | "PROVIDER_NOT_CONFIRMED") => {
