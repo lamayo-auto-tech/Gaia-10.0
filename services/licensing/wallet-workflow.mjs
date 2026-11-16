@@ -1,13 +1,13 @@
-import { parseWalletCallback, classifyWalletStatus } from "./wallet-guard.mjs";
+import { parseWalletCallback, classifyWalletStatus, verifyWalletPaidDetails, picpayBrlToMinor } from "./wallet-guard.mjs";
 
 /** No public listener is created here. Bind these handlers only behind an
  * authenticated, HTTPS, rate-limited service after integration tests.
  */
 export function createWalletPaymentWorkflow({
-  store, sellerToken, getAuthenticatedStatus, commerceEnabled=false
+  store, sellerToken, getAuthenticatedStatus, getAuthenticatedDetails, commerceEnabled=false
 }) {
   if(!store || typeof store.enqueue!=="function" || typeof store.claim!=="function" ||
-     typeof getAuthenticatedStatus!=="function" || typeof sellerToken!=="string" ||
+     typeof getAuthenticatedStatus!=="function" || typeof getAuthenticatedDetails!=="function" || typeof sellerToken!=="string" ||
      sellerToken.length<16) throw new Error("WALLET_WORKFLOW_NOT_CONFIGURED");
 
   async function acceptCallback({receivedSellerToken,payload}) {
@@ -33,16 +33,29 @@ export function createWalletPaymentWorkflow({
         expectedReferenceId:order.reference_id,
         statusResponse:provider
       });
-      // The Wallet status endpoint does not return amount or payer details.
-      // Until an independently verified payment-intent binding is implemented,
-      // even an authenticated PAID is only a manual-review candidate.
-      const decision=providerDecision==="verify_order_binding"?"review":providerDecision;
+      // A "paid" status is not enough. Consult separate authenticated order
+      // details, including reference, authorization, amount and refunds.
+      let decision=providerDecision;
+      let proof=null;
+      if(providerDecision==="verify_order_binding") {
+        const details=await getAuthenticatedDetails(event.reference_id);
+        if(verifyWalletPaidDetails({order,event,details})) {
+          proof={
+            referenceId:details.referenceId,
+            authorizationId:details.authorizationId,
+            amountMinor:picpayBrlToMinor(details.summary.paid)
+          };
+        } else {
+          decision="review";
+        }
+      }
       // No automatic license issuance here. A separate entitlement service must
       // check the tenant, plan, amount, period and the verified stored order.
       await store.applyResult({
         id:event.id,referenceId:event.reference_id,
         authorizationId:event.authorization_id,decision,
-        reversalKind:provider.status === 'chargeback' ? 'chargeback' : 'refunded'
+        reversalKind:provider.status === 'chargeback' ? 'chargeback' : 'refunded',
+        proof
       });
       return {processed:true,decision};
     } catch {
