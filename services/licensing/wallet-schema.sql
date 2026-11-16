@@ -54,6 +54,18 @@ COMMIT;
 );
 ALTER TABLE gaia_licensing.wallet_device_bindings ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON gaia_licensing.wallet_device_bindings FROM PUBLIC,anon,authenticated;
+CREATE TABLE IF NOT EXISTS gaia_licensing.account_memberships (
+  user_id uuid NOT NULL,
+  tenant_id uuid NOT NULL,
+  role text NOT NULL CHECK(role IN ('owner','billing_admin','member')),
+  state text NOT NULL DEFAULT 'active' CHECK(state IN ('active','suspended','revoked')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY(user_id,tenant_id)
+);
+CREATE INDEX IF NOT EXISTS account_memberships_tenant_idx ON gaia_licensing.account_memberships(tenant_id,state);
+ALTER TABLE gaia_licensing.account_memberships ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON gaia_licensing.account_memberships FROM PUBLIC,anon,authenticated;
 CREATE INDEX IF NOT EXISTS wallet_callback_pending_idx ON gaia_licensing.wallet_callback_inbox(next_attempt_at,id) WHERE status IN ('queued','retry');
 CREATE INDEX IF NOT EXISTS wallet_callback_processing_idx ON gaia_licensing.wallet_callback_inbox(processing_started_at,id) WHERE status='processing';
 CREATE INDEX IF NOT EXISTS wallet_orders_reconciled_idx ON gaia_licensing.wallet_orders(reconciled_at) WHERE binding_verified_at IS NOT NULL AND status='paid';
