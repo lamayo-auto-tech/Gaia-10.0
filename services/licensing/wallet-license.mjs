@@ -8,7 +8,7 @@ import { issueLicense } from "./crypto.mjs";
 export function createWalletLicenseIssuer({store, signingPrivateKey, verifyDevicePossession, now=()=>Date.now()}) {
   if(typeof store?.bindPaidWalletDevice!=="function" ||
      typeof signingPrivateKey!=="string" || signingPrivateKey.length<64 ||
-     typeof verifyDevicePossession!=="function"
+     typeof verifyDevicePossession!=="function")
     throw new Error("WALLET_LICENSE_ISSUER_NOT_CONFIGURED");
   return Object.freeze({
     async issue({identity,referenceId,deviceId}) {
