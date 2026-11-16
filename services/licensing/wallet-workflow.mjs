@@ -59,6 +59,7 @@ export function createWalletPaymentWorkflow({
       await store.applyResult({
         id:event.id,referenceId:event.reference_id,
         authorizationId:event.authorization_id,decision,
+        providerStatus:provider.status,
         reversalKind:provider.status === 'chargeback' ? 'chargeback' : 'refunded',
         proof
       });
