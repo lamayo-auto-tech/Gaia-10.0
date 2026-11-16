@@ -1,3 +1,4 @@
+import {planAmount} from "./catalog.mjs";
 /**
  * Persisted PicPay Wallet inbox and order state.
  * Only inject a DB pool authenticated with a dedicated limited-privilege server role.
@@ -6,17 +7,19 @@
 export function walletPostgresStore(pool) {
   if (!pool || typeof pool.connect !== "function") throw new Error("WALLET_DB_REQUIRED");
   return {
-    async registerOrder({referenceId,tenantId,plan,amountMinor,periodStart,periodEnd}) {
+    async registerOrder({referenceId,tenantId,buyerId,plan,amountMinor,periodStart,periodEnd}) {
       // Intent is persisted before a provider payment request. No client-controlled prices.
       if (!/^[A-Za-z0-9_-]{1,64}$/.test(referenceId) || !/^[0-9a-f-]{36}$/i.test(tenantId) ||
-          !["starter","pro","studio"].includes(plan) || !Number.isSafeInteger(amountMinor) || amountMinor<1)
+          !["starter","pro","studio"].includes(plan) || !Number.isSafeInteger(amountMinor) || amountMinor!==planAmount(plan) ||
+          !/^[0-9a-f-]{36}$/i.test(buyerId??"") || !Number.isFinite(new Date(periodStart).getTime()) ||
+          !Number.isFinite(new Date(periodEnd).getTime()) || new Date(periodEnd)<=new Date(periodStart))
         throw new Error("ORDER_INVALID");
       const r=await pool.query(
         `INSERT INTO gaia_licensing.wallet_orders
-          (reference_id,tenant_id,plan_code,amount_minor,billing_period_start,billing_period_end)
-         VALUES ($1,$2,$3,$4,$5,$6)
+          (reference_id,tenant_id,buyer_id,plan_code,amount_minor,billing_period_start,billing_period_end)
+         VALUES ($1,$2,$3,$4,$5,$6,$7)
          ON CONFLICT DO NOTHING RETURNING reference_id`,
-        [referenceId,tenantId,plan,amountMinor,periodStart,periodEnd]);
+        [referenceId,tenantId,buyerId,plan,amountMinor,periodStart,periodEnd]);
       if(r.rowCount!==1) throw new Error("ORDER_DUPLICATE");
       return referenceId;
     },
@@ -61,7 +64,7 @@ export function walletPostgresStore(pool) {
     },
     async order(referenceId) {
       const r=await pool.query(
-        `SELECT reference_id,tenant_id,plan_code,amount_minor,currency,status,
+        `SELECT reference_id,tenant_id,buyer_id,plan_code,amount_minor,currency,status,
           billing_period_start,billing_period_end,paid_at
          FROM gaia_licensing.wallet_orders WHERE reference_id=$1`,
         [referenceId]);
