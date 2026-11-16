@@ -141,3 +141,37 @@ Não habilitar flags financeiras nem declarar produção pronta com base somente
 - Jobs da nova tentativa: `133159293788` (foundation) e `133159294027` (functional), ambos concluídos com falha sem passos visíveis.
 - Busca dos logs dos dois jobs respondeu `BlobNotFound` (HTTP 404). Isso **não demonstra uma falha do teste de código**. É necessário inspecionar no GitHub Actions interface o possível impedimento de quota/billing/permissões/runner para obter uma causa concreta.
 - Nenhum checkout, pagamento real, emissão de licença nem novo instalador Windows foram ativados; lançamento comercial permanece NO-GO.
+
+
+## Checkpoint final desta rodada: segurança do Windows, dispositivo, termos e Render CI
+
+**Evidência de build real:** site Render staging publicado como LIVE pelo deploy `dep-dbtbggvf3r2c73cgk88g` no commit `0cd88737336202471cb49c43a54e0da7e94758a7`. Logs da própria plataforma mostram **35 testes, 35 aprovados, 0 falhas** (`node --test tests/functional/site-download.test.mjs`, que importa testes portáteis de pagamentos, cadastro, licenças e instalador). Este teste é Linux, sem emulação de PicPay real nem execução de instalador no Windows.
+
+### Installer
+- NSIS agora verifica `gaia-install.id` **dentro da seção de instalação**, inclusive `/S`, antes de copiar arquivos. A desinstalação verifica o marcador **antes** de apagar arquivos, atalhos e registros.
+- `tests/desktop/candidate-isolation.test.mjs` passou em 5 verificações estáticas, e o workflow Windows reforçado prepara um diretório estável simulado e confere seus arquivos por SHA-256 antes e depois de instalar/remover o candidato. Não houve Windows CI real, pois GitHub Actions permanece bloqueado.
+
+### Emissão de licença paga
+- `createWalletLicenseIssuer` agora exige `verifyDevicePossession` confiável, assíncrono. Se ausente ou rejeitar a prova, nenhuma vinculação nem assinatura de licença é emitida. Testes isolados e suíte Render validaram o fail-closed.
+- **A criptografia do dispositivo ainda não foi entregue:** dependem de chave não exportável no Windows, desafio de servidor, nonce antirreplay persistido, migração e testes de cópia/clonagem. O sistema de licenças pagas continua desligado; não declarar antifraude concluído.
+
+### Aceite jurídico do checkout
+- Nova verificação no backend de versões `GAIA_APPROVED_TERMS_VERSION` e `GAIA_APPROVED_PRIVACY_VERSION`, que devem vir de revisão humana. Se não aprovadas ou não aceitas pelo cliente, nenhuma ordem financeira é criada.
+- GAIA Windows apresenta aceite antes do PicPay, apenas se configuração de checkout, versões e URL pública dos documentos aprovados estiverem disponíveis.
+- Supabase licensing DB recebeu colunas `terms_version`, `privacy_version`, `accepted_policies_at` e constraint de consistência. SQL replayável salvo em `services/licensing/migrations/20261116_policy_acceptance.sql`.
+- INSERT transacional de auditoria passou; versão inválida foi rejeitada; ROLLBACK concluiu o teste sem ordens fictícias persistentes.
+- Documentos em `website/legal.html` são **minutas**, não estão aprovados. Os campos de ambiente para aprovação continuam vazios por segurança.
+
+### Download público
+- `website/release.json` agora declara `windowsExecutionValidated:false`. O botão de download só é habilitado quando o manifesto aponta para URL HTTPS pública do executável real, com SHA-256 válido, `signed:true`, `windowsExecutionValidated:true` e `publisherApprovalPending:false`.
+- Sem instalador candidato efetivamente gerado/instalado/assinado e sem storage público. O site não entrega um link para código do GitHub disfarçado de download.
+
+### Bloqueios externos restantes (NO-GO)
+1. [GitHub Actions](https://github.com/keday49c/Gaia-10.0/actions/runs/43818766867): jobs falham antes de produzir passos/logs (BlobNotFound). Proprietário precisa verificar limites, faturamento e permissões de runners, inclusive Windows.
+2. [Supabase SMTP](https://supabase.com/dashboard/project/mcyazcafcjefpqawepcy/auth/providers): configurar serviço SMTP, templates Confirm signup/Reset password, confirmação obrigatória e testar entrega com conta real. Não há ferramenta autorizada para cadastrar segredos SMTP automaticamente.
+3. PicPay Carteira: chaves do merchant e operador de probe ainda não confirmadas. Não invocar cobrança, estorno, OAuth pago nem webhook com dados inventados.
+4. Windows antifraude: chave física não exportável e transferência de licença auditada ainda ausentes.
+5. EXE: compilação Windows, instalação/desinstalação, Authenticode, SHA-256, hospedagem HTTPS e download público ainda não comprovados.
+6. Jurídico: fornecedor, termos e privacidade finais, cancelamento, suporte, direito de arrependimento e retenção de dados precisam de aprovação.
+
+**Regra de segurança:** manter pagamentos reais, checkout e emissão paga desativados, preservar GAIA estável 1.4.0, não efetuar merge automático de feature com master.
