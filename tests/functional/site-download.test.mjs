@@ -45,7 +45,7 @@ test("GAIA site keeps download disabled without verified release URL",async()=>{
   assert.equal(r.enabled,false);
 });
 test("GAIA site rejects fake links, insecure scheme, missing hash and wrong filename",async()=>{
-  const base={publicDownloadAvailable:true,sha256:sha,artifact:"gaia-1.4.0-windows-x64.exe"};
+  const base={publicDownloadAvailable:true,sha256:sha,signed:true,windowsExecutionValidated:true,publisherApprovalPending:false,artifact:"gaia-1.4.0-windows-x64.exe"};
   for(const patch of [
     {downloadUrl:"https://github.com/owner/private/gaia-1.4.0-windows-x64.exe"},
     {downloadUrl:"http://cdn.example.com/gaia-1.4.0-windows-x64.exe"},
@@ -57,9 +57,19 @@ test("GAIA site rejects fake links, insecure scheme, missing hash and wrong file
     assert.equal(r.enabled,false,JSON.stringify(patch));
   }
 });
+test("GAIA site rejects unsigned, untested and unapproved Windows installers",async()=>{
+  const base={publicDownloadAvailable:true,sha256:sha,artifact:"gaia-1.4.0-windows-x64.exe",
+    signed:true,windowsExecutionValidated:true,publisherApprovalPending:false,
+    downloadUrl:"https://cdn.example.com/gaia-1.4.0-windows-x64.exe"};
+  for(const changed of [{signed:false},{windowsExecutionValidated:false},{publisherApprovalPending:true}]) {
+    const r=await simulate({...base,...changed});
+    assert.equal(r.enabled,false,JSON.stringify(changed));
+  }
+});
 test("GAIA site unlocks actual EXE URL only on explicit public release manifest",async()=>{
   const r=await simulate({
     publicDownloadAvailable:true,sha256:sha,
+    signed:true,windowsExecutionValidated:true,publisherApprovalPending:false,
     artifact:"gaia-1.4.0-windows-x64.exe",
     downloadUrl:"https://cdn.example.com/releases/gaia-1.4.0-windows-x64.exe"
   });
