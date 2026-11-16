@@ -4,6 +4,7 @@
 import "./wallet-storage.test.mjs";
 import "./wallet-checkout.test.mjs";
 import "./wallet-license.test.mjs";
+import "./wallet-oauth-live-gate.test.mjs";
 import "./wallet-schema.test.mjs";
 import "./device-proof.test.mjs";
 import "./device-proof-http.test.mjs";
