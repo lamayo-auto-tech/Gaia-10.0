@@ -34,7 +34,7 @@ function summary(row) {
   return {id:row.id,plan:row.plan_code,status:row.status,amountMinor:row.amount_minor,currency:"BRL",expiresAt:row.paid_until??null};
 }
 /** This is an operator-only SANDBOX service, not a public checkout server. */
-export function createLicensingServer({store,picpay,signingPrivateKey,adminSecret,webhookSecret,walletWorkflow=null,walletCheckout=null,walletLicenseIssuer=null,verifyBuyer=null,now=()=>Date.now()}) {
+export function createLicensingServer({store,picpay,signingPrivateKey,adminSecret,webhookSecret,walletWorkflow=null,walletCheckout=null,walletLicenseIssuer=null,verifyBuyer=null,walletAccountStore=null,now=()=>Date.now()}) {
   if(!store||!picpay||!signingPrivateKey||typeof adminSecret!=="string"||adminSecret.length<32||typeof webhookSecret!=="string"||webhookSecret.length<16)throw new Error("LICENSING_NOT_CONFIGURED");
   const counts=new Map();
   const reconcile=async(row)=>{
@@ -96,6 +96,17 @@ export function createLicensingServer({store,picpay,signingPrivateKey,adminSecre
         const moment=Math.floor(now()/1000);
         const token=issueLicense({orderId:id,plan:paid.plan_code,deviceId:input.deviceId,paidUntil:until,keyPem:signingPrivateKey,now:moment});
         return respond(res,200,{token,plan:paid.plan_code,expiresAt:new Date(Math.min(until,moment+72*3600)*1000).toISOString()});
+      }
+      if(req.method==="GET"&&path==="/v1/wallet/my-subscription") {
+        if(typeof verifyBuyer!=="function" || !walletAccountStore)
+          return respond(res,503,{code:"WALLET_ACCOUNT_NOT_CONFIGURED"});
+        const identity=await verifyBuyer(bearer(req));
+        if(!identity?.verified || !identity?.tenantMembershipVerified)
+          return respond(res,403,{code:"BUYER_NOT_AUTHENTICATED"});
+        const overview=await walletAccountStore.subscriptionOverview({
+          tenantId:identity.tenantId,buyerId:identity.userId
+        });
+        return respond(res,200,overview);
       }
       if(req.method==="POST"&&path==="/v1/wallet/checkout") {
         // No checkout until a real GAIA identity verifier and payment backend
