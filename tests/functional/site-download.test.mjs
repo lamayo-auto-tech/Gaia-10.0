@@ -6,6 +6,8 @@ import "./wallet-checkout.test.mjs";
 import "./wallet-license.test.mjs";
 import "./commerce-account.test.mjs";
 import "../desktop/candidate-isolation.test.mjs";
+// Real staging HTTPS integration: no credentials, no money movements.
+import "../integration/gaia-supabase-live.test.mjs";
 
 import test from "node:test";
 import assert from "node:assert/strict";
