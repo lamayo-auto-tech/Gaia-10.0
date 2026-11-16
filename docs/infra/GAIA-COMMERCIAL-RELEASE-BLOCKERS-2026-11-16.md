@@ -1,0 +1,57 @@
+# GAIA Commercial — impedimentos verificados em 16/11/2026
+
+**Status: NÃO HOMOLOGADO (NO-GO).** Não ativar cobranças reais, licença paga, download falso ou substituir versão estável 1.4.0.
+
+## 1. Vercel: substituição preparada, dependência de autorização do Render
+- Vercel informou `build-rate-limit` em verificações anteriores.
+- Site estático está em `website/`, com configuração `render.yaml` (`runtime: static`, branch de desenvolvimento, `publishPath: ./website`).
+- `tests/functional/site-download.test.mjs` e workflow `.github/workflows/site-portability.yml` validam os arquivos e proíbem oferecer a URL de fonte privada como download do executável.
+- Tentativa real do conector Render: `create_static_site` recusada com HTTP 400, porque o repositório GitHub privado `keday49c/Gaia-10.0` **não é acessível à instalação do Render**. Workspace encontrado: `My Workspace`.
+- Ação do proprietário: conferir no GitHub App Render o acesso ao repositório privado, na página `https://github.com/apps/render/installations/new`, ou Render Account Settings > Git Deployment Credentials. É uma concessão de permissão externa que o conector não pode contornar. Não trocar DNS até novo serviço READY.
+
+## 2. Backend HTTPS / Supabase: implantação parcial
+- Edge Function `gaia-commerce-sandbox-gateway` v2 status ACTIVE; aceita saúde, matrícula e visão da assinatura; cobrança/licença 503.
+- Criado `GET /ready` com query real `SELECT 1` no PostgreSQL privado e resposta não sensível. CI de segurança agora exige esta prontidão.
+- Não houve confirmação HTTP de `/ready` neste ambiente: o contêiner tem DNS inacessível para este endpoint, e o GitHub Actions não executou o probe.
+- Não há backend financeiro Node público homologado. O gateway de homologação **não** oferece cobrança real.
+
+## 3. PicPay OAuth
+- Código do cliente PicPay Carteira e Edge Function diagnóstica `gaia-wallet-oauth-probe` existentes.
+- Não há autenticação OAuth comprovada com segredos válidos. Operador precisa configurar credenciais secretas no runtime e executar o probe administrativo autorizado, nunca colocar chaves no GitHub ou no Windows.
+
+## 4. Pagamentos
+- Conciliação, estorno, idempotência e anti-duplicidade implementados em código/banco; não houve transação real verificada com o PicPay.
+- Cobrança avulsa não equivale a recorrência mensal automática. Política de renovação ainda a definir e testar. Controle de estorno precisa de prova ponta a ponta.
+
+## 5. Supabase Auth
+- Cadastro e recuperação por código preparados. Correção no cliente: recuperar senha agora recebe a variável definida `publicKey` corretamente.
+- SMTP, template OTP, entrega de e-mail e recuperação de sessão não foram testados com uma conta de teste.
+- Nenhum segredo de SMTP foi solicitado ou armazenado em código.
+
+## 6. Licença / dispositivo
+- Banco impõe um dispositivo por tenant e token Ed25519 de curta duração, com regras de permissão.
+- Ainda falta vínculo criptográfico com chave não exportável no equipamento e fluxo auditável para troca autorizada.
+
+## 7. CI GitHub
+- PR draft de validação isolada: `https://github.com/keday49c/Gaia-10.0/pull/1`, com base na branch feature, **não na master**.
+- Jobs GitHub Actions reais retornaram `failure`: execução `43818766867` (foundation e functional) e `43818766667` (web-image).
+- Connector `fetch_workflow_job_steps` retornou **0 passos** e `fetch_workflow_job_logs` retornou BlobNotFound para estes jobs. Logo, causa exata **não confirmada**; não atribuir automaticamente a falha ao código. Verificar conta GitHub Actions/billing/cotas e a aba Actions no navegador. Não afirmamos CI aprovado.
+
+## 8. Windows
+- Workflows preparados, candidato isolado do 1.4.0 e verificações estáticas realizadas anteriormente.
+- Sem execução confirmada do Windows runner nem artefato real `.exe` do candidato, instalação/remoção, assinatura digital e SHA-256 final.
+
+## 9. Publicação
+- Site não aponta para código do GitHub como botão de instalação. O botão só será habilitado se `website/release.json` incluir `publicDownloadAvailable=true`, hash válido e URL HTTPS pública do executável real em storage/CDN.
+- `website/release.json` não tem URL de download público no momento. O `.exe` estável documentado possui cerca de 150 MiB; storage gratuito Supabase de até 50 MB por arquivo não atende.
+- Minuta jurídica preliminar disponível em `docs/commercial/GAIA-TERMOS-PRIVACIDADE-CHECKLIST-MINUTA.md`, mas fornecedor, contatos, política de cancelamento, proteção de dados e termos ainda dependem de revisão.
+
+## Bloqueios externos acionáveis
+1. **Render/GitHub**: conceder à instalação do Render acesso ao repositório `keday49c/Gaia-10.0`. Só então criar o site estático na branch `feature/gaia-0.7-reconstrucao`.
+2. **GitHub Actions**: verificar na interface da PR #1 por que os jobs encerraram sem passos/logs; resolver permissões, cotas ou billing se forem a causa.
+3. **Supabase**: ativar SMTP e template e validar `/ready` por conexão real.
+4. **PicPay**: validar credenciais sob HTTPS em servidor controlado, sem lançar cobrança antes da aprovação.
+5. **Windows**: CI real, código assinado, dispositivo não clonável, EXE testado e storage público.
+6. **Comercial/jurídico**: completar dados do fornecedor, política contratual e suporte.
+
+Sem comprovação dos critérios acima, manter o lançamento comercial bloqueado.
