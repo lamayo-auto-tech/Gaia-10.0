@@ -13,6 +13,7 @@ import {
   NativeCommandError,
   readStartupHints,
   sameNativeCluster,
+  classifyStartupFailure,
 } from "./native-process.mjs";
 import { createServer } from "node:net";
 import { once } from "node:events";
@@ -66,6 +67,7 @@ function connection(user, password, port, database) {
 
 /** Native PostgreSQL lifecycle; never adopts or resets an unrelated database. */
 export async function startDesktop({
+  onStage = () => {},
   dataRoot,
   postgresRoot,
   staticRoot,
@@ -82,6 +84,7 @@ export async function startDesktop({
       "bin",
       name + (process.platform === "win32" ? ".exe" : "")
     );
+  onStage("db_credentials");
   await mkdir(root, { recursive: true, mode: 0o700 });
   let credentials;
   if (await exists(configFile)) {
@@ -113,6 +116,7 @@ export async function startDesktop({
     throw new Error("DESKTOP_CREDENTIALS_REQUIRE_RECOVERY");
   }
   if (!(await exists(data))) {
+    onStage("db_init");
     const temporary = await mkdtemp(join(root, ".init-"));
     try {
       const passwordFile = join(temporary, "password");
@@ -138,6 +142,7 @@ export async function startDesktop({
       await rm(temporary, { recursive: true, force: true });
     }
   }
+  onStage("db_version");
   if (
     !(await exists(join(data, "PG_VERSION"))) ||
     !(await exists(join(data, "gaia-cluster-id")))
@@ -201,6 +206,7 @@ export async function startDesktop({
         ]);
     })());
   try {
+    onStage("db_start");
     let port;
     const status = await execute(
       binary("pg_ctl"),
@@ -242,6 +248,7 @@ export async function startDesktop({
         "30",
       ]);
     }
+    onStage("db_connect");
     const active = await activeProfile(root);
     const admin = new pg.Pool({
       connectionString: connection(
@@ -307,6 +314,7 @@ export async function startDesktop({
     } finally {
       await inspection.end();
     }
+    onStage("db_migrate");
     await migrateAll(adminUrl, credentials.app, security.authPassword, range =>
       backupBeforeUpgrade({
         connectionString: adminUrl,
@@ -316,6 +324,7 @@ export async function startDesktop({
         ...range,
       })
     );
+    onStage("services");
     const config = loadConfig({
       DATABASE_URL: connection(
         "gaia_app",
@@ -351,6 +360,7 @@ export async function startDesktop({
     await database.readiness();
     for (const role of ["worker", "scheduler"])
       stopProcesses.push(await startProcess(role, config, true));
+    onStage("web_server");
     server = createApp(
       database,
       {
@@ -396,7 +406,11 @@ export async function startDesktop({
       error instanceof Error && /^DESKTOP_[A-Z_]+$/.test(error.message)
         ? error.message
         : "DESKTOP_START_FAILED";
-    // eslint-disable-next-line preserve-caught-error -- Native errors may contain credentials; expose only the allowlisted code.
-    throw new Error(safe);
+    // Native database errors may contain credentials, SQL or filesystem
+    // paths. Preserve only the allowlisted category for troubleshooting.
+    const sanitized = new Error(safe);
+    sanitized.failureKind = classifyStartupFailure(error);
+    // eslint-disable-next-line preserve-caught-error -- raw native errors are intentionally scrubbed.
+    throw sanitized;
   }
 }
