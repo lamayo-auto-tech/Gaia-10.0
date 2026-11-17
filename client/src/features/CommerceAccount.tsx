@@ -201,7 +201,6 @@ export default function CommerceAccount() {
         const code=typeof failure?.code==="string"?failure.code:"";
         if(["PAYMENT_CREATION_UNCERTAIN_DO_NOT_REPEAT","RECONCILE_BEFORE_RETRY",
             "ORDER_IN_PROGRESS"].includes(code)) {
-          await refreshSubscription(true);
           throw new Error("O PicPay ainda não confirmou a criação do pedido. Não inicie outra cobrança. Clique em Atualizar status da assinatura ou procure o suporte GAIA.");
         }
         if(code==="CONSENT_OR_BUYER_INVALID")
