@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 const HOST="https://mcyazcafcjefpqawepcy.supabase.co/functions/v1/gaia-wallet-live-gateway";
-test("Wallet live backend responds with real mode but does not accept orders unless approved",async()=>{
+test("Wallet live backend exposes explicitly approved live charge capability without accepting anonymous orders",async()=>{
  const result=await fetch(HOST+"/health",{
    method:"GET",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(12000),
    headers:{Accept:"application/json"}
@@ -11,7 +11,7 @@ test("Wallet live backend responds with real mode but does not accept orders unl
  assert.equal(body.service,"gaia-wallet-live-gateway");
  assert.equal(body.paymentMode,"production_wallet_prepaid");
  assert.equal(body.automaticRecurrence,false);
- assert.equal(body.chargesEnabled,false);
+ assert.equal(body.chargesEnabled,true);
 });
 test("Wallet anonymous requests are denied before they reach PicPay",async()=>{
  const r=await fetch(HOST+"/v1/wallet/checkout",{
