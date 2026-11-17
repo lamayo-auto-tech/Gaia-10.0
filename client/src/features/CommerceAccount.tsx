@@ -219,23 +219,34 @@ export default function CommerceAccount() {
             <form onSubmit={e=>void startCheckout(e)}>
               <fieldset disabled={busy}>
                 <label>{t("Plano")}
-                  <select value={selectedPlan} onChange={e=>setSelectedPlan(e.target.value as "starter"|"pro"|"studio")}>
+                  <select value={selectedPlan} onChange={e=>{
+                    setSelectedPlan(e.target.value as "starter"|"pro"|"studio");
+                    oneTimeAttemptKey.current="";setAcceptedOneTime(false);
+                  }}>
                     <option value="starter">Starter · R$ 39,90</option>
                     <option value="pro">Pro · R$ 79,90</option>
                     <option value="studio">Studio · R$ 159,90</option>
                   </select>
                 </label>
-                <label>{t("Nome")}
-                  <input required maxLength={80} value={buyerFirstName} onChange={e=>setBuyerFirstName(e.target.value)}/>
-                </label>
-                <label>{t("Sobrenome")}
-                  <input required maxLength={80} value={buyerLastName} onChange={e=>setBuyerLastName(e.target.value)}/>
-                </label>
-                <label>{t("CPF para pagamento")}
-                  <input required inputMode="numeric" pattern="[0-9]{11}" maxLength={11}
-                    autoComplete="off" value={buyerCpf} onChange={e=>setBuyerCpf(e.target.value)}/>
-                </label>
-                <p className="muted">{t("A assinatura autoriza 1 computador. O pagamento é processado fora do GAIA, pelo PicPay.")}</p>
+                {!subscription.oneTimePayments && (
+                  <>
+                    <label>{t("Nome")}
+                      <input required maxLength={80} value={buyerFirstName} onChange={e=>setBuyerFirstName(e.target.value)}/>
+                    </label>
+                    <label>{t("Sobrenome")}
+                      <input required maxLength={80} value={buyerLastName} onChange={e=>setBuyerLastName(e.target.value)}/>
+                    </label>
+                    <label>{t("CPF para pagamento")}
+                      <input required inputMode="numeric" pattern="[0-9]{11}" maxLength={11}
+                        autoComplete="off" value={buyerCpf} onChange={e=>setBuyerCpf(e.target.value)}/>
+                    </label>
+                  </>
+                )}
+                <p className="muted">
+                  {subscription.oneTimePayments
+                    ? "Pagamento avulso pelo PicPay. Não há renovação ou débito mensal automático."
+                    : t("A assinatura autoriza 1 computador. O pagamento é processado fora do GAIA, pelo PicPay.")}
+                </p>
                 <label>
                   <input type="checkbox" required checked={acceptedPolicies}
                     onChange={e=>setAcceptedPolicies(e.target.checked)}/>
@@ -243,7 +254,18 @@ export default function CommerceAccount() {
                     Termos de Uso e a Política de Privacidade
                   </a> aplicáveis à contratação.
                 </label>
-                <button type="submit" disabled={!acceptedPolicies}>{t("Prosseguir para o PicPay")}</button>
+                {subscription.oneTimePayments && (
+                  <label>
+                    <input type="checkbox" required checked={acceptedOneTime}
+                      onChange={e=>setAcceptedOneTime(e.target.checked)}/>
+                    Confirmo que quero gerar um link de pagamento avulso do plano
+                    selecionado, pelo valor exibido. Isso não autoriza cobranças automáticas.
+                  </label>
+                )}
+                <button type="submit"
+                  disabled={!acceptedPolicies || (subscription.oneTimePayments===true && !acceptedOneTime)}>
+                  {subscription.oneTimePayments?"Gerar link de pagamento PicPay":t("Prosseguir para o PicPay")}
+                </button>
               </fieldset>
             </form>
           )}
