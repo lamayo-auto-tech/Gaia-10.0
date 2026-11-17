@@ -120,7 +120,12 @@ async function oauth(){
       body:JSON.stringify({grant_type:"client_credentials",
         client_id:id,client_secret:secret})
     });
-    if(!res.ok||Number(res.headers.get("content-length")??"0")>8192)
+    if(!res.ok) {
+      // Status code only. Never record bearer, OAuth payload or provider body.
+      console.warn("GAIA_WALLET_OAUTH_HTTP_STATUS",res.status);
+      throw Error("PIC_PAY_AUTH_UNAVAILABLE");
+    }
+    if(Number(res.headers.get("content-length")??"0")>8192)
       throw Error("PIC_PAY_AUTH_UNAVAILABLE");
     const raw=await res.text();if(raw.length>8192)throw Error("PIC_PAY_AUTH_UNAVAILABLE");
     const data=JSON.parse(raw);
@@ -138,7 +143,13 @@ async function picpayGet(uri:string){
     method:"GET",redirect:"error",signal:AbortSignal.timeout(10000),
     headers:{Authorization:"Bearer "+bearer,Accept:"application/json"}
   });
-  if(!res.ok||Number(res.headers.get("content-length")??0)>16384)
+  if(!res.ok) {
+    // Read-only reconciliation logging: endpoint class + HTTP status only.
+    // Never log URL, order reference, buyer identity, headers or response body.
+    console.warn("GAIA_WALLET_RECONCILE_PROVIDER_HTTP",uri.endsWith("/status")?"status":"details",res.status);
+    throw Error("PIC_PAY_READ_FAILED");
+  }
+  if(Number(res.headers.get("content-length")??0)>16384)
     throw Error("PIC_PAY_READ_FAILED");
   const raw=await res.text();
   if(raw.length>16384)throw Error("PIC_PAY_READ_FAILED");
@@ -254,8 +265,10 @@ async function checkout(id:string,input:unknown){
   }
   if(intent.type!=="new")
     return {http:intent.type==="too_many"?429:409,code:"ORDER_IN_PROGRESS"};
+  let stage="oauth";
   try{
     const token=await oauth();
+    stage="provider_create";
     const res=await fetch(PAYMENTS,{
       method:"POST",redirect:"error",signal:AbortSignal.timeout(12000),
       headers:{"Content-Type":"application/json",Accept:"application/json",
@@ -265,7 +278,13 @@ async function checkout(id:string,input:unknown){
         buyer:{firstName:buyer.firstName,lastName:buyer.lastName,
           document:buyer.document}})
     });
-    if(!res.ok||Number(res.headers.get("content-length")??0)>16384)
+    if(!res.ok) {
+      // Record only the HTTP status, not PicPay's possibly sensitive error body.
+      console.warn("GAIA_WALLET_CREATE_PROVIDER_HTTP",res.status);
+      throw Error("PROVIDER_RESULT_UNCERTAIN");
+    }
+    stage="provider_response";
+    if(Number(res.headers.get("content-length")??0)>16384)
       throw Error("PROVIDER_RESULT_UNCERTAIN");
     const raw=await res.text();
     if(raw.length>16384)throw Error("PROVIDER_RESULT_UNCERTAIN");
@@ -277,6 +296,7 @@ async function checkout(id:string,input:unknown){
        !paymentURL.pathname.startsWith("/checkout/")||
        paymentURL.username||paymentURL.password||paymentURL.port)
       throw Error("PROVIDER_RESULT_UNCERTAIN");
+    stage="db_record";
     const recorded=await db()`UPDATE gaia_licensing.wallet_orders
        SET status='pending',payment_url=${paymentURL.toString()},
          provider_intent_created_at=now(),updated_at=now()
@@ -287,6 +307,8 @@ async function checkout(id:string,input:unknown){
       paymentUrl:paymentURL.toString(),amountMinor:amount,
       paymentVerified:false,licenseActivated:false};
   }catch{
+    // No second POST is allowed. Stage is a fixed internal label.
+    console.warn("GAIA_WALLET_CREATE_UNCERTAIN_STAGE",stage);
     try{await db()`UPDATE gaia_licensing.wallet_orders SET status='uncertain',
       updated_at=now() WHERE reference_id=${referenceId}
       AND status='creating'`;}catch{}
