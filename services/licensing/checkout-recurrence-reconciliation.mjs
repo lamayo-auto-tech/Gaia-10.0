@@ -9,6 +9,45 @@ export function checkoutRecurrenceReconciliation({provider,store}){
      typeof store?.recordProviderSnapshot!=="function")
     throw new Error("RECURRING_RECONCILIATION_NOT_CONFIGURED");
   return Object.freeze({
+    // Reconcile a specific charge using TWO independent authenticated PicPay
+    // reads: first the subscription membership/plan/charge list, then GET charge.
+    // A webhook never activates paid access, even when its hint says PAID.
+    async verifyChargeForSubscription({merchantSubscriptionId,merchantChargeId,providerChargeId}){
+      for(const id of [merchantSubscriptionId,merchantChargeId,providerChargeId])
+        if(typeof id!=="string"||!uuid.test(id))
+          throw new Error("RECURRING_CHARGE_ID_INVALID");
+      if(typeof provider.getChargeReceipt!=="function"||
+         typeof store.recordVerifiedChargeReceipt!=="function")
+        throw new Error("RECURRING_CHARGE_VERIFIER_NOT_CONFIGURED");
+      const bound=await store.readForReconciliation(merchantSubscriptionId);
+      if(!bound||!uuid.test(bound.providerSubscriptionId??"")||
+         !uuid.test(bound.providerPlanId??"")||
+         !Number.isSafeInteger(bound.expectedAmountMinor))
+        throw new Error("RECURRING_CHARGE_SUBSCRIPTION_NOT_FOUND");
+      const snapshot=await provider.getSubscriptionForReconciliation(bound.providerSubscriptionId);
+      if(snapshot.providerSubscriptionId!==bound.providerSubscriptionId||
+         snapshot.providerPlanId!==bound.providerPlanId||
+         snapshot.planAmountMinor!==bound.expectedAmountMinor||
+         snapshot.billingCycle!=="MONTHLY" ||
+         !snapshot.charges?.some(c=>c.providerChargeId===providerChargeId &&
+            c.amountMinor===bound.expectedAmountMinor))
+        throw new Error("RECURRING_CHARGE_NOT_BOUND_TO_PLAN");
+      await store.recordProviderSnapshot({merchantSubscriptionId,snapshot});
+      const receipt=await provider.getChargeReceipt({
+        merchantChargeId,expectedProviderChargeId:providerChargeId
+      });
+      if(receipt.providerChargeId!==providerChargeId||
+         receipt.merchantChargeId!==merchantChargeId)
+        throw new Error("RECURRING_CHARGE_RECEIPT_BINDING_INVALID");
+      const result=await store.recordVerifiedChargeReceipt({
+        merchantSubscriptionId,providerPlanId:bound.providerPlanId,receipt
+      });
+      return Object.freeze({
+        merchantSubscriptionId,providerChargeId,merchantChargeId,
+        status:result.status,paymentObservedAtProvider:result.paymentObservedAtProvider,
+        licenseActivated:false
+      });
+    },
     async reconcileOne(merchantSubscriptionId){
       if(typeof merchantSubscriptionId!=="string"||!uuid.test(merchantSubscriptionId))
         throw new Error("RECURRING_RECONCILIATION_ID_INVALID");
