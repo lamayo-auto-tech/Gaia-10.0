@@ -10,7 +10,8 @@ test("Wallet production checks real PicPay OAuth and reads status and order inde
  assert.match(edge,/\/ecommerce\/v2\/payments/);
  assert.ok(edge.includes('+"/status"'));
  assert.match(edge,/Promise\.all/);
- assert.match(edge,/status\.referenceId!==ref\|\|details\.referenceId!==ref/);
+ assert.match(edge,/status\.referenceId!==undefined&&status\.referenceId!==ref/);
+ assert.match(edge,/details\.referenceId!==ref/);
  assert.match(edge,/minor\(status\.summary\.paid\)/);
  assert.match(edge,/minor\(details\.summary\.paid\)/);
  assert.match(edge,/status\.status==="paid"&&a===expected&&ar===0/);
