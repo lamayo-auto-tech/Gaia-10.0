@@ -22,6 +22,9 @@ import { join, isAbsolute } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 const directory = fileURLToPath(new URL(".", import.meta.url));
 const candidate = existsSync(join(directory,"candidate.marker"));
+// Both evaluation and commercial Windows builds enforce the same Free/Premium
+// server boundary; a renderer-only toggle never authorizes paid operations.
+process.env.GAIA_DESKTOP_FREEMIUM_ENABLED="true";
 app.setName(candidate ? "GAIA Candidate" : "GAIA");
 
 app.disableHardwareAcceleration();
