@@ -512,6 +512,88 @@ export class Authentication {
       return { revoked: true, current: target === actor.sessionId };
     });
   }
+  /** Requires the current password and a bound authenticated session.
+   *  Returns a random 256-bit key exactly once. No email-based reset exists.
+   */
+  async issueRecoveryKey(
+    actor: Actor,
+    currentPassword: string,
+    refreshToken: string,
+    proof: string | undefined
+  ) {
+    if (!actor.sessionId) throw new ApplicationError("UNAUTHENTICATED");
+    await this.rate("recovery-issue:" + actor.userId, 5);
+    await this.verifyCurrentPassword(actor, currentPassword);
+    const code = randomBytes(32).toString("base64url");
+    const hash = this.vault.hash("recovery-key", code);
+    const expiresAt = new Date(Date.now() + 180 * 24 * 3600 * 1000);
+    await transaction(this.pool, async client => {
+      const session = await this.findRefresh(client, refreshToken, true);
+      this.verifySessionCsrf(refreshToken, session, proof);
+      if (session.id !== actor.sessionId || session.user_id !== actor.userId)
+        throw new ApplicationError("CSRF_INVALID");
+      await client.query(
+        `INSERT INTO gaia_identity.password_recovery(user_id,code_hash,expires_at)
+         VALUES($1,$2,$3) ON CONFLICT(user_id) DO UPDATE
+         SET code_hash=excluded.code_hash,issued_at=now(),
+             expires_at=excluded.expires_at,consumed_at=NULL`,
+        [actor.userId, hash, expiresAt.toISOString()]
+      );
+      await this.event(client, actor.userId, "recovery_key_issued");
+    });
+    return { recoveryCode: code, expiresAt: expiresAt.toISOString() };
+  }
+  /** Public unauthenticated reset is allowed ONLY with a previously issued key.
+   *  Revokes all active sessions and consumes the code in the same transaction.
+   */
+  async recoverPassword(
+    emailInput: string,
+    recoveryCode: string,
+    nextPassword: string,
+    ip: string
+  ) {
+    const email = normalizedEmail(emailInput);
+    validatePassword(nextPassword);
+    await this.rate("recovery-ip:" + ip, 20);
+    await this.rate("recovery-email:" + email, 6);
+    if (typeof recoveryCode !== "string" ||
+        !/^[A-Za-z0-9_-]{43}$/.test(recoveryCode))
+      throw new ApplicationError("LOGIN_INVALID");
+    const hash = this.vault.hash("recovery-key", recoveryCode);
+    return transaction(this.pool, async client => {
+      const user = (await client.query<UserRow>(
+        "SELECT * FROM gaia_identity.users WHERE email=$1 FOR UPDATE",
+        [email]
+      )).rows[0];
+      const record = user ? (await client.query<{
+        code_hash: string;
+        expires_at: Date;
+        consumed_at: Date | null;
+      }>(
+        "SELECT code_hash,expires_at,consumed_at FROM gaia_identity.password_recovery WHERE user_id=$1 FOR UPDATE",
+        [user.id]
+      )).rows[0] : undefined;
+      if (!user || user.disabled_at || !record ||
+          record.consumed_at !== null || record.expires_at.getTime() <= Date.now() ||
+          !this.vault.equal(record.code_hash, hash))
+        throw new ApplicationError("LOGIN_INVALID");
+      const nextHash = await hashPassword(nextPassword);
+      await client.query(
+        "UPDATE gaia_identity.users SET password_hash=$1 WHERE id=$2",
+        [nextHash, user.id]
+      );
+      await client.query(
+        "UPDATE gaia_identity.password_recovery SET consumed_at=now() WHERE user_id=$1",
+        [user.id]
+      );
+      await client.query(
+        "UPDATE gaia_identity.sessions SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL",
+        [user.id]
+      );
+      await this.event(client, user.id, "password_recovered");
+      return { reset: true as const };
+    });
+  }
   async changePassword(
     actor: Actor,
     currentPassword: string,
@@ -552,6 +634,10 @@ export class Authentication {
           actor.userId,
           new Date(Date.now() + refreshLifetimeSeconds * 1000).toISOString(),
         ]
+      );
+      await client.query(
+        "UPDATE gaia_identity.password_recovery SET consumed_at=now() WHERE user_id=$1 AND consumed_at IS NULL",
+        [actor.userId]
       );
       await this.event(client, actor.userId, "password_changed");
       return this.issue(client, user, sessionId);
