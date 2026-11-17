@@ -20,6 +20,9 @@ const authOrigin=(import.meta.env.VITE_GAIA_COMMERCE_AUTH_URL??"").trim();
 const apiOrigin=(import.meta.env.VITE_GAIA_LICENSING_API_URL??"").trim();
 const key=(import.meta.env.VITE_GAIA_COMMERCE_PUBLIC_KEY??"").trim();
 export const guestWalletConfigured=
+  // A compiled checkout form is NOT permission to sell. Require explicit
+  // client and server readiness after purchase recovery/antiabuse validation.
+  import.meta.env.VITE_GAIA_GUEST_CHECKOUT_VERIFIED==="true" &&
   import.meta.env.VITE_GAIA_COMMERCE_ENABLED==="true" &&
   import.meta.env.VITE_GAIA_COMMERCE_CHECKOUT_ENABLED==="true" &&
   /^https:\/\//.test(authOrigin)&&/^https:\/\//.test(apiOrigin)&&key.length>10;
