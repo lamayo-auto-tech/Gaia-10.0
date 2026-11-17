@@ -1,4 +1,5 @@
 import { t } from "../i18n";
+import Updates from "./Updates";
 import { useEffect, useState } from "react";
 import { api, raw, currentAccess, type Schemas } from "../api/product";
 import {
@@ -89,6 +90,7 @@ export default function Settings({
         </div>
       </div>
       <Feedback action={action} />
+      <Updates />
       <div className="two align-start">
         <article className="card">
           <h2>{t("Equipe")}</h2>
