@@ -34,3 +34,14 @@ contextBridge.exposeInMainWorld(
     }
   })
 );
+
+// Fixed-purpose secure purchase session. Only a rotating Supabase anonymous
+// refresh token is accepted by the main-process DPAPI vault; no generic IPC.
+contextBridge.exposeInMainWorld(
+  "gaiaGuestWallet",
+  Object.freeze({
+    read: () => ipcRenderer.invoke("gaia:guest-wallet:read"),
+    write: token => ipcRenderer.invoke("gaia:guest-wallet:write",token),
+    clear: () => ipcRenderer.invoke("gaia:guest-wallet:clear")
+  })
+);
