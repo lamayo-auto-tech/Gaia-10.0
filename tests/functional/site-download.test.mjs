@@ -7,6 +7,7 @@ import "./wallet-license.test.mjs";
 import "./wallet-oauth-live-gate.test.mjs";
 import "./wallet-provider-contract.test.mjs";
 import "./checkout-recurrence-sandbox.test.mjs";
+import "./checkout-recurrence-workflow.test.mjs";
 import "./checkout-oauth-sandbox-probe.test.mjs";
 import "./wallet-schema.test.mjs";
 import "./device-proof.test.mjs";
