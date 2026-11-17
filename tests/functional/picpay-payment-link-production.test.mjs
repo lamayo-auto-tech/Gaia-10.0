@@ -12,7 +12,7 @@ const newOrder=(rest={})=>({planCode:"starter",orderNumber:id,
 function mockClient({
   environment="production",approved=true,status=201,
   link="https://link.picpay.com/p/1688060808649dc38881cdc",
-  bodyAmount=3990,providerOrder=id
+  bodyAmount=3990,providerOrder=id,maxPayments=1
 }={}){
   const calls=[];
   const hostname=environment==="production"
@@ -39,7 +39,8 @@ function mockClient({
       assert.equal(req.charge.order_number,id);
       assert.deepEqual(req.charge.payment.methods,["BRCODE","CREDIT_CARD"]);
       assert.equal(req.options.card_max_installment_number,1);
-      return Response.json({amount:bodyAmount,link,status:"active",
+      assert.equal(req.options.max_payment_quantity,1);
+      return Response.json({amount:bodyAmount,link,status:"active",maxPaymentQuantity:maxPayments,
         details:{orderNumber:providerOrder}}, {status});
     }
     throw Error("UNEXPECTED_PROVIDER_REQUEST");
@@ -80,6 +81,7 @@ test("PicPay Link does not create a charge without customer consent or an approv
 test("PicPay Link rejects wrong amount, mismatched order and forged checkout domains",async()=>{
   for(const changed of [
     {bodyAmount:7990},{providerOrder:"SOMEOTHER123"},
+    {maxPayments:10},
     {link:"https://link.picpay.com.evil.test/p/1688060808649dc38881cdc"},
     {link:"http://link.picpay.com/p/1688060808649dc38881cdc"},
     {link:"https://link.picpay.com/p/1688060808649dc38881cdc?token=secret"},
