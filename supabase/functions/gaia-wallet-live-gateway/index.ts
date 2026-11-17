@@ -165,15 +165,20 @@ async function providerPaymentState(ref:string,expected:number){
      status.status!==details.status||
      !["created","expired","authorized","paid","refunded","chargeback","analysis"]
        .includes(status.status)||
-     !status.summary||!details.summary)
+     !details.summary || typeof details.summary!=="object")
     throw Error("PROVIDER_RECEIPT_MISMATCH");
-  const a=minor(status.summary.paid),b=minor(details.summary.paid);
-  const ar=minor(status.summary.refunded),br=minor(details.summary.refunded);
+  // PicPay status summary and authorizationId are optional in its OpenAPI.
+  // The independent details response contains the authoritative amounts.
+  // Compare additional status fields only when present, never invent zeros.
+  const b=minor(details.summary.paid),br=minor(details.summary.refunded);
+  const a=status.summary?.paid===undefined?b:minor(status.summary.paid);
+  const ar=status.summary?.refunded===undefined?br:minor(status.summary.refunded);
   if(a!==b||ar!==br||ar>a||br>b||
+     (status.authorizationId!==undefined&&
+      details.authorizationId!==status.authorizationId)||
      (status.status==="paid" && (
        typeof details.authorizationId!=="string" ||
-       details.authorizationId.length<1 ||
-       details.authorizationId!==status.authorizationId)))
+       details.authorizationId.length<1)))
     throw Error("PROVIDER_RECEIPT_MISMATCH");
   // Enforce zero refunds even if the provider omitted a refunds array.
   const paid=status.status==="paid"&&a===expected&&ar===0&&
