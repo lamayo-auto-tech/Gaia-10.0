@@ -46,6 +46,7 @@ requireCommittedMigrationBytes(root);
 execFileSync(process.execPath, [
   "--test", "tests/functional/local-signup-without-invite.test.mjs",
   "tests/functional/wallet-live-production.test.mjs",
+  "tests/desktop/guest-wallet-session.test.mjs",
 ], { stdio: "inherit" });
 // Never emit an installer that has mismatched HTTP contracts or TS errors.
 for(const script of ["contracts:check","type-check","test"]){
@@ -75,6 +76,10 @@ if (process.env.GAIA_WINDOWS_BUILD_CHANNEL==="candidate" &&
     VITE_GAIA_COMMERCE_PUBLIC_KEY:key,
     VITE_GAIA_LICENSING_API_URL:"https://mcyazcafcjefpqawepcy.supabase.co/functions/v1/gaia-wallet-live-gateway",
     VITE_GAIA_COMMERCE_CHECKOUT_ENABLED:"true",
+    // Never compile guest purchase permission from the mere existence of
+    // plan UI or a public Supabase key; release review must opt in explicitly.
+    VITE_GAIA_GUEST_CHECKOUT_VERIFIED:
+      process.env.GAIA_GUEST_CHECKOUT_VERIFIED==="true"?"true":"false",
     VITE_GAIA_APPROVED_TERMS_VERSION:"gaia-wallet-2026.11.17",
     VITE_GAIA_APPROVED_PRIVACY_VERSION:"gaia-privacy-2026.11.17",
     VITE_GAIA_APPROVED_LEGAL_URL:"https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/termos-contratacao.html",
