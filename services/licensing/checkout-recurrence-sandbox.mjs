@@ -137,7 +137,7 @@ export function picpayCheckoutRecurrenceSandbox({
       const charges=data.charges.map(charge=>{
         if(!uuid.test(charge?.id??"")||
            typeof charge.status!=="string" ||
-           !/^[\\p{L}A-Z_ -]{2,64}$/u.test(charge.status) ||
+           !/^[\p{L}A-Z_ -]{2,64}$/u.test(charge.status) ||
            !Number.isSafeInteger(charge.amount) ||
            charge.amount<0 || charge.amount>100000000 ||
            (charge.chargedAt!==undefined&&charge.chargedAt!==null &&
