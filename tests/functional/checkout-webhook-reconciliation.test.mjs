@@ -161,3 +161,113 @@ test("Private webhook ledger and Supabase Edge ingress are locked until official
   assert.match(edge,/WEBHOOK_DISABLED/);
   assert.match(edge,/paymentVerified:false,licenseActivated:false,chargesCreated:false/);
 });
+
+test("PicPay Checkout independent charge lookup confirms payment only with zero refunds",async()=>{
+  const calls=[];
+  let refunded=false;
+  const provider=picpayCheckoutRecurrenceSandbox({
+    clientId:"sandbox-only-client-id",clientSecret:"sandbox-only-secret",
+    fetchImpl:async(url,options)=>{
+      calls.push(url);
+      if(url.endsWith("/oauth2/token"))
+        return Response.json({access_token:"a".repeat(50),expires_in:300});
+      assert.equal(url,"https://ecommerce-api.svcp.ppay.me/sandbox/v1/charge/"+merchantId);
+      assert.equal(options.method,"GET");
+      assert.equal(options.headers.Authorization,"Bearer "+"a".repeat(50));
+      return Response.json({
+        merchantChargeId:merchantId,id:chargeId,
+        chargeStatus:"PAID",amount:refunded?2000:3990,originalAmount:3990,
+        refundedAmount:refunded?1990:0,
+        customer:{name:"SENSITIVE_NAME",document:"SENSITIVE_CPF"},
+        transactions:[{paymentType:"CREDIT",
+          transactionStatus:refunded?"PARTIALLY_REFUNDED":"PAID",
+          amount:refunded?2000:3990,originalAmount:3990,refundedAmount:refunded?1990:0,
+          credit:{cardholderDocument:"SENSITIVE_CARD"}}]
+      });
+    }
+  });
+  const paid=await provider.getChargeReceipt({
+    merchantChargeId:merchantId,expectedProviderChargeId:chargeId
+  });
+  assert.equal(paid.paymentObservedAtProvider,true);
+  assert.equal(paid.licenseActivated,false);
+  for(const x of ["SENSITIVE_NAME","SENSITIVE_CPF","SENSITIVE_CARD"])
+    assert.equal(JSON.stringify(paid).includes(x),false);
+  refunded=true;
+  const partiallyRefunded=await provider.getChargeReceipt({
+    merchantChargeId:merchantId,expectedProviderChargeId:chargeId
+  });
+  assert.equal(partiallyRefunded.paymentObservedAtProvider,false);
+  assert.equal(partiallyRefunded.refundedAmountMinor,1990);
+  assert.equal(calls.filter(x=>x.endsWith("/oauth2/token")).length,1);
+});
+test("PicPay Checkout charge lookup rejects provider identity swap",async()=>{
+  const client=picpayCheckoutRecurrenceSandbox({
+    clientId:"sandbox-only-client-id",clientSecret:"sandbox-only-secret",
+    fetchImpl:async url=>url.endsWith("/oauth2/token")
+      ?Response.json({access_token:"a".repeat(50),expires_in:300})
+      :Response.json({merchantChargeId:merchantId,
+        id:subId,chargeStatus:"PAID",amount:3990,
+        originalAmount:3990,refundedAmount:0,
+        transactions:[{paymentType:"CREDIT",transactionStatus:"PAID",
+          amount:3990,originalAmount:3990,refundedAmount:0}]})
+  });
+  await assert.rejects(client.getChargeReceipt({
+    merchantChargeId:merchantId,expectedProviderChargeId:chargeId
+  }),/RECURRING_CHARGE_RECEIPT_INVALID/);
+});
+test("Verified receipts remain unlicensed even after two independent provider reads",async()=>{
+  const events=[];
+  const store={
+    async readForReconciliation(){return {merchantSubscriptionId:merchantId,
+      providerSubscriptionId:subId,providerPlanId:planId,expectedAmountMinor:3990}},
+    async recordProviderSnapshot(x){events.push("snapshot");return x;},
+    async recordVerifiedChargeReceipt({receipt}){
+      events.push("receipt");
+      return {status:receipt.paymentObservedAtProvider?
+        "paid_observed_unlicensed":"needs_review",
+        paymentObservedAtProvider:receipt.paymentObservedAtProvider,
+        licenseActivated:false};
+    }
+  };
+  const provider={
+    async getSubscriptionForReconciliation(){events.push("subscription_get");
+      return {providerSubscriptionId:subId,providerPlanId:planId,planAmountMinor:3990,
+        billingCycle:"MONTHLY",charges:[{providerChargeId:chargeId,
+          amountMinor:3990,providerStatus:"Autorizada"}]};},
+    async getChargeReceipt(){events.push("charge_get");return {
+      merchantChargeId:merchantId,providerChargeId:chargeId,
+      providerStatus:"PAID",amountMinor:3990,originalAmountMinor:3990,
+      refundedAmountMinor:0,paymentObservedAtProvider:true,
+      licenseActivated:false};}
+  };
+  const flow=checkoutRecurrenceReconciliation({store,provider});
+  const result=await flow.verifyChargeForSubscription({
+    merchantSubscriptionId:merchantId,merchantChargeId:merchantId,
+    providerChargeId:chargeId});
+  assert.deepEqual(events,["subscription_get","snapshot","charge_get","receipt"]);
+  assert.equal(result.status,"paid_observed_unlicensed");
+  assert.equal(result.licenseActivated,false);
+  events.length=0;
+  const bad=checkoutRecurrenceReconciliation({store,provider:{
+    ...provider,async getSubscriptionForReconciliation(){
+      return {providerSubscriptionId:subId,providerPlanId:planId,
+        planAmountMinor:10,billingCycle:"MONTHLY",charges:[]};
+    }
+  }});
+  await assert.rejects(bad.verifyChargeForSubscription({
+    merchantSubscriptionId:merchantId,merchantChargeId:merchantId,
+    providerChargeId:chargeId}),/RECURRING_CHARGE_NOT_BOUND_TO_PLAN/);
+  assert.equal(events.length,0);
+});
+test("Private receipt database never exposes paid access to client or unsigned callbacks",()=>{
+  const sql=readFileSync(new URL("../../services/licensing/migrations/20261117_checkout_verified_charge_receipts.sql",import.meta.url),"utf8");
+  const store=readFileSync(new URL("../../services/licensing/checkout-recurrence-storage.mjs",import.meta.url),"utf8");
+  assert.match(sql,/CREATE TABLE IF NOT EXISTS gaia_licensing.checkout_recurrence_charge_receipts/);
+  assert.match(sql,/entitlement_issued boolean NOT NULL DEFAULT false CHECK\(entitlement_issued=false\)/);
+  assert.match(sql,/ENABLE ROW LEVEL SECURITY/);
+  assert.match(sql,/FROM PUBLIC,anon,authenticated/);
+  assert.match(store,/recordVerifiedChargeReceipt/);
+  assert.match(store,/RECURRING_CHARGE_NOT_BOUND_TO_SUBSCRIPTION/);
+  assert.match(store,/licenseActivated:false/);
+});
