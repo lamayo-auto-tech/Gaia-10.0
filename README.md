@@ -1,3 +1,12 @@
+> **Em desenvolvimento: compra sem conta comercial.** O cliente escolherá
+> Starter/Pro/Studio e seguirá ao PicPay sem criar senha ou e-mail comercial.
+> Há novas rotas de sessão autenticada anônima, com dados da sessão cifrados
+> no Windows. **NÃO habilitado para cobrança pública ainda:** faltam teste de
+> autenticação anônima, proteção antiabuso, recuperação após reinstalação,
+> comprovação financeira e licença TPM. Pedidos anteriores permanecem no
+> histórico para reconciliação auditável, sem exclusão de cobranças remotas.
+> [Plano técnico e bloqueios de liberação](docs/infra/GAIA-PICPAY-CHECKOUT-SEM-CONTA-COMERCIAL-20261117.md).
+>
 > **Atualização de 17/11/2026: GAIA Windows Candidate com checkout PicPay recuperável.**
 > O GAIA agora preserva os parâmetros necessários do checkout PicPay e recupera
 > o link do pedido pendente do próprio comprador sem criar nova cobrança.
