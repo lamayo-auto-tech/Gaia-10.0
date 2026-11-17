@@ -71,8 +71,8 @@ async function userId(req:Request,allowAnonymous=false):Promise<string|null>{
     // installation, never an unauthenticated public checkout endpoint.
     const identified=!!u.email_confirmed_at&&u.is_anonymous!==true;
     const guest=allowAnonymous&&u.is_anonymous===true;
-    return UUID.test(u?.id??"")&&typeof u.email==="string"&&
-      (identified||guest)?u.id:null;
+    return UUID.test(u?.id??"")&&
+      ((identified&&typeof u.email==="string")||guest)?u.id:null;
   }catch{return null;}
 }
 async function membership(id:string){
