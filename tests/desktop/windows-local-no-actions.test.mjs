@@ -124,3 +124,10 @@ test("Windows local validation smoke uses independent profile variables",()=>{
   assert.match(ps,/\$smokeProfile/);
   assert.doesNotMatch(ps,/\$profile\b/i);
 });
+
+test("installer build refuses invite-only registration regressions before packaging",()=>{
+  const registrationGate=build.indexOf("tests/functional/local-signup-without-invite.test.mjs");
+  const electronStage=build.indexOf('join(downloads, "electron-win32")');
+  assert.ok(registrationGate>0 && electronStage>registrationGate);
+  assert.match(build,/execFileSync\(process\.execPath/);
+});
