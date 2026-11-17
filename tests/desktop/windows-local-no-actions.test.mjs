@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const probe=readFileSync(new URL("../../scripts/windows/diagnosticar-gaia-instalado.ps1",import.meta.url),"utf8");
+const build=readFileSync(new URL("../../desktop/build.mjs",import.meta.url),"utf8");
 const ps=readFileSync(new URL("../../scripts/windows/homologar-gaia-sem-actions.ps1",import.meta.url),"utf8");
 test("Windows local runner does not depend on GitHub-hosted actions or require elevation",()=>{
   assert.match(ps,/GAIA_REQUIRES_NATIVE_WINDOWS/);
@@ -48,4 +49,18 @@ test("installed GAIA probe does not change user data, require source checkout or
   assert.match(probe,/diagnostico-inicializacao\.json/);
   assert.match(probe,/api\/v1\/health\/ready/);
   assert.doesNotMatch(probe,/Remove-Item|robocopy|PGPASSWORD|credentials\.dpapi|ExecutionPolicy Bypass|GITHUB_TOKEN/);
+});
+
+test("Electron ICU and runtime files must be present before a Windows installer is created",()=>{
+  assert.match(build,/DESKTOP_ELECTRON_RUNTIME_INCOMPLETE/);
+  for(const name of ["icudtl.dat","resources.pak","v8_context_snapshot.bin"])
+    assert.ok(build.includes(name),name);
+});
+test("isolated installed-app probe reports binary path and Electron ICU state safely",()=>{
+  assert.match(probe,/executablePath = \$exe/);
+  assert.match(probe,/electronRuntime = \$electronRuntime/);
+  assert.match(probe,/exitCode = \$null/);
+  assert.match(probe,/\$result\.exitCode = \$process\.ExitCode/);
+  assert.match(probe,/icudtl\.dat/);
+  assert.doesNotMatch(probe,/Remove-Item|Get-Content.*credentials|Read-Host.*password/);
 });
