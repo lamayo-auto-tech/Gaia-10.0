@@ -7,6 +7,7 @@ import {
   rm,
   rename,
   chmod,
+  stat,
 } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { resolve, join } from "node:path";
@@ -81,6 +82,18 @@ await rm(stage, { recursive: true, force: true });
 await mkdir(stage, { recursive: true });
 const distribution = join(stage, "windows");
 await cp(join(downloads, "electron-win32"), distribution, { recursive: true });
+// Chromium loads ICU before GAIA or PostgreSQL start. A truncated runtime
+// must never be packaged: it would crash without a startup diagnostic.
+for (const [name, minimumSize] of [
+  ["icudtl.dat", 1024 * 1024],
+  ["resources.pak", 64 * 1024],
+  ["v8_context_snapshot.bin", 64 * 1024],
+]) {
+  const file = await stat(join(distribution, name)).catch(() => null);
+  if (!file?.isFile() || file.size < minimumSize)
+    throw new Error("DESKTOP_ELECTRON_RUNTIME_INCOMPLETE");
+}
+
 await rename(
   join(distribution, "electron.exe"),
   join(distribution, "GAIA.exe")
