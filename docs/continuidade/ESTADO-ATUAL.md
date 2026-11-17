@@ -1,3 +1,15 @@
+# Checkpoint comercial GAIA — 16/11/2026 — PicPay Checkout Recorrência e Windows
+
+- Implementados na feature os módulos de **PicPay Checkout Recorrência SANDBOX** (separado de Wallet), com OAuth/cache, leitura de planos, criação e cancelamento de assinaturas tokenizadas, fluxo de persistência antes de solicitar assinatura, tratamento explícito de resposta incerta, MFA para cancelamento e store PostgreSQL transacional com auditoria sem dados de cartão. Os módulos ainda não estão ligados ao desktop público e as operações que movimentariam dinheiro permanecem desarmadas por padrão.
+- Supabase exclusivo `GAIA-Licensing-Sandbox` (`mcyazcafcjefpqawepcy`) recebeu as tabelas privadas `checkout_recurrence_subscriptions` e `checkout_recurrence_events`, RLS ativa sem concessões a `anon`/`authenticated`, sem assinaturas/cobranças registradas. Schema aplicado e verificado via SQL.
+- Nova função Supabase `gaia-checkout-oauth-sandbox-probe` publicada ACTIVE (v1, `verify_jwt=false` mas com autenticação própria e desabilitada por padrão). A homologação HTTPS confirmou que a chamada anônima é negada, sem criar assinatura. OAuth **real com credenciais de Checkout** não executado por ausência de segredos dedicados/configuração autorizada.
+- Render `gaia-site-staging` publicou o build `dep-dbtq9q08v5cc73b1o9f0` da revisão `88519655b11c3a2185bb9fa158cf2ec586c7b31f` como LIVE: **119 testes, 119 passaram, zero falhas**, incluindo mocks financeiros e HTTPS real de Supabase, acesso negado do probe e download Candidate. Não homologam cobrança real nem instalação Windows.
+- Verificação Windows: novas execuções do GitHub Actions falharam sem alocar runner (`runner_id=0`, sem etapas, Windows 0 ms faturáveis). Não há prova de instalação Windows do novo Candidate. Um script independente `desktop/commercial-release-gate.ps1` foi criado para exigir Authenticode válido, editor/timestamp, Defender e hash do instalador e do app. A assinatura em si NÃO ocorreu: certificado comercial/runner Windows assinador ausentes.
+- Site estável segue com `publicDownloadAvailable=false`, sem novo instalador liberado. Candidate experimental da Render não inclui cobranças/licenças nem certificado. Não trocar o instalador comercial nem ativar checkout até prova de OAuth, pagamento/estorno/assinatura, emissão de licença, aceite legal, Windows/signer e revisão de publicação.
+- Manual operacional: `docs/comercial/HOMOLOGACAO-PICPAY-WINDOWS.md`. Os bloqueios externos são credenciais **PicPay Checkout** no cofre do Supabase, autorização e testes de transações no sandbox Checkout, certificado de código confiável e runner nativo Windows funcional. Não expor segredos em GitHub ou chat.
+
+---
+
 # Checkpoint GAIA — 16/11/2026 — testes financeiros sem cobrança
 
 - Branch: `feature/gaia-0.7-reconstrucao`. Contrato PicPay Carteira V2 coberto por quatro novos testes offline em `tests/functional/wallet-provider-contract.test.mjs`, incorporados à suíte portátil em `tests/functional/site-download.test.mjs`. Nenhuma credencial real ou cobrança foi utilizada.
