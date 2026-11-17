@@ -7,6 +7,10 @@
 > instalador em Windows ainda **não foram homologados**. O instalador de
 > desenvolvimento Candidate não substitui a versão estável existente.
 > Detalhes e desbloqueios: [Homologação comercial](docs/comercial/HOMOLOGACAO-PICPAY-WINDOWS.md).
+> Alternativa ao GitHub Actions: [homologação Windows local e OAuth
+> real do PicPay Checkout](docs/comercial/ALTERNATIVA-WINDOWS-E-AUTENTICACAO-PICPAY.md).
+> Os scripts estão preparados, mas ainda não há relatório de execução
+> nativa nem autenticação da conta PicPay confirmada.
 
 <p align="center"><img src="desktop/branding/gaia.png" alt="GAIA" width="120" /></p>
 
