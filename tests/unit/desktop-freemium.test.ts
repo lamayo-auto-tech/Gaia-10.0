@@ -6,8 +6,8 @@ import {desktopPremiumRequirement,verifyDesktopPremium}
 
 const validToken="a".repeat(120);
 function request(token=validToken):Request{
-  return {get:(name:string)=>name==="X-Gaia-Commerce-Token"?token:undefined}
-    as unknown as Request;
+  return ({get:(name:string)=>name==="X-Gaia-Commerce-Token"?token:undefined}
+    as unknown as Request);
 }
 function receipt(plan:string,expiresAt:string,status="active") {
   return {plan,status,expiresAt,paymentsEnabled:true};
