@@ -1,3 +1,49 @@
+# Checkpoint GAIA — retomada Free/Premium e PicPay (17/11/2026)
+
+- Branch de desenvolvimento: `feature/gaia-0.7-reconstrucao`, sem merge
+  ou publicação de instalador estável.
+- Supabase `GAIA-Licensing-Sandbox`: `wallet_live_payment_controls`
+  contém `charges_enabled=true`, `prices_approved=true`, termos
+  `gaia-wallet-2026.11.17`, privacidade `gaia-privacy-2026.11.17`;
+  `wallet_oauth_state=confirmed` por verificação anterior.
+  A existência dessas flags **não comprova** cobrança bem-sucedida.
+- Leitura pós-deploy confirmou **0 pedidos** em `wallet_orders`,
+  **0 entitlements** em `wallet_entitlements` e nenhuma compra real
+  observada nesta retomada. Não simular pagamento de comprador.
+- Correção em `gaia-wallet-live-gateway`: na reconciliação PicPay,
+  `status.referenceId` e `authorizationId` são comparados somente
+  quando enviados pelo provedor; ainda se exige referência de
+  `details`, estado coerente das duas consultas HTTPS, total exato,
+  nenhuma devolução e comprovante auditável. Edge `gaia-wallet-live-gateway`
+  **ACTIVE v5**, lida novamente e comparada ao código do repositório.
+- Teste adicional `tests/functional/wallet-live-receipt-compat.test.mjs`
+  (8 casos), exercitando o validador real com provedor simulado;
+  Render staging `dep-dbtvce0u01pc73d7ff1g` terminou LIVE com
+  **180 testes aprovados / 0 falhas**.
+- UI Windows `CommerceAccount.tsx`: iniciou consulta de pedido
+  pendente a cada 30 segundos durante até 15 minutos por referência;
+  consulta de status não gera uma nova cobrança, a consulta manual
+  continua, e resultados pendentes não exibem alertas repetitivos.
+  Fonte das alterações: commit `1bedc01efeb111437ff47e1a04dfb48145bb01a6`.
+- Candidate Render `dep-dbtvcep42hec73b47dmg` solicitado para
+  recompilar o Windows após essa alteração. **Resultado final ainda
+  pendente no momento deste checkpoint.** Confirmar build, SHA-256 e
+  `candidate.json` antes de repontar o site Wix.
+- O site Wix permanece com link direto para Candidate anterior
+  `gaia-1.4.0-candidate-2f5ae34df5dc-windows-x64.exe` até a
+  verificação do novo instalador. Candidate não é assinado nem foi
+  executado em Windows nesta sessão.
+- **Sem homologação comercial completa**: não há pagamento real de
+  comprador com liberação comprovada, assinatura digital Authenticode,
+  testes Windows nativos ou emissão de token TPM/Ed25519 por dispositivo.
+  A aplicação suporta acesso Premium **online** via entitlement no servidor,
+  diferente de licença offline assinada para um dispositivo.
+- Modelo comercial ativo é pré-pago de 30 dias: Starter R$39,90,
+  Pro R$79,90, Studio R$159,90, sem renovação automática. Os dados
+  fiscais e identificação do fornecedor nos termos dependem do titular.
+
+---
+
 # Checkpoint GAIA — Wallet pré-pago, termos e EXE no Wix (17/11/2026)
 
 - SITE WIX EXISTENTE atualizado e publicado:
