@@ -1,3 +1,12 @@
+> **Site do GAIA atualizado para clientes (16/11/2026):** [abrir site Wix](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/).
+> Apresentação pública com benefícios, integrações e atendimento imediato por WhatsApp.
+> Preços não homologados, dados de build, avisos de sandbox e download de Candidate
+> foram retirados da vitrine. O contato comercial não é um checkout ativo.
+> A interface do próximo executável inclui **“Esqueci minha senha”** no login
+> local, com suporte e orientação para preservação dos dados. **Ainda não é
+> redefinição automática de senha local por e-mail**. O instalador comercial
+> assinado e o fluxo seguro de recuperação autônoma seguem pendentes.
+>
 > **Comercialização GAIA (16/11/2026): ainda NÃO liberada.** A integração
 > PicPay Checkout Recorrência está implementada somente em código de sandbox,
 > com OAuth protegido, fluxo de consentimento, registro privado de assinatura
