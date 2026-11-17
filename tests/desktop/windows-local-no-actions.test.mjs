@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+const probe=readFileSync(new URL("../../scripts/windows/diagnosticar-gaia-instalado.ps1",import.meta.url),"utf8");
 const ps=readFileSync(new URL("../../scripts/windows/homologar-gaia-sem-actions.ps1",import.meta.url),"utf8");
 test("Windows local runner does not depend on GitHub-hosted actions or require elevation",()=>{
   assert.match(ps,/GAIA_REQUIRES_NATIVE_WINDOWS/);
@@ -27,4 +28,18 @@ test("Windows local runner keeps payments disabled and builds only a committed f
   assert.match(ps,/GAIA_WALLET_LICENSE_ENABLED = "false"/);
   assert.match(ps,/GAIA_REQUIRES_APPROVED_FEATURE_BRANCH/);
   assert.match(ps,/GAIA_BUILD_REQUIRES_CLEAN_COMMITTED_SOURCE/);
+});
+
+test("Actions-free Windows candidate builder permits the isolated db-connect repair branch",()=>{
+  assert.match(ps,/fix\/desktop-db-connect-20261117/);
+  assert.match(ps,/GAIA_REQUIRES_APPROVED_FEATURE_BRANCH/);
+  assert.match(ps,/\^v24\\\./);
+});
+test("installed GAIA probe does not change user data, require source checkout or expose secrets",()=>{
+  assert.match(probe,/GAIA-Startup-Probe-/);
+  assert.match(probe,/--user-data-dir=/);
+  assert.match(probe,/originalProfileUntouched = \$true/);
+  assert.match(probe,/diagnostico-inicializacao\.json/);
+  assert.match(probe,/api\/v1\/health\/ready/);
+  assert.doesNotMatch(probe,/Remove-Item|robocopy|PGPASSWORD|credentials\.dpapi|ExecutionPolicy Bypass|GITHUB_TOKEN/);
 });
