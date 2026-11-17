@@ -1,3 +1,16 @@
+# GAIA | Inicialização Windows falhou: diagnóstico por etapas (17/11/2026)
+
+- Usuário anexou captura do GAIA Candidate abrindo janela escura e mostrando "Não foi possível abrir o GAIA", com diagnóstico enviado integralmente: `{format:"gaia-startup-diagnostic-1",version:"1.4.0",platform:"win32",architecture:"x64",code:"DESKTOP_START_FAILED",command:null,hints:[]}`. **Não é prova de corrupção de dados nem erro de pagamento.** Instalação concluiu, mas a inicialização do aplicativo falhou.
+- Causa da falta de detalhes: `desktop/service.mjs` converte exceções de serviço não reconhecidas em `DESKTOP_START_FAILED` e `desktop/native-process.mjs` não trazia a etapa do erro; sem logs do Windows não é possível determinar qual falha real ocorreu. Não corrigir banco/esquema sem evidência, não apagar DPAPI/PG.
+- Melhorias: `desktop/native-process.mjs` agora permite somente fases fixas da inicialização e categorias seguras de erro; não copia texto de exceção, SQL, caminhos, tokens, credenciais, stack. `desktop/main.mjs` transmite a etapa ao diagnóstico e o erro visível indica a fase; `desktop/service.mjs` marca: credenciais, initdb, verificação versão, PostgreSQL, conexão, migrações, serviços e HTTP. Categorias seguras para ENOENT, EPERM, ECONNREFUSED, SQLSTATE selecionados etc.; falhas não classificadas continuam sem expor detalhes privados.
+- Novos testes `tests/desktop/startup-phase-diagnostics.test.mjs` adicionados ao pipeline; Render staging `dep-dbu26p8u01pc73deurj0`: 208 passaram, 1 ignorado, zero falhas.
+- NSIS Candidate `dep-dbu27j08v5cc73bna7u0` **LIVE**, origem `60f0eae1be057da2fadee492754fe894f7504b31`, exe `gaia-1.4.0-candidate-60f0eae1be05-windows-x64.exe`, **156884957 bytes**, SHA-256 `4b7df9fe0b1cb082903c49507d6d636d8e70be1f1727f5a63b8efb7baadb178b`.
+- Render staging `dep-dbu2b9m7bikc7383eb70`: download HTTPS integral 156884957 bytes, SHA-256 igual, **209/209 testes aprovados**. Wix publicou e reler confirmou link direto https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-60f0eae1be05-windows-x64.exe com avisos e planos preservados.
+- **Status verdadeiro:** novo instalador é diagnóstico, NÃO uma correção comprovada para o erro `DESKTOP_START_FAILED` no Windows do usuário. Não houve Windows native execution/smoke test; ainda é Candidate não assinado. Solicitar que o usuário instale a revisão diagnóstica sem remover dados e copie o novo JSON caso a falha persista; usar `stage`, `failureKind`, `code` para a correção focalizada seguinte. Preservar o perfil `%APPDATA%\\GAIA Candidate` e o banco.
+- Gate comercial permanece pendente (assinatura digital, primeira compra paga/ativação Premium, conciliação PicPay, redirect Supabase, integrações Ads). Não alterar licenças, preços ou histórico financeiro nesta operação.
+
+---
+
 # GAIA | Correção botão Instalar desabilitado (17/11/2026)
 
 - Usuário enviou captura da tela NSIS `Instalação do GAIA Candidate → Escolha o Local da Instalação`; botão **Instalar** estava desabilitado, com espaço suficiente (629,2 MB necessário, 306,4 GB livre). Não há evidência de problema de disco.
