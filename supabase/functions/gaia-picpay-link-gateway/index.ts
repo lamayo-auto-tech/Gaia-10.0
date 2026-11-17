@@ -130,14 +130,14 @@ async function createLink({plan,amount,orderNumber,expiresAt}:{
         amounts:{product:amount,delivery:0}
       },
       options:{allow_create_pix_key:false,card_max_installment_number:1,
-        expired_at:expiresAt}
+        expired_at:expiresAt,max_payment_quantity:1}
     })
   });
   if(res.status!==201||Number(res.headers.get("content-length")??"0")>16384)
     throw new Error("PROVIDER_RESULT_UNCERTAIN");
   const raw=await res.text();if(raw.length>16384)throw new Error("PROVIDER_RESULT_UNCERTAIN");
   const data=JSON.parse(raw);
-  if(data.amount!==amount||data.details?.orderNumber!==orderNumber||
+  if(data.amount!==amount||data.details?.orderNumber!==orderNumber||data.maxPaymentQuantity!==1||
      data.status!=="active"||typeof data.link!=="string")
     throw new Error("PROVIDER_RESULT_UNCERTAIN");
   const url=new URL(data.link);
