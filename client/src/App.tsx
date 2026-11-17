@@ -3,6 +3,7 @@ import Operations from "./features/Operations";
 import Inventory from "./features/Inventory";
 import NativeCampaigns from "./features/NativeCampaigns";
 import Dashboard from "./features/Dashboard";
+import CampaignCenter from "./features/CampaignCenter";
 import NavIcon from "./features/NavIcon";
 import Appearance, {
   applyAppearance,
@@ -35,6 +36,7 @@ import {gaiaUpdatePage} from "./features/Updates";
 import {activeCommerceTier,commerceAllowed,pageRequirements,commerceStatus} from "./features/commerceAccess";
 type Page =
   | "home"
+  | "campaign_center"
   | "inventory"
   | "operations"
   | "messages"
@@ -49,6 +51,7 @@ type Page =
   | "diagnostics";
 const navigation: Record<Page, string> = {
   home: "Início",
+  campaign_center: "Central de campanhas",
   inventory: "Inventário externo",
   operations: "Operações unificadas",
   campaigns: "Campanhas",
@@ -614,6 +617,15 @@ export default function App() {
                 </section>
               ) : (
               <>
+              {page === "campaign_center" && (
+                <CampaignCenter
+                  workspace={workspace}
+                  onOpenStudio={id=>{
+                    setOpenPlanId(id);
+                    setPage("campaigns");
+                  }}
+                />
+              )}
               {page === "home" && (
                 <Dashboard
                   workspace={workspace}
