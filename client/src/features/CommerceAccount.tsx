@@ -64,8 +64,9 @@ export default function CommerceAccount() {
   const openWalletOrder=subscription?.oneTimePayments?undefined:
     subscription?.transactions?.find(transaction=>
       ["created","creating","pending","uncertain","needs_review"].includes(transaction.status));
-  const walletNeedsReview=Boolean(openWalletOrder &&
-    ["created","creating","uncertain","needs_review"].includes(openWalletOrder.status));
+  // A pending order without a currently visible payment URL must be
+  // reconciled or recovered, never replaced by a second charge.
+  const walletNeedsReview=Boolean(openWalletOrder && !checkoutUrl);
 
   function licensingEndpoint(path:string): URL {
     const base=new URL(apiOrigin);
