@@ -1,3 +1,18 @@
+# GAIA | Catálogo detalhado de planos e ferramentas (17/11/2026)
+
+- Feedback de capturas: Inventário externo e Operações unificadas estavam sem descrição clara, e os cards Free/Starter/Pro/Studio tinham só um resumo genérico dentro do GAIA e no site.
+- `client/src/features/Inventory.tsx`: card explicativo sobre leitura de campanhas Meta, Google, Pinterest, sincronização, cobertura, histórico e ausência de poderes de publicação/alteração; Pro/Studio, até 50 páginas de 100 campanhas por consulta.
+- `client/src/features/Operations.tsx`: card explicativo sobre execução de lote aprovada pelo usuário, até 20 planos por revisão, destinos Meta/Google vinculados, pausa, retomada, orçamento, métricas, falhas e estado incerto; Studio.
+- `client/src/App.tsx`: as telas bloqueadas Free mostram agora as especificações dessas duas ferramentas **antes de contratar**, sem retirar os gates comerciais do backend ou liberar operações premium.
+- `client/src/features/PlanBenefits.tsx`: os quatro planos exibem lista de benefícios, limitações, valores reais Free R$ 0, Starter R$ 39,90, Pro R$ 79,90, Studio R$ 159,90; Premium pré-pago por 30 dias sem recorrência automática, preços de mídia/API excluídos.
+- `website/index.html` e `website/assets/customer-site.css`: site Wix atualizado para comparação detalhada responsiva dos quatro planos e duas fichas de ferramentas. Links de WhatsApp profissional e proposta foram preservados. Link direto ao EXE atualizado e SHA corrigido. Publicação e leitura posterior Wix confirmadas.
+- Render staging `dep-dbu1c9uk1f9s73a1jko0` aprovou **201 testes, 1 ignorado, 0 falhas**. Render Windows NSIS Candidate `dep-dbu1cnqvtthc73esr5vg` **LIVE**, source `96e9f8682de89bd16428e595fb386a8809253f98`, pacote `gaia-1.4.0-candidate-96e9f8682de8-windows-x64.exe`, 156883284 bytes, SHA-256 `d02b6474e7ea2608b8d39d38b6f22edecc7e9b0ff7b15303c26128963a618fde`. `WALLET_UI true`.
+- Render staging `dep-dbu1im0n74is73f5j4eg` validou **GET HTTPS integral e SHA-256 exato do novo EXE**, com **202/202 testes aprovados**. Wix publicou novo link direto e leu novamente a página, preservando fichas de planos/termos e aviso de Candidate não assinado.
+- Download: https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-96e9f8682de8-windows-x64.exe . Site: https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/#planos .
+- **Não homologado comercialmente:** candidato não tem Authenticode nem teste nativo Windows demonstrado nesta sessão; integrações Ads dependem de credenciais, permissões e testes reais por provedor. O pedido PicPay anterior permanece a reconciliar, não presumir pagamento nem ativação premium. Pendência histórica do redirect allowlist Supabase não foi tratada nesta rodada. Não promover para stable.
+
+---
+
 # GAIA | Retorno de e-mail, termos, checkout e Central de campanhas (17/11/2026)
 
 - Print do usuário mostrou `localhost ERR_CONNECTION_REFUSED` após confirmar cadastro. Supabase Auth tinha **1 usuário com e-mail confirmado** na inspeção; problema é redirecionamento padrão da instalação do provedor, não ausência de confirmação. O site Wix agora publica `confirmacao-email.html` (tokens de fragmento descartados por `history.replaceState`). O cliente pede novo destino HTTPS via `redirect_to` no signup. **Pendente de configuração no painel Supabase Auth > URL Configuration**: Site URL para o site oficial HTTPS e inclusão exata da página no allowlist Redirect URLs; não foi possível alterar esta configuração com as ações de conector disponíveis. Emails antigos com link localhost não são reescritos.
