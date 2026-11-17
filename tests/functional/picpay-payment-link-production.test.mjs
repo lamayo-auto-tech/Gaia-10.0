@@ -138,3 +138,16 @@ test("GAIA production Edge requires signed-in buyer, consent, operator keys and 
     edge.indexOf("INSERT INTO gaia_licensing.picpay_link_orders"));
   assert.doesNotMatch(edge,/GAIA_PICPAY_LINK_PRODUCTION_CHARGES_ENABLED.*\?\?\s*"true"/);
 });
+
+test("PicPay Link OAuth production diagnostic is authenticated, opt-in and has no charge side effect",()=>{
+  const edge=readFileSync(new URL("../../supabase/functions/gaia-picpay-link-gateway/index.ts",
+    import.meta.url),"utf8");
+  assert.match(edge,/GAIA_PICPAY_LINK_OAUTH_DIAGNOSTIC_ENABLED/);
+  assert.match(edge,/\/v1\/paymentlink\/verify-oauth/);
+  assert.match(edge,/const m=await member\(userId\)/);
+  assert.match(edge,/chargesCreated:false/);
+  assert.match(edge,/OAUTH_DIAGNOSTIC_DISABLED/);
+  assert.match(edge,/PRODUCTION_OAUTH_NOT_CONFIRMED/);
+  assert.match(edge,/data\.maxPaymentQuantity!==1/);
+  assert.match(edge,/max_payment_quantity:1/);
+});
