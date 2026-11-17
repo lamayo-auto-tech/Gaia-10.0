@@ -84,3 +84,23 @@ test("GAIA Windows automatically checks pending PicPay payments without rechargi
   assert.match(effect,/pendingSyncWindow\.current\.order!==order/);
   assert.doesNotMatch(effect,/\/v1\/wallet\/checkout|\/v1\/paymentlink\/checkout|startCheckout/);
 });
+
+test("ambiguous wallet creation recovers existing reference through read-only subscription lookup",()=>{
+  const checkoutStart=ui.indexOf("async function startCheckout(");
+  const checkoutEnd=ui.indexOf("async function refreshSubscription(",checkoutStart);
+  const checkout=ui.slice(checkoutStart,checkoutEnd);
+  assert.ok(checkoutStart>=0&&checkoutEnd>checkoutStart);
+  assert.match(checkout,/error\.message\.startsWith\("O PicPay ainda não confirmou a criação do pedido\."/);
+  assert.match(checkout,/method:"GET",cache:"no-store",redirect:"error"/);
+  assert.match(checkout,/licensingEndpoint\("\/v1\/wallet\/my-subscription"\)/);
+  assert.match(checkout,/\["created","creating","pending","uncertain","needs_review"\]/);
+  assert.match(checkout,/setWalletReferenceId\(open\.referenceId\)/);
+  const recovery=checkout.slice(checkout.indexOf("// If the provider response was ambiguous"));
+  assert.doesNotMatch(recovery,/\/v1\/wallet\/checkout|\/v1\/paymentlink\/checkout/);
+});
+test("manual subscription refresh restores missing wallet reconciliation reference",()=>{
+  const refresh=ui.slice(ui.indexOf("async function refreshSubscription("),ui.indexOf("const latestRefresh=useRef("));
+  assert.match(refresh,/if\(!next\.oneTimePayments && !walletReferenceId\)/);
+  assert.match(refresh,/setWalletReferenceId\(existing\.referenceId\)/);
+  assert.doesNotMatch(refresh,/\/v1\/wallet\/checkout|\/v1\/paymentlink\/checkout/);
+});
