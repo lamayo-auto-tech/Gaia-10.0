@@ -9,7 +9,9 @@ test("independent HTTPS full Candidate EXE download matches Render build SHA256"
   skip:process.env.GAIA_VERIFY_CANDIDATE_DOWNLOAD!=="true"
 },async()=>{
   assert.equal(release.channel,"candidate");
-  assert.equal(release.commercialBillingEnabled,false);
+  assert.equal(release.commercialBillingEnabled,true);
+  assert.equal(release.licenseActivationEnabled,false);
+  assert.equal(release.commercialReleaseApproved,false);
   assert.equal(release.windowsExecutionValidated,false);
   const u=new URL(release.downloadUrl);
   assert.equal(u.protocol,"https:");
