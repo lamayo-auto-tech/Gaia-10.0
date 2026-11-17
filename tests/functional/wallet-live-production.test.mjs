@@ -129,3 +129,36 @@ test("Merchant API 401/403 never clears an uncertain order or activates Premium"
   assert.match(ui,/HTTP 403/);
   assert.match(ui,/não inicie outra cobrança/);
 });
+
+test("PicPay connection check uses only authenticated read-only provider requests",()=>{
+  const start=edge.indexOf("async function walletConnectionTest(id:string)");
+  const stop=edge.indexOf("async function subscription(id:string)",start);
+  assert.ok(start>=0&&stop>start);
+  const diagnostic=edge.slice(start,stop);
+  assert.match(diagnostic,/await membership\(id\)/);
+  assert.match(diagnostic,/diagnosticAttemptAt\.get\(tenant\)/);
+  assert.match(diagnostic,/cached=undefined/);
+  assert.match(diagnostic,/await oauth\(\)/);
+  assert.match(diagnostic,/tenant_id=\$\{tenant\} AND buyer_id=\$\{id\}/);
+  assert.match(diagnostic,/method:"GET",redirect:"error"/);
+  assert.match(diagnostic,/\/status/);
+  assert.match(diagnostic,/WALLET_API_ACCESS_DENIED/);
+  assert.match(diagnostic,/WALLET_OAUTH_NOT_CONFIRMED/);
+  assert.match(diagnostic,/WALLET_OLD_REFERENCE_NOT_VISIBLE/);
+  assert.match(edge,/if\(req\.method==="GET"&&path\.endsWith\("\/v1\/wallet\/connection-test"\)\)/);
+  assert.ok(edge.indexOf('const id=await userId(req)')<edge.indexOf('path.endsWith("/v1/wallet/connection-test")'));
+  assert.doesNotMatch(diagnostic,/method:"POST"|INSERT INTO|UPDATE gaia_licensing|DELETE FROM|paymentUrl|licenseActivated|returnUrl|callbackUrl/);
+  assert.doesNotMatch(diagnostic,/console\.log|console\.warn|console\.error/);
+});
+test("Windows PicPay diagnostics button makes no payment request",()=>{
+  const start=ui.indexOf("async function testWalletConnection()");
+  const stop=ui.indexOf("async function refreshSubscription(",start);
+  assert.ok(start>=0&&stop>start);
+  const code=ui.slice(start,stop);
+  assert.match(code,/licensingEndpoint\("\/v1\/wallet\/connection-test"\)/);
+  assert.match(code,/method:"GET",cache:"no-store"/);
+  assert.match(code,/WALLET_API_ACCESS_DENIED/);
+  assert.match(code,/WALLET_OAUTH_CONFIRMED_NO_ORDER/);
+  assert.match(ui,/Testar conexão PicPay \(sem cobrança\)/);
+  assert.doesNotMatch(code,/\/v1\/wallet\/checkout|method:"POST"|startCheckout\(|setWalletReferenceId|setSubscription\(/);
+});
