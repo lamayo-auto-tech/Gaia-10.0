@@ -112,6 +112,27 @@ async function oauth(){
   })();
   try{return await authenticating;}finally{authenticating=undefined;}
 }
+// Operator activates one PRIVATE database request. The next ordinary health
+// check performs exactly one production OAuth exchange and stores only the
+// outcome. There is no charge, subscription, secret or access token persisted.
+async function performOneShotOAuthAudit(){
+  const requested=await db()`UPDATE gaia_licensing.picpay_link_live_oauth_probe
+    SET state='running',started_at=now(),updated_at=now()
+    WHERE id=1 AND state='requested' RETURNING id`;
+  if(requested.length!==1)return;
+  let outcome="failed";
+  const id=Deno.env.get("GAIA_PICPAY_LINK_PRODUCTION_CLIENT_ID")??"";
+  const secret=Deno.env.get("GAIA_PICPAY_LINK_PRODUCTION_CLIENT_SECRET")??"";
+  if(id.length<8||secret.length<8)outcome="missing_credentials";
+  else{
+    try{await oauth();outcome="confirmed";}
+    catch{outcome="failed";}
+  }
+  await db()`UPDATE gaia_licensing.picpay_link_live_oauth_probe
+    SET state=${outcome},completed_at=now(),updated_at=now()
+    WHERE id=1 AND state='running'`;
+}
+
 async function createLink({plan,amount,orderNumber,expiresAt}:{
   plan:string;amount:number;orderNumber:string;expiresAt:string
 }){
@@ -342,10 +363,14 @@ Deno.serve(async req=>{
     }
   });
   const path=new URL(req.url).pathname;
-  if(req.method==="GET"&&path.endsWith("/health"))
+  if(req.method==="GET"&&path.endsWith("/health")){
+    // A health probe can verify OAuth only if a database operator first
+    // requested a one-shot audit. Never create a charge from health.
+    try{await performOneShotOAuthAudit();}catch{}
     return json(200,{service:"gaia-picpay-link-gateway",mode:"one_time",
       paymentsEnabled:ready(),automaticRecurrence:false,
       licenseActivated:false},origin);
+  }
   if(!["GET","POST"].includes(req.method))
     return json(405,{code:"METHOD_NOT_ALLOWED"},origin);
   const userId=await authenticatedUser(req);
