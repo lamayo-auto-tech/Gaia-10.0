@@ -21,18 +21,42 @@ export default function PlanBenefits({
     };
   },[]);
   const plans=[
-    {id:"free",name:"Free",amount:"R$ 0",
-      description:"Painel, rascunhos, organização e configurações locais",
-      features:"Sem cobrança; recursos premium ficam bloqueados"},
-    {id:"starter",name:"Starter",amount:"R$ 39,90",
-      description:"Assistente de IA e mensagens, com suas próprias chaves de API",
-      features:"Inclui todos os recursos Free"},
-    {id:"pro",name:"Pro",amount:"R$ 79,90",
-      description:"Inventário de anúncios e publicadores nativos",
-      features:"Inclui Starter e Free"},
-    {id:"studio",name:"Studio",amount:"R$ 159,90",
-      description:"Operações unificadas entre campanhas e contas",
-      features:"Inclui Pro, Starter e Free"}
+    {id:"free",name:"Free",amount:"R$ 0",audience:"Para começar sem pagar",
+      description:"Organize suas campanhas e conheça o GAIA no seu computador.",
+      features:[
+        "Central de campanhas: visão geral e acompanhamento dos registros locais.",
+        "Planejamento, criação e edição de rascunhos.",
+        "Cadastro e verificação de conexões às APIs, conforme credenciais e permissões.",
+        "Configurações locais e cópias de recuperação disponíveis no aplicativo."
+      ],
+      limitation:"Não inclui IA/mensagens premium, inventário externo, publicadores nativos ou operações unificadas."},
+    {id:"starter",name:"Starter",amount:"R$ 39,90",audience:"Para criar com apoio de IA",
+      description:"Free + assistência inteligente e mensagens.",
+      features:[
+        "Todos os recursos do plano Free.",
+        "Assistente de IA com chaves e créditos das APIs do próprio cliente.",
+        "Ferramentas de mensagens com integrações e permissões configuradas.",
+        "Revisão humana e autorização antes de ações externas suportadas."
+      ],
+      limitation:"Não inclui Inventário externo, Publicadores nativos ou Operações unificadas."},
+    {id:"pro",name:"Pro",amount:"R$ 79,90",audience:"Para administrar anúncios",
+      description:"Starter + leitura externa e publicação nativa onde houver suporte.",
+      features:[
+        "Todos os recursos dos planos Free e Starter.",
+        "Inventário externo: consulta de campanhas em Meta Ads, Google Ads e Pinterest Ads.",
+        "Publicadores nativos: configurar, revisar e solicitar publicação, pausa, retomada e métricas nos formatos suportados.",
+        "Acompanhamento das consultas e dos estados de campanha observados."
+      ],
+      limitation:"Cada operação externa depende de conta verificada, API autorizada e disponibilidade do provedor. Não inclui Operações unificadas em lote."},
+    {id:"studio",name:"Studio",amount:"R$ 159,90",audience:"Para operar múltiplas contas",
+      description:"Pro + gestão unificada de campanhas e contas autorizadas.",
+      features:[
+        "Todos os recursos Free, Starter e Pro.",
+        "Operações unificadas em lote para até 20 planos por revisão.",
+        "Pausar, retomar, alterar orçamentos diários e sincronizar métricas nas contas Meta e Google vinculadas.",
+        "Revisão com aprovação explícita e acompanhamento de falhas e estados incertos."
+      ],
+      limitation:"Não publica nem altera anúncios automaticamente. Cada lote exige revisão, permissão e confirmação do usuário."}
   ] as const;
   return (
     <article className="card" aria-labelledby="plan-benefits-title">
@@ -56,8 +80,13 @@ export default function PlanBenefits({
             <p className="eyebrow">GAIA {plan.name}</p>
             <strong>{plan.amount}</strong>
             <small>{plan.id==="free"?"Gratuito":"30 dias de acesso pré-pago"}</small>
+            <p className="eyebrow">{plan.audience}</p>
             <p>{plan.description}</p>
-            <p className="muted">{plan.features}</p>
+            <h3>O que está incluído</h3>
+            <ul className="gaia-plan-features">
+              {plan.features.map(feature=><li key={feature}>{feature}</li>)}
+            </ul>
+            <p className="muted"><strong>Limites:</strong> {plan.limitation}</p>
             {local && plan.id!=="free" &&
               <a className="btn btn-primary" href="#gaia-commerce-account">
                 {tier===plan.id?"Seu plano atual":"Escolher "+plan.name}
@@ -66,6 +95,14 @@ export default function PlanBenefits({
           </section>
         ))}
       </div>
+      <p className="muted">
+        Os valores Premium correspondem a 30 dias de acesso pré-pago,
+        sem renovação automática. O plano GAIA não inclui verba de mídia,
+        créditos de IA ou taxas de terceiros. As integrações externas
+        dependem de autorização do provedor; publicar ou sincronizar
+        não é garantido sem uma conexão validada. A cobrança é externa
+        via PicPay e a liberação exige confirmação do servidor.
+      </p>
       {local && (
         <>
           <h3>Contratação e ativação</h3>
