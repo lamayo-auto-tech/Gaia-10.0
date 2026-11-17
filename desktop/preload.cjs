@@ -16,3 +16,21 @@ contextBridge.exposeInMainWorld(
     write: value => ipcRenderer.invoke("gaia:language:write", value),
   })
 );
+
+// Restricted desktop-only release metadata. No arbitrary IPC, filesystem or URL.
+contextBridge.exposeInMainWorld(
+  "gaiaUpdates",
+  Object.freeze({
+    check: () => ipcRenderer.invoke("gaia:update:check"),
+    onAvailable: callback => {
+      if(typeof callback !== "function")return () => {};
+      const handler = (_event, payload) => {
+        if(payload && payload.status==="available" &&
+           /^\\d+\\.\\d+\\.\\d+$/.test(payload.version??""))
+          callback({status:"available",version:payload.version,notes:payload.notes??""});
+      };
+      ipcRenderer.on("gaia:update:available",handler);
+      return () => ipcRenderer.removeListener("gaia:update:available",handler);
+    }
+  })
+);
