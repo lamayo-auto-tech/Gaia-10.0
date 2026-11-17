@@ -48,6 +48,8 @@ CREATE INDEX IF NOT EXISTS checkout_recurrence_due_idx
   WHERE state IN ('active','past_due');
 CREATE INDEX IF NOT EXISTS checkout_recurrence_tenant_history_idx
   ON gaia_licensing.checkout_recurrence_subscriptions(tenant_id,created_at DESC);
+CREATE INDEX IF NOT EXISTS checkout_recurrence_membership_fk_idx
+  ON gaia_licensing.checkout_recurrence_subscriptions(buyer_id,tenant_id);
 
 CREATE TABLE IF NOT EXISTS gaia_licensing.checkout_recurrence_events (
   event_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
