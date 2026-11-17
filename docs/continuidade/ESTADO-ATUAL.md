@@ -1,3 +1,68 @@
+# Checkpoint GAIA — Wallet pré-pago, termos e EXE no Wix (17/11/2026)
+
+- SITE WIX EXISTENTE atualizado e publicado:
+  https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/#download
+  com link **direto para o arquivo .exe**, sem redirecionar ao repositório:
+  https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-d51e2e6c6883-windows-x64.exe
+  O arquivo é Candidate 1.4.0, sem assinatura digital e sem execução
+  nativa homologada. A página informa isso explicitamente.
+- Render Candidate `dep-dbtts7t6e07s73b7amh0` LIVE, compilação
+  `d51e2e6c68833ece16532f24bf5fa22fd9af9f37`, NSIS gerou
+  156876661 bytes, sha256
+  `856024045ec1a13ed7f5f805fed8a3e9d72160c0923e7c670932ff1a4064adc1`,
+  `CANDIDATE_PREVIEW_CHECKSUM_VERIFIED`. Compilação passou 38 testes
+  internos do projeto e Typescript. Configuração pública de Supabase
+  (publishable key) adicionada ao Render Candidate, com
+  `GAIA_CANDIDATE_COMMERCE_PREVIEW=true`; a UI comercial aparece,
+  mas cobranças reais são negadas pelo backend por padrão.
+- Wix publicou `website/termos-contratacao.html` para uso pré-pago
+  de 30 dias (Starter R$39,90, Pro R$79,90, Studio R$159,90),
+  sem renovação automática, privacidade/estorno/direito de arrependimento.
+  A identificação comercial/fiscal do responsável ainda precisa de
+  confirmação antes de qualquer comercialização definitiva.
+- Banco Supabase `GAIA-Licensing-Sandbox` recebeu
+  `wallet_entitlements` e `wallet_provider_status_observations`.
+  `wallet_live_payment_controls` está com
+  `prices_approved=true`, versões de termos e privacidade preenchidas
+  e **`charges_enabled=false`**. Migração corrigiu um CHECK regex
+  inválido que impedia configurar `terms_url`.
+- `gaia-wallet-live-gateway` ACTIVE v3 (produção Wallet OAuth antes
+  validada), implementa conta comercial, pedido com aceite e
+  idempotência, leitura independente de status/detalhes PicPay, registro
+  de valores/estornos e entitlement de 30 dias com revogação por
+  reembolso/chargeback. Callback `gaia-wallet-live-callback` ACTIVE
+  v3 valida Seller Token e solicita conciliação interna.
+- Render staging `dep-dbtu041srm7s73e1m4g0` LIVE: **171/171
+  testes**, incluindo requisições HTTPS reais de saúde e negação de
+  cobrança anônima, mas **nenhuma cobrança real**, conta comercial ou
+  token de licença de dispositivo foi emitido.
+- Uma correção posterior `4c7eef5b7cd471469c9cb66d6307dee2b9c88459`
+  passou a respeitar campos opcionais do status PicPay e outra
+  `d13d90b3ffbe3668354474275a48070d9f1ba32b` aceita
+  callbacks sem `authorizationId`. Essas correções foram
+  commitadas, mas o conector **bloqueou a tentativa de novo deploy
+  das funções financeiras por configurações de segurança**. Tratar
+  código e funções ativas como versões DIFERENTES até deploy verificado.
+  Um novo Render staging foi solicitado para o último commit:
+  `dep-dbtu1pcipgvc73a5f2ug`; consultar o resultado antes de
+  reportar esse conjunto como testado.
+- Não existe checkout recorrente automático: Wallet atual oferece
+  pedido pré-pago pontual, renovado somente por novo clique.
+  A integração específica PicPay Checkout Recorrência segue separada.
+- **PENDÊNCIAS COMERCIAIS CRÍTICAS**: identificar fornecedor e informações
+  fiscais nos termos; autenticar uma conta comercial real e testar uma
+  compra voluntária sem duplicidade; provar callback, status pago e
+  estorno com retorno real PicPay; emitir JWT de licença Ed25519 vinculado
+  ao dispositivo com prova de hardware (o helper TPM Candidate retorna
+  `hardwareAttested:false`); homologar Windows; usuário fará assinatura
+  digital do EXE. Não habilitar `charges_enabled` antes de garantir
+  entrega do acesso licenciado. O manifesto stable `website/release.json`
+  permanece fechado. Nenhuma venda iniciou.
+- Guia: `docs/comercial/GAIA-WALLET-REAL-PREPAID-20261117.md`.
+  Trabalhar somente na branch, sem merge em main ou produção fictícia.
+
+---
+
 # Checkpoint adicional — PicPay Link webhook HTTPS (17/11/2026)
 
 - Supabase `GAIA-Licensing-Sandbox`: migração
