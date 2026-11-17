@@ -1,17 +1,15 @@
-> **Atualização de 17/11/2026: GAIA Windows Candidate com teste seguro de conexão PicPay.**
-> Código compilado: a31f3211e4de. O novo botão "Testar conexão PicPay (sem cobrança)"
-> verifica OAuth e leitura da API do PicPay com autenticação do comprador.
-> Arquivo: gaia-1.4.0-candidate-a31f3211e4de-windows-x64.exe (156.886.870 bytes).
-> SHA-256: 804795cf74e931e75b433caaca0302bc72bfed948234dab155560c59bca8d19f
-> [**Baixar Candidate atualizado**](https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-a31f3211e4de-windows-x64.exe)
-> · [guia e estado de homologação](docs/GAIA-WINDOWS-CANDIDATE-A31F3211E4DE.md)
-> · [diagnóstico da rotação](docs/infra/GAIA-WALLET-ROTATION-DIAGNOSTIC-20261117.md)
-> · [site Wix](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/).
-> **Ainda não homologado para comercialização:** os novos segredos no Supabase
-> ainda precisam de prova por consulta real autorizada; dois pedidos `uncertain`
-> não foram reconciliados e nenhuma licença vinculada ao computador foi emitida.
-> O novo teste NÃO cria cobrança, altera pedidos, confirma `x-seller-token`
-> ou libera Premium. Binário hospedado no Render, não no GitHub Releases.
+> **Atualização de 17/11/2026: GAIA Windows Candidate com checkout PicPay recuperável.**
+> O GAIA agora preserva os parâmetros necessários do checkout PicPay e recupera
+> o link do pedido pendente do próprio comprador sem criar nova cobrança.
+> Build: 33d7264853f3 · 156.887.099 bytes · SHA-256:
+> af97b11eb334601e7513b395054d50f010c9bd5eb678236ae276d59e635b7993
+> [**Baixar GAIA Candidate atualizado**](https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-33d7264853f3-windows-x64.exe)
+> · [guia de teste e integridade](docs/GAIA-WINDOWS-CANDIDATE-33D7264853F3.md)
+> · [site Wix atualizado](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/).
+> **Aviso:** 17 testes específicos e 43 gerais passaram. Abre o checkout
+> apenas para pagamento legítimo; não confirma pagamento nem ativa licenças
+> sem recibo externo. Windows 11 e fluxo financeiro real ainda não homologados.
+> Binário hospedado no Render; sem asset GitHub Releases ou assinatura digital.
 
 > **PicPay Link para cobrança real (17/11/2026):** preparado
 > no backend de produção com OAuth segregado, consentimento do comprador,
