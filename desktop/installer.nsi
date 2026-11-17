@@ -172,6 +172,10 @@ Section "GAIA"
   IfFileExists "$INSTDIR\icudtl.dat" 0 electron_runtime_missing
   IfFileExists "$INSTDIR\resources.pak" 0 electron_runtime_missing
   IfFileExists "$INSTDIR\v8_context_snapshot.bin" 0 electron_runtime_missing
+  ; These were also absent from a real-world incomplete GAIA Candidate install.
+  IfFileExists "$INSTDIR\resources\component-versions.json" 0 electron_runtime_missing
+  IfFileExists "$INSTDIR\resources\app\desktop\main.mjs" 0 electron_runtime_missing
+  IfFileExists "$INSTDIR\resources\postgres-tools\bin\pg_dump.exe" 0 electron_runtime_missing
   Goto electron_runtime_ready
   electron_runtime_missing:
     MessageBox MB_ICONSTOP|MB_OK "A instalacao nao copiou os arquivos essenciais do Electron. O GAIA nao sera marcado como instalado. Reexecute um instalador completo e verificado; seus dados locais foram preservados."
