@@ -79,9 +79,13 @@ Function GaiaDirectoryPageLeave
     MessageBox MB_ICONEXCLAMATION|MB_OK "Nao ha espaco livre suficiente na unidade escolhida. Clique em Procurar e escolha outro disco ou libere espaco."
     Abort
   ${ElseIf} $0 != 0
-    MessageBox MB_ICONEXCLAMATION|MB_OK "A pasta selecionada nao pode receber o GAIA. Ela pode conter arquivos sem o identificador da mesma instalacao ou pertencer a outro programa. Clique em Procurar e escolha uma pasta nova e vazia. Nenhum dado existente sera apagado."
+    MessageBox MB_ICONEXCLAMATION|MB_OK "A pasta selecionada nao pode receber o GAIA. Ela pode conter arquivos sem o identificador da mesma instalacao ou pertencer a outro programa. Escolha uma pasta nova e vazia. Nenhum dado existente sera apagado."
     Abort
   ${EndIf}
+  ; Validate ownership when the user clicks Instalar, not on every edit
+  ; of the directory path. .onVerifyInstDir disables the Install button
+  ; and can prevent the folder chooser from accepting a newly selected folder.
+  Call GaiaValidateDestinationOnLeave
 FunctionEnd
 
 !ifdef GAIA_CANDIDATE
@@ -122,22 +126,27 @@ Function GaiaChooseSafeCandidateDirectory
 FunctionEnd
 !endif
 
-Function .onVerifyInstDir
-  ; Never permit one channel to overwrite the other's directory,
-  ; even if the user manually selects a different install path.
+Function GaiaValidateDestinationOnLeave
+  ; Do not use .onVerifyInstDir: it disables the next button while the
+  ; user types and can lock the built-in Browse dialog for empty paths.
+  ; The same channel ownership check is repeated in Section "GAIA", so
+  ; silent /S /D= installations cannot bypass it.
   IfFileExists "$INSTDIR\gaia-install.id" 0 directory_unmarked
   FileOpen $0 "$INSTDIR\gaia-install.id" r
   IfErrors 0 read_marker
-    Abort
+    Goto directory_rejected
   read_marker:
   FileRead $0 $1
   FileClose $0
-  StrCmp $1 "${GAIA_MARKER}" allowed
-  Abort
+  StrCmp $1 "${GAIA_MARKER}" directory_allowed directory_rejected
+
   directory_unmarked:
-  IfFileExists "$INSTDIR\*.*" 0 allowed
-  Abort
-  allowed:
+  IfFileExists "$INSTDIR\*.*" directory_rejected directory_allowed
+
+  directory_rejected:
+    MessageBox MB_ICONEXCLAMATION|MB_OK "Essa pasta ja contem arquivos e nao pertence a uma instalacao ${GAIA_INSTALL_NAME} reconhecida. Escolha uma pasta nova e vazia. Nenhum arquivo existente sera apagado."
+    Abort
+  directory_allowed:
 FunctionEnd
 
 Section "GAIA"
