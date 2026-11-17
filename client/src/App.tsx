@@ -238,7 +238,8 @@ export default function App() {
               <form
                 onSubmit={e => {
                   const f = data(e),
-                    password = String(f.get("password") ?? "");
+                    password = String(f.get("password") ?? ""),
+                    invitation = String(f.get("invitationCode") ?? "").trim();
                   void action.run(async () => {
                     if (register) {
                       if (
@@ -257,7 +258,9 @@ export default function App() {
                           password,
                           ...(bootstrap.registrationOpen
                             ? { workspaceName: value(f, "workspaceName") }
-                            : { invitationCode: value(f, "invitationCode") }),
+                            : invitation
+                              ? { invitationCode: invitation }
+                              : { workspaceName: value(f, "name") }),
                         },
                         {
                           "X-CSRF-Token": bootstrap.csrfToken,
@@ -371,14 +374,13 @@ export default function App() {
                         </Field>
                       ) : (
                         <Field
-                          label={t("Código do convite")}
+                          label={t("Código do convite (opcional)")}
                           hint={t(
-                            "Peça ao proprietário desta instalação. O convite deve usar o mesmo e-mail informado acima."
+                            "Deixe em branco para criar sua conta Free com espaço privado. Se recebeu um convite, informe o código e utilize o e-mail indicado."
                           )}
                         >
                           <input
                             name="invitationCode"
-                            required
                             minLength={43}
                             maxLength={43}
                             autoComplete="off"
@@ -472,7 +474,7 @@ export default function App() {
                   setRegister(!register);
                 }}
               >
-                {register ? t("Já tenho conta") : t("Tenho um convite")}
+                {register ? t("Já tenho conta") : t("Criar conta gratuita")}
               </button>
             )}
           </section>
