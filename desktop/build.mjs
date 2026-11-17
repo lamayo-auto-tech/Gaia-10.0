@@ -40,7 +40,7 @@ function requireCheckpoint() {
 requireCheckpoint();
 requireCommittedMigrationBytes(root);
 // Never emit an installer that has mismatched HTTP contracts or TS errors.
-for(const script of ["contracts:check","type-check"]){
+for(const script of ["contracts:check","type-check","test"]){
   execFileSync(
     process.platform==="win32"?"npm.cmd":"npm",
     ["run",script],
