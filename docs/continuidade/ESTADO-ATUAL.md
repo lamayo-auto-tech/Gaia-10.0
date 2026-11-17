@@ -1,3 +1,17 @@
+# GAIA | Correção botão Instalar desabilitado (17/11/2026)
+
+- Usuário enviou captura da tela NSIS `Instalação do GAIA Candidate → Escolha o Local da Instalação`; botão **Instalar** estava desabilitado, com espaço suficiente (629,2 MB necessário, 306,4 GB livre). Não há evidência de problema de disco.
+- Causa encontrada no `desktop/installer.nsi`: `.onVerifyInstDir` chama `Abort` em destinos existentes não vazios sem marcador `gaia-install.id` válido da mesma instalação, deixando o botão cinza e sem explicação. A ausência ou divergência do marcador **na pasta específica do usuário** foi inferida, não inspecionada remotamente.
+- Correção: `MUI_DIRECTORYPAGE_VERIFYONLEAVE` + `GaiaDirectoryPageLeave` mostram erros em português após o clique; falta de espaço separada de destino protegido. Na inicialização do Candidate, `GaiaChooseSafeCandidateDirectory` preserva pastas existentes e escolhe automaticamente a primeira pasta vazia `$LOCALAPPDATA\\Programs\\GAIA Candidate - Nova N` (até 19 opções), quando a configuração do Registro aponta para uma pasta ocupada sem marcador válido. Pasta Candidate com marcador correto continua utilizável para atualização no mesmo local. NÃO remove nem reescreve instalações desconhecidas; bloqueio no `Section "GAIA"` permanece, inclusive em modo silencioso. Estável não alterado pela nova rotina Candidate.
+- Novo teste `tests/desktop/installer-directory-recovery.test.mjs` foi incluído no pipeline Render, verificando verificações da página, fallback, e isolamento Candidate/estável.
+- Render staging `dep-dbu1php42hec73bas0o0` **LIVE**, 204 testes aprovados, 1 ignorado, zero falhas.
+- Windows Candidate NSIS compilado por Render `dep-dbu1q22fngtc73ai17qg` **LIVE**; source commit `1b744e86435ed8a9ab81a35d797960588b18bded`, artefato `gaia-1.4.0-candidate-1b744e86435e-windows-x64.exe`, 156884474 bytes, SHA-256 `88ac1823a343353831bac0ffbd624df811d2541c5ce5f169b9e339af21eaff9c`, `WALLET_UI true`.
+- Render staging `dep-dbu1tvpsrm7s73eccbe0` **LIVE**, full GET HTTPS de 156884474 bytes com SHA-256 idêntico e **205/205 testes aprovados**.
+- Wix site GAIA publicado e readback confirmado, download direto aponta para https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-1b744e86435e-windows-x64.exe . Termos, quatro planos e aviso de candidato sem assinatura preservados.
+- **Ainda não validado:** clique nativo do botão Instalar e instalação completa no computador Windows do usuário; não houve execução gráfica Windows via conector. Também continuam pendentes assinatura Authenticode, homologação comercial de pagamento real/ativação Premium, redirecionamento Supabase e pedido PicPay incerto descritos anteriormente. Não promover candidato para stable.
+
+---
+
 # GAIA | Catálogo detalhado de planos e ferramentas (17/11/2026)
 
 - Feedback de capturas: Inventário externo e Operações unificadas estavam sem descrição clara, e os cards Free/Starter/Pro/Studio tinham só um resumo genérico dentro do GAIA e no site.
