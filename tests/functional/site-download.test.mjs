@@ -130,3 +130,35 @@ test("GAIA desktop login offers safe local password-recovery guidance",()=>{
   assert.match(ext,/gaia_account_support: "https:\/\/wa\.me\/5521975867586"/);
   assert.doesNotMatch(app,/\/auth\/password-reset-without-proof/);
 });
+
+test("Brand logos and taglines use readable platform colors on the dark website",()=>{
+  const fs=readFileSync;
+  const html=fs(new URL("../../website/index.html",import.meta.url),"utf8");
+  const css=fs(new URL("../../website/assets/customer-site.css",import.meta.url),"utf8");
+  for(const brand of ["meta","googleads","tiktok","linkedin","spotify","amazon","pinterest","microsoft","snapchat"]) {
+    assert.match(html,new RegExp('class="brand-'+brand+'"'));
+    assert.match(css,new RegExp('\\.brand-'+brand+'\\{--brand-accent:#[A-Fa-f0-9]{6}\\}'));
+  }
+  assert.match(css,/article\[class\^="brand-"\] p\{color:var\(--brand-accent\)/);
+  for(const [name,brandColor] of [["meta","#0866FF"],["spotify","#1ED760"],["pinterest","#E60023"],["googleads","#4285F4"],["tiktok","#25F4EE"],["snapchat","#FFFC00"],["amazon","#ffffff"]]) {
+    const logo=fs(new URL("../../website/assets/brands/"+name+".svg",import.meta.url),"utf8");
+    assert.ok(logo.includes(brandColor),"Missing readable "+name+" logo color");
+  }
+});
+test("Professional and business CTA are real, accessible WhatsApp anchors",()=>{
+  const html=readFileSync(new URL("../../website/index.html",import.meta.url),"utf8");
+  const css=readFileSync(new URL("../../website/assets/customer-site.css",import.meta.url),"utf8");
+  const anchors=[...html.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)]
+    .filter(match=>match[1].includes("customer-direct-whatsapp"));
+  assert.equal(anchors.length,2);
+  for(const anchor of anchors){
+    assert.match(anchor[1],/href="https:\/\/wa\.me\/5521975867586\?text=/);
+    assert.match(anchor[1],/target="_blank"/);
+    assert.match(anchor[1],/rel="noopener noreferrer"/);
+    assert.match(anchor[1],/aria-label=/);
+  }
+  assert.ok(anchors.some(x=>x[2].includes("Consultar opções")));
+  assert.ok(anchors.some(x=>x[2].includes("Solicitar proposta")));
+  assert.match(css,/\.customer-direct-whatsapp\{[^}]*pointer-events:auto/);
+  assert.match(css,/\.customer-direct-whatsapp:focus-visible/);
+});
