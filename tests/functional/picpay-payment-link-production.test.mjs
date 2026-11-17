@@ -151,3 +151,26 @@ test("PicPay Link OAuth production diagnostic is authenticated, opt-in and has n
   assert.match(edge,/data\.maxPaymentQuantity!==1/);
   assert.match(edge,/max_payment_quantity:1/);
 });
+
+test("PicPay Link webhook has distinct event contract, token auth, bound orders and zero license issuance",()=>{
+  const sql=readFileSync(new URL(
+    "../../services/licensing/migrations/20261117_picpay_link_webhook.sql",
+    import.meta.url),"utf8");
+  const edge=readFileSync(new URL(
+    "../../supabase/functions/gaia-picpay-link-webhook/index.ts",
+    import.meta.url),"utf8");
+  for(const field of ["picpay_link_webhook_inbox","event_fingerprint",
+    "UNIQUE(order_id,transaction_id,status_hint,amount_hint)",
+    "ENABLE ROW LEVEL SECURITY","FROM PUBLIC,anon,authenticated"])
+    assert.ok(sql.includes(field),field);
+  for(const field of ["TransactionPaymentMessage","PAYED","REFUNDED",
+    "PARTREFUNDED","GAIA_PICPAY_LINK_WEBHOOK_ENABLED",
+    "GAIA_PICPAY_LINK_WEBHOOK_TOKEN","payment_link_id=",
+    "ON CONFLICT DO NOTHING","paymentVerified:false",
+    "licenseActivated:false","WEBHOOK_DISABLED"])
+    assert.ok(edge.includes(field),field);
+  const authLocation=edge.indexOf('await equal(req.headers.get("authorization")');
+  const bodyLocation=edge.indexOf("raw=await req.text()");
+  assert.ok(authLocation>=0 && bodyLocation>authLocation);
+  assert.doesNotMatch(edge,/UPDATE\s+gaia_licensing\.wallet_orders\s+SET\s+status='paid'/i);
+});
