@@ -1,3 +1,17 @@
+> **GAIA Windows: recuperação e avisos de atualização adicionados no código (16/11/2026).**
+> Configurações oferece geração de chave de recuperação segura (256 bits, uso único,
+> validade 180 dias); quem já gerou a chave pode redefinir a senha local no login
+> sem perder os dados. O programa oferece `Verificar atualizações` e
+> consulta a versão oficial ao iniciar e a cada 6 horas, enquanto aberto,
+> com notificação do Windows e aviso interno quando houver versão nova,
+> assinada, aprovada e validada.
+> Nenhuma atualização comercial é anunciada até que o manifesto assinado
+> seja publicado. Os testes portáteis de homologação passaram (**137/137**),
+> mas a nova compilação precisa passar por tipagem, contrato OpenAPI e
+> instalação real Windows. Sem certificado de editor e Windows testado,
+> **a versão comercial permanece NÃO liberada**. Detalhes:
+> [recuperação, atualizações e homologação Windows](docs/comercial/RECUPERACAO-ATUALIZACOES-WINDOWS.md).
+>
 > **Site do GAIA atualizado para clientes (16/11/2026):** [abrir site Wix](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/).
 > Apresentação pública com benefícios, integrações e atendimento imediato por WhatsApp.
 > Preços não homologados, dados de build, avisos de sandbox e download de Candidate
