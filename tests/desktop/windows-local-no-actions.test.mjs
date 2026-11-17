@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const probe=readFileSync(new URL("../../scripts/windows/diagnosticar-gaia-instalado.ps1",import.meta.url),"utf8");
 const build=readFileSync(new URL("../../desktop/build.mjs",import.meta.url),"utf8");
+const installer=readFileSync(new URL("../../desktop/installer.nsi",import.meta.url),"utf8");
 const ps=readFileSync(new URL("../../scripts/windows/homologar-gaia-sem-actions.ps1",import.meta.url),"utf8");
 test("Windows local runner does not depend on GitHub-hosted actions or require elevation",()=>{
   assert.match(ps,/GAIA_REQUIRES_NATIVE_WINDOWS/);
@@ -12,7 +13,10 @@ test("Windows local runner does not depend on GitHub-hosted actions or require e
   assert.doesNotMatch(ps,/gh run|GITHUB_TOKEN|Start-Process.*-Verb RunAs|ExecutionPolicy Bypass/);
 });
 test("Windows local runner blocks accidental stable upgrade or overwriting a candidate",()=>{
-  assert.match(ps,/GAIA_CANDIDATE_ALREADY_INSTALLED_DO_NOT_OVERWRITE/);
+  assert.match(ps,/GAIA_VALIDATION_DIRECTORY_ALREADY_EXISTS/);
+  assert.match(ps,/GAIA_EXISTING_CANDIDATE_CHANGED/);
+  assert.match(ps,/GAIA_INSTALLED_ELECTRON_RUNTIME_MISSING_/);
+  assert.match(ps,/\/S \/D=\$candidatePath/);
   assert.match(ps,/GAIA_STABLE_INSTALLATION_CHANGED/);
   assert.match(ps,/Programs\\GAIA Candidate/);
   assert.match(ps,/GAIA_INSTALLER_HASH_MISMATCH/);
@@ -63,4 +67,21 @@ test("isolated installed-app probe reports binary path and Electron ICU state sa
   assert.match(probe,/\$result\.exitCode = \$process\.ExitCode/);
   assert.match(probe,/icudtl\.dat/);
   assert.doesNotMatch(probe,/Remove-Item|Get-Content.*credentials|Read-Host.*password/);
+});
+
+test("NSIS checks Electron runtime before claiming a Candidate install succeeded",()=>{
+  const fileCopy=installer.indexOf('File /r "${APP_DIRECTORY}');
+  const marker=installer.indexOf('FileOpen $0 "$INSTDIR\\gaia-install.id" w');
+  const guard=installer.indexOf('electron_runtime_missing:');
+  assert.ok(fileCopy>=0 && guard>fileCopy && marker>guard);
+  for(const name of ["icudtl.dat","resources.pak","v8_context_snapshot.bin"])
+    assert.ok(installer.includes('IfFileExists "$INSTDIR\\'+name+'" 0 electron_runtime_missing'),name);
+});
+test("Windows smoke checks Electron files in an isolated directory and preserves existing installs",()=>{
+  assert.match(ps,/existingCandidatePreserved = \$true/);
+  assert.match(ps,/electronRuntimeVerified = \$true/);
+  assert.match(ps,/GAIA_EXISTING_CANDIDATE_CHANGED/);
+  assert.match(ps,/GAIA_INSTALLED_ELECTRON_RUNTIME_MISSING_/);
+  assert.match(ps,/GAIA Candidate - Homologacao/);
+  assert.doesNotMatch(ps,/Remove-Item\s+-LiteralPath\s+\$existingCandidatePath/);
 });
