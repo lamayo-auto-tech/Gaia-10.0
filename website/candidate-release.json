@@ -16,8 +16,8 @@
   "licenseActivationEnabled": false,
   "commercialReleaseApproved": false,
   "status": "unsigned-candidate-commerce-auth-error-guidance",
-  "provenance": "Render candidate dep-dbu0g23m8hqs73dol1n0; build SHA-256 verified",
-  "externalDownloadIndependentlyConfirmed": false,
-  "publicGetVerifiedFrom": null,
-  "publicGetVerification": null
+  "provenance": "Render candidate LIVE dep-dbu0g23m8hqs73dol1n0; independent full HTTPS download and 193 tests in dep-dbu0jsgu01pc73dan4gg",
+  "externalDownloadIndependentlyConfirmed": true,
+  "publicGetVerifiedFrom": "Render staging dep-dbu0jsgu01pc73dan4gg",
+  "publicGetVerification": "156880978 bytes streamed over HTTPS; SHA256 matched; 193 tests passed"
 }
