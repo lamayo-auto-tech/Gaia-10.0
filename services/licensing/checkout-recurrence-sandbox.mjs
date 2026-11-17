@@ -123,6 +123,63 @@ export function picpayCheckoutRecurrenceSandbox({
     },
     // Provider-authenticated read-only receipt. Returns no customer PII,
     // PAN, CPF or secret; charge statuses remain informational, not paid proof.
+    // Independently authenticated charge read. A webhook's status, including
+    // PAID, is never trusted as final payment evidence.
+    // PicPay Checkout docs: GET /sandbox/v1/charge/:merchantChargeId
+    async getChargeReceipt({merchantChargeId,expectedProviderChargeId}) {
+      requireUuid(merchantChargeId);
+      requireUuid(expectedProviderChargeId);
+      const access=await token();
+      const response=await fetchImpl(
+        ORIGIN+"/sandbox/v1/charge/"+merchantChargeId,{
+          method:"GET",redirect:"error",signal:AbortSignal.timeout(10000),
+          headers:{Accept:"application/json",Authorization:"Bearer "+access}
+        }
+      );
+      const data=await parseResponse(response);
+      if(data.id!==expectedProviderChargeId ||
+         data.merchantChargeId!==merchantChargeId ||
+         typeof data.chargeStatus!=="string" ||
+         !/^[A-Z_]{2,35}$/.test(data.chargeStatus) ||
+         !Number.isSafeInteger(data.amount) || data.amount<0 ||
+         !Number.isSafeInteger(data.originalAmount) || data.originalAmount<0 ||
+         !Number.isSafeInteger(data.refundedAmount) || data.refundedAmount<0 ||
+         !Array.isArray(data.transactions) ||
+         data.transactions.length<1 || data.transactions.length>30)
+        throw new Error("RECURRING_CHARGE_RECEIPT_INVALID");
+      const transactions=data.transactions.map(t=>{
+        if(!t || !["CREDIT","WALLET","PIX"].includes(t.paymentType) ||
+           typeof t.transactionStatus!=="string" ||
+           !/^[A-Z_]{2,35}$/.test(t.transactionStatus) ||
+           !Number.isSafeInteger(t.amount) || t.amount<0 ||
+           !Number.isSafeInteger(t.originalAmount) || t.originalAmount<0 ||
+           !Number.isSafeInteger(t.refundedAmount) || t.refundedAmount<0)
+          throw new Error("RECURRING_CHARGE_TRANSACTION_INVALID");
+        return Object.freeze({paymentType:t.paymentType,
+          status:t.transactionStatus,amountMinor:t.amount,
+          originalAmountMinor:t.originalAmount,
+          refundedAmountMinor:t.refundedAmount});
+      });
+      const fullPayment = data.chargeStatus==="PAID" &&
+        data.refundedAmount===0 &&
+        data.amount===data.originalAmount && data.amount>0 &&
+        transactions.some(t=>t.paymentType==="CREDIT" &&
+          t.status==="PAID" && t.refundedAmountMinor===0 &&
+          t.amountMinor===data.amount && t.originalAmountMinor===data.amount) &&
+        transactions.every(t=>t.status!=="CHARGEBACK" &&
+          t.status!=="REFUNDED" && t.status!=="PARTIALLY_REFUNDED" &&
+          t.status!=="CANCELED");
+      // This confirms the charge read at an instant, not tenant entitlement.
+      return Object.freeze({merchantChargeId,
+        providerChargeId:expectedProviderChargeId,
+        providerStatus:data.chargeStatus,
+        amountMinor:data.amount,
+        originalAmountMinor:data.originalAmount,
+        refundedAmountMinor:data.refundedAmount,
+        paymentObservedAtProvider:fullPayment,
+        entitlementVerified:false,
+        licenseActivated:false});
+    },
     async getSubscriptionForReconciliation(subscriptionId) {
       requireUuid(subscriptionId);
       const data=await request("/subscriptions/"+subscriptionId);
