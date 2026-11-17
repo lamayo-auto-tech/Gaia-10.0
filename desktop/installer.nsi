@@ -167,6 +167,16 @@ Section "GAIA"
     MessageBox MB_OK "A copia dos arquivos falhou. Feche o GAIA e execute o instalador novamente."
     Abort
   files_ok:
+  ; Electron requires these adjacent to GAIA.exe before any app code can run.
+  ; Do not mark an install as complete if NSIS copied only GAIA.exe.
+  IfFileExists "$INSTDIR\icudtl.dat" 0 electron_runtime_missing
+  IfFileExists "$INSTDIR\resources.pak" 0 electron_runtime_missing
+  IfFileExists "$INSTDIR\v8_context_snapshot.bin" 0 electron_runtime_missing
+  Goto electron_runtime_ready
+  electron_runtime_missing:
+    MessageBox MB_ICONSTOP|MB_OK "A instalacao nao copiou os arquivos essenciais do Electron. O GAIA nao sera marcado como instalado. Reexecute um instalador completo e verificado; seus dados locais foram preservados."
+    Abort
+  electron_runtime_ready:
   FileOpen $0 "$INSTDIR\gaia-install.id" w
   FileWrite $0 "${GAIA_MARKER}"
   FileClose $0
