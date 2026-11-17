@@ -16,8 +16,8 @@
   "licenseActivationEnabled": false,
   "commercialReleaseApproved": false,
   "status": "unsigned-candidate-startup-diagnostic-v2",
-  "provenance": "Render candidate dep-dbu27j08v5cc73bna7u0 LIVE; NSIS SHA-256 verified",
-  "externalDownloadIndependentlyConfirmed": false,
-  "publicGetVerifiedFrom": null,
-  "publicGetVerification": null
+  "provenance": "Render Windows Candidate dep-dbu27j08v5cc73bna7u0 LIVE; independent public download and 209 tests in staging dep-dbu2b9m7bikc7383eb70",
+  "externalDownloadIndependentlyConfirmed": true,
+  "publicGetVerifiedFrom": "Render staging dep-dbu2b9m7bikc7383eb70",
+  "publicGetVerification": "Full public HTTPS GET 156884957 bytes; SHA-256 matched; 209 tests passed"
 }
