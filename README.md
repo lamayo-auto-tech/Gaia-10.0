@@ -1,18 +1,17 @@
-> **Atualização de 17/11/2026: GAIA Windows Candidate com diagnóstico PicPay 403.**
-> Build do código e15fe3a049e0, para Windows x64, publicado no Render.
-> Arquivo: gaia-1.4.0-candidate-e15fe3a049e0-windows-x64.exe (156.886.812 bytes).
-> SHA-256: 26ef7348bfbd9c207dcab20ef457c754b0d46c735e67ef5f82c33fc554bb23a6
-> [**Baixar Candidate atualizado**](https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-e15fe3a049e0-windows-x64.exe)
-> · [guia e critérios de validação](docs/GAIA-WINDOWS-CANDIDATE-E15FE3A049E0.md)
-> · [incidente PicPay 403](docs/infra/GAIA-PICPAY-WALLET-403-20261117.md)
+> **Atualização de 17/11/2026: GAIA Windows Candidate com teste seguro de conexão PicPay.**
+> Código compilado: a31f3211e4de. O novo botão "Testar conexão PicPay (sem cobrança)"
+> verifica OAuth e leitura da API do PicPay com autenticação do comprador.
+> Arquivo: gaia-1.4.0-candidate-a31f3211e4de-windows-x64.exe (156.886.870 bytes).
+> SHA-256: 804795cf74e931e75b433caaca0302bc72bfed948234dab155560c59bca8d19f
+> [**Baixar Candidate atualizado**](https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-a31f3211e4de-windows-x64.exe)
+> · [guia e estado de homologação](docs/GAIA-WINDOWS-CANDIDATE-A31F3211E4DE.md)
+> · [diagnóstico da rotação](docs/infra/GAIA-WALLET-ROTATION-DIAGNOSTIC-20261117.md)
 > · [site Wix](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/).
-> **Ainda não homologado para comercialização:** API PicPay negou consultas GET de
-> pedidos com 403, dois pedidos permanecem uncertain e nenhum pagamento,
-> entitlement ou licença vinculada ao dispositivo foi confirmado.
-> O botão de pagamento continua protegido contra cobranças duplicadas.
-> Binário hospedado no Render, ainda não anexado ao GitHub Releases.
-
-
+> **Ainda não homologado para comercialização:** os novos segredos no Supabase
+> ainda precisam de prova por consulta real autorizada; dois pedidos `uncertain`
+> não foram reconciliados e nenhuma licença vinculada ao computador foi emitida.
+> O novo teste NÃO cria cobrança, altera pedidos, confirma `x-seller-token`
+> ou libera Premium. Binário hospedado no Render, não no GitHub Releases.
 
 > **PicPay Link para cobrança real (17/11/2026):** preparado
 > no backend de produção com OAuth segregado, consentimento do comprador,
