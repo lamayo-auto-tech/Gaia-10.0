@@ -1,3 +1,16 @@
+# GAIA | Login comercial inválido e clareza do cadastro (17/11/2026)
+
+- Print do usuário: login na tela Assinatura e cobrança exibia "Não foi possível confirmar a solicitação. Confira os dados e tente novamente"; ocorrência distinta do antigo bloqueio de CSP "Failed to fetch".
+- Diagnóstico confirmado via Supabase conectado: `auth.users` do projeto comercial tinha **zero contas**; os logs `auth_logs` de 17/11, entre 07:20 e 08:10 UTC, registraram **2 POST HTTP 400 `invalid_credentials`**. Não foi tentativa de pagamento. Não ler ou solicitar senhas do usuário.
+- UI Windows já diferencia conta local da conta comercial, porém o antigo `accountRequest()` ocultava o erro de autenticação com resposta genérica. Adicionado `client/src/features/commercialAuthErrors.ts` com mapeamento em português para códigos `invalid_credentials`, `email_not_confirmed`, `email_address_not_authorized`, excesso de tentativas, serviço indisponível, etc., sem mostrar respostas brutas do provedor. Alterado `CommerceAccount.tsx` com orientação de primeiro acesso usando botão "Criar conta"; **não** criar contas automaticamente, nem burlar confirmação de e-mail.
+- Dependência operacional ainda não validada: envio SMTP customizado para confirmar novos cadastros externos. Supabase padrão só envia para endereços autorizados da equipe. Não afirmar capacidade geral de cadastro comercial até homologar confirmação real de e-mail, sem desabilitar verificações.
+- Render staging `dep-dbu0fqu7bikc73fuhb2g` foi LIVE com **192 testes aprovados / 0 falhas e 1 ignorado**. O novo candidato passou depois por **193/193** testes, incluindo download HTTPS integral de arquivo de 156880978 bytes.
+- NSIS Candidate `dep-dbu0g23m8hqs73dol1n0` LIVE, fonte `1c1078d4a1831eea29d92336807cdcd225492d6e`, artefato `gaia-1.4.0-candidate-1c1078d4a183-windows-x64.exe`, SHA-256 `474baf4c33da2bd689ed36a0958904dde7efe459f7bcde4e1509958164ba9b82`, `WALLET_UI true`.
+- Render staging de download `dep-dbu0jsgu01pc73dan4gg` confirmou **HTTPS GET completo + SHA-256** e 193 testes. Link Wix foi substituído, publicado e relido: https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-1c1078d4a183-windows-x64.exe. Avisos de instalador sem assinatura e risco de cobrança real voluntária permanecem.
+- Banco comercial continua com **0 orders, 0 entitlements, 0 usuários** no momento da consulta, `charges_enabled=true`. **Ainda não comprovado pagamento real liquidado ou ativação Premium na instalação Windows**, nem assinatura Authenticode ou teste nativo. Não promover para stable nem afirmar homologação completa.
+
+---
+
 # GAIA | Correção de 'Failed to fetch' no login comercial (17/11/2026)
 
 - Captura do usuário: tela **Assinatura e cobrança > Conta de assinatura GAIA** apresentava `Failed to fetch` ao tentar entrar.
