@@ -535,6 +535,7 @@ Deno.serve(async(req:Request)=>{
     try{enabled=(await policy()).enabled;}catch{}
     return response(200,{service:"gaia-wallet-live-gateway",
       chargesEnabled:enabled,paymentMode:"production_wallet_prepaid",
+      guestCheckoutEnabled:Deno.env.get("GAIA_WALLET_GUEST_CHECKOUT_ENABLED")==="true",
       automaticRecurrence:false,paidEntitlementOnConfirmedPayment:true,deviceLicenseIssued:false},origin);
   }
   // Trusted callback worker: NO user privileges, only exact project service key.
