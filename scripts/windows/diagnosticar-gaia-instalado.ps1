@@ -86,9 +86,11 @@ $electronRuntime = @{}
 foreach ($name in @('icudtl.dat', 'resources.pak', 'v8_context_snapshot.bin')) {
   $path = Join-Path $installedFolder $name
   $asset = Get-Item -LiteralPath $path -ErrorAction SilentlyContinue
+  $length = 0
+  if ($asset -and -not $asset.PSIsContainer) { $length = [int64]$asset.Length }
   $electronRuntime[$name] = [ordered]@{
-    present = [bool]$asset
-    sizeBytes = if ($asset) { [int64]$asset.Length } else { 0 }
+    present = [bool]($asset -and -not $asset.PSIsContainer)
+    sizeBytes = $length
   }
 }
 $probeProfile = Join-Path $env:TEMP ('GAIA-Startup-Probe-' + [guid]::NewGuid().ToString('N'))
