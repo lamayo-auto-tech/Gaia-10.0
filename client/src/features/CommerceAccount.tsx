@@ -24,6 +24,20 @@ type Subscription = {
  * service_role or payment provider credentials with the Windows executable.
  */
 let cachedCommerceSession:{token:string;receipt:Subscription}|undefined;
+// PicPay Wallet checkout URLs can carry query parameters which must be kept.
+// Only allow the trusted provider's HTTPS checkout origin and pathname.
+function trustedPicPayCheckout(raw:unknown,oneTime=false):string|null {
+  if(typeof raw!=="string")return null;
+  try {
+    const url=new URL(raw);
+    if(url.protocol!=="https:"||url.username||url.password||url.port||url.hash)return null;
+    if(oneTime) {
+      if(url.hostname!=="link.picpay.com")return null;
+    } else if(url.hostname!=="app.picpay.com"||
+              !url.pathname.startsWith("/checkout/"))return null;
+    return url.toString();
+  } catch{return null;}
+}
 export default function CommerceAccount() {
   const authOrigin = (import.meta.env.VITE_GAIA_COMMERCE_AUTH_URL ?? "").trim();
   const publicKey = (import.meta.env.VITE_GAIA_COMMERCE_PUBLIC_KEY ?? "").trim();
@@ -64,9 +78,9 @@ export default function CommerceAccount() {
   const openWalletOrder=subscription?.oneTimePayments?undefined:
     subscription?.transactions?.find(transaction=>
       ["created","creating","pending","uncertain","needs_review"].includes(transaction.status));
-  // A pending order without a currently visible payment URL must be
-  // reconciled or recovered, never replaced by a second charge.
-  const walletNeedsReview=Boolean(openWalletOrder && !checkoutUrl);
+  // Never allow a second checkout while an order already exists,
+  // including when its original URL has been recovered.
+  const walletNeedsReview=Boolean(openWalletOrder || checkoutUrl);
 
   function licensingEndpoint(path:string): URL {
     const base=new URL(apiOrigin);
@@ -94,6 +108,28 @@ export default function CommerceAccount() {
       throw new Error(commercialAuthErrorMessage(res.status,code,operation));
     }
     return res.json() as Promise<Record<string,unknown>>;
+  }
+  async function recoverPendingWalletCheckout(token:string,manual=false) {
+    try {
+      const response=await fetch(licensingEndpoint("/v1/wallet/pending-checkout"),{
+        method:"GET",cache:"no-store",redirect:"error",
+        headers:{Authorization:"Bearer "+token}
+      });
+      if(!response.ok){
+        if(manual)setNotice("Não há link recuperável para esse pedido. Consulte o status ou procure o suporte GAIA. Não gere outra cobrança.");
+        return;
+      }
+      const payload=await response.json() as {paymentUrl?:unknown};
+      const url=trustedPicPayCheckout(payload.paymentUrl);
+      if(!url){
+        if(manual)setNotice("O endereço de pagamento recebido precisa de conferência. Não gere outra cobrança.");
+        return;
+      }
+      setCheckoutUrl(url);
+      if(manual)setNotice("Link do pedido existente recuperado. Clique em Continuar pagamento no PicPay.");
+    } catch {
+      if(manual)setNotice("Não foi possível recuperar o link agora. Não gere outra cobrança.");
+    }
   }
   async function submit(e:FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -152,6 +188,8 @@ export default function CommerceAccount() {
         const resumable=data.transactions?.find(x=>["pending","paid_observed","needs_review"].includes(x.status));
         setLinkOrderId(resumable?.orderId??"");
         setWalletReferenceId(data.transactions?.find(x=>["pending","paid","uncertain","needs_review"].includes(x.status))?.referenceId??"");
+        if(!data.oneTimePayments&&data.transactions?.some(x=>x.status==="pending"))
+          await recoverPendingWalletCheckout(token);
         setNotice(data.status==="active"
           ? "Conta conectada. Seu plano pago foi reconhecido pelo servidor GAIA."
           : "Conta conectada. O modo Free permanece disponível até a confirmação de um pagamento.");
@@ -215,14 +253,15 @@ export default function CommerceAccount() {
       const payload=await result.json() as {paymentUrl?:unknown;referenceId?:unknown;orderId?:unknown};
       if(oneTime && typeof payload.orderId==="string")setLinkOrderId(payload.orderId);
       if(!oneTime && typeof payload.referenceId==="string")setWalletReferenceId(payload.referenceId);
-      const url=typeof payload.paymentUrl==="string"?new URL(payload.paymentUrl):null;
-      if(!url || url.protocol!=="https:" || url.username || url.password || url.search || url.hash ||
-         url.hostname!==(oneTime?"link.picpay.com":"app.picpay.com"))
-        throw new Error("O retorno do pagamento precisa de conferência.");
-      setCheckoutUrl(url.toString());
+      const url=trustedPicPayCheckout(payload.paymentUrl,oneTime);
+      if(!url)throw new Error("O retorno do pagamento precisa de conferência.");
+      setCheckoutUrl(url);
       setNotice(oneTime
         ? "Cobrança avulsa criada. Abra o link PicPay. O pagamento não é renovado automaticamente."
-        : "Pedido criado. Abra o pagamento do PicPay e aguarde a confirmação.");
+        : "Pedido criado. Abrindo o PicPay; se não abrir, use o link Continuar pagamento.");
+      // Electron intercepts trusted PicPay popups and opens the system browser.
+      // If the popup is blocked, the explicit link below remains usable.
+      try{window.open(url,"_blank","noopener,noreferrer");}catch{}
     } catch(error) {
       // If the provider response was ambiguous, the backend reserved the
       // attempt before contacting PicPay. Recover its reference by READ ONLY
@@ -345,6 +384,10 @@ export default function CommerceAccount() {
       setSubscription(next);
       cachedCommerceSession={token:accessToken,receipt:next};
       updateCommerceSession(accessToken,next);
+      if(!next.oneTimePayments&&next.transactions?.some(x=>x.status==="pending"))
+        await recoverPendingWalletCheckout(accessToken);
+      else if(!next.oneTimePayments)
+        setCheckoutUrl("");
       // A previously uncertain order may be discovered by a status refresh
       // even when the checkout response contained no reference. Next refresh
       // can reconcile that order, without ever creating a new payment.
@@ -473,10 +516,19 @@ export default function CommerceAccount() {
               </fieldset>
             </form>
           )}
+          {openWalletOrder?.status==="pending" && !checkoutUrl &&
+            !subscription.oneTimePayments && (
+              <button type="button" className="secondary" disabled={busy}
+                onClick={()=>void recoverPendingWalletCheckout(accessToken,true)}>
+                Recuperar link do pagamento existente
+              </button>
+          )}
           {checkoutUrl && (
             <p className="notice">
               <a href={checkoutUrl} target="_blank" rel="noopener noreferrer">
-                {t("Abrir pagamento seguro no PicPay")}
+                {openWalletOrder
+                  ? "Continuar pagamento seguro no PicPay (pedido existente)"
+                  : t("Abrir pagamento seguro no PicPay")}
               </a>
             </p>
           )}
