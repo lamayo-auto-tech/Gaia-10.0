@@ -9,7 +9,7 @@
 - [Baixar instalador Candidate Windows x64](https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-e15fe3a049e0-windows-x64.exe).
 - [Site Wix atualizado](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/).
 - [Build Render](https://dashboard.render.com/static/srv-dbtorm15efls73cjp8dg): dep-dbubg0vf3r2c73aiifb0, estado LIVE, compilação cruzada Linux → Windows, hash verificado.
-- [Incidente de cobrança PicPay 403 e caminhos de correção](docs/infra/GAIA-PICPAY-WALLET-403-20261117.md).
+- [Incidente de cobrança PicPay 403 e caminhos de correção](infra/GAIA-PICPAY-WALLET-403-20261117.md).
 - O executável está hospedado no Render; o GitHub contém código, manifesto e link, **não** o asset binário no Releases.
 - Sem Authenticode, sem homologação Windows 11 desta compilação e sem integração PicPay paga de ponta a ponta.
 
