@@ -120,6 +120,27 @@ export default function Operations({
           "Selecione destinos Meta ou Google já vinculados. Os destinos de um mesmo plano compartilham a execução. Campanhas externas precisam de adoção própria antes de receber controles."
         )}
       </p>
+      <article className="card" aria-label="O que oferece Operações unificadas">
+        <h2>Para que servem as Operações unificadas?</h2>
+        <p>Para executar e acompanhar ações em grupo sobre campanhas
+          gerenciadas pelo GAIA, evitando repetir o mesmo trabalho em cada conta.</p>
+        <ul>
+          <li><strong>Até 20 planos por revisão:</strong> selecione planos e
+            seus destinos já vinculados a contas Meta Ads e Google Ads.</li>
+          <li><strong>Controle operacional:</strong> prepare pedidos para pausar,
+            retomar, alterar orçamentos diários ou coletar métricas por período.</li>
+          <li><strong>Revisão antes de executar:</strong> confira contas,
+            valores e destinos e confirme explicitamente cada lote.</li>
+          <li><strong>Acompanhamento:</strong> consulte resultados por item,
+            incluindo falhas, execuções parciais e estados incertos que
+            precisam de conferência antes de qualquer repetição.</li>
+        </ul>
+        <p className="muted"><strong>Plano:</strong> GAIA Studio.
+          Requer conexão autorizada, permissões da API e campanhas já
+          vinculadas. Campanhas descobertas fora do GAIA não recebem
+          controle automático. Alterações reais podem afetar anúncios e
+          orçamento após sua aprovação.</p>
+      </article>
       <Feedback action={action} />
       {truncated && (
         <p role="status">
