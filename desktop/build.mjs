@@ -52,6 +52,26 @@ const stage = join(root, ".local/desktop-stage");
 const python = process.platform === "win32" ? "python" : "python3";
 execFileSync(python, ["desktop/download-assets.py"], { stdio: "inherit" });
 execFileSync(python, ["desktop/extract-assets.py"], { stdio: "inherit" });
+// Candidate-only integration preview. The Render build command disables
+// commerce by default; this opt-in controls ONLY the newly packaged preview,
+// never the stable release, signature gate, or server charge permissions.
+// The public key is safe to embed; private PicPay keys must stay in Supabase.
+if (process.env.GAIA_WINDOWS_BUILD_CHANNEL==="candidate" &&
+    process.env.GAIA_CANDIDATE_COMMERCE_PREVIEW==="true") {
+  const key=process.env.GAIA_CANDIDATE_SUPABASE_PUBLISHABLE_KEY??"";
+  if (!/^sb_publishable_[A-Za-z0-9_-]{16,}$/.test(key))
+    throw new Error("CANDIDATE_COMMERCE_PUBLIC_KEY_REQUIRED");
+  Object.assign(process.env,{
+    VITE_GAIA_COMMERCE_ENABLED:"true",
+    VITE_GAIA_COMMERCE_AUTH_URL:"https://mcyazcafcjefpqawepcy.supabase.co",
+    VITE_GAIA_COMMERCE_PUBLIC_KEY:key,
+    VITE_GAIA_LICENSING_API_URL:"https://mcyazcafcjefpqawepcy.supabase.co/functions/v1/gaia-wallet-live-gateway",
+    VITE_GAIA_COMMERCE_CHECKOUT_ENABLED:"true",
+    VITE_GAIA_APPROVED_TERMS_VERSION:"gaia-wallet-2026.11.17",
+    VITE_GAIA_APPROVED_PRIVACY_VERSION:"gaia-privacy-2026.11.17",
+    VITE_GAIA_APPROVED_LEGAL_URL:"https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/termos-contratacao.html",
+  });
+}
 execFileSync(
   process.platform === "win32" ? "npm.cmd" : "npm",
   ["run", "build"],
