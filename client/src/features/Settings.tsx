@@ -48,6 +48,7 @@ export default function Settings({
     [invite, setInvite] = useState<Schemas["Invitation"]>(),
     [events, setEvents] = useState<Schemas["AuditEvent"][]>([]),
     [cursor, setCursor] = useState<string | null>(null),
+    [recoveryKey, setRecoveryKey] = useState<Schemas["PasswordRecoveryKeyResult"]>(),
     [confirm, setConfirm] = useState<{
       title: string;
       perform: () => Promise<void>;
@@ -294,10 +295,62 @@ export default function Settings({
             />
             <button disabled={action.busy}>{t("Alterar senha")}</button>
           </form>
+          <hr />
+          <h3>Chave de recuperação de senha</h3>
+          <p>
+            Crie uma chave pessoal para conseguir redefinir sua senha nesta
+            instalação se esquecê-la. Guarde a chave fora do computador.
+            Ela não será exibida novamente e deixa de funcionar após o uso.
+          </p>
+          <form
+            onSubmit={e => {
+              const f = data(e), form = e.currentTarget;
+              void action.run(async () => {
+                const result = await raw<"PasswordRecoveryKeyResult">(
+                  "/auth/recovery/key",
+                  "POST",
+                  { currentPassword: value(f, "recoveryCurrentPassword") },
+                  {
+                    Authorization: "Bearer " + (await currentAccess()),
+                    "X-CSRF-Token": await csrf(),
+                  }
+                );
+                setRecoveryKey(result);
+                form.reset();
+              }, "Chave gerada. Copie e guarde em local seguro.");
+            }}
+          >
+            <Secret
+              label="Confirme sua senha atual"
+              name="recoveryCurrentPassword"
+              autoComplete="current-password"
+            />
+            <button disabled={action.busy} type="submit">
+              Gerar ou substituir chave de recuperação
+            </button>
+          </form>
+          {recoveryKey && (
+            <div className="notice" role="status">
+              <p><strong>Guarde esta chave agora.</strong> Não é enviada por e-mail.</p>
+              <Field label="Sua chave de recuperação (exibição única)">
+                <input
+                  type="text"
+                  readOnly
+                  value={recoveryKey.recoveryCode}
+                  onFocus={e => e.currentTarget.select()}
+                  aria-label="Chave de recuperação: copie e guarde em local seguro"
+                />
+              </Field>
+              <p>Válida até {date(recoveryKey.expiresAt)}. Uma nova chave substitui a anterior.</p>
+              <button className="quiet" type="button" onClick={() => setRecoveryKey(undefined)}>
+                Já guardei minha chave. Ocultar.
+              </button>
+            </div>
+          )}
           <p className="muted">
-            {t(
-              "Não há recuperação por e-mail nesta versão. Guarde sua senha com segurança."
-            )}
+            Se esquecer a senha, use esta chave na opção "Esqueci minha senha"
+            do login. Sem a chave cadastrada, não é seguro redefinir o acesso
+            apenas com o endereço de e-mail.
           </p>
         </article>
         <article className="card">
