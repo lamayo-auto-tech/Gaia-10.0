@@ -28,6 +28,7 @@ import "../desktop/commercial-signing-gate.test.mjs";
 import "../desktop/windows-local-no-actions.test.mjs";
 import "../desktop/picpay-local-oauth.test.mjs";
 import "./gaia-update-and-password-recovery.test.mjs";
+import "./local-signup-without-invite.test.mjs";
 // Real staging HTTPS integration: no credentials, no money movements.
 import "../integration/gaia-supabase-live.test.mjs";
 import "../integration/picpay-link-production-health.test.mjs";
