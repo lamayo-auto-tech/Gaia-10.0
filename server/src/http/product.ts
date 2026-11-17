@@ -161,6 +161,35 @@ export function productRouter(p: Product, web = false) {
     )
   );
   router.post(
+    "/auth/recovery/key",
+    wrap(async (req, res) => {
+      if (web) throw new ApplicationError("CAPABILITY_NOT_SUPPORTED");
+      const body = input("PasswordRecoveryKeyRequest", req.body);
+      const result = await p.auth.issueRecoveryKey(
+        await actor(req),
+        body.currentPassword,
+        refresh(req),
+        proof(req)
+      );
+      return send(res, "PasswordRecoveryKeyResult", result);
+    })
+  );
+  router.post(
+    "/auth/recovery/reset",
+    wrap(async (req, res) => {
+      if (web) throw new ApplicationError("CAPABILITY_NOT_SUPPORTED");
+      p.auth.verifyPreauth(cookies(req).gaia_preauth, proof(req));
+      const body = input("PasswordRecoveryResetRequest", req.body);
+      const result = await p.auth.recoverPassword(
+        body.email,
+        body.recoveryCode,
+        body.newPassword,
+        req.ip ?? "local"
+      );
+      return send(res, "PasswordRecoveryResetResult", result);
+    })
+  );
+  router.post(
     "/auth/password",
     wrap(async (req, res) => {
       const b = input("PasswordChangeRequest", req.body),
