@@ -27,11 +27,13 @@ Deno.serve(async req=>{
   const raw=await req.text().catch(()=>null);
   if(raw===null||enc.encode(raw).byteLength>4096)
     return reply(413,"BODY_TOO_LARGE");
-  let body:Record<string,unknown>;
-  try{body=JSON.parse(raw);}catch{return reply(400,"PAYLOAD_INVALID");}
+  let parsed:unknown;
+  try{parsed=JSON.parse(raw);}catch{return reply(400,"PAYLOAD_INVALID");}
+  if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))
+    return reply(422,"PAYLOAD_INVALID");
+  const body=parsed as Record<string,unknown>;
   const ref=body.referenceId,authorizationId=body.authorizationId;
-  if(!body||typeof body!=="object"||Array.isArray(body)||
-     typeof ref!=="string"||!UUID.test(ref)||
+  if(typeof ref!=="string"||!UUID.test(ref)||
      typeof authorizationId!=="string"||
      !/^[A-Za-z0-9_-]{1,128}$/.test(authorizationId))
     return reply(422,"PAYLOAD_INVALID");
