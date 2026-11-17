@@ -8,7 +8,7 @@ export function commercialAuthErrorMessage(
   operation: "login" | "signup" | "recover"
 ): string {
   if (status===429 || code==="over_request_rate_limit" ||
-      code==="over_email_send_rate_limit" || code==="over_email_send_rate_limit") {
+      code==="over_email_send_rate_limit") {
     return "Muitas tentativas de acesso ou envio de e-mail. Aguarde antes de tentar novamente.";
   }
   if (code==="email_not_confirmed") {
