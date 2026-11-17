@@ -139,6 +139,17 @@ foreach ($name in $stableMarkers.Keys) {
 $profile = Join-Path ([IO.Path]::GetTempPath()) ("GAIA-Windows-Smoke-" + [guid]::NewGuid().ToString("N"))
 $env:GAIA_WINDOWS_INSTALL_DIR = $candidatePath
 $env:GAIA_WINDOWS_PROFILE = $profile
+if (-not (Get-Command node -ErrorAction SilentlyContinue) -or
+    -not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
+  throw "GAIA_SMOKE_REQUIRES_LOCAL_NODE_AND_NPM"
+}
+if ((& node --version).Trim() -notmatch "^v24\\.") {
+  throw "GAIA_SMOKE_REQUIRES_NODE24"
+}
+if (-not (Test-Path -LiteralPath (Join-Path $root "node_modules\\@playwright\\test") -PathType Container)) {
+  & npm.cmd ci --no-audit --no-fund
+  if ($LASTEXITCODE -ne 0) { throw "GAIA_SMOKE_DEPENDENCIES_UNAVAILABLE" }
+}
 & node --test tests/desktop/windows.smoke.mjs
 if ($LASTEXITCODE -ne 0) { throw "GAIA_WINDOWS_SMOKE_FAILED" }
 $uninstalled = $false
