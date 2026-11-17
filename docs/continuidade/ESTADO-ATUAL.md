@@ -1,3 +1,47 @@
+# Checkpoint GAIA — recuperação, atualizações e assinatura Windows (16/11/2026)
+
+- **Recuperação da senha local com chave pré-cadastrada:** migração aditiva
+  `0018_password_recovery.sql` na branch, endpoints
+  `/auth/recovery/key` e `/auth/recovery/reset`, Argon2id, HMAC de 256 bits,
+  expiração de 180 dias, CSRF, rate limiting, consumo único atômico e
+  revogação de sessões. Configurações permite criar/guardar a chave, e
+  o login exibe formulário de redefinição. Não permite reset só por e-mail.
+  A migração foi commitada, mas **não aplicada nem testada em um Windows
+  com banco real existente** nesta sessão.
+- **Verificação de versões:** `desktop/update-checker.mjs` consulta
+  `release.json` público da Wix, sem seguir redirecionamentos, e só
+  notifica versões estáveis assinadas, testadas e aprovadas; comparador
+  semver, hash, editor, tamanho e nome de arquivo. `desktop/main.mjs`
+  consulta no início e a cada 6 h enquanto aberto, notifica no Windows
+  e via evento IPC limitado pelo preload; Configurações mostra
+  `Verificar atualizações` e a aplicação exibe aviso interno.
+  Não baixa/instala EXE automaticamente e não anuncia o Candidate.
+  Como o manifesto público ainda está bloqueado, não há nova versão
+  comercial para notificar no momento.
+- Suíte portátil Render `dep-dbts2a6k1f9s739jcm50`: **137 testes
+  aprovados, 0 falhas** (recovery estrutural, atualizado e segurança).
+- Compilação `dep-dbts2vcipgvc73a06mig` falhou em dois testes antigos
+  mal tipados; corrigido o import sem extensão e `sample.transactions[0]!`.
+  A compilação seguinte `dep-dbts3pg8v5cc73b6nppg` concluiu
+  `contracts:check`, `type-check` e compilação React/server, chegou
+  à etapa NSIS. Foi corrigido em seguida o reconhecimento de versão no
+  preload. Nova versão de teste final `dep-dbts5nsastbc73913fk0`
+  foi solicitada e está **na fila**; inclui teste unitário real de
+  Argon2id/HMAC e `npm test` como pré-condição do build.
+  **Ainda sem confirmação de EXE dessa revisão**.
+- Assinatura digital Authenticode, certificado válido, teste nativo
+  Windows 10/11, testes de instalação/upgrades e publicação comercial
+  continuam pendentes; não existem evidências para declarar esses gates
+  concluídos. O script `scripts/windows/homologar-gaia-sem-actions.ps1`
+  e o verificador de editor `desktop/commercial-release-gate.ps1`
+  evitam depender do GitHub Actions, mas exigem execução nativa.
+- Guia da entrega: `docs/comercial/RECUPERACAO-ATUALIZACOES-WINDOWS.md`.
+  O `website/release.json` estável continua `publicDownloadAvailable=false`.
+  Não substituir a distribuição pública nem ativar pagamentos/licenças
+  sem homologação e aprovação documental.
+
+---
+
 # Checkpoint GAIA — site para clientes e entrada de recuperação de acesso (16/11/2026)
 
 - **Site Wix EXISTENTE atualizado e publicado**, sem criar domínio/site novo:
