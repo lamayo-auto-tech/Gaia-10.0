@@ -9,6 +9,7 @@ import {basename,resolve,join} from "node:path";
 
 const cwd=process.cwd();
 const checkoutUiCompiled=process.env.GAIA_CANDIDATE_COMMERCE_PREVIEW==="true";
+const guestCheckoutReleaseApproved=process.env.GAIA_GUEST_CHECKOUT_VERIFIED==="true";
 const commit=execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();
 const pkg=JSON.parse(await readFile("package.json","utf8"));
 const fileName=`gaia-${pkg.version}-candidate-${commit.slice(0,12)}-windows-x64.exe`;
@@ -43,17 +44,17 @@ const manifest={
   // The server still independently controls whether a payment is accepted.
   commercialBillingEnabled:checkoutUiCompiled,
   checkoutUiCompiled,
-  mayInitiateRealWalletCharges:checkoutUiCompiled,
+  mayInitiateRealWalletCharges:checkoutUiCompiled&&guestCheckoutReleaseApproved,
   prepaidEntitlementSupport:checkoutUiCompiled,
   licenseIssuanceEnabled:false,
-  intendedUse:checkoutUiCompiled?"free-premium-evaluation-live-wallet-checkout":"isolated-test-only",
-  disclaimer:checkoutUiCompiled
-    ? "CANDIDATE NAO ASSINADO. Checkout Wallet pode gerar cobrancas reais iniciadas pelo comprador. Sem homologacao nativa Windows."
-    : "NAO HOMOLOGADO PARA VENDAS. Teste somente em Windows isolado."
+  intendedUse:guestCheckoutReleaseApproved?"guest-wallet-evaluation":"isolated-no-charge-test-only",
+  disclaimer:guestCheckoutReleaseApproved
+    ? "CANDIDATE NAO ASSINADO. Checkout Wallet pode gerar cobrancas reais; sem homologacao nativa."
+    : "EXPERIENCIA SEM CONTA COMERCIAL EM TESTE. PAGAMENTOS DESATIVADOS ate validar recuperacao, licenca e antifraude."
 };
 await writeFile(join(dir,"candidate.json"),JSON.stringify(manifest,null,2)+"\n");
-const title=checkoutUiCompiled?"GAIA Free + Premium | Windows Candidate":"GAIA Candidate | Instalação de teste";
-const billingNotice=checkoutUiCompiled
+const title=guestCheckoutReleaseApproved?"GAIA Free + Premium | Windows Candidate":"GAIA Candidate | Compra sem cadastro em teste";
+const billingNotice=checkoutUiCompiled&&guestCheckoutReleaseApproved
   ? `<p><strong>ATENÇÃO: ESTA VERSÃO INCLUI CHECKOUT PICPAY WALLET.</strong></p>
      <p>O GAIA inicia em modo Free. Quem criar uma conta comercial e confirmar
      voluntariamente uma contratação pode gerar uma COBRANÇA REAL no PicPay.
@@ -63,8 +64,10 @@ const billingNotice=checkoutUiCompiled
      homologação de instalação em Windows nativo. Não utilize compras
      involuntárias, não insira suas chaves em computador de terceiros e
      confira as condições comerciais antes de pagar.</p>`
-  : `<p>Esta versão não tem checkout habilitado e não processa
-     contratações, cobranças ou licenças pagas.</p>`;
+  : `<p>Esta versão demonstra o fluxo de planos sem criar conta comercial.
+     Checkout não habilitado: a recuperação da identidade, antifraude e
+     emissão de licença ainda precisam ser homologadas. Não insira CPF
+     ou tente gerar cobrança neste Candidate experimental.</p>`;
 const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
