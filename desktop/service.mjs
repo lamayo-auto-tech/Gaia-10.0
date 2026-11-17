@@ -294,7 +294,6 @@ export async function startDesktop({
         await admin.query("CREATE DATABASE gaia_m0");
       }
     } finally {
-      dbOperation = "admin_pool_close";
       await admin.end();
     }
     dbOperation = "profile_pool_open";
@@ -324,7 +323,6 @@ export async function startDesktop({
         Boolean(present)
       );
     } finally {
-      dbOperation = "profile_pool_close";
       await inspection.end();
     }
     dbOperation = null;
