@@ -31,6 +31,7 @@ import "../desktop/candidate-isolation.test.mjs";
 import "../desktop/tpm-device.test.mjs";
 import "../desktop/commercial-signing-gate.test.mjs";
 import "../desktop/windows-local-no-actions.test.mjs";
+import "../desktop/installer-directory-recovery.test.mjs";
 import "../desktop/picpay-local-oauth.test.mjs";
 import "./gaia-update-and-password-recovery.test.mjs";
 import "./local-signup-without-invite.test.mjs";
