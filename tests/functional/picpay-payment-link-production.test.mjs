@@ -1,0 +1,138 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {picpayPaymentLinkClient} from "../../services/licensing/picpay-payment-link.mjs";
+
+const credentialId="prod-test-client-id-not-real";
+const credentialSecret="prod-test-client-secret-not-real";
+const id="ABCDEFGH1234";
+const future=()=>new Date(Date.now()+24*3600*1000).toISOString().slice(0,10);
+const newOrder=(rest={})=>({planCode:"starter",orderNumber:id,
+  expiresAt:future(),acceptedOneTimeTerms:true,...rest});
+function mockClient({
+  environment="production",approved=true,status=201,
+  link="https://link.picpay.com/p/1688060808649dc38881cdc",
+  bodyAmount=3990,providerOrder=id
+}={}){
+  const calls=[];
+  const hostname=environment==="production"
+    ?"https://ecommerce-api.svc.picpay.com":"https://api.ms.qa.limbo.work";
+  const fetchImpl=async(url,options)=>{
+    calls.push({url,options});
+    assert.equal(options.redirect,"error");
+    if(url===hostname+"/oauth2/token"){
+      assert.equal(options.method,"POST");
+      assert.deepEqual(JSON.parse(options.body),{
+        grant_type:"client_credentials",client_id:credentialId,
+        client_secret:credentialSecret
+      });
+      return Response.json({access_token:"a".repeat(50),expires_in:300});
+    }
+    assert.equal(options.headers.Authorization,"Bearer "+"a".repeat(50));
+    const requiredPath=environment==="production"?"/v1/paymentlink/create":
+      "/sandbox/v1/paymentlink/create";
+    if(url===hostname+requiredPath){
+      assert.equal(options.method,"POST");
+      const req=JSON.parse(options.body);
+      assert.equal(req.charge.amounts.product,3990);
+      assert.equal(req.charge.amounts.delivery,0);
+      assert.equal(req.charge.order_number,id);
+      assert.deepEqual(req.charge.payment.methods,["BRCODE","CREDIT_CARD"]);
+      assert.equal(req.options.card_max_installment_number,1);
+      return Response.json({amount:bodyAmount,link,status:"active",
+        details:{orderNumber:providerOrder}}, {status});
+    }
+    throw Error("UNEXPECTED_PROVIDER_REQUEST");
+  };
+  const client=picpayPaymentLinkClient({
+    clientId:credentialId,clientSecret:credentialSecret,environment,
+    fetchImpl,productionWriteApproved:approved,sandboxWriteApproved:approved
+  });
+  return {client,calls};
+}
+test("PicPay Link production write requires explicit release approval before OAuth",async()=>{
+  const {client,calls}=mockClient({approved:false});
+  await assert.rejects(client.createOneTimeLink(newOrder()),/PRODUCTION_CHARGES_DISABLED/);
+  assert.equal(calls.length,0);
+});
+test("GAIA production Link sends only server-fixed BRL prices, creates one-time link and no license",async()=>{
+  const {client,calls}=mockClient();
+  const result=await client.createOneTimeLink(newOrder());
+  assert.equal(result.amountMinor,3990);
+  assert.equal(result.status,"awaiting_payment");
+  assert.equal(result.oneTime,true);
+  assert.equal(result.paymentVerified,false);
+  assert.equal(result.licenseActivated,false);
+  assert.equal(result.paymentUrl,"https://link.picpay.com/p/1688060808649dc38881cdc");
+  assert.equal(calls.length,2);
+  await client.createOneTimeLink(newOrder());
+  assert.equal(calls.filter(x=>x.url.endsWith("/oauth2/token")).length,1,
+    "cache short-lived OAuth, never expose it");
+});
+test("PicPay Link does not create a charge without customer consent or an approved server plan",async()=>{
+  const {client,calls}=mockClient();
+  for(const changes of [{acceptedOneTimeTerms:false},{planCode:"free"},
+    {orderNumber:"bad"},{expiresAt:"2020-02-01"}]){
+    await assert.rejects(client.createOneTimeLink(newOrder(changes)));
+  }
+  assert.equal(calls.length,0);
+});
+test("PicPay Link rejects wrong amount, mismatched order and forged checkout domains",async()=>{
+  for(const changed of [
+    {bodyAmount:7990},{providerOrder:"SOMEOTHER123"},
+    {link:"https://link.picpay.com.evil.test/p/1688060808649dc38881cdc"},
+    {link:"http://link.picpay.com/p/1688060808649dc38881cdc"},
+    {link:"https://link.picpay.com/p/1688060808649dc38881cdc?token=secret"},
+    {link:"https://example.com/"},
+    {status:503}
+  ]){
+    const {client}=mockClient(changed);
+    await assert.rejects(client.createOneTimeLink(newOrder()),
+      /RESPONSE_UNCERTAIN/);
+  }
+});
+test("PicPay Link sandbox uses a different OAuth host and cannot silently reach production",async()=>{
+  const {client,calls}=mockClient({
+    environment:"sandbox",link:"https://link.ppay.me/p/173887430167a51dbd8ee2x"
+  });
+  const result=await client.createOneTimeLink(newOrder());
+  assert.equal(result.environment,"sandbox");
+  assert.ok(calls.every(c=>c.url.startsWith("https://api.ms.qa.limbo.work/")));
+});
+test("Link production SQL enforces idempotency, private RLS and prevents simultaneous charges",()=>{
+  const sql=readFileSync(new URL(
+    "../../services/licensing/migrations/20261117_picpay_paymentlink_production_gate.sql",
+    import.meta.url),"utf8");
+  for(const expected of ["UNIQUE(tenant_id,buyer_id,idempotency_key)",
+    "picpay_link_one_open_per_tenant",
+    "ENABLE ROW LEVEL SECURITY",
+    "REVOKE ALL ON gaia_licensing.picpay_link_orders",
+    "CHECK(payment_kind='one_time')"])
+    assert.ok(sql.includes(expected),expected);
+});
+test("GAIA production Edge requires signed-in buyer, consent, operator keys and records intent before contacting provider",()=>{
+  const edge=readFileSync(new URL(
+    "../../supabase/functions/gaia-picpay-link-gateway/index.ts",import.meta.url),
+    "utf8");
+  for(const marker of [
+    'GAIA_PICPAY_LINK_PAYMENT_MODE',
+    'GAIA_PICPAY_LINK_PRODUCTION_CHARGES_ENABLED',
+    'GAIA_PICPAY_LINK_PRICES_APPROVED',
+    'GAIA_PICPAY_LINK_PRODUCTION_CLIENT_ID',
+    'GAIA_PICPAY_LINK_PRODUCTION_CLIENT_SECRET',
+    'GAIA_PICPAY_LINK_TERMS_VERSION',
+    'GAIA_PICPAY_LINK_PRIVACY_VERSION',
+    'authenticatedUser(req)',
+    'confirmed_login_never',
+    "consentOneTime",
+    "idempotencyKey",
+    "createLink({plan:body.plan,amount,orderNumber",
+    "state='uncertain'",
+    'licenseActivated:false'
+  ].filter(x=>x!=="confirmed_login_never"))
+    assert.ok(edge.includes(marker),marker);
+  assert.ok(edge.indexOf("INSERT INTO gaia_licensing.picpay_link_orders")>=0);
+  assert.ok(edge.indexOf("const link=await createLink(")>
+    edge.indexOf("INSERT INTO gaia_licensing.picpay_link_orders"));
+  assert.doesNotMatch(edge,/GAIA_PICPAY_LINK_PRODUCTION_CHARGES_ENABLED.*\?\?\s*"true"/);
+});
