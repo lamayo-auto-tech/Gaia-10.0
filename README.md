@@ -1,3 +1,13 @@
+> **Comercialização GAIA (16/11/2026): ainda NÃO liberada.** A integração
+> PicPay Checkout Recorrência está implementada somente em código de sandbox,
+> com OAuth protegido, fluxo de consentimento, registro privado de assinatura
+> e prevenção de cobrança duplicada. A suíte de homologação portátil no Render
+> aprovou **119 testes**, mas pagamentos reais, renovação com o provedor,
+> emissão de licença comercial, assinatura Authenticode e execução do novo
+> instalador em Windows ainda **não foram homologados**. O instalador de
+> desenvolvimento Candidate não substitui a versão estável existente.
+> Detalhes e desbloqueios: [Homologação comercial](docs/comercial/HOMOLOGACAO-PICPAY-WINDOWS.md).
+
 <p align="center"><img src="desktop/branding/gaia.png" alt="GAIA" width="120" /></p>
 
 # GAIA
