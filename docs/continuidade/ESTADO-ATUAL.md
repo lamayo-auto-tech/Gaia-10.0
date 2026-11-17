@@ -1,3 +1,43 @@
+# Checkpoint GAIA — site para clientes e entrada de recuperação de acesso (16/11/2026)
+
+- **Site Wix EXISTENTE atualizado e publicado**, sem criar domínio/site novo:
+  https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/
+  MetaSiteId `f53fc134-ba63-4896-abaf-8b407d0b18fc`.
+- A homepage (`website/index.html`) foi inteiramente reorganizada para
+  público final: hero de produto, integrações, casos de uso, soluções,
+  contato e dúvidas. Saíram da vitrine os avisos de preparação, mock de
+  checkout, planos não homologados, Candidate experimental e detalhes
+  de implementação. O botão fixo e o CTA principal abrem diretamente
+  `https://wa.me/5521975867586` com opção de mensagem contextual.
+- `website/assets/customer-site.css` adiciona layout responsivo,
+  WhatsApp flutuante, acessibilidade por teclado e redução de movimento.
+  `pagamentos.html` virou página simples de atendimento comercial, sem
+  apresentar pagamentos inexistentes como ativos. `legal.html` agora
+  apresenta informações factuais do site e privacidade sem textos de
+  minuta em construção. `robots.txt` permite indexação do conteúdo público.
+- `website/release.json` e sua validação continuam **fail closed**.
+  A homepage não divulga instalador Candidate não assinado; o download
+  estável futuro só pode aparecer após assinatura, testes reais Windows,
+  autorização e distribuição HTTPS. **Nenhum instalador comercial foi
+  liberado** por esta alteração.
+- Login do GAIA Desktop (`client/src/App.tsx`) contém agora botão
+  `Esqueci minha senha`, com orientações para preservar dados e pedir
+  apoio via WhatsApp. URL de suporte fixada na allowlist do Electron
+  `shared/external-help.mjs`. **Este botão é assistência, NÃO redefine
+  senhas locais**; mecanismo de recuperação autônoma com prova de
+  titularidade/segundo fator ainda deve ser implementado e homologado.
+  A versão EXE anterior não foi alterada retroativamente.
+- Render staging publicou versão `33c9e3d666b9fb2c8fdfac899e0fb94e507f19d2`
+  com **127 testes aprovados** e 0 falhas. Compilação Candidate a partir
+  de `543bc1eca5d8086b596f4da18e463578f0070a67` iniciada no
+  Render `gaia-candidate-installer-preview`, deploy
+  `dep-dbtrg1bl550s7394rgr0`; confirmação do build e
+  validação nativa Windows ainda precisam ser verificadas.
+- **Commercial NO-GO** mantido: pagamentos e licenças PicPay não
+  homologados, executável assinado e testes nativos Windows pendentes.
+
+---
+
 # Checkpoint GAIA — alternativa ao GitHub Actions e OAuth PicPay (16/11/2026)
 
 - **GitHub Actions** segue sem alocar runner Windows (`runner_id=0`, zero ms de execução); a falta de runner é comprovada, mas a causa exata no faturamento/assinatura do usuário requer verificação da própria conta GitHub.
