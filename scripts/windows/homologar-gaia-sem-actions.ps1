@@ -15,9 +15,18 @@ $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\.."))
 Set-Location -LiteralPath $root
 $expectedChannel = "candidate"
 $stablePath = Join-Path $env:LOCALAPPDATA "Programs\GAIA"
-$candidatePath = Join-Path $env:LOCALAPPDATA "Programs\GAIA Candidate"
+$existingCandidatePath = Join-Path $env:LOCALAPPDATA "Programs\GAIA Candidate"
+# Real user may already have a broken Candidate. Smoke must not touch it.
+$candidatePath = Join-Path $env:LOCALAPPDATA ("Programs\GAIA Candidate - Homologacao " + [guid]::NewGuid().ToString("N").Substring(0,8))
 if (Test-Path -LiteralPath $candidatePath) {
-  throw "GAIA_CANDIDATE_ALREADY_INSTALLED_DO_NOT_OVERWRITE"
+  throw "GAIA_VALIDATION_DIRECTORY_ALREADY_EXISTS"
+}
+$existingCandidateMarkers = @{}
+foreach ($name in @("GAIA.exe","gaia-install.id","icudtl.dat","resources.pak","v8_context_snapshot.bin")) {
+  $p = Join-Path $existingCandidatePath $name
+  if (Test-Path -LiteralPath $p -PathType Leaf) {
+    $existingCandidateMarkers[$name] = (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash
+  }
 }
 $stableMarkers = @{}
 foreach ($name in @("gaia-install.id","stable-sentinel.txt","GAIA.exe")) {
@@ -42,7 +51,7 @@ if ($BuildFromSource) {
     throw "GAIA_GIT_CHECKPOINT_UNAVAILABLE"
   }
   $branchHead = (& git branch --show-current).Trim()
-  if ($branchHead -ne "feature/gaia-0.7-reconstrucao") {
+  if ($branchHead -notin @("feature/gaia-0.7-reconstrucao", "fix/desktop-db-connect-20261117")) {
     throw "GAIA_REQUIRES_APPROVED_FEATURE_BRANCH"
   }
   $dirty = & git -c core.filemode=false status --porcelain --untracked-files=normal
@@ -124,7 +133,7 @@ if (-not (Get-Command node -ErrorAction SilentlyContinue) -or
     -not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
   throw "GAIA_SMOKE_REQUIRES_LOCAL_NODE_AND_NPM"
 }
-if ((& node --version).Trim() -notmatch "^v24\\.") {
+if ((& node --version).Trim() -notmatch "^v24\.") {
   throw "GAIA_SMOKE_REQUIRES_NODE24"
 }
 if (-not (Test-Path -LiteralPath (Join-Path $root "node_modules\\@playwright\\test") -PathType Container)) {
@@ -133,11 +142,30 @@ if (-not (Test-Path -LiteralPath (Join-Path $root "node_modules\\@playwright\\te
 }
 # Installer uses RequestExecutionLevel user and a separate Candidate directory.
 # It must not upgrade or overwrite the stable GAIA installation.
-$proc = Start-Process -FilePath $installer -ArgumentList "/S" -Wait -PassThru
+$proc = Start-Process -FilePath $installer -ArgumentList "/S /D=$candidatePath" -Wait -PassThru
 if ($proc.ExitCode -ne 0) { throw "GAIA_CANDIDATE_INSTALL_FAILED" }
 $installedApp = Join-Path $candidatePath "GAIA.exe"
 if (-not (Test-Path -LiteralPath $installedApp -PathType Leaf)) {
   throw "GAIA_CANDIDATE_INSTALLED_APP_MISSING"
+}
+foreach ($name in @("icudtl.dat","resources.pak","v8_context_snapshot.bin")) {
+  $asset = Join-Path $candidatePath $name
+  if (-not (Test-Path -LiteralPath $asset -PathType Leaf)) {
+    throw ("GAIA_INSTALLED_ELECTRON_RUNTIME_MISSING_" + $name)
+  }
+}
+foreach ($relative in @("resources\component-versions.json","resources\app\desktop\main.mjs","resources\postgres-tools\bin\pg_dump.exe","gaia-install.id","Desinstalar GAIA Candidate.exe")) {
+  $asset = Join-Path $candidatePath $relative
+  if (-not (Test-Path -LiteralPath $asset -PathType Leaf)) {
+    throw ("GAIA_INSTALLED_PACKAGE_INCOMPLETE_" + $relative)
+  }
+}
+foreach ($name in $existingCandidateMarkers.Keys) {
+  $p = Join-Path $existingCandidatePath $name
+  if (-not (Test-Path -LiteralPath $p -PathType Leaf) -or
+      (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne $existingCandidateMarkers[$name]) {
+    throw "GAIA_EXISTING_CANDIDATE_CHANGED"
+  }
 }
 foreach ($name in $stableMarkers.Keys) {
   $p = Join-Path $stablePath $name
@@ -147,9 +175,9 @@ foreach ($name in $stableMarkers.Keys) {
   }
 }
 # Distinct test-only user profile; never alter the operator's personal GAIA data.
-$profile = Join-Path ([IO.Path]::GetTempPath()) ("GAIA-Windows-Smoke-" + [guid]::NewGuid().ToString("N"))
+$smokeProfile = Join-Path ([IO.Path]::GetTempPath()) ("GAIA-Windows-Smoke-" + [guid]::NewGuid().ToString("N"))
 $env:GAIA_WINDOWS_INSTALL_DIR = $candidatePath
-$env:GAIA_WINDOWS_PROFILE = $profile
+$env:GAIA_WINDOWS_PROFILE = $smokeProfile
 & node --test tests/desktop/windows.smoke.mjs
 if ($LASTEXITCODE -ne 0) { throw "GAIA_WINDOWS_SMOKE_FAILED" }
 $uninstalled = $false
@@ -164,8 +192,8 @@ if ($UninstallAfterSmoke) {
     throw "GAIA_CANDIDATE_UNINSTALL_LEFT_EXECUTABLE"
   }
   # Test account data and DPAPI secrets are intentionally preserved.
-  if (-not (Test-Path -LiteralPath (Join-Path $profile "credentials.dpapi")) -or
-      -not (Test-Path -LiteralPath (Join-Path $profile "postgres\PG_VERSION"))) {
+  if (-not (Test-Path -LiteralPath (Join-Path $smokeProfile "credentials.dpapi")) -or
+      -not (Test-Path -LiteralPath (Join-Path $smokeProfile "postgres\PG_VERSION"))) {
     throw "GAIA_TEST_PROFILE_NOT_PRESERVED_AFTER_UNINSTALL"
   }
   $uninstalled = $true
@@ -175,6 +203,13 @@ foreach ($name in $stableMarkers.Keys) {
   if (-not (Test-Path -LiteralPath $p -PathType Leaf) -or
       (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne $stableMarkers[$name]) {
     throw "GAIA_STABLE_INSTALLATION_CHANGED"
+  }
+}
+foreach ($name in $existingCandidateMarkers.Keys) {
+  $p = Join-Path $existingCandidatePath $name
+  if (-not (Test-Path -LiteralPath $p -PathType Leaf) -or
+      (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne $existingCandidateMarkers[$name]) {
+    throw "GAIA_EXISTING_CANDIDATE_CHANGED"
   }
 }
 if (-not $ReportPath) {
@@ -193,6 +228,8 @@ $report = [ordered]@{
   installed = $true
   smokePassed = $true
   stableInstallPreserved = $true
+  existingCandidatePreserved = $true
+  electronRuntimeVerified = $true
   uninstalled = $uninstalled
   commercialReleaseApproved = $false
   licensedPaymentsValidated = $false

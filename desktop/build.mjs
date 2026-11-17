@@ -7,6 +7,7 @@ import {
   rm,
   rename,
   chmod,
+  stat,
 } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { resolve, join } from "node:path";
@@ -39,6 +40,12 @@ function requireCheckpoint() {
 }
 requireCheckpoint();
 requireCommittedMigrationBytes(root);
+// Registration must stay open for local Free users without an invitation.
+// Block a Windows installer build before packaging if this critical product
+// contract regresses, including on emergency startup-fix branches.
+execFileSync(process.execPath, [
+  "--test", "tests/functional/local-signup-without-invite.test.mjs",
+], { stdio: "inherit" });
 // Never emit an installer that has mismatched HTTP contracts or TS errors.
 for(const script of ["contracts:check","type-check","test"]){
   execFileSync(
@@ -81,6 +88,18 @@ await rm(stage, { recursive: true, force: true });
 await mkdir(stage, { recursive: true });
 const distribution = join(stage, "windows");
 await cp(join(downloads, "electron-win32"), distribution, { recursive: true });
+// Chromium loads ICU before GAIA or PostgreSQL start. A truncated runtime
+// must never be packaged: it would crash without a startup diagnostic.
+for (const [name, minimumSize] of [
+  ["icudtl.dat", 1024 * 1024],
+  ["resources.pak", 64 * 1024],
+  ["v8_context_snapshot.bin", 64 * 1024],
+]) {
+  const file = await stat(join(distribution, name)).catch(() => null);
+  if (!file?.isFile() || file.size < minimumSize)
+    throw new Error("DESKTOP_ELECTRON_RUNTIME_INCOMPLETE");
+}
+
 await rename(
   join(distribution, "electron.exe"),
   join(distribution, "GAIA.exe")
@@ -224,6 +243,17 @@ await cp(
   join(distribution, "resources/postgres-tools"),
   { recursive: true }
 );
+// These files are necessary for a complete installed GAIA, not just a
+// successful NSIS build. They were missing from a real Windows Candidate.
+for (const [relative, minimumSize] of [
+  ["resources/component-versions.json", 32],
+  ["resources/app/desktop/main.mjs", 1024],
+  ["resources/postgres-tools/bin/pg_dump.exe", 16 * 1024],
+]) {
+  const asset = await stat(join(distribution, relative)).catch(() => null);
+  if (!asset?.isFile() || asset.size < minimumSize)
+    throw new Error("DESKTOP_REQUIRED_PACKAGE_FILE_MISSING");
+}
 function signWindows(file) {
   const certificate = process.env.GAIA_SIGN_CERT_SHA1;
   if (!certificate) return;

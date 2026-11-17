@@ -163,6 +163,8 @@ export async function startDesktop({
   const stopProcesses = [];
   let closing;
   let startupLog;
+  // Fixed operation identifiers only. Never persist raw SQL errors or credentials.
+  let dbOperation = null;
   let backupTimer,
     backupRunning,
     backupsStopped = false;
@@ -249,7 +251,9 @@ export async function startDesktop({
       ]);
     }
     onStage("db_connect");
+    dbOperation = "profile_selection";
     const active = await activeProfile(root);
+    dbOperation = "admin_pool_open";
     const admin = new pg.Pool({
       connectionString: connection(
         "gaia_migrator",
@@ -262,9 +266,11 @@ export async function startDesktop({
       query_timeout: 30000,
     });
     try {
+      dbOperation = "cluster_identity_read";
       const identity = await admin.query(
         "SELECT encode(pg_read_binary_file('postmaster.pid'),'hex') AS pid_file_hex, encode(pg_read_binary_file('gaia-cluster-id'),'hex') AS cluster_id_hex"
       );
+      dbOperation = "cluster_identity_verify";
       if (
         !(await sameNativeCluster(
           data,
@@ -276,6 +282,7 @@ export async function startDesktop({
         throw new Error("DESKTOP_DATABASE_VERSION_OR_OWNER_MISMATCH");
       }
       managed = true;
+      dbOperation = "database_lookup";
       const present = await admin.query(
         "SELECT 1 FROM pg_database WHERE datname=$1",
         [active.database]
@@ -283,11 +290,13 @@ export async function startDesktop({
       if (!present.rowCount) {
         if (active.database !== "gaia_m0")
           throw new Error("DESKTOP_DATABASE_REQUIRES_RECOVERY");
+        dbOperation = "database_create";
         await admin.query("CREATE DATABASE gaia_m0");
       }
     } finally {
       await admin.end();
     }
+    dbOperation = "profile_pool_open";
     const adminUrl = connection(
       "gaia_migrator",
       credentials.admin,
@@ -301,11 +310,13 @@ export async function startDesktop({
     });
     let security;
     try {
+      dbOperation = "schema_probe";
       const present = (
         await inspection.query(
           "SELECT to_regclass('gaia_identity.installation') AS name"
         )
       ).rows[0].name;
+      dbOperation = "security_profile";
       security = await nativeSecurity(
         active.profileRoot,
         secretStore,
@@ -314,6 +325,7 @@ export async function startDesktop({
     } finally {
       await inspection.end();
     }
+    dbOperation = null;
     onStage("db_migrate");
     await migrateAll(adminUrl, credentials.app, security.authPassword, range =>
       backupBeforeUpgrade({
@@ -410,6 +422,8 @@ export async function startDesktop({
     // paths. Preserve only the allowlisted category for troubleshooting.
     const sanitized = new Error(safe);
     sanitized.failureKind = classifyStartupFailure(error);
+    sanitized.dbOperation = dbOperation;
+    sanitized.sqlState = typeof error?.code === "string" ? error.code : null;
     // eslint-disable-next-line preserve-caught-error -- raw native errors are intentionally scrubbed.
     throw sanitized;
   }
