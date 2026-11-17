@@ -15,9 +15,18 @@ $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\.."))
 Set-Location -LiteralPath $root
 $expectedChannel = "candidate"
 $stablePath = Join-Path $env:LOCALAPPDATA "Programs\GAIA"
-$candidatePath = Join-Path $env:LOCALAPPDATA "Programs\GAIA Candidate"
+$existingCandidatePath = Join-Path $env:LOCALAPPDATA "Programs\GAIA Candidate"
+# Real user may already have a broken Candidate. Smoke must not touch it.
+$candidatePath = Join-Path $env:LOCALAPPDATA ("Programs\GAIA Candidate - Homologacao " + [guid]::NewGuid().ToString("N").Substring(0,8))
 if (Test-Path -LiteralPath $candidatePath) {
-  throw "GAIA_CANDIDATE_ALREADY_INSTALLED_DO_NOT_OVERWRITE"
+  throw "GAIA_VALIDATION_DIRECTORY_ALREADY_EXISTS"
+}
+$existingCandidateMarkers = @{}
+foreach ($name in @("GAIA.exe","gaia-install.id","icudtl.dat","resources.pak","v8_context_snapshot.bin")) {
+  $p = Join-Path $existingCandidatePath $name
+  if (Test-Path -LiteralPath $p -PathType Leaf) {
+    $existingCandidateMarkers[$name] = (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash
+  }
 }
 $stableMarkers = @{}
 foreach ($name in @("gaia-install.id","stable-sentinel.txt","GAIA.exe")) {
@@ -133,11 +142,24 @@ if (-not (Test-Path -LiteralPath (Join-Path $root "node_modules\\@playwright\\te
 }
 # Installer uses RequestExecutionLevel user and a separate Candidate directory.
 # It must not upgrade or overwrite the stable GAIA installation.
-$proc = Start-Process -FilePath $installer -ArgumentList "/S" -Wait -PassThru
+$proc = Start-Process -FilePath $installer -ArgumentList "/S /D=$candidatePath" -Wait -PassThru
 if ($proc.ExitCode -ne 0) { throw "GAIA_CANDIDATE_INSTALL_FAILED" }
 $installedApp = Join-Path $candidatePath "GAIA.exe"
 if (-not (Test-Path -LiteralPath $installedApp -PathType Leaf)) {
   throw "GAIA_CANDIDATE_INSTALLED_APP_MISSING"
+}
+foreach ($name in @("icudtl.dat","resources.pak","v8_context_snapshot.bin")) {
+  $asset = Join-Path $candidatePath $name
+  if (-not (Test-Path -LiteralPath $asset -PathType Leaf)) {
+    throw ("GAIA_INSTALLED_ELECTRON_RUNTIME_MISSING_" + $name)
+  }
+}
+foreach ($name in $existingCandidateMarkers.Keys) {
+  $p = Join-Path $existingCandidatePath $name
+  if (-not (Test-Path -LiteralPath $p -PathType Leaf) -or
+      (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne $existingCandidateMarkers[$name]) {
+    throw "GAIA_EXISTING_CANDIDATE_CHANGED"
+  }
 }
 foreach ($name in $stableMarkers.Keys) {
   $p = Join-Path $stablePath $name
@@ -177,6 +199,13 @@ foreach ($name in $stableMarkers.Keys) {
     throw "GAIA_STABLE_INSTALLATION_CHANGED"
   }
 }
+foreach ($name in $existingCandidateMarkers.Keys) {
+  $p = Join-Path $existingCandidatePath $name
+  if (-not (Test-Path -LiteralPath $p -PathType Leaf) -or
+      (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne $existingCandidateMarkers[$name]) {
+    throw "GAIA_EXISTING_CANDIDATE_CHANGED"
+  }
+}
 if (-not $ReportPath) {
   $reportDir = Join-Path $root "artifacts\windows-local"
   New-Item -ItemType Directory -Force -Path $reportDir | Out-Null
@@ -193,6 +222,8 @@ $report = [ordered]@{
   installed = $true
   smokePassed = $true
   stableInstallPreserved = $true
+  existingCandidatePreserved = $true
+  electronRuntimeVerified = $true
   uninstalled = $uninstalled
   commercialReleaseApproved = $false
   licensedPaymentsValidated = $false
