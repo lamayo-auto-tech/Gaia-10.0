@@ -26,7 +26,7 @@ contextBridge.exposeInMainWorld(
       if(typeof callback !== "function")return () => {};
       const handler = (_event, payload) => {
         if(payload && payload.status==="available" &&
-           /^\\d+\\.\\d+\\.\\d+$/.test(payload.version??""))
+           /^\d+\.\d+\.\d+$/.test(payload.version??""))
           callback({status:"available",version:payload.version,notes:payload.notes??""});
       };
       ipcRenderer.on("gaia:update:available",handler);
