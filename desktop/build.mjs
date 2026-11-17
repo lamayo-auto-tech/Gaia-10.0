@@ -45,6 +45,7 @@ requireCommittedMigrationBytes(root);
 // contract regresses, including on emergency startup-fix branches.
 execFileSync(process.execPath, [
   "--test", "tests/functional/local-signup-without-invite.test.mjs",
+  "tests/functional/wallet-live-production.test.mjs",
 ], { stdio: "inherit" });
 // Never emit an installer that has mismatched HTTP contracts or TS errors.
 for(const script of ["contracts:check","type-check","test"]){
