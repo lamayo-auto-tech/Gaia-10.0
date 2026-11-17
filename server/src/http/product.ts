@@ -8,6 +8,7 @@ import { randomBytes } from "node:crypto";
 import cookie from "cookie";
 import type { Product } from "../bootstrap/product.js";
 import { commercialRouter } from "./commercial.js";
+import { desktopPremiumRequirement, verifyDesktopPremium } from "./desktop-freemium.js";
 import { input, conforms, type SchemaName } from "./contracts.js";
 import { ApplicationError } from "../domain/errors.js";
 import { uuid, refreshLifetimeSeconds } from "../modules/auth/domain.js";
@@ -61,6 +62,19 @@ export function productRouter(p: Product, web = false) {
         return next(new ApplicationError("CSRF_INVALID"));
     }
     next();
+  });
+  // The client-side lock is only UX. A direct local HTTP call to any
+  // restricted operation must independently prove paid access through the
+  // remote GAIA licensing service. Free dashboard/drafts remain accessible.
+  router.use("/workspaces/:workspaceId", (req, _res, next) => {
+    if(web || process.env.GAIA_DESKTOP_FREEMIUM_ENABLED!=="true")return next();
+    const minimum=desktopPremiumRequirement(req.path,req.method);
+    if(!minimum)return next();
+    void (async ()=>{
+      await actor(req);
+      await verifyDesktopPremium(req,minimum);
+      next();
+    })().catch(next);
   });
   router.get(
     "/auth/bootstrap",
