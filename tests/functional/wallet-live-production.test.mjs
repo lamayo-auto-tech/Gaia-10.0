@@ -5,6 +5,11 @@ const edge=readFileSync(new URL("../../supabase/functions/gaia-wallet-live-gatew
 const cb=readFileSync(new URL("../../supabase/functions/gaia-wallet-live-callback/index.ts",import.meta.url),"utf8");
 const ui=readFileSync(new URL("../../client/src/features/CommerceAccount.tsx",import.meta.url),"utf8");
 const migration=readFileSync(new URL("../../services/licensing/migrations/20261117_wallet_paid_entitlements.sql",import.meta.url),"utf8");
+const guestUI=readFileSync(new URL("../../client/src/features/GuestWalletCheckout.tsx",import.meta.url),"utf8");
+const guestSession=readFileSync(new URL("../../client/src/features/guestWalletSession.ts",import.meta.url),"utf8");
+const planUI=readFileSync(new URL("../../client/src/features/PlanBenefits.tsx",import.meta.url),"utf8");
+const main=readFileSync(new URL("../../desktop/main.mjs",import.meta.url),"utf8");
+const preload=readFileSync(new URL("../../desktop/preload.cjs",import.meta.url),"utf8");
 test("Wallet production checks real PicPay OAuth and reads status and order independently",()=>{
  assert.match(edge,/https:\/\/api\.picpay\.com/);
  assert.match(edge,/\/ecommerce\/v2\/payments/);
@@ -194,4 +199,44 @@ test("GAIA Windows accepts PicPay checkout URL with required query parameters",(
   const resume=ui.slice(start,end);
   assert.match(resume,/method:"GET",cache:"no-store"/);
   assert.doesNotMatch(resume,/method:"POST"|startCheckout\(|\/v1\/wallet\/checkout/);
+});
+
+test("Guest checkout cannot issue charges without server feature gate and authenticated guest identity",()=>{
+ assert.match(edge,/GAIA_WALLET_GUEST_CHECKOUT_ENABLED/);
+ assert.match(edge,/if\(Deno\.env\.get\("GAIA_WALLET_GUEST_CHECKOUT_ENABLED"\)!=="true"\)/);
+ assert.match(edge,/const id=await userId\(req,true\)/);
+ assert.match(edge,/const guest=allowAnonymous&&u\.is_anonymous===true/);
+ assert.match(edge,/const result=await checkout\(id,data\)/);
+ assert.match(edge,/const result=await enroll\(id\)/);
+ assert.match(edge,/const result=await subscription\(id\)/);
+ assert.match(edge,/const result=await pendingCheckout\(id\)/);
+ assert.match(edge,/const result=await reconcile\(String\(data\?\.referenceId\?\?""\),id\)/);
+ assert.match(edge,/return response\(401,\{code:"GUEST_SESSION_REQUIRED"\}/);
+ // Keep the existing ledger locks and receipt-only entitlement updates.
+ assert.match(edge,/SELECT pg_advisory_xact_lock/);
+ assert.match(edge,/AND status IN \('created','creating','pending','uncertain','needs_review'\)/);
+ assert.match(edge,/binding_verified_at/);
+});
+test("GAIA purchase UI does not demand commercial email/password and saves anonymous refresh session through DPAPI",()=>{
+ assert.match(planUI,/GuestWalletCheckout/);
+ assert.doesNotMatch(planUI,/<CommerceAccount\s*\/>/);
+ assert.match(guestUI,/Escolha seu plano e pague pelo PicPay/);
+ assert.doesNotMatch(guestUI,/type="email"|type="password"|Criar conta comercial|Entrar na assinatura/);
+ assert.match(guestSession,/auth\/v1\/signup/);
+ assert.match(guestSession,/data\.user\?\.is_anonymous!==true/);
+ assert.match(guestSession,/await store\.write\(values\.refresh\)/);
+ assert.match(main,/gaia:guest-wallet:write/);
+ assert.match(preload,/gaiaGuestWallet/);
+ assert.doesNotMatch(guestSession,/localStorage|sessionStorage/);
+});
+test("GAIA guest checkout checks existing orders and cannot clear payment records",()=>{
+ const before=guestUI.slice(guestUI.indexOf("async function start("),guestUI.indexOf("return (",guestUI.indexOf("async function start(")));
+ assert.match(before,/await guestWalletEnroll\(\)/);
+ assert.match(before,/await guestWalletSnapshot\(\)/);
+ assert.match(before,/if\(previous\)\{/);
+ assert.match(before,/guestWalletRequest\("\/v1\/wallet\/guest-checkout","POST"/);
+ assert.match(guestUI,/!ready\|\|!validTerms/);
+ assert.match(guestSession,/if\(!create\)return null/);
+ assert.match(guestSession,/GAIA_GUEST_SESSION_RECOVERY_REQUIRED/);
+ assert.doesNotMatch(before,/DELETE FROM|UPDATE gaia_licensing|reset.*order|clear.*order/);
 });
