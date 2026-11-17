@@ -73,9 +73,19 @@ export function createApp(
       ) {
         return problem(req, res, 404, "NOT_FOUND");
       }
+      // GAIA Windows commercial login and licensing use this exact HTTPS
+      // Supabase project. A self-only connect-src prevents the renderer's
+      // fetch() from ever reaching Supabase, surfacing as "Failed to fetch".
+      // Keep browser-hosted GAIA strictly same-origin; never allow wildcard
+      // hosts, HTTP, or arbitrary third-party connections.
+      const commerceConnectSource = web
+        ? ""
+        : " https://mcyazcafcjefpqawepcy.supabase.co";
       res.set(
         "Content-Security-Policy",
-        "default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'"
+        "default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'" +
+          commerceConnectSource +
+          "; object-src 'none'; frame-ancestors 'none'; base-uri 'self'"
       );
       next();
     });
