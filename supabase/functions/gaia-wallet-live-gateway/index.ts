@@ -379,7 +379,7 @@ async function reconcile(referenceId:string,id:string|null){
         WHERE reference_id=${referenceId}`;
       return {code:"WALLET_PAYMENT_NOT_PAID",status:"pending"};
     });
-    return {http:200,...updated,referenceId,licenseActivated:updated.status==="active"};
+    return {http:200,...updated,referenceId,paidEntitlementActive:updated.status==="active",deviceLicenseIssued:false};
   }catch{
     return {http:503,code:"WALLET_RECONCILIATION_FAILED"};
   }
@@ -423,7 +423,7 @@ Deno.serve(async(req:Request)=>{
     try{enabled=(await policy()).enabled;}catch{}
     return response(200,{service:"gaia-wallet-live-gateway",
       chargesEnabled:enabled,paymentMode:"production_wallet_prepaid",
-      automaticRecurrence:false,licenseIssueOnConfirmedPayment:true},origin);
+      automaticRecurrence:false,paidEntitlementOnConfirmedPayment:true,deviceLicenseIssued:false},origin);
   }
   // Trusted callback worker: NO user privileges, only exact project service key.
   if(path.endsWith("/internal/reconcile")&&req.method==="POST"){
