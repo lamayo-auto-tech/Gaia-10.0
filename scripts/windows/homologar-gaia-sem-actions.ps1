@@ -1,0 +1,195 @@
+# GAIA native Windows validation, without GitHub Actions or cloud runners.
+# Test only: no production charge, no license issuance, no release publication.
+# Invoke from a trusted Windows 10/11 user session (does not require admin).
+[CmdletBinding()]
+param(
+  [switch] $BuildFromSource,
+  [switch] $AllowUnsignedCandidate,
+  [switch] $UninstallAfterSmoke,
+  [string] $InstallerPath = "",
+  [string] $ReportPath = ""
+)
+$ErrorActionPreference = "Stop"
+if ($env:OS -ne "Windows_NT") { throw "GAIA_REQUIRES_NATIVE_WINDOWS" }
+$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\.."))
+Set-Location -LiteralPath $root
+$expectedChannel = "candidate"
+$stablePath = Join-Path $env:LOCALAPPDATA "Programs\GAIA"
+$candidatePath = Join-Path $env:LOCALAPPDATA "Programs\GAIA Candidate"
+if (Test-Path -LiteralPath $candidatePath) {
+  throw "GAIA_CANDIDATE_ALREADY_INSTALLED_DO_NOT_OVERWRITE"
+}
+$stableMarkers = @{}
+foreach ($name in @("gaia-install.id","stable-sentinel.txt","GAIA.exe")) {
+  $p = Join-Path $stablePath $name
+  if (Test-Path -LiteralPath $p -PathType Leaf) {
+    $stableMarkers[$name] = (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash
+  }
+}
+$branchHead = $null
+$sourceCommit = $null
+$installer = $null
+$expectedHash = $null
+$metadata = $null
+if ($BuildFromSource) {
+  foreach ($name in @("git","node","npm.cmd","python")) {
+    if (-not (Get-Command $name -ErrorAction SilentlyContinue)) {
+      throw ("GAIA_BUILD_PREREQUISITE_MISSING_" + $name)
+    }
+  }
+  $sourceCommit = (& git rev-parse HEAD).Trim()
+  if ($LASTEXITCODE -ne 0 -or $sourceCommit -notmatch "^[a-f0-9]{40}$") {
+    throw "GAIA_GIT_CHECKPOINT_UNAVAILABLE"
+  }
+  $branchHead = (& git branch --show-current).Trim()
+  if ($branchHead -ne "feature/gaia-0.7-reconstrucao") {
+    throw "GAIA_REQUIRES_APPROVED_FEATURE_BRANCH"
+  }
+  $dirty = & git -c core.filemode=false status --porcelain --untracked-files=normal
+  if ($LASTEXITCODE -ne 0 -or $dirty) {
+    throw "GAIA_BUILD_REQUIRES_CLEAN_COMMITTED_SOURCE"
+  }
+  $nodeVersion = (& node --version).Trim()
+  $npmVersion = (& npm.cmd --version).Trim()
+  if ($nodeVersion -notmatch "^v24\." -or $npmVersion -notmatch "^11\.") {
+    throw "GAIA_REQUIRES_NODE24_AND_NPM11"
+  }
+  $env:ELECTRON_SKIP_BINARY_DOWNLOAD = "1"
+  $env:GAIA_WINDOWS_BUILD_CHANNEL = "candidate"
+  $env:VITE_GAIA_COMMERCE_ENABLED = "false"
+  $env:VITE_GAIA_COMMERCE_RECOVERY_OTP_ENABLED = "false"
+  $env:GAIA_WALLET_CALLBACK_ENABLED = "false"
+  $env:GAIA_WALLET_CHECKOUT_ENABLED = "false"
+  $env:GAIA_WALLET_LICENSE_ENABLED = "false"
+  foreach ($cmd in @(
+    @("ci","--no-audit","--no-fund"),
+    @("run","type-check"),
+    @("run","lint"),
+    @("test"),
+    @("run","desktop:test"),
+    @("run","functional:prepare"),
+    @("run","test:functional"),
+    @("run","desktop:build")
+  )) {
+    & npm.cmd @cmd
+    if ($LASTEXITCODE -ne 0) {
+      throw ("GAIA_LOCAL_BUILD_OR_TEST_FAILED_" + $cmd[0])
+    }
+  }
+  $short = $sourceCommit.Substring(0,12)
+  $candidates = @(Get-ChildItem -LiteralPath $root -File -Filter "gaia-*-candidate-$short-windows-x64.exe")
+  if ($candidates.Count -ne 1) { throw "GAIA_WINDOWS_CANDIDATE_BUILD_MISSING" }
+  $installer = $candidates[0].FullName
+  $metadataPath = "$installer.build.json"
+  if (-not (Test-Path -LiteralPath $metadataPath)) { throw "GAIA_BUILD_PROVENANCE_MISSING" }
+  $metadata = Get-Content -LiteralPath $metadataPath -Raw | ConvertFrom-Json
+  if ($metadata.sourceCommit -ne $sourceCommit -or
+      $metadata.windowsExecutionValidated -ne $false -or
+      $metadata.buildPlatform -ne "win32") {
+    throw "GAIA_PROVENANCE_NOT_TRUSTED"
+  }
+  $expectedHash = ([string]$metadata.sha256).ToLowerInvariant()
+} else {
+  $manifest = Get-Content -LiteralPath (Join-Path $root "website\candidate-release.json") -Raw | ConvertFrom-Json
+  if ($manifest.channel -ne $expectedChannel -or
+      $manifest.commercialReleaseApproved -ne $false -or
+      $manifest.windowsExecutionValidated -ne $false -or
+      $manifest.downloadUrl -notmatch "^https://gaia-candidate-installer-preview\.onrender\.com/") {
+    throw "GAIA_CANDIDATE_MANIFEST_UNTRUSTED"
+  }
+  $expectedHash = ([string]$manifest.sha256).ToLowerInvariant()
+  if ($InstallerPath) {
+    $installer = [IO.Path]::GetFullPath($InstallerPath)
+  } else {
+    $destination = Join-Path ([IO.Path]::GetTempPath()) ("gaia-" + [guid]::NewGuid().ToString("N") + "-candidate.exe")
+    Invoke-WebRequest -Uri ([string]$manifest.downloadUrl) -OutFile $destination -MaximumRedirection 2
+    $installer = $destination
+  }
+}
+if ($expectedHash -notmatch "^[a-f0-9]{64}$" -or
+    -not (Test-Path -LiteralPath $installer -PathType Leaf)) {
+  throw "GAIA_INSTALLER_OR_HASH_INVALID"
+}
+$hash = (Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($hash -ne $expectedHash) { throw "GAIA_INSTALLER_HASH_MISMATCH" }
+$sig = Get-AuthenticodeSignature -LiteralPath $installer
+$signed = $sig.Status -eq "Valid"
+if (-not $signed -and -not $AllowUnsignedCandidate) {
+  throw "GAIA_UNSIGNED_DEVELOPMENT_CANDIDATE_REQUIRES_EXPLICIT_OPT_IN"
+}
+if ($signed -and -not $sig.SignerCertificate) {
+  throw "GAIA_WINDOWS_SIGNER_UNKNOWN"
+}
+# Installer uses RequestExecutionLevel user and a separate Candidate directory.
+# It must not upgrade or overwrite the stable GAIA installation.
+$proc = Start-Process -FilePath $installer -ArgumentList "/S" -Wait -PassThru
+if ($proc.ExitCode -ne 0) { throw "GAIA_CANDIDATE_INSTALL_FAILED" }
+$installedApp = Join-Path $candidatePath "GAIA.exe"
+if (-not (Test-Path -LiteralPath $installedApp -PathType Leaf)) {
+  throw "GAIA_CANDIDATE_INSTALLED_APP_MISSING"
+}
+foreach ($name in $stableMarkers.Keys) {
+  $p = Join-Path $stablePath $name
+  if (-not (Test-Path -LiteralPath $p -PathType Leaf) -or
+      (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne $stableMarkers[$name]) {
+    throw "GAIA_STABLE_INSTALLATION_CHANGED"
+  }
+}
+# Distinct test-only user profile; never alter the operator's personal GAIA data.
+$profile = Join-Path ([IO.Path]::GetTempPath()) ("GAIA-Windows-Smoke-" + [guid]::NewGuid().ToString("N"))
+$env:GAIA_WINDOWS_INSTALL_DIR = $candidatePath
+$env:GAIA_WINDOWS_PROFILE = $profile
+& node --test tests/desktop/windows.smoke.mjs
+if ($LASTEXITCODE -ne 0) { throw "GAIA_WINDOWS_SMOKE_FAILED" }
+$uninstalled = $false
+if ($UninstallAfterSmoke) {
+  $uninstaller = Join-Path $candidatePath "Desinstalar GAIA Candidate.exe"
+  if (-not (Test-Path -LiteralPath $uninstaller -PathType Leaf)) {
+    throw "GAIA_CANDIDATE_UNINSTALLER_MISSING"
+  }
+  $end = Start-Process -FilePath $uninstaller -ArgumentList "/S" -Wait -PassThru
+  if ($end.ExitCode -ne 0) { throw "GAIA_CANDIDATE_UNINSTALL_FAILED" }
+  if (Test-Path -LiteralPath $installedApp) {
+    throw "GAIA_CANDIDATE_UNINSTALL_LEFT_EXECUTABLE"
+  }
+  # Test account data and DPAPI secrets are intentionally preserved.
+  if (-not (Test-Path -LiteralPath (Join-Path $profile "credentials.dpapi")) -or
+      -not (Test-Path -LiteralPath (Join-Path $profile "postgres\PG_VERSION"))) {
+    throw "GAIA_TEST_PROFILE_NOT_PRESERVED_AFTER_UNINSTALL"
+  }
+  $uninstalled = $true
+}
+foreach ($name in $stableMarkers.Keys) {
+  $p = Join-Path $stablePath $name
+  if (-not (Test-Path -LiteralPath $p -PathType Leaf) -or
+      (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne $stableMarkers[$name]) {
+    throw "GAIA_STABLE_INSTALLATION_CHANGED"
+  }
+}
+if (-not $ReportPath) {
+  $reportDir = Join-Path $root "artifacts\windows-local"
+  New-Item -ItemType Directory -Force -Path $reportDir | Out-Null
+  $ReportPath = Join-Path $reportDir "candidate-local-homologation.json"
+}
+$reportDir = Split-Path -Parent $ReportPath
+if ($reportDir) { New-Item -ItemType Directory -Force -Path $reportDir | Out-Null }
+$report = [ordered]@{
+  schema = "gaia.windows.local-validation.v1"
+  environment = "Windows_native"
+  sourceCommit = $sourceCommit
+  installerSha256 = $hash
+  signed = $signed
+  installed = $true
+  smokePassed = $true
+  stableInstallPreserved = $true
+  uninstalled = $uninstalled
+  commercialReleaseApproved = $false
+  licensedPaymentsValidated = $false
+  # Running the Candidate does not mean Windows RELEASE was homologated.
+  windowsExecutionValidated = $true
+  testedAt = (Get-Date).ToUniversalTime().ToString("o")
+}
+$report | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $ReportPath -Encoding UTF8
+Write-Host "GAIA_WINDOWS_LOCAL_CANDIDATE_SMOKE_PASS"
+Write-Host ("Validation report: " + $ReportPath)
+Write-Host "No commercial approval or PicPay billing approval was made."
