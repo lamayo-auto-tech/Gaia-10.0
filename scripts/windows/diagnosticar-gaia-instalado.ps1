@@ -11,9 +11,9 @@ $exe = Join-Path $env:LOCALAPPDATA 'Programs\GAIA\GAIA.exe'
 if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
   throw 'GAIA_STABLE_EXECUTABLE_NOT_FOUND'
 }
-$profile = Join-Path $env:TEMP ('GAIA-Startup-Probe-' + [guid]::NewGuid().ToString('N'))
-New-Item -ItemType Directory -Force -Path $profile | Out-Null
-$diagnostic = Join-Path $profile 'diagnostico-inicializacao.json'
+$probeProfile = Join-Path $env:TEMP ('GAIA-Startup-Probe-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Force -Path $probeProfile | Out-Null
+$diagnostic = Join-Path $probeProfile 'diagnostico-inicializacao.json'
 # Observe ports opened after launch; only a working GAIA HTTP readiness endpoint counts as PASS.
 function Get-LocalListenPorts {
   $cmd = Get-Command Get-NetTCPConnection -ErrorAction SilentlyContinue
@@ -24,7 +24,7 @@ function Get-LocalListenPorts {
   return $values
 }
 $initialPorts = @(Get-LocalListenPorts)
-$process = Start-Process -FilePath $exe -ArgumentList @("--user-data-dir=`"$profile`"") -PassThru
+$process = Start-Process -FilePath $exe -ArgumentList @("--user-data-dir=`"$probeProfile`"") -PassThru
 $result = [ordered]@{
   schema = 'gaia.windows.startup-probe.v1'
   source = 'installed-stable-executable'
@@ -79,7 +79,7 @@ while ((Get-Date) -lt $deadline) {
   }
   if ($result.outcome -eq 'STARTUP_READY') { break }
 }
-$result.postgresInitialized = Test-Path -LiteralPath (Join-Path $profile 'postgres\PG_VERSION') -PathType Leaf
+$result.postgresInitialized = Test-Path -LiteralPath (Join-Path $probeProfile 'postgres\PG_VERSION') -PathType Leaf
 $result | ConvertTo-Json -Depth 3
 Write-Host 'Perfil original preservado. Feche a janela do GAIA de teste normalmente, se ainda estiver aberta.'
 Write-Host 'O perfil temporario de teste nao foi excluido para permitir verificacao posterior.'
