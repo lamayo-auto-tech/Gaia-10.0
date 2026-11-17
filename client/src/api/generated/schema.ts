@@ -160,6 +160,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/recovery/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["post_auth_recovery_key"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/recovery/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["post_auth_recovery_reset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/password": {
         parameters: {
             query?: never;
@@ -1500,6 +1532,24 @@ export interface components {
             /** @constant */
             revoked: true;
             current: boolean;
+        };
+        PasswordRecoveryKeyRequest: {
+            currentPassword: string;
+        };
+        PasswordRecoveryKeyResult: {
+            recoveryCode: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        PasswordRecoveryResetRequest: {
+            /** Format: email */
+            email: string;
+            recoveryCode: string;
+            newPassword: string;
+        };
+        PasswordRecoveryResetResult: {
+            /** @constant */
+            reset: true;
         };
         PasswordChangeRequest: {
             currentPassword: string;
@@ -3339,6 +3389,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionRevoked"];
+                };
+            };
+            /** @description Falha com mensagem segura e referência. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    post_auth_recovery_key: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordRecoveryKeyRequest"];
+            };
+        };
+        responses: {
+            /** @description Resultado confirmado pela aplicação. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasswordRecoveryKeyResult"];
+                };
+            };
+            /** @description Falha com mensagem segura e referência. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    post_auth_recovery_reset: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordRecoveryResetRequest"];
+            };
+        };
+        responses: {
+            /** @description Resultado confirmado pela aplicação. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasswordRecoveryResetResult"];
                 };
             };
             /** @description Falha com mensagem segura e referência. */
