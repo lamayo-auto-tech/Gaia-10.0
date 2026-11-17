@@ -44,7 +44,7 @@ BrandingText "GAIA - David Cruner"
 ; protected/occupied path and keep the user on this page if they picked one.
 !define MUI_DIRECTORYPAGE_VERIFYONLEAVE
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE GaiaDirectoryPageLeave
-!define MUI_DIRECTORYPAGE_TEXT_TOP "Escolha uma pasta vazia ou uma instalacao GAIA da mesma versao reconhecida. Para proteger dados existentes, pastas ocupadas sem identificador valido sao bloqueadas."
+!define MUI_DIRECTORYPAGE_TEXT_TOP "Escolha uma pasta vazia ou uma instalacao GAIA Candidate reconhecida. Para proteger seus dados, arquivos de outro programa nao serao substituidos."
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -75,7 +75,10 @@ FunctionEnd
 
 Function GaiaDirectoryPageLeave
   GetInstDirError $0
-  ${If} $0 != 0
+  ${If} $0 == 2
+    MessageBox MB_ICONEXCLAMATION|MB_OK "Nao ha espaco livre suficiente na unidade escolhida. Clique em Procurar e escolha outro disco ou libere espaco."
+    Abort
+  ${ElseIf} $0 != 0
     MessageBox MB_ICONEXCLAMATION|MB_OK "A pasta selecionada nao pode receber o GAIA. Ela pode conter arquivos sem o identificador da mesma instalacao ou pertencer a outro programa. Clique em Procurar e escolha uma pasta nova e vazia. Nenhum dado existente sera apagado."
     Abort
   ${EndIf}
