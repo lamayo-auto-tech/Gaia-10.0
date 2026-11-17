@@ -32,6 +32,7 @@ import PlanBenefits from "./features/PlanBenefits";
 import PicPayPixInfo from "./features/PicPayPixInfo";
 import LanguageSelector from "./features/LanguageSelector";
 import {gaiaUpdatePage} from "./features/Updates";
+import {activeCommerceTier,commerceAllowed,pageRequirements,commerceStatus} from "./features/commerceAccess";
 type Page =
   | "home"
   | "inventory"
@@ -90,7 +91,17 @@ export default function App() {
     const remove=window.gaiaUpdates?.onAvailable(result=>setUpdateVersion(result.version));
     return ()=>{remove?.();};
   },[]);
+  const [tier,setTier]=useState(()=>activeCommerceTier());
+  useEffect(()=>{
+    const changed=()=>setTier(activeCommerceTier());
+    window.addEventListener("gaia-commerce-entitlement-changed",changed);
+    const timer=setInterval(changed,60_000);
+    return ()=>{clearInterval(timer);
+      window.removeEventListener("gaia-commerce-entitlement-changed",changed);};
+  },[]);
   const web = bootstrap?.deployment === "web";
+  const minimum=pageRequirements[page as keyof typeof pageRequirements];
+  const restricted=!web&&minimum!==undefined&&!commerceAllowed(minimum);
   const updateSession = (s: Schemas["Session"] | undefined) => {
     setSession(s);
     setCurrent(s);
@@ -567,6 +578,7 @@ export default function App() {
               ))}
           </nav>
           <p className="sidebar-foot">
+            {!web && <>Plano atual: <strong>{tier.toUpperCase()}</strong><br/></>}
             {web ? t("Dados na nuvem") : t("Dados locais")}
             <br />
             {t("Aprovações e limites ativos")}
@@ -583,6 +595,23 @@ export default function App() {
             </section>
           ) : (
             <div key={workspace.id + page}>
+              {restricted ? (
+                <section className="card" role="region" aria-label="Recurso premium GAIA">
+                  <p className="eyebrow">GAIA PREMIUM</p>
+                  <h1>Este recurso requer o plano {minimum?.toUpperCase()} ou superior.</h1>
+                  <p>Você continua com acesso gratuito ao painel, campanhas e rascunhos, conexões e configurações. As funções premium são liberadas após o PicPay confirmar o pagamento e o servidor validar seu período de acesso.</p>
+                  <p>Plano atual: <strong>{tier.toUpperCase()}</strong>.
+                    {commerceStatus().expiresAt?" Confira a validade do plano em Assinatura e cobrança.":""}
+                  </p>
+                  <button type="button" onClick={()=>setPage("billing")}>
+                    Conhecer planos e desbloquear
+                  </button>
+                  <button type="button" className="secondary" onClick={()=>setPage("home")}>
+                    Continuar no modo Free
+                  </button>
+                </section>
+              ) : (
+              <>
               {page === "home" && (
                 <Dashboard
                   workspace={workspace}
@@ -759,6 +788,8 @@ export default function App() {
                 </section>
               )}
               {page === "diagnostics" && <Diagnostics />}
+              </>
+              )}
             </div>
           )}
         </main>
