@@ -470,6 +470,28 @@ async function walletConnectionTest(id:string){
   }catch{return {http:503,code:"WALLET_API_READ_UNAVAILABLE"};}
 }
 
+// Return ONLY an already created PicPay checkout owned by this authenticated
+// purchaser. Never POST again, expose a link for a different tenant or copy it
+// into logs. Query strings are allowed: PicPay uses them on real checkout URLs.
+async function pendingCheckout(id:string) {
+  const member=await membership(id);
+  if(!member)return {http:403,code:"BILLING_MEMBERSHIP_REQUIRED"};
+  const orders=await db()`SELECT payment_url
+    FROM gaia_licensing.wallet_orders
+    WHERE tenant_id=${member.tenant_id} AND buyer_id=${id}
+      AND status='pending' AND payment_url IS NOT NULL
+    ORDER BY created_at DESC LIMIT 1`;
+  if(orders.length===0)return {http:404,code:"NO_PENDING_WALLET_CHECKOUT"};
+  let url:URL;
+  try{url=new URL(orders[0].payment_url);}
+  catch{return {http:503,code:"PENDING_WALLET_URL_INVALID"};}
+  if(url.protocol!=="https:"||url.hostname!=="app.picpay.com"||
+     url.port||url.username||url.password||url.hash||
+     !url.pathname.startsWith("/checkout/"))
+    return {http:503,code:"PENDING_WALLET_URL_INVALID"};
+  return {http:200,code:"EXISTING_PAYMENT_URL",paymentUrl:url.toString()};
+}
+
 async function subscription(id:string){
   const m=await membership(id);
   if(!m)return {http:409,code:"ACCOUNT_ENROLLMENT_REQUIRED"};
@@ -530,6 +552,10 @@ Deno.serve(async(req:Request)=>{
     }
     if(req.method==="GET"&&path.endsWith("/v1/wallet/connection-test")){
       const result=await walletConnectionTest(id);
+      const {http,...out}=result;return response(http,out,origin);
+    }
+    if(req.method==="GET"&&path.endsWith("/v1/wallet/pending-checkout")){
+      const result=await pendingCheckout(id);
       const {http,...out}=result;return response(http,out,origin);
     }
     if(req.method==="GET"&&path.endsWith("/v1/wallet/my-subscription")){
