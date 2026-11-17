@@ -142,6 +142,67 @@ export function checkoutRecurrencePostgresStore(pool) {
         });
       });
     },
+    async recordVerifiedChargeReceipt({merchantSubscriptionId,providerPlanId,receipt}) {
+      checkId(merchantSubscriptionId);checkId(providerPlanId);
+      if(!receipt||!uuid.test(receipt.providerChargeId??"")||
+         !uuid.test(receipt.merchantChargeId??"")||
+         !/^[A-Z_]{2,35}$/.test(receipt.providerStatus??"")||
+         !Number.isSafeInteger(receipt.amountMinor)||receipt.amountMinor<0||
+         !Number.isSafeInteger(receipt.originalAmountMinor)||
+         receipt.originalAmountMinor<0||
+         !Number.isSafeInteger(receipt.refundedAmountMinor)||
+         receipt.refundedAmountMinor<0||
+         receipt.refundedAmountMinor>receipt.originalAmountMinor||
+         typeof receipt.paymentObservedAtProvider!=="boolean")
+        throw new Error("RECURRING_CHARGE_EVIDENCE_INVALID");
+      return transaction(async c=>{
+        const row=(await c.query(
+          `SELECT merchant_subscription_id,provider_plan_id,amount_minor,state
+             FROM gaia_licensing.checkout_recurrence_subscriptions
+            WHERE merchant_subscription_id=$1 AND provider_subscription_id IS NOT NULL
+            FOR UPDATE`,[merchantSubscriptionId]
+        )).rows?.[0];
+        if(!row||row.provider_plan_id!==providerPlanId)
+          throw new Error("RECURRING_CHARGE_PLAN_MISMATCH");
+        const observed=await c.query(
+          `SELECT 1 FROM gaia_licensing.checkout_recurrence_charge_observations
+            WHERE merchant_subscription_id=$1 AND provider_charge_id=$2 LIMIT 1`,
+          [merchantSubscriptionId,receipt.providerChargeId]
+        );
+        if(observed.rowCount!==1)
+          throw new Error("RECURRING_CHARGE_NOT_BOUND_TO_SUBSCRIPTION");
+        const paid=receipt.paymentObservedAtProvider &&
+          receipt.providerStatus==="PAID"&&receipt.refundedAmountMinor===0 &&
+          receipt.originalAmountMinor===row.amount_minor &&
+          receipt.amountMinor===row.amount_minor;
+        await c.query(
+          `INSERT INTO gaia_licensing.checkout_recurrence_charge_receipts
+           (merchant_subscription_id,provider_charge_id,merchant_charge_id,
+            provider_status,amount_minor,original_amount_minor,
+            refunded_amount_minor,paid_confirmed)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8)
+           ON CONFLICT(merchant_subscription_id,provider_charge_id)
+           DO UPDATE SET provider_status=excluded.provider_status,
+             amount_minor=excluded.amount_minor,
+             original_amount_minor=excluded.original_amount_minor,
+             refunded_amount_minor=excluded.refunded_amount_minor,
+             paid_confirmed=excluded.paid_confirmed,observed_at=now()`,
+          [merchantSubscriptionId,receipt.providerChargeId,receipt.merchantChargeId,
+           receipt.providerStatus,receipt.amountMinor,receipt.originalAmountMinor,
+           receipt.refundedAmountMinor,paid]
+        );
+        if(!paid)await c.query(
+          `UPDATE gaia_licensing.checkout_recurrence_subscriptions
+              SET state=CASE WHEN state IN ('active','past_due','pending') THEN 'needs_review'
+                             ELSE state END,
+                  updated_at=now() WHERE merchant_subscription_id=$1`,
+          [merchantSubscriptionId]
+        );
+        await logEvent(c,merchantSubscriptionId,paid?"charge_observed":"reversal_observed");
+        return Object.freeze({status:paid?"paid_observed_unlicensed":"needs_review",
+          paymentObservedAtProvider:paid,licenseActivated:false});
+      });
+    },
     async registerIntent({merchantSubscriptionId,tenantId,buyerId,
       planCode,providerPlanId,amountMinor,termsVersion,privacyVersion}) {
       checkId(merchantSubscriptionId);checkId(tenantId);checkId(buyerId);
