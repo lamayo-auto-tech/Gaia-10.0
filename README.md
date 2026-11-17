@@ -1,10 +1,10 @@
-> **Atualização de 17/11/2026: novo instalador GAIA Windows Candidate para testes.**
+> **Atualização de 17/11/2026: instalador GAIA Windows Candidate com seleção de pasta corrigida.**
 > O código com cadastro Free sem convite obrigatório, diagnóstico de inicialização e
-> verificações de integridade foi integrado ao commit `a80bc48071e1`.
-> O Render gerou e publicou um novo `.exe` (156.886.726 bytes; SHA-256
-> `193a53dca4fcc2926a77569baf188d5ffa17b17b78e1e02bf17c1f3da5e9b760`).
-> [**Baixar Candidate atualizado**](https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-a80bc48071e1-windows-x64.exe)
-> · [guia e registro de integridade](docs/GAIA-WINDOWS-CANDIDATE-A80BC48071E1.md)
+> verificação de arquivos foi atualizado para o commit `377113730d0d`.
+> O Render publicou o novo `.exe` (156.886.568 bytes; SHA-256
+> `09eccb668782824e82538bcd73938f678382f0fc9775aa7b2bd6d1efba1de3dd`).
+> [**Baixar Candidate atualizado**](https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-377113730d0d-windows-x64.exe)
+> · [guia e registro de integridade](docs/GAIA-WINDOWS-CANDIDATE-377113730D0D.md)
 > · [site GAIA atualizado](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/).
 > **Atenção:** sem assinatura Authenticode ou homologação de abertura no Windows 11;
 > o build declarou `WALLET_UI true`, portanto o checkout pode criar cobrança real.
