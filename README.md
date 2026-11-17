@@ -1,15 +1,17 @@
-> **Atualização de 17/11/2026: novo GAIA Windows Candidate para avaliação.**
-> O código com cadastro Free sem convite, seleção de pasta corrigida e diagnóstico
-> da criação de pedidos PicPay incertos foi integrado ao commit cbbc228231a2.
-> O Render compilou o instalador Windows x64 (156.886.000 bytes; SHA-256:
-> a7e30a458bb16b5523b417486a7d20f5d715a9a04627338089de7fe9d68e41e4).
-> [**Baixar Candidate atualizado**](https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-cbbc228231a2-windows-x64.exe)
-> · [guia e estado da homologação](docs/GAIA-WINDOWS-CANDIDATE-CBBC228231A2.md)
-> · [site Wix atualizado](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/).
-> **Ainda não homologado para comercialização:** pagamentos reais e ativação Premium
-> não comprovados; dois pedidos PicPay incertos; publicação e métricas reais
-> nas APIs de anúncios dependem de contas autorizadas. NÃO repita cobranças.
+> **Atualização de 17/11/2026: GAIA Windows Candidate com diagnóstico PicPay 403.**
+> Build do código e15fe3a049e0, para Windows x64, publicado no Render.
+> Arquivo: gaia-1.4.0-candidate-e15fe3a049e0-windows-x64.exe (156.886.812 bytes).
+> SHA-256: 26ef7348bfbd9c207dcab20ef457c754b0d46c735e67ef5f82c33fc554bb23a6
+> [**Baixar Candidate atualizado**](https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-e15fe3a049e0-windows-x64.exe)
+> · [guia e critérios de validação](docs/GAIA-WINDOWS-CANDIDATE-E15FE3A049E0.md)
+> · [incidente PicPay 403](docs/infra/GAIA-PICPAY-WALLET-403-20261117.md)
+> · [site Wix](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/).
+> **Ainda não homologado para comercialização:** API PicPay negou consultas GET de
+> pedidos com 403, dois pedidos permanecem uncertain e nenhum pagamento,
+> entitlement ou licença vinculada ao dispositivo foi confirmado.
+> O botão de pagamento continua protegido contra cobranças duplicadas.
 > Binário hospedado no Render, ainda não anexado ao GitHub Releases.
+
 
 
 > **PicPay Link para cobrança real (17/11/2026):** preparado
