@@ -44,3 +44,8 @@
 @media(max-width:1200px){.customer-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.customer-plan-grid,.customer-tools-detail{grid-template-columns:1fr}.customer-plan-card,.customer-tool-card{padding:22px}}
 @media(prefers-reduced-motion:reduce){.customer-plan-card,.customer-tool-card{scroll-behavior:auto}}
+
+.customer-plan-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:1.6rem}
+.customer-plan-actions .customer-direct-whatsapp{position:relative;z-index:3;display:inline-flex;align-items:center;justify-content:center;min-height:50px;text-align:center;text-decoration:none;white-space:normal;pointer-events:auto}
+.customer-plan-actions .customer-direct-whatsapp:focus-visible{outline:3px solid #a899f2;outline-offset:4px}
+@media(max-width:700px){.customer-plan-actions{flex-direction:column;align-items:stretch}.customer-plan-actions .customer-direct-whatsapp{width:100%}}
