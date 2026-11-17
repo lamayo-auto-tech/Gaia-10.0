@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs";
 const probe=readFileSync(new URL("../../scripts/windows/diagnosticar-gaia-instalado.ps1",import.meta.url),"utf8");
 const build=readFileSync(new URL("../../desktop/build.mjs",import.meta.url),"utf8");
 const installer=readFileSync(new URL("../../desktop/installer.nsi",import.meta.url),"utf8");
+const repair=readFileSync(new URL("../../scripts/windows/reparar-gaia-candidate-electron.ps1",import.meta.url),"utf8");
 const ps=readFileSync(new URL("../../scripts/windows/homologar-gaia-sem-actions.ps1",import.meta.url),"utf8");
 test("Windows local runner does not depend on GitHub-hosted actions or require elevation",()=>{
   assert.match(ps,/GAIA_REQUIRES_NATIVE_WINDOWS/);
@@ -84,4 +85,21 @@ test("Windows smoke checks Electron files in an isolated directory and preserves
   assert.match(ps,/GAIA_INSTALLED_ELECTRON_RUNTIME_MISSING_/);
   assert.match(ps,/GAIA Candidate - Homologacao/);
   assert.doesNotMatch(ps,/Remove-Item\s+-LiteralPath\s+\$existingCandidatePath/);
+});
+
+test("Candidate Electron repair uses pinned official distribution and never replaces GAIA.exe",()=>{
+  assert.match(repair,/electron-v45\.2\.3-win32-x64\.zip/);
+  assert.match(repair,/489cd061908e697394b004298bf5ffd345c935d10e8ca197ba819f019ab2dec0/);
+  assert.match(repair,/GAIA_COMPONENT_VERSION_MANIFEST_MISSING_NO_REPAIR/);
+  assert.match(repair,/GAIA_ELECTRON_VERSION_MISMATCH_NO_REPAIR/);
+  assert.match(repair,/GAIA_ELECTRON_OFFICIAL_ZIP_SHA256_MISMATCH_NO_REPAIR/);
+  assert.match(repair,/if \(\$item\.Name -eq 'electron\.exe'\) \{ continue \}/);
+  assert.match(repair,/if \(Test-Path -LiteralPath \$destination\) \{ continue \}/);
+  assert.match(repair,/if \(-not \$Repair\)/);
+  assert.doesNotMatch(repair,/Copy-Item[^\n]*GAIA\.exe|Remove-Item[^\n]*\$installed|Join-Path \$env:APPDATA/);
+});
+test("Windows local validation smoke uses independent profile variables",()=>{
+  assert.match(ps,/GAIA-Windows-Smoke-/);
+  assert.match(ps,/\$smokeProfile/);
+  assert.doesNotMatch(ps,/\$profile\b/i);
 });
