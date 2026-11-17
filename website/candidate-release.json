@@ -16,8 +16,8 @@
   "licenseActivationEnabled": false,
   "commercialReleaseApproved": false,
   "status": "unsigned-live-wallet-evaluation-prepaid-30-days-not-fully-homologated",
-  "provenance": "Render deploy dep-dbtvcep42hec73b47dmg; SHA256 verified during build",
-  "externalDownloadIndependentlyConfirmed": false,
-  "publicGetVerifiedFrom": null,
-  "publicGetVerification": null
+  "provenance": "Render Candidate LIVE dep-dbtvcep42hec73b47dmg; independently SHA256 verified by staging dep-dbtvgapsrm7s73e5q05g",
+  "externalDownloadIndependentlyConfirmed": true,
+  "publicGetVerifiedFrom": "Render staging dep-dbtvgapsrm7s73e5q05g",
+  "publicGetVerification": "156879299 bytes streamed over HTTPS, SHA-256 matched exact published build; 180 tests passed"
 }
