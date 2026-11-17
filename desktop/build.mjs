@@ -237,6 +237,17 @@ await cp(
   join(distribution, "resources/postgres-tools"),
   { recursive: true }
 );
+// These files are necessary for a complete installed GAIA, not just a
+// successful NSIS build. They were missing from a real Windows Candidate.
+for (const [relative, minimumSize] of [
+  ["resources/component-versions.json", 32],
+  ["resources/app/desktop/main.mjs", 1024],
+  ["resources/postgres-tools/bin/pg_dump.exe", 16 * 1024],
+]) {
+  const asset = await stat(join(distribution, relative)).catch(() => null);
+  if (!asset?.isFile() || asset.size < minimumSize)
+    throw new Error("DESKTOP_REQUIRED_PACKAGE_FILE_MISSING");
+}
 function signWindows(file) {
   const certificate = process.env.GAIA_SIGN_CERT_SHA1;
   if (!certificate) return;
