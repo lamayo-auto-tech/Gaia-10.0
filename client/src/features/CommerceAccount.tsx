@@ -1,5 +1,6 @@
 import { completeCommercePasswordRecovery } from "./commerceRecovery";
 import { useRef, useState, type FormEvent } from "react";
+import { updateCommerceSession,clearCommerceSession,activeCommerceTier } from "./commerceAccess";
 import { t } from "../i18n";
 
 type Mode = "login" | "signup" | "recover" | "reset";
@@ -21,6 +22,7 @@ type Subscription = {
  * All URLs/keys below are NON-SECRET build time configuration. Do not ship
  * service_role or payment provider credentials with the Windows executable.
  */
+let cachedCommerceSession:{token:string;receipt:Subscription}|undefined;
 export default function CommerceAccount() {
   const authOrigin = (import.meta.env.VITE_GAIA_COMMERCE_AUTH_URL ?? "").trim();
   const publicKey = (import.meta.env.VITE_GAIA_COMMERCE_PUBLIC_KEY ?? "").trim();
@@ -35,8 +37,8 @@ export default function CommerceAccount() {
   const otpConfigured=import.meta.env.VITE_GAIA_COMMERCE_RECOVERY_OTP_ENABLED === "true";
   const [busy,setBusy]=useState(false);
   const [notice,setNotice]=useState("");
-  const [accessToken,setAccessToken]=useState("");
-  const [subscription,setSubscription]=useState<Subscription|null>(null);
+  const [accessToken,setAccessToken]=useState(()=>cachedCommerceSession?.token??"");
+  const [subscription,setSubscription]=useState<Subscription|null>(()=>cachedCommerceSession?.receipt??null);
   const [selectedPlan,setSelectedPlan]=useState<"starter"|"pro"|"studio">("starter");
   const [buyerFirstName,setBuyerFirstName]=useState("");
   const [buyerLastName,setBuyerLastName]=useState("");
@@ -124,10 +126,14 @@ export default function CommerceAccount() {
         }
         const data=await result.json() as Subscription;
         setAccessToken(token);setSubscription(data);
+        cachedCommerceSession={token,receipt:data};
+        updateCommerceSession(token,data);
         const resumable=data.transactions?.find(x=>["pending","paid_observed","needs_review"].includes(x.status));
         setLinkOrderId(resumable?.orderId??"");
         setWalletReferenceId(data.transactions?.find(x=>["pending","paid","uncertain","needs_review"].includes(x.status))?.referenceId??"");
-        setNotice("Conta comercial conectada.");
+        setNotice(data.status==="active"
+          ? "Conta conectada. Seu plano pago foi reconhecido pelo servidor GAIA."
+          : "Conta conectada. O modo Free permanece disponível até a confirmação de um pagamento.");
       }
     } catch(err) {
       setNotice(err instanceof Error?err.message:"Não foi possível concluir a operação.");
@@ -226,21 +232,27 @@ export default function CommerceAccount() {
         headers:{Authorization:"Bearer "+accessToken}
       });
       if(response.status===401 || response.status===403) {
+        cachedCommerceSession=undefined;
+        clearCommerceSession();
         setAccessToken("");setSubscription(null);
         throw new Error("Sua sessão comercial expirou. Entre novamente.");
       }
       if(!response.ok)throw new Error("Serviço de licenciamento temporariamente indisponível.");
       const next=await response.json() as Subscription;
       setSubscription(next);
+      cachedCommerceSession={token:accessToken,receipt:next};
+      updateCommerceSession(accessToken,next);
       setNotice(providerMessage || (next.status==="active"
-        ? "Assinatura confirmada pelo servidor GAIA."
-        : "Nenhum plano pago confirmado. Aguarde a conciliação bancária."));
+        ? "Acesso premium confirmado pelo servidor GAIA."
+        : "Modo Free disponível. Nenhum plano pago confirmado."));
     } catch(error) {
       setNotice(error instanceof Error?error.message:"Falha ao consultar assinatura.");
     } finally {setBusy(false);}
   }
   function signOut() {
     oneTimeAttemptKey.current="";setAcceptedOneTime(false);setLinkOrderId("");setWalletReferenceId("");
+    cachedCommerceSession=undefined;
+    clearCommerceSession();
     setAccessToken("");setSubscription(null);setPassword("");setCheckoutUrl("");setBuyerCpf("");setNotice("Sessão comercial encerrada neste aplicativo.");
   }
   return (
@@ -253,8 +265,8 @@ export default function CommerceAccount() {
       ) : subscription && accessToken ? (
         <>
           <dl className="detail-grid">
-            <div><dt>{t("Plano")}</dt><dd>{subscription.plan.toUpperCase()}</dd></div>
-            <div><dt>{t("Situação")}</dt><dd>{subscription.status}</dd></div>
+            <div><dt>{t("Plano")}</dt><dd>{activeCommerceTier().toUpperCase()}</dd></div>
+            <div><dt>{t("Situação")}</dt><dd>{activeCommerceTier()!=="free"?"Ativo":"Gratuito"}</dd></div>
             <div><dt>{t("Dispositivos permitidos")}</dt><dd>{subscription.deviceLimit}</dd></div>
             <div><dt>{t("Computador vinculado")}</dt><dd>{subscription.deviceLinked?t("Sim"):t("Não")}</dd></div>
             <div><dt>{t("Validade")}</dt><dd>{subscription.expiresAt?new Date(subscription.expiresAt).toLocaleDateString("pt-BR"):"—"}</dd></div>
@@ -325,6 +337,7 @@ export default function CommerceAccount() {
           </button>
           <button type="button" className="secondary" onClick={signOut}>{t("Desconectar conta comercial")}</button>
           {!subscription.paymentsEnabled && <p className="muted">{t("Contratação paga ainda não disponível.")}</p>}
+          <p className="muted">O modo Free continua funcionando sem pagamento. Os recursos premium exigem confirmação de acesso ativo pelo servidor, que pode ser consultada em Atualizar status da assinatura.</p>
         </>
       ) : (
         <>
