@@ -1,5 +1,6 @@
 import { getLocale } from "../i18n";
 import { userMessage } from "./messages";
+import { commercialBearer } from "../features/commerceAccess";
 import type { components } from "./generated/schema";
 export type Schemas = components["schemas"];
 export class ApiError extends Error {
@@ -48,6 +49,7 @@ export async function raw<Name extends keyof Schemas>(
       headers: {
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
         ...headers,
+        ...(commercialBearer()?{"X-Gaia-Commerce-Token":commercialBearer()}:{}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
       credentials: "same-origin",
