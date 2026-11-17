@@ -147,6 +147,8 @@ async function picpayGet(uri:string){
     // Read-only reconciliation logging: endpoint class + HTTP status only.
     // Never log URL, order reference, buyer identity, headers or response body.
     console.warn("GAIA_WALLET_RECONCILE_PROVIDER_HTTP",uri.endsWith("/status")?"status":"details",res.status);
+    if(res.status===401||res.status===403)
+      throw Error("PIC_PAY_PROVIDER_AUTHORIZATION_DENIED");
     throw Error("PIC_PAY_READ_FAILED");
   }
   if(Number(res.headers.get("content-length")??0)>16384)
@@ -332,7 +334,14 @@ async function reconcile(referenceId:string,id:string|null){
     return {http:403,code:"NOT_YOUR_ORDER"};
   let receipt;
   try{receipt=await providerPaymentState(referenceId,Number(order.amount_minor));}
-  catch{return {http:503,code:"PROVIDER_STATUS_UNAVAILABLE"};}
+  catch(error) {
+    // The provider denied access even though the customer is authenticated
+    // to GAIA. Distinguish merchant API authorization from unpaid status;
+    // no second checkout and no paid entitlement while a receipt is unknown.
+    return {http:503,code:error instanceof Error &&
+      error.message==="PIC_PAY_PROVIDER_AUTHORIZATION_DENIED"
+        ?"PROVIDER_AUTHORIZATION_DENIED":"PROVIDER_STATUS_UNAVAILABLE"};
+  }
   try{
     const updated=await db().begin(async tx=>{
       const current=await tx`SELECT reference_id,tenant_id,buyer_id,
