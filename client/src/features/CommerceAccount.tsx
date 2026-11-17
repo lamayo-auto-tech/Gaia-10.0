@@ -1,5 +1,5 @@
 import { completeCommercePasswordRecovery } from "./commerceRecovery";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { t } from "../i18n";
 
 type Mode = "login" | "signup" | "recover" | "reset";
@@ -10,6 +10,8 @@ type Subscription = {
   deviceLinked: boolean;
   deviceLimit: number;
   paymentsEnabled: boolean;
+  oneTimePayments?: boolean;
+  automaticRecurrence?: boolean;
   transactions: Array<{referenceId:string;plan:string;status:string;expiresAt:string|null}>;
 };
 
@@ -49,6 +51,8 @@ export default function CommerceAccount() {
     policyVersionValid(approvedPrivacyVersion) &&
     /^https:\/\//.test(legalDocumentsUrl);
   const [acceptedPolicies,setAcceptedPolicies]=useState(false);
+  const [acceptedOneTime,setAcceptedOneTime]=useState(false);
+  const oneTimeAttemptKey=useRef<string>("");
 
   function licensingEndpoint(path:string): URL {
     const base=new URL(apiOrigin);
@@ -133,22 +137,35 @@ export default function CommerceAccount() {
        !accessToken || !acceptedPolicies || busy)return;
     setBusy(true);setNotice("");setCheckoutUrl("");
     try {
-      const result=await fetch(licensingEndpoint("/v1/wallet/checkout"),{
+      const oneTime=subscription.oneTimePayments===true;
+      if(oneTime && !acceptedOneTime)
+        throw new Error("Confirme a contratação avulsa antes de iniciar o pagamento.");
+      if(oneTime && !oneTimeAttemptKey.current)
+        oneTimeAttemptKey.current=crypto.randomUUID();
+      const result=await fetch(licensingEndpoint(
+        oneTime?"/v1/paymentlink/checkout":"/v1/wallet/checkout"
+      ),{
         method:"POST",cache:"no-store",redirect:"error",
         headers:{"Content-Type":"application/json",Authorization:"Bearer "+accessToken},
-        body:JSON.stringify({
-          plan:selectedPlan,
-          termsVersion:approvedTermsVersion,privacyVersion:approvedPrivacyVersion,
-          buyer:{firstName:buyerFirstName.trim(),lastName:buyerLastName.trim(),document:buyerCpf}
-        })
+        body:JSON.stringify(oneTime
+          ? {plan:selectedPlan,idempotencyKey:oneTimeAttemptKey.current,
+             termsVersion:approvedTermsVersion,privacyVersion:approvedPrivacyVersion,
+             consentOneTime:true}
+          : {plan:selectedPlan,
+             termsVersion:approvedTermsVersion,privacyVersion:approvedPrivacyVersion,
+             buyer:{firstName:buyerFirstName.trim(),
+               lastName:buyerLastName.trim(),document:buyerCpf}})
       });
       if(!result.ok)throw new Error("A contratação não pôde ser concluída. Verifique o pedido antes de tentar novamente.");
       const payload=await result.json() as {paymentUrl?:unknown;referenceId?:unknown};
       const url=typeof payload.paymentUrl==="string"?new URL(payload.paymentUrl):null;
-      if(!url || url.protocol!=="https:" || url.hostname!=="app.picpay.com")
+      if(!url || url.protocol!=="https:" || url.username || url.password || url.search || url.hash ||
+         url.hostname!==(oneTime?"link.picpay.com":"app.picpay.com"))
         throw new Error("O retorno do pagamento precisa de conferência.");
       setCheckoutUrl(url.toString());
-      setNotice("Pedido criado. Abra o pagamento do PicPay e aguarde a confirmação.");
+      setNotice(oneTime
+        ? "Cobrança avulsa criada. Abra o link PicPay. O pagamento não é renovado automaticamente."
+        : "Pedido criado. Abra o pagamento do PicPay e aguarde a confirmação.");
     } catch(error) {
       setNotice(error instanceof Error?error.message:"Falha ao iniciar contratação.");
     } finally {
@@ -179,6 +196,7 @@ export default function CommerceAccount() {
     } finally {setBusy(false);}
   }
   function signOut() {
+    oneTimeAttemptKey.current="";setAcceptedOneTime(false);
     setAccessToken("");setSubscription(null);setPassword("");setCheckoutUrl("");setBuyerCpf("");setNotice("Sessão comercial encerrada neste aplicativo.");
   }
   return (
