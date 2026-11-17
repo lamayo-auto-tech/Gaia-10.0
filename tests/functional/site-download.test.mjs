@@ -102,8 +102,8 @@ test("GAIA site unlocks actual EXE URL only on explicit public release manifest"
   assert.equal(r.link.href,"https://cdn.example.com/releases/gaia-1.4.0-windows-x64.exe");
 });
 
-// The customer-facing page is polished while development candidates stay
-// on their separate testing host. Never give customers an unhomologated EXE.
+// The user explicitly requested a direct evaluation EXE on Wix; do not
+// misrepresent an unsigned Candidate as a signed, validated stable release.
 test("Customer homepage uses genuine WhatsApp contacts and no engineering-status copy",()=>{
   const html=readFileSync(new URL("../../website/index.html",import.meta.url),"utf8");
   const css=readFileSync(new URL("../../website/assets/customer-site.css",import.meta.url),"utf8");
@@ -114,10 +114,14 @@ test("Customer homepage uses genuine WhatsApp contacts and no engineering-status
   assert.match(css,/position:fixed/);
   assert.match(css,/prefers-reduced-motion/);
   assert.doesNotMatch(html,/em preparação|preview técnico|prévia técnica|candidato não homologado|Baixar Candidate|pagamentos ainda não habilitados|Proposta de R\$/i);
-  assert.doesNotMatch(html,/gaia-candidate-installer-preview\.onrender\.com/);
+  const candidateLink="https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-d51e2e6c6883-windows-x64.exe";
+  assert.ok(html.includes(candidateLink),"Direct downloadable EXE must be linked");
+  assert.match(html,/Arquivo de avaliação 1\.4\.0/);
+  assert.match(html,/Sem assinatura digital/);
+  assert.match(html,/Não substitui a versão homologada/);
   assert.doesNotMatch(html,/github\.com\/keday49c/);
 });
-test("Customer homepage does not claim payment, subscription or download is active",()=>{
+test("Customer homepage exposes evaluation EXE but never claims signed stable download or payment is active",()=>{
   const html=readFileSync(new URL("../../website/index.html",import.meta.url),"utf8");
   assert.doesNotMatch(html,/href=["'](?:https:\/\/[^"']*)?\/payments\/checkout/);
   assert.doesNotMatch(html,/data-plan-select|id="gaia-direct-download"[^>]*href=/);
