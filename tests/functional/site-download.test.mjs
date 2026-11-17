@@ -23,6 +23,7 @@ import "./device-transfer.test.mjs";
 import "./commerce-mfa.test.mjs";
 import "./device-transfer-http.test.mjs";
 import "./commerce-account.test.mjs";
+import "./commerce-auth-error-messages.test.mjs";
 import "./commerce-desktop-csp.test.mjs";
 import "../desktop/candidate-isolation.test.mjs";
 import "../desktop/tpm-device.test.mjs";
