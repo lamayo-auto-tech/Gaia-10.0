@@ -34,6 +34,7 @@ import PicPayPixInfo from "./features/PicPayPixInfo";
 import LanguageSelector from "./features/LanguageSelector";
 import {gaiaUpdatePage} from "./features/Updates";
 import {activeCommerceTier,commerceAllowed,pageRequirements,commerceStatus} from "./features/commerceAccess";
+import {guestWalletInit} from "./features/guestWalletSession";
 type Page =
   | "home"
   | "campaign_center"
@@ -66,6 +67,8 @@ const navigation: Record<Page, string> = {
   diagnostics: "Estado do aplicativo",
 };
 export default function App() {
+  // Restore the purchase identity before checking gated premium pages.
+  useEffect(()=>{void guestWalletInit().catch(()=>{});},[]);
   useEffect(() => {
     applyAppearance(readAppearance());
     void loadNativeAppearance();
