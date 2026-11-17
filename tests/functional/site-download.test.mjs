@@ -118,3 +118,15 @@ test("Customer homepage does not claim payment, subscription or download is acti
   assert.equal(manifest.publicDownloadAvailable,false);
   assert.equal(manifest.downloadUrl,null);
 });
+
+test("GAIA desktop login offers safe local password-recovery guidance",()=>{
+  const app=readFileSync(new URL("../../client/src/App.tsx",import.meta.url),"utf8");
+  const ext=readFileSync(new URL("../../shared/external-help.mjs",import.meta.url),"utf8");
+  assert.match(app,/Esqueci minha senha/);
+  assert.match(app,/Recuperar acesso ao GAIA/);
+  assert.match(app,/Não desinstale o GAIA/);
+  assert.match(app,/Solicitar ajuda pelo WhatsApp/);
+  assert.match(app,/forgotLocalPassword/);
+  assert.match(ext,/gaia_account_support: "https:\/\/wa\.me\/5521975867586"/);
+  assert.doesNotMatch(app,/\/auth\/password-reset-without-proof/);
+});
