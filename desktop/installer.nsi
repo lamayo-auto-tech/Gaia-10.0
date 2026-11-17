@@ -40,6 +40,11 @@ BrandingText "GAIA - David Cruner"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\GAIA.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Abrir ${GAIA_INSTALL_NAME}"
 !insertmacro MUI_PAGE_WELCOME
+; Validate on click instead of silently disabling "Instalar". Explain a
+; protected/occupied path and keep the user on this page if they picked one.
+!define MUI_DIRECTORYPAGE_VERIFYONLEAVE
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE GaiaDirectoryPageLeave
+!define MUI_DIRECTORYPAGE_TEXT_TOP "Escolha uma pasta vazia ou uma instalacao GAIA da mesma versao reconhecida. Para proteger dados existentes, pastas ocupadas sem identificador valido sao bloqueadas."
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -61,7 +66,58 @@ Function .onInit
     MessageBox MB_OK "Feche o GAIA antes de instalar ou atualizar. Seus dados serao preservados."
     Abort
   ${EndIf}
+  !ifdef GAIA_CANDIDATE
+    ; A stale registry location or incomplete/legacy Candidate folder must
+    ; not leave the default Directory page locked with a disabled button.
+    Call GaiaChooseSafeCandidateDirectory
+  !endif
 FunctionEnd
+
+Function GaiaDirectoryPageLeave
+  GetInstDirError $0
+  ${If} $0 != 0
+    MessageBox MB_ICONEXCLAMATION|MB_OK "A pasta selecionada nao pode receber o GAIA. Ela pode conter arquivos sem o identificador da mesma instalacao ou pertencer a outro programa. Clique em Procurar e escolha uma pasta nova e vazia. Nenhum dado existente sera apagado."
+    Abort
+  ${EndIf}
+FunctionEnd
+
+!ifdef GAIA_CANDIDATE
+Function GaiaChooseSafeCandidateDirectory
+  ; Keep upgrades in-place only when this is demonstrably OUR candidate.
+  IfFileExists "$INSTDIR\gaia-install.id" 0 candidate_check_occupied
+  FileOpen $0 "$INSTDIR\gaia-install.id" r
+  IfErrors 0 candidate_read_marker
+    Goto candidate_choose_new
+  candidate_read_marker:
+  FileRead $0 $1
+  FileClose $0
+  StrCmp $1 "${GAIA_MARKER}" candidate_dir_ready candidate_choose_new
+
+  candidate_check_occupied:
+  IfFileExists "$INSTDIR\*.*" 0 candidate_dir_ready
+
+  candidate_choose_new:
+  ; Preserve the existing folder intact, including installations that never
+  ; received a channel marker. Choose a per-user empty fallback instead.
+  StrCpy $2 1
+  candidate_try_folder:
+  StrCpy $INSTDIR "$LOCALAPPDATA\Programs\${GAIA_INSTALL_NAME} - Nova $2"
+  IfFileExists "$INSTDIR\*.*" candidate_next_folder candidate_new_selected
+  candidate_next_folder:
+  IntOp $2 $2 + 1
+  IntCmp $2 20 candidate_none_available candidate_try_folder candidate_none_available
+
+  candidate_new_selected:
+  MessageBox MB_ICONINFORMATION|MB_OK "A pasta anterior ja contem arquivos que este instalador nao pode substituir com seguranca. Para preservar os dados, o GAIA selecionou automaticamente uma pasta nova e vazia: $INSTDIR. Você tambem pode escolher outra pasta vazia em Procurar."
+  Goto candidate_dir_ready
+
+  candidate_none_available:
+  MessageBox MB_ICONSTOP|MB_OK "Nao encontramos uma pasta alternativa livre para instalar com seguranca. Selecione manualmente uma pasta vazia e execute o instalador novamente."
+  Abort
+
+  candidate_dir_ready:
+FunctionEnd
+!endif
 
 Function .onVerifyInstDir
   ; Never permit one channel to overwrite the other's directory,
