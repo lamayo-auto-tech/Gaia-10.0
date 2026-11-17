@@ -11,6 +11,8 @@ import "./checkout-recurrence-workflow.test.mjs";
 import "./checkout-recurrence-storage.test.mjs";
 import "./checkout-webhook-reconciliation.test.mjs";
 import "./picpay-payment-link-production.test.mjs";
+import "./wallet-live-production.test.mjs";
+import "../integration/wallet-live-gateway.test.mjs";
 import "./checkout-oauth-sandbox-probe.test.mjs";
 import "./wallet-schema.test.mjs";
 import "./device-proof.test.mjs";
