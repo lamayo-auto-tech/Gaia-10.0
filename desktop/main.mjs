@@ -45,6 +45,7 @@ if (!app.requestSingleInstanceLock()) {
   let allowedOrigin;
   let quitting = false;
   let startup;
+  let startupStage = "unknown";
   let language = "pt-BR";
   let lastNotifiedVersion = "";
   let updateCheckFlight;
@@ -230,20 +231,25 @@ if (!app.requestSingleInstanceLock()) {
     window.on("page-title-updated", event => event.preventDefault());
     window.removeMenu();
     startup = (async () => {
+      startupStage = "preferences";
       language = (await languages.read()) ?? "pt-BR";
+      startupStage = "loading_view";
       await window.loadFile(join(directory, "loading.html"));
+      startupStage = "secure_storage";
       if (
         !safeStorage.isEncryptionAvailable() ||
         (process.platform === "linux" &&
           safeStorage.getSelectedStorageBackend() === "basic_text")
       )
         throw new Error("DESKTOP_SECURE_STORAGE_UNAVAILABLE");
+      startupStage = "backend_import";
       const root = app.getAppPath();
       process.chdir(root);
       const { startDesktop } = await import(
         pathToFileURL(join(directory, "service.mjs")).href
       );
       services = await startDesktop({
+        onStage: stage => { startupStage = stage; },
         dataRoot: app.getPath("userData"),
         postgresRoot: join(process.resourcesPath, "postgres"),
         postgresToolsRoot: join(process.resourcesPath, "postgres-tools"),
@@ -254,6 +260,7 @@ if (!app.requestSingleInstanceLock()) {
           decrypt: value => safeStorage.decryptString(value),
         },
       });
+      startupStage = "interface_loading";
       allowedOrigin = services.origin;
       session.defaultSession.webRequest.onBeforeSendHeaders(
         { urls: [allowedOrigin + "/api/v1/auth/register"] },
@@ -271,13 +278,14 @@ if (!app.requestSingleInstanceLock()) {
         }
       );
       if (!quitting) await window.loadURL(allowedOrigin);
+      startupStage = "ready";
       if(!quitting) {
         void runUpdateCheck();
         updateTimer=setInterval(() => {if(!quitting)void runUpdateCheck();},6*60*60*1000);
         updateTimer.unref?.();
       }
     })().catch(async error => {
-      const report = safeStartupDiagnostic(error, app.getVersion());
+      const report = safeStartupDiagnostic(error, app.getVersion(), process.platform, process.arch, startupStage);
       const diagnostic = JSON.stringify(report, null, 2);
       await writeFile(
         join(app.getPath("userData"), "diagnostico-inicializacao.json"),
