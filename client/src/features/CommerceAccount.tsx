@@ -50,6 +50,9 @@ export default function CommerceAccount() {
   const approvedTermsVersion=(import.meta.env.VITE_GAIA_APPROVED_TERMS_VERSION??"").trim();
   const approvedPrivacyVersion=(import.meta.env.VITE_GAIA_APPROVED_PRIVACY_VERSION??"").trim();
   const legalDocumentsUrl=(import.meta.env.VITE_GAIA_APPROVED_LEGAL_URL??"").trim();
+  // The email confirmation page must be an HTTPS redirect URL allowlisted
+  // in Supabase Auth. Do not fall back to a local loopback Site URL.
+  const confirmationUrl="https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/confirmacao-email.html";
   const policyVersionValid=(value:string)=>/^gaia-[a-z0-9][a-z0-9.-]{7,79}$/.test(value);
   const checkoutEnabled=import.meta.env.VITE_GAIA_COMMERCE_CHECKOUT_ENABLED === "true" &&
     policyVersionValid(approvedTermsVersion) &&
@@ -58,6 +61,11 @@ export default function CommerceAccount() {
   const [acceptedPolicies,setAcceptedPolicies]=useState(false);
   const [acceptedOneTime,setAcceptedOneTime]=useState(false);
   const oneTimeAttemptKey=useRef<string>("");
+  const openWalletOrder=subscription?.oneTimePayments?undefined:
+    subscription?.transactions?.find(transaction=>
+      ["created","creating","pending","uncertain","needs_review"].includes(transaction.status));
+  const walletNeedsReview=Boolean(openWalletOrder &&
+    ["created","creating","uncertain","needs_review"].includes(openWalletOrder.status));
 
   function licensingEndpoint(path:string): URL {
     const base=new URL(apiOrigin);
@@ -81,7 +89,7 @@ export default function CommerceAccount() {
       const code=typeof errorBody?.code==="string"?errorBody.code:
         typeof errorBody?.error_code==="string"?errorBody.error_code:"";
       const operation=path.includes("/token?")?"login":
-        path.endsWith("/signup")?"signup":"recover";
+        path.startsWith("/auth/v1/signup")?"signup":"recover";
       throw new Error(commercialAuthErrorMessage(res.status,code,operation));
     }
     return res.json() as Promise<Record<string,unknown>>;
@@ -99,8 +107,11 @@ export default function CommerceAccount() {
         setMode("login");
       } else if(mode==="signup") {
         if(password.length<12)throw new Error("Use uma senha de pelo menos 12 caracteres.");
-        await accountRequest("/auth/v1/signup",{email,password});
-        setNotice("Confira seu e-mail e confirme seu cadastro antes de entrar.");
+        await accountRequest(
+          "/auth/v1/signup?redirect_to="+encodeURIComponent(confirmationUrl),
+          {email,password}
+        );
+        setNotice("Abra o e-mail de confirmação. O link deve levar à página de validação do GAIA; se abrir localhost, contate o suporte e tente entrar novamente, pois seu e-mail pode já estar confirmado.");
         setMode("login");
       } else if(mode==="recover") {
         await accountRequest("/auth/v1/recover",{email});
@@ -159,6 +170,10 @@ export default function CommerceAccount() {
     e.preventDefault();
     if(!configured || !checkoutEnabled || !subscription?.paymentsEnabled ||
        !accessToken || !acceptedPolicies || busy)return;
+    if(walletNeedsReview) {
+      setNotice("Há um pedido anterior sem conclusão confirmada. Consulte o status antes de solicitar outra cobrança; não pague duas vezes.");
+      return;
+    }
     setBusy(true);setNotice("");setCheckoutUrl("");
     try {
       const oneTime=subscription.oneTimePayments===true;
@@ -181,7 +196,22 @@ export default function CommerceAccount() {
              buyer:{firstName:buyerFirstName.trim(),
                lastName:buyerLastName.trim(),document:buyerCpf}})
       });
-      if(!result.ok)throw new Error("A contratação não pôde ser concluída. Verifique o pedido antes de tentar novamente.");
+      if(!result.ok) {
+        const failure=await result.json().catch(()=>null) as {code?:unknown}|null;
+        const code=typeof failure?.code==="string"?failure.code:"";
+        if(["PAYMENT_CREATION_UNCERTAIN_DO_NOT_REPEAT","RECONCILE_BEFORE_RETRY",
+            "ORDER_IN_PROGRESS"].includes(code)) {
+          await refreshSubscription(true);
+          throw new Error("O PicPay ainda não confirmou a criação do pedido. Não inicie outra cobrança. Clique em Atualizar status da assinatura ou procure o suporte GAIA.");
+        }
+        if(code==="CONSENT_OR_BUYER_INVALID")
+          throw new Error("Verifique seus dados de pagamento, inclusive CPF com 11 números, e aceite dos termos.");
+        if(code==="WALLET_CHARGES_DISABLED")
+          throw new Error("A contratação encontra-se temporariamente indisponível no servidor.");
+        if(code==="BILLING_MEMBERSHIP_REQUIRED")
+          throw new Error("Sua conta comercial precisa ser vinculada antes de contratar. Saia e entre novamente.");
+        throw new Error("Não foi possível criar o pagamento. Confira o status do pedido antes de tentar novamente.");
+      }
       const payload=await result.json() as {paymentUrl?:unknown;referenceId?:unknown;orderId?:unknown};
       if(oneTime && typeof payload.orderId==="string")setLinkOrderId(payload.orderId);
       if(!oneTime && typeof payload.referenceId==="string")setWalletReferenceId(payload.referenceId);
@@ -362,8 +392,14 @@ export default function CommerceAccount() {
                     selecionado, pelo valor exibido. Isso não autoriza cobranças automáticas.
                   </label>
                 )}
+                {openWalletOrder && (
+                  <p className="notice" role="status">
+                    Pedido {openWalletOrder.status==="pending"?"pendente de pagamento ou confirmação":"em conferência"}.
+                    Não gere uma segunda cobrança. Use Atualizar status da assinatura.
+                  </p>
+                )}
                 <button type="submit"
-                  disabled={!acceptedPolicies || (subscription.oneTimePayments===true && !acceptedOneTime)}>
+                  disabled={!acceptedPolicies || walletNeedsReview || (subscription.oneTimePayments===true && !acceptedOneTime)}>
                   {subscription.oneTimePayments?"Gerar link de pagamento PicPay":t("Prosseguir para o PicPay")}
                 </button>
               </fieldset>
