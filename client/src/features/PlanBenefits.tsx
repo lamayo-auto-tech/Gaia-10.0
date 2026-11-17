@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import CommerceAccount from "./CommerceAccount";
+import GuestWalletCheckout from "./GuestWalletCheckout";
 import { activeCommerceTier } from "./commerceAccess";
 import { t } from "../i18n";
 
@@ -88,7 +88,8 @@ export default function PlanBenefits({
             </ul>
             <p className="muted"><strong>Limites:</strong> {plan.limitation}</p>
             {local && plan.id!=="free" &&
-              <a className="btn btn-primary" href="#gaia-commerce-account">
+              <a className="btn btn-primary" href="#gaia-commerce-account"
+                onClick={()=>window.dispatchEvent(new CustomEvent("gaia-select-plan",{detail:{plan:plan.id}}))}>
                 {tier===plan.id?"Seu plano atual":"Escolher "+plan.name}
               </a>}
             {local && plan.id==="free" && <span className="muted">Disponível sem compra</span>}
@@ -106,8 +107,8 @@ export default function PlanBenefits({
       {local && (
         <>
           <h3>Contratação e ativação</h3>
-          <p>Entre com sua conta comercial, selecione o plano e aceite os termos. Após a confirmação do PicPay pelo servidor, o GAIA libera os recursos premium correspondentes. A contratação é avulsa: não há renovação automática.</p>
-          <CommerceAccount />
+          <p>Escolha o plano e siga para o pagamento seguro no PicPay, sem criar conta comercial nem senha adicional. Uma sessão protegida identifica esta instalação. A liberação Premium depende do pagamento e da licença confirmados pelo servidor. Não há renovação automática.</p>
+          <GuestWalletCheckout />
           <p className="muted">O preço do plano não inclui verba de anúncios nem créditos de API de terceiros. Não são realizadas campanhas ou cobranças automaticamente.</p>
         </>
       )}
