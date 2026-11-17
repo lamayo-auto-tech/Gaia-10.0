@@ -253,6 +253,38 @@ export default function CommerceAccount() {
       setBuyerCpf("");
     }
   }
+  async function testWalletConnection() {
+    if(!configured||!accessToken||busy||subscription?.oneTimePayments)return;
+    setBusy(true);
+    setNotice("Verificando a conexão PicPay. Este teste não gera pagamentos.");
+    try {
+      const result=await fetch(licensingEndpoint("/v1/wallet/connection-test"),{
+        method:"GET",cache:"no-store",redirect:"error",
+        headers:{Authorization:"Bearer "+accessToken}
+      });
+      const payload=await result.json().catch(()=>null) as {code?:unknown}|null;
+      const code=typeof payload?.code==="string"?payload.code:"";
+      const messages:Record<string,string>={
+        WALLET_API_READ_CONFIRMED:"Conexão confirmada: o PicPay aceitou OAuth e leitura das consultas do pedido existente. Não comprova pagamento, webhook, licença ou ativação Premium.",
+        WALLET_OAUTH_CONFIRMED_NO_ORDER:"Credenciais OAuth aceitas. Ainda não há um pedido deste comprador para testar a permissão de leitura da Carteira.",
+        WALLET_OLD_REFERENCE_NOT_VISIBLE:"OAuth aceito, mas o PicPay não localiza a referência antiga nesta integração. O pedido continua em conferência; não faça outra cobrança.",
+        WALLET_API_ACCESS_DENIED:"OAuth aceito, mas o PicPay recusou o acesso à API da Carteira (401/403). Confira a habilitação de E-commerce e as credenciais do estabelecimento.",
+        WALLET_OAUTH_NOT_CONFIRMED:"O PicPay não confirmou as credenciais OAuth novas. Confira Client ID e Client Secret no Supabase.",
+        DIAGNOSTIC_RATE_LIMIT:"Aguarde um minuto antes de repetir o teste de conexão.",
+        BILLING_MEMBERSHIP_REQUIRED:"Sua conta comercial não tem permissão para diagnosticar a Carteira.",
+        WALLET_API_READ_UNAVAILABLE:"O PicPay não respondeu corretamente à consulta de leitura. Nenhuma cobrança foi gerada.",
+        WALLET_DIAGNOSTIC_DB_UNAVAILABLE:"O servidor do GAIA não conseguiu consultar os pedidos. Tente novamente mais tarde.",
+        WALLET_REFERENCE_UNSUPPORTED:"Referência antiga incompatível com o teste. Peça ao suporte GAIA para verificar o pedido."
+      };
+      if(result.status===401) {
+        setNotice("Sua sessão comercial expirou. Entre novamente para testar o PicPay.");
+      } else {
+        setNotice(messages[code]??"Não foi possível confirmar a conexão PicPay. Nenhuma cobrança foi gerada.");
+      }
+    } catch {
+      setNotice("Falha de conexão com o servidor GAIA. Nenhuma cobrança foi gerada.");
+    } finally {setBusy(false);}
+  }
   async function refreshSubscription(automatic=false) {
     if(!configured || !accessToken || busy)return;
     if(!automatic) { setBusy(true);setNotice(""); }
@@ -451,6 +483,12 @@ export default function CommerceAccount() {
           <button type="button" className="secondary" disabled={busy} onClick={()=>void refreshSubscription()}>
             {t("Atualizar status da assinatura")}
           </button>
+          {!subscription.oneTimePayments && (
+            <button type="button" className="secondary" disabled={busy}
+              onClick={()=>void testWalletConnection()}>
+              Testar conexão PicPay (sem cobrança)
+            </button>
+          )}
           <button type="button" className="secondary" onClick={signOut}>{t("Desconectar conta comercial")}</button>
           {!subscription.paymentsEnabled && <p className="muted">{t("Contratação paga ainda não disponível.")}</p>}
           <p className="muted">O modo Free continua funcionando sem pagamento. Os recursos premium exigem confirmação de acesso ativo pelo servidor, que pode ser consultada em Atualizar status da assinatura.</p>
