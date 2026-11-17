@@ -312,6 +312,9 @@ async function reconcile(referenceId:string,id:string|null){
         (reference_id,provider_status,paid_minor,refunded_minor)
         VALUES(${referenceId},${receipt.status},${receipt.paidMinor},
           ${receipt.refundedMinor}) ON CONFLICT DO NOTHING`;
+      if(receipt.paid && ["refunded","chargeback"].includes(current[0].status)) {
+        return {code:"WALLET_REVERSAL_REVIEW_REQUIRED",status:"suspended"};
+      }
       if(receipt.paid){
         await tx`UPDATE gaia_licensing.wallet_orders
           SET status='paid',paid_at=COALESCE(paid_at,now()),
