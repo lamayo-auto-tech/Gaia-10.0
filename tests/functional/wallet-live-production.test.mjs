@@ -36,7 +36,7 @@ test("Wallet verified receipt issues only one prepaid entitlement per provider r
  "GREATEST(now(),gaia_licensing.wallet_entitlements.active_until)",
  "wallet_provider_status_observations","wallet_orders",
  "receipt.status","receipt.refundedMinor>0",
- "state='suspended'","licenseActivated:updated.status"
+ "state='suspended'","paidEntitlementActive:updated.status","deviceLicenseIssued:false"
  ]) assert.ok(edge.includes(text),text);
  assert.match(migration,/wallet_entitlements/);
  assert.match(migration,/source_reference_id text NOT NULL UNIQUE/);
