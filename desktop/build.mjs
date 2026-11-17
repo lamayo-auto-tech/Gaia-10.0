@@ -39,6 +39,14 @@ function requireCheckpoint() {
 }
 requireCheckpoint();
 requireCommittedMigrationBytes(root);
+// Never emit an installer that has mismatched HTTP contracts or TS errors.
+for(const script of ["contracts:check","type-check"]){
+  execFileSync(
+    process.platform==="win32"?"npm.cmd":"npm",
+    ["run",script],
+    {stdio:"inherit",shell:process.platform==="win32"}
+  );
+}
 const downloads = join(root, ".local/desktop-downloads");
 const stage = join(root, ".local/desktop-stage");
 const python = process.platform === "win32" ? "python" : "python3";
