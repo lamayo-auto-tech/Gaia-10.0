@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {picpayPaymentLinkClient} from "../../services/licensing/picpay-payment-link.mjs";
+import {classifyPicPayLinkTransactions} from "../../services/licensing/picpay-link-transaction-check.mjs";
 
 const credentialId="prod-test-client-id-not-real";
 const credentialSecret="prod-test-client-secret-not-real";
@@ -173,4 +174,68 @@ test("PicPay Link webhook has distinct event contract, token auth, bound orders 
   const bodyLocation=edge.indexOf("raw=await req.text()");
   assert.ok(authLocation>=0 && bodyLocation>authLocation);
   assert.doesNotMatch(edge,/UPDATE\s+gaia_licensing\.wallet_orders\s+SET\s+status='paid'/i);
+});
+
+test("Read-only transaction classification rejects refunds, duplicates, pagination and wrong totals",()=>{
+  const linkId="1688060808649dc38881cdc";
+  const txId="f28c4d21-97ae-4a1b-a1e5-3a1bfcda0ca7";
+  const refundId="9b8bbad1-5fb7-42b5-9c3e-beb74db18a0c";
+  const sample={
+    originId:linkId,currentPage:1,nextPage:null,
+    transactions:[{transactionId:txId,status:"PAYED",amount:3990}]
+  };
+  const input={linkId,amountMinor:3990};
+  const paid=classifyPicPayLinkTransactions(sample,input);
+  assert.equal(paid.decision,"paid_observed");
+  assert.equal(paid.requiresImmediateInactivation,true);
+  assert.equal(paid.licenseActivated,false);
+  assert.equal(paid.paymentSettled,false);
+  assert.equal(classifyPicPayLinkTransactions({
+    ...sample,transactions:[...sample.transactions,
+      {transactionId:refundId,status:"REFUNDED",amount:3990}]
+  },input).decision,"needs_review");
+  assert.equal(classifyPicPayLinkTransactions({
+    ...sample,transactions:[...sample.transactions,
+      {transactionId:refundId,status:"PAYED",amount:3990}]
+  },input).decision,"needs_review");
+  assert.equal(classifyPicPayLinkTransactions({
+    ...sample,transactions:[{transactionId:txId,status:"PAYED",amount:7990}]
+  },input).decision,"needs_review");
+  assert.throws(()=>classifyPicPayLinkTransactions({
+    ...sample,nextPage:"https://ecommerce-api.svc.picpay.com/v1/paymentlink/id?page=2"
+  },input),/UNVERIFIED/);
+  assert.throws(()=>classifyPicPayLinkTransactions({...sample,originId:"other"},input),/UNVERIFIED/);
+});
+test("Authenticated Link reconciliation never grants a license or charges on status request",()=>{
+  const gateway=readFileSync(new URL(
+    "../../supabase/functions/gaia-picpay-link-gateway/index.ts",import.meta.url),"utf8");
+  const ui=readFileSync(new URL(
+    "../../client/src/features/CommerceAccount.tsx",import.meta.url),"utf8");
+  const migration=readFileSync(new URL(
+    "../../services/licensing/migrations/20261117_picpay_link_provider_transactions.sql",
+    import.meta.url),"utf8");
+  assert.match(gateway,/async function reconcilePaymentLink/);
+  assert.match(gateway,/\/v1\/paymentlink\/reconcile/);
+  assert.match(gateway,/\/transactions\?page=1&perPage=100/);
+  assert.match(gateway,/\/inactive"/);
+  assert.match(gateway,/state='needs_review'/);
+  assert.match(gateway,/PROVIDER_RECONCILIATION_UNAVAILABLE/);
+  assert.match(gateway,/licenseActivated:false/);
+  assert.match(ui,/\/v1\/paymentlink\/reconcile/);
+  assert.match(ui,/Pagamento identificado no PicPay/);
+  assert.match(migration,/ENABLE ROW LEVEL SECURITY/);
+  assert.match(migration,/FROM PUBLIC,anon,authenticated/);
+});
+test("One-shot live OAuth probe records only a verified result, never a token or charge",()=>{
+  const gateway=readFileSync(new URL(
+    "../../supabase/functions/gaia-picpay-link-gateway/index.ts",import.meta.url),"utf8");
+  const schema=readFileSync(new URL(
+    "../../services/licensing/migrations/20261117_picpay_link_live_oauth_probe.sql",
+    import.meta.url),"utf8");
+  assert.match(schema,/picpay_link_live_oauth_probe/);
+  assert.match(schema,/ENABLE ROW LEVEL SECURITY/);
+  assert.match(gateway,/performOneShotOAuthAudit/);
+  assert.match(gateway,/state='requested'/);
+  assert.match(gateway,/outcome="confirmed"/);
+  assert.doesNotMatch(schema,/access_token|client_secret/i);
 });
