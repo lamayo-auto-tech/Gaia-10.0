@@ -137,8 +137,34 @@ async function performOneShotOAuthAudit(){
     try{await oauth();outcome="confirmed";}
     catch{outcome="failed";}
   }
+  // Separate provider, separate credentials: Wallet OAuth on api.picpay.com
+  // can be confirmed without ever treating it as a Payment Link token.
+  let walletState="failed";
+  const walletId=Deno.env.get("GAIA_PICPAY_WALLET_CLIENT_ID")??"";
+  const walletSecret=Deno.env.get("GAIA_PICPAY_WALLET_CLIENT_SECRET")??"";
+  if(walletId.length<8||walletSecret.length<8)walletState="missing_credentials";
+  else{
+    try{
+      const res=await fetch("https://api.picpay.com/oauth2/token",{
+        method:"POST",redirect:"error",signal:AbortSignal.timeout(10000),
+        headers:{"Content-Type":"application/json","Accept":"application/json"},
+        body:JSON.stringify({grant_type:"client_credentials",
+          client_id:walletId,client_secret:walletSecret})
+      });
+      if(!res.ok||Number(res.headers.get("content-length")??"0")>8192)
+        throw new Error("OAUTH_NOT_CONFIRMED");
+      const raw=await res.text();
+      if(raw.length>8192)throw new Error("OAUTH_NOT_CONFIRMED");
+      const parsed=JSON.parse(raw);
+      if(typeof parsed.access_token!=="string"||parsed.access_token.length<20||
+         !Number.isSafeInteger(parsed.expires_in)||parsed.expires_in<1)
+        throw new Error("OAUTH_NOT_CONFIRMED");
+      walletState="confirmed";
+    }catch{walletState="failed";}
+  }
   await db()`UPDATE gaia_licensing.picpay_link_live_oauth_probe
-    SET state=${outcome},completed_at=now(),updated_at=now()
+    SET state=${outcome},wallet_oauth_state=${walletState},
+        completed_at=now(),updated_at=now()
     WHERE id=1 AND state='running'`;
 }
 
