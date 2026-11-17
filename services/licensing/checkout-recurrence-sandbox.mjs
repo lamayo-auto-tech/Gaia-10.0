@@ -121,6 +121,46 @@ export function picpayCheckoutRecurrenceSandbox({
         entitlementVerified:false
       });
     },
+    // Provider-authenticated read-only receipt. Returns no customer PII,
+    // PAN, CPF or secret; charge statuses remain informational, not paid proof.
+    async getSubscriptionForReconciliation(subscriptionId) {
+      requireUuid(subscriptionId);
+      const data=await request("/subscriptions/"+subscriptionId);
+      if(typeof data.isActive!=="boolean" || !data.plan ||
+         typeof data.plan!=="object" ||
+         !uuid.test(data.plan.id??"") ||
+         data.plan.billingCycle!=="MONTHLY" ||
+         !Number.isSafeInteger(data.plan.amount) ||
+         data.plan.amount<1 || data.plan.amount>100000000 ||
+         !Array.isArray(data.charges) || data.charges.length>1000)
+        throw new Error("RECURRING_PROVIDER_SNAPSHOT_INVALID");
+      const charges=data.charges.map(charge=>{
+        if(!uuid.test(charge?.id??"")||
+           typeof charge.status!=="string" ||
+           !/^[\\p{L}A-Z_ -]{2,64}$/u.test(charge.status) ||
+           !Number.isSafeInteger(charge.amount) ||
+           charge.amount<0 || charge.amount>100000000 ||
+           (charge.chargedAt!==undefined&&charge.chargedAt!==null &&
+            (typeof charge.chargedAt!=="string"||
+             !Number.isFinite(Date.parse(charge.chargedAt)))))
+          throw new Error("RECURRING_PROVIDER_CHARGE_INVALID");
+        return Object.freeze({
+          providerChargeId:charge.id,
+          providerStatus:charge.status,
+          amountMinor:charge.amount,
+          chargedAt:charge.chargedAt??null
+        });
+      });
+      return Object.freeze({
+        providerSubscriptionId:subscriptionId,
+        providerPlanId:data.plan.id,
+        planAmountMinor:data.plan.amount,
+        billingCycle:data.plan.billingCycle,
+        activeAtProvider:data.isActive,
+        charges:Object.freeze(charges),
+        entitlementVerified:false
+      });
+    },
     async createPlan({code,totalBillingCycles,tag}) {
       allowWrite();
       const amount=validPlan(code);
