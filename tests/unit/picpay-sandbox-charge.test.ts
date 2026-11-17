@@ -79,7 +79,7 @@ test("PicPay creates a QR code only on the sandbox charge endpoint", async () =>
   assert.deepEqual(result, {
     merchantChargeId: reference,
     amountMinor: 7990,
-    qrCode: sample.transactions[0].pix.qrCode,
+    qrCode: sample.transactions[0]!.pix.qrCode,
     status: "pending",
   });
   assert.equal(requests.length, 2);
