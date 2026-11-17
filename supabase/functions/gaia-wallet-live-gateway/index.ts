@@ -161,7 +161,8 @@ async function providerPaymentState(ref:string,expected:number){
     picpayGet(PAYMENTS+"/"+id+"/status"),
     picpayGet(PAYMENTS+"/"+id)
   ]);
-  if(status.referenceId!==ref||details.referenceId!==ref||
+  if((status.referenceId!==undefined&&status.referenceId!==ref)||
+     details.referenceId!==ref||
      status.status!==details.status||
      !["created","expired","authorized","paid","refunded","chargeback","analysis"]
        .includes(status.status)||
@@ -176,9 +177,9 @@ async function providerPaymentState(ref:string,expected:number){
   if(a!==b||ar!==br||ar>a||br>b||
      (status.authorizationId!==undefined&&
       details.authorizationId!==status.authorizationId)||
-     (status.status==="paid" && (
-       typeof details.authorizationId!=="string" ||
-       details.authorizationId.length<1)))
+     (details.authorizationId!==undefined&&
+       (typeof details.authorizationId!=="string"||
+        details.authorizationId.length<1)))
     throw Error("PROVIDER_RECEIPT_MISMATCH");
   // Enforce zero refunds even if the provider omitted a refunds array.
   const paid=status.status==="paid"&&a===expected&&ar===0&&
