@@ -12,7 +12,7 @@ type Subscription = {
   paymentsEnabled: boolean;
   oneTimePayments?: boolean;
   automaticRecurrence?: boolean;
-  transactions: Array<{referenceId:string;plan:string;status:string;expiresAt:string|null}>;
+  transactions: Array<{orderId?:string;referenceId:string;plan:string;status:string;expiresAt:string|null}>;
 };
 
 /**
@@ -42,6 +42,7 @@ export default function CommerceAccount() {
   const [buyerLastName,setBuyerLastName]=useState("");
   const [buyerCpf,setBuyerCpf]=useState("");
   const [checkoutUrl,setCheckoutUrl]=useState("");
+  const [linkOrderId,setLinkOrderId]=useState("");
   const approvedTermsVersion=(import.meta.env.VITE_GAIA_APPROVED_TERMS_VERSION??"").trim();
   const approvedPrivacyVersion=(import.meta.env.VITE_GAIA_APPROVED_PRIVACY_VERSION??"").trim();
   const legalDocumentsUrl=(import.meta.env.VITE_GAIA_APPROVED_LEGAL_URL??"").trim();
@@ -122,6 +123,8 @@ export default function CommerceAccount() {
         }
         const data=await result.json() as Subscription;
         setAccessToken(token);setSubscription(data);
+        const resumable=data.transactions?.find(x=>["pending","paid_observed","needs_review"].includes(x.status));
+        setLinkOrderId(resumable?.orderId??"");
         setNotice("Conta comercial conectada.");
       }
     } catch(err) {
@@ -157,7 +160,8 @@ export default function CommerceAccount() {
                lastName:buyerLastName.trim(),document:buyerCpf}})
       });
       if(!result.ok)throw new Error("A contratação não pôde ser concluída. Verifique o pedido antes de tentar novamente.");
-      const payload=await result.json() as {paymentUrl?:unknown;referenceId?:unknown};
+      const payload=await result.json() as {paymentUrl?:unknown;referenceId?:unknown;orderId?:unknown};
+      if(oneTime && typeof payload.orderId==="string")setLinkOrderId(payload.orderId);
       const url=typeof payload.paymentUrl==="string"?new URL(payload.paymentUrl):null;
       if(!url || url.protocol!=="https:" || url.username || url.password || url.search || url.hash ||
          url.hostname!==(oneTime?"link.picpay.com":"app.picpay.com"))
@@ -177,6 +181,25 @@ export default function CommerceAccount() {
     if(!configured || !accessToken || busy)return;
     setBusy(true);setNotice("");
     try {
+      let providerMessage="";
+      if(subscription?.oneTimePayments && linkOrderId) {
+        const reconcile=await fetch(licensingEndpoint("/v1/paymentlink/reconcile"),{
+          method:"POST",cache:"no-store",redirect:"error",
+          headers:{"Content-Type":"application/json",Authorization:"Bearer "+accessToken},
+          body:JSON.stringify({orderId:linkOrderId})
+        });
+        if(reconcile.status===401||reconcile.status===403)
+          throw new Error("Sua sessão comercial expirou. Entre novamente.");
+        if(reconcile.ok){
+          const proof=await reconcile.json() as {code?:string};
+          providerMessage=proof.code==="PAYMENT_OBSERVED_PENDING_LICENSE"
+            ? "Pagamento identificado no PicPay. A liberação da licença ainda está em análise."
+            : proof.code==="PAYMENT_OBSERVED_INACTIVATION_REVIEW"
+              ? "Pagamento identificado. A equipe precisa conferir o encerramento do link."
+              : "Pagamento ainda não confirmado pelo PicPay.";
+        } else if(reconcile.status===429)providerMessage="Aguarde um instante antes de verificar novamente.";
+        else providerMessage="Não foi possível consultar o PicPay agora. O pagamento não foi repetido.";
+      }
       const response=await fetch(licensingEndpoint("/v1/wallet/my-subscription"),{
         method:"GET",cache:"no-store",redirect:"error",
         headers:{Authorization:"Bearer "+accessToken}
@@ -188,15 +211,15 @@ export default function CommerceAccount() {
       if(!response.ok)throw new Error("Serviço de licenciamento temporariamente indisponível.");
       const next=await response.json() as Subscription;
       setSubscription(next);
-      setNotice(next.status==="active"
+      setNotice(providerMessage || (next.status==="active"
         ? "Assinatura confirmada pelo servidor GAIA."
-        : "Nenhum plano pago confirmado. Aguarde a conciliação bancária.");
+        : "Nenhum plano pago confirmado. Aguarde a conciliação bancária."));
     } catch(error) {
       setNotice(error instanceof Error?error.message:"Falha ao consultar assinatura.");
     } finally {setBusy(false);}
   }
   function signOut() {
-    oneTimeAttemptKey.current="";setAcceptedOneTime(false);
+    oneTimeAttemptKey.current="";setAcceptedOneTime(false);setLinkOrderId("");
     setAccessToken("");setSubscription(null);setPassword("");setCheckoutUrl("");setBuyerCpf("");setNotice("Sessão comercial encerrada neste aplicativo.");
   }
   return (
