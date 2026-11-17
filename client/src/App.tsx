@@ -73,6 +73,7 @@ export default function App() {
     [bootstrap, setBootstrap] = useState<Schemas["AuthBootstrap"]>(),
     [starting, setStarting] = useState(true),
     [register, setRegister] = useState(false),
+    [forgotLocalPassword, setForgotLocalPassword] = useState(false),
     [spaces, setSpaces] = useState<Schemas["Workspace"][]>([]),
     [workspaceId, setWorkspaceId] = useState(""),
     [page, setPage] = useState<Page>(
@@ -378,6 +379,41 @@ export default function App() {
               <button onClick={() => void start()}>
                 {t("Tentar novamente")}
               </button>
+            )}
+            {!register && !web && bootstrap && (
+              <div className="gaia-recovery-entry">
+                <button
+                  type="button"
+                  className="quiet wide"
+                  aria-expanded={forgotLocalPassword}
+                  aria-controls="gaia-local-access-help"
+                  onClick={() => setForgotLocalPassword(previous => !previous)}
+                >
+                  {forgotLocalPassword ? "Voltar ao acesso" : "Esqueci minha senha"}
+                </button>
+                {forgotLocalPassword && (
+                  <div id="gaia-local-access-help" className="notice" role="region" aria-label="Recuperar acesso ao GAIA">
+                    <h3>Recuperar acesso ao GAIA</h3>
+                    <p>
+                      A senha desta instalação é local, protegida no computador.
+                      Por segurança, não é possível redefini-la apenas informando
+                      seu e-mail. O suporte poderá orientar a recuperação com sua
+                      cópia de segurança, quando disponível.
+                    </p>
+                    <p>
+                      Não desinstale o GAIA, não apague o banco de dados e
+                      nunca envie sua senha ou arquivos de credenciais.
+                    </p>
+                    <a
+                      href="https://wa.me/5521975867586"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Solicitar ajuda pelo WhatsApp
+                    </a>
+                  </div>
+                )}
+              </div>
             )}
             {bootstrap && !bootstrap.registrationOpen && (
               <button
