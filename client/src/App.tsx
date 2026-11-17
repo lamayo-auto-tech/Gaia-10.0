@@ -608,6 +608,30 @@ export default function App() {
                   <p>Plano atual: <strong>{tier.toUpperCase()}</strong>.
                     {commerceStatus().expiresAt?" Confira a validade do plano em Assinatura e cobrança.":""}
                   </p>
+                  {page==="inventory" && (
+                    <div aria-label="Especificações do Inventário externo">
+                      <h2>Inventário externo: o que oferece?</h2>
+                      <p>O Inventário externo é uma ferramenta de <strong>consulta</strong> de campanhas já existentes em contas autorizadas. Está disponível no GAIA Pro e Studio.</p>
+                      <ul>
+                        <li>Consultar campanhas em Meta Ads, Google Ads e Pinterest Ads, inclusive as criadas fora do GAIA.</li>
+                        <li>Solicitar sincronização e visualizar consultas anteriores, cobertura e data da última observação.</li>
+                        <li>Identificar campanhas externas e abrir planos já vinculados ao GAIA.</li>
+                      </ul>
+                      <p className="muted">Não publica, pausa nem altera anúncios. Requer credenciais, permissões da API e conexão verificada; resultados podem estar incompletos ou atrasados.</p>
+                    </div>
+                  )}
+                  {page==="operations" && (
+                    <div aria-label="Especificações das Operações unificadas">
+                      <h2>Operações unificadas: o que oferece?</h2>
+                      <p>Recurso do GAIA Studio para revisar e executar ações em lote sobre campanhas gerenciadas pelo GAIA e vinculadas a contas Meta Ads ou Google Ads.</p>
+                      <ul>
+                        <li>Revisar até 20 planos por operação, selecionando destinos e contas autorizadas.</li>
+                        <li>Solicitar pausa, retomada, ajuste de orçamento diário ou consulta de métricas.</li>
+                        <li>Confirmar explicitamente o lote e acompanhar estados concluídos, falhos ou incertos.</li>
+                      </ul>
+                      <p className="muted">Não executa mudanças sem aprovação. As operações dependem das permissões reais do provedor; campanhas externas sem vínculo exigem adoção antes do controle.</p>
+                    </div>
+                  )}
                   <button type="button" onClick={()=>setPage("billing")}>
                     Conhecer planos e desbloquear
                   </button>
