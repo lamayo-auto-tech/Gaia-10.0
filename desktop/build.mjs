@@ -126,6 +126,7 @@ for (const file of [
   "appearance.mjs",
   "language.mjs",
   "preload.cjs",
+  "update-checker.mjs",
   "service.mjs",
   "native-process.mjs",
   "security.mjs",
