@@ -169,7 +169,11 @@ async function providerPaymentState(ref:string,expected:number){
     throw Error("PROVIDER_RECEIPT_MISMATCH");
   const a=minor(status.summary.paid),b=minor(details.summary.paid);
   const ar=minor(status.summary.refunded),br=minor(details.summary.refunded);
-  if(a!==b||ar!==br||ar>a||br>b)
+  if(a!==b||ar!==br||ar>a||br>b||
+     (status.status==="paid" && (
+       typeof details.authorizationId!=="string" ||
+       details.authorizationId.length<1 ||
+       details.authorizationId!==status.authorizationId)))
     throw Error("PROVIDER_RECEIPT_MISMATCH");
   // Enforce zero refunds even if the provider omitted a refunds array.
   const paid=status.status==="paid"&&a===expected&&ar===0&&
@@ -294,6 +298,8 @@ async function reconcile(referenceId:string,id:string|null){
      WHERE reference_id=${referenceId}`;
   if(orders.length!==1)return {http:404,code:"ORDER_NOT_FOUND"};
   const order=orders[0];
+  if(PRICES[order.plan_code]!==order.amount_minor)
+    return {http:409,code:"PLAN_PRICE_MISMATCH"};
   if(id&&(order.buyer_id!==id||order.tenant_id!==m!.tenant_id))
     return {http:403,code:"NOT_YOUR_ORDER"};
   let receipt;
@@ -339,6 +345,17 @@ async function reconcile(referenceId:string,id:string|null){
               ELSE GREATEST(now(),gaia_licensing.wallet_entitlements.active_until)
                 + interval '30 days' END,
             state='active',last_provider_checked_at=now(),updated_at=now()`;
+        // Compatibility with the existing license issuer: only an audited
+        // receipt can populate the paid order's binding_verified_at.
+        const bound=await tx`UPDATE gaia_licensing.wallet_orders
+           SET binding_verified_at=COALESCE(binding_verified_at,now()),
+               billing_period_end=(SELECT e.active_until FROM
+                 gaia_licensing.wallet_entitlements e
+                 WHERE e.tenant_id=${order.tenant_id}),
+               updated_at=now()
+           WHERE reference_id=${referenceId} AND status='paid'
+           RETURNING reference_id`;
+        if(bound.length!==1)throw Error("BINDING_NOT_PERSISTED");
         return {code:"WALLET_PAID_ENTITLEMENT_ACTIVE",status:"active"};
       }
       if(["refunded","chargeback"].includes(receipt.status)||
