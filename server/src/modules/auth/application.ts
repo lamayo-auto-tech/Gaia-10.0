@@ -143,7 +143,8 @@ export class Authentication {
     },
     key: string,
     bootstrapToken: string | undefined,
-    ip: string
+    ip: string,
+    allowLocalSelfRegistration = false
   ) {
     const name = normalizedName(input.name),
       email = normalizedEmail(input.email);
@@ -194,7 +195,10 @@ export class Authentication {
         )
           throw new ApplicationError("BOOTSTRAP_REQUIRED");
         if (!input.workspaceName) throw new ApplicationError("INVALID_INPUT");
-      } else if (!input.invitationCode)
+      } else if (
+        !input.invitationCode &&
+        (!allowLocalSelfRegistration || !input.workspaceName)
+      )
         throw new ApplicationError("REGISTRATION_CLOSED");
       const passwordHash = await hashPassword(input.password);
       const id = randomUUID();
@@ -214,7 +218,10 @@ export class Authentication {
       await client.query("SET LOCAL ROLE gaia_app");
       const actor: Actor = { userId: id, sessionId: null };
       let workspaceId: string;
-      if (first) {
+      // Self-registered local users own an isolated workspace. An optional
+      // invitation joins its existing workspace instead. Web installations
+      // retain invitation-only onboarding after the initial bootstrap.
+      if (first || !input.invitationCode) {
         workspaceId = randomUUID();
         const workspaceName = normalizedName(input.workspaceName!);
         await client.query("SELECT gaia_business.create_workspace($1,$2)", [
