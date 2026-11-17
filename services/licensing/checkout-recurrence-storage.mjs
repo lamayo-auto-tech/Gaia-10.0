@@ -103,7 +103,7 @@ export function checkoutRecurrencePostgresStore(pool) {
         for(const charge of snapshot.charges){
           if(!uuid.test(charge?.providerChargeId??"") ||
              typeof charge.providerStatus!=="string" ||
-             !/^[\\p{L}A-Z_ -]{2,64}$/u.test(charge.providerStatus) ||
+             !/^[\p{L}A-Z_ -]{2,64}$/u.test(charge.providerStatus) ||
              !Number.isSafeInteger(charge.amountMinor) ||
              charge.amountMinor<0 || charge.amountMinor>100000000 ||
              (charge.chargedAt!==null && charge.chargedAt!==undefined &&
