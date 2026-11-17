@@ -303,7 +303,7 @@ async function checkout(userId:string,input:unknown){
   if(intent.state==="previous"){
     if(intent.order?.state==="pending"&&typeof intent.order.payment_url==="string")
       return {status:200,code:"EXISTING_PAYMENT_LINK",
-        paymentUrl:intent.order.payment_url,plan:intent.order.plan_code,
+        paymentUrl:intent.order.payment_url,orderId:intent.order.id,plan:intent.order.plan_code,
         amountMinor:intent.order.amount_minor,oneTime:true};
     return {status:409,code:"PAYMENT_CREATION_RECONCILIATION_REQUIRED"};
   }
@@ -359,13 +359,13 @@ Deno.serve(async req=>{
       const membership=await member(userId);
       if(!membership)return json(409,{code:"ACCOUNT_ENROLLMENT_REQUIRED"},origin);
       const previous=await db()`
-        SELECT order_number,plan_code,state,expires_at
+        SELECT id,order_number,plan_code,state,expires_at
         FROM gaia_licensing.picpay_link_orders
         WHERE tenant_id=${membership.tenant_id} AND buyer_id=${userId}
         ORDER BY created_at DESC LIMIT 15`;
       return json(200,{plan:"free",status:"none",expiresAt:null,
         deviceLinked:false,deviceLimit:1,
-        transactions:previous.map(x=>({referenceId:x.order_number,
+        transactions:previous.map(x=>({orderId:x.id,referenceId:x.order_number,
           plan:x.plan_code,status:x.state,expiresAt:x.expires_at})),
         paymentsEnabled:ready(),oneTimePayments:true,
         automaticRecurrence:false},origin);
