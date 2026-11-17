@@ -25,7 +25,7 @@ test("local no-invite registration creates isolated owned workspace, not install
   assert.match(auth,/gaia_business\.create_workspace\(\$1,\$2\)/);
   assert.match(auth,/this\.workspaces\.acceptWithClient\(/);
   assert.match(auth,/if \(first\)\s*await client\.query\(\s*"UPDATE gaia_identity\.installation SET owner_user_id=/);
-  assert.match(auth,/verifyPreauth\(cookies\(req\)\.gaia_preauth/);
+  assert.match(routes,/verifyPreauth\(cookies\(req\)\.gaia_preauth/);
 });
 
 test("signup contract accepts either isolated workspace or valid invitation, never both",()=>{
