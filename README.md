@@ -1,3 +1,15 @@
+> **PicPay Link para cobrança real (17/11/2026):** preparado
+> no backend de produção com OAuth segregado, consentimento do comprador,
+> preço fixado pelo GAIA, pedidos privados com idempotência e bloqueio de
+> cobrança duplicada. A função `gaia-picpay-link-gateway` v3 já está
+> publicada no Supabase e a interface Windows foi adaptada para distinguir
+> pagamento avulso de assinatura recorrente. **Nenhuma cobrança real
+> foi criada:** as chaves de produção e a aprovação de preços/termos ainda
+> não foram validadas em OAuth real; faltam webhook próprio, reconciliação
+> financeira e licenças, além de assinatura/homologação do executável.
+> O checkout permanece desativado até essas provas. Guia:
+> [cobrança real PicPay Link](docs/comercial/PICPAY-LINK-PRODUCAO-GAIA.md).
+>
 > **GAIA Windows: recuperação e avisos de atualização adicionados no código (16/11/2026).**
 > Configurações oferece geração de chave de recuperação segura (256 bits, uso único,
 > validade 180 dias); quem já gerou a chave pode redefinir a senha local no login
