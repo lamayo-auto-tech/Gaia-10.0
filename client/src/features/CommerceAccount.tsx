@@ -136,7 +136,11 @@ export default function CommerceAccount() {
           : "Conta conectada. O modo Free permanece disponível até a confirmação de um pagamento.");
       }
     } catch(err) {
-      setNotice(err instanceof Error?err.message:"Não foi possível concluir a operação.");
+      // A blocked CSP, network outage or preflight failure is not a wrong
+      // password and must not be mistaken for a denied PicPay payment.
+      setNotice(err instanceof TypeError
+        ? "Não foi possível conectar ao servidor de assinaturas. Verifique sua conexão com a internet e tente novamente. Nenhuma cobrança foi iniciada nesta etapa."
+        : err instanceof Error?err.message:"Não foi possível concluir a operação.");
     } finally {
       setPassword("");
       setBusy(false);
