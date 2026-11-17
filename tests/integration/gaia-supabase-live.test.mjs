@@ -122,3 +122,21 @@ test("Supabase Auth configuration requires verified email before commerce",async
   const settings=JSON.parse(raw);
   assert.equal(settings.mailer_autoconfirm,false,"Unsafe: commercial signup email auto-confirm is enabled or unverifiable");
 });
+
+test("Checkout OAuth sandbox probe refuses anonymous use and never initiates subscriptions",async()=>{
+  const response=await fetch(
+    "https://mcyazcafcjefpqawepcy.supabase.co/functions/v1/gaia-checkout-oauth-sandbox-probe",{
+      method:"POST",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(15000),
+      headers:{"Content-Type":"application/json"},body:"{}"
+    }
+  );
+  assert.ok([403,503].includes(response.status),"Unexpected public Checkout OAuth access");
+  const text=await response.text();
+  assert.ok(text.length<2048);
+  const body=JSON.parse(text);
+  assert.equal(body.chargesCreated,false);
+  assert.equal(body.subscriptionsCreated,false);
+  assert.equal(body.licenseActivated,false);
+  assert.notEqual(body.result,"AUTH_CONFIRMED");
+  assert.equal(Object.hasOwn(body,"access_token"),false);
+});
