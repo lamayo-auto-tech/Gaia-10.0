@@ -1,3 +1,17 @@
+> **Atualização de 17/11/2026: novo instalador GAIA Windows Candidate para testes.**
+> O código com cadastro Free sem convite obrigatório, diagnóstico de inicialização e
+> verificações de integridade foi integrado ao commit `a80bc48071e1`.
+> O Render gerou e publicou um novo `.exe` (156.886.726 bytes; SHA-256
+> `193a53dca4fcc2926a77569baf188d5ffa17b17b78e1e02bf17c1f3da5e9b760`).
+> [**Baixar Candidate atualizado**](https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-a80bc48071e1-windows-x64.exe)
+> · [guia e registro de integridade](docs/GAIA-WINDOWS-CANDIDATE-A80BC48071E1.md)
+> · [site GAIA atualizado](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/).
+> **Atenção:** sem assinatura Authenticode ou homologação de abertura no Windows 11;
+> o build declarou `WALLET_UI true`, portanto o checkout pode criar cobrança real.
+> NÃO faça pagamentos durante os testes. A versão estável antiga não foi substituída
+> por uma versão comercial homologada. O binário está hospedado no Render,
+> **não** anexado como asset de GitHub Releases.
+
 > **PicPay Link para cobrança real (17/11/2026):** preparado
 > no backend de produção com OAuth segregado, consentimento do comprador,
 > preço fixado pelo GAIA, pedidos privados com idempotência e bloqueio de
