@@ -17,6 +17,9 @@ const THREE_MIN=180000, DAY=86400000;
 let pool:ReturnType<typeof postgres>|undefined;
 let cached:{token:string,until:number}|undefined;
 let authentication:Promise<string>|undefined;
+// One diagnostics request per authenticated billing tenant per minute per isolate.
+// This endpoint never writes to the payment ledger or creates an order.
+const diagnosticAttemptAt=new Map<string,number>();
 
 function response(status:number,data:Record<string,unknown>,origin?:string|null){
   const headers:Record<string,string>={
@@ -421,6 +424,52 @@ async function reconcile(referenceId:string,id:string|null){
     return {http:503,code:"WALLET_RECONCILIATION_FAILED"};
   }
 }
+async function walletConnectionTest(id:string){
+  const m=await membership(id);
+  if(!m)return {http:403,code:"BILLING_MEMBERSHIP_REQUIRED"};
+  const tenant=m.tenant_id as string;
+  const now=Date.now();
+  if(now-(diagnosticAttemptAt.get(tenant)??0)<60000)
+    return {http:429,code:"DIAGNOSTIC_RATE_LIMIT"};
+  if(diagnosticAttemptAt.size>128)diagnosticAttemptAt.clear();
+  diagnosticAttemptAt.set(tenant,now);
+
+  // Fresh OAuth exchange after merchant key rotation. Do not use the
+  // previously cached token to claim newly saved credentials are valid.
+  cached=undefined;
+  let token:string;
+  try{token=await oauth();}
+  catch{return {http:503,code:"WALLET_OAUTH_NOT_CONFIRMED"};}
+
+  // Scope the read to an order that belongs to this authenticated buyer.
+  // A successful OAuth exchange alone is NOT proof of Wallet API permission.
+  let refs;
+  try{
+    refs=await db()`SELECT reference_id FROM gaia_licensing.wallet_orders
+      WHERE tenant_id=${tenant} AND buyer_id=${id}
+      ORDER BY created_at DESC LIMIT 1`;
+  }catch{return {http:503,code:"WALLET_DIAGNOSTIC_DB_UNAVAILABLE"};}
+  if(!refs.length)return {http:200,code:"WALLET_OAUTH_CONFIRMED_NO_ORDER"};
+  const referenceId=refs[0].reference_id as string;
+  if(!UUID.test(referenceId))
+    return {http:503,code:"WALLET_REFERENCE_UNSUPPORTED"};
+  const uri=PAYMENTS+"/"+encodeURIComponent(referenceId);
+  try{
+    const status=await Promise.all([uri+"/status",uri].map(url=>fetch(url,{
+      method:"GET",redirect:"error",signal:AbortSignal.timeout(10000),
+      headers:{Authorization:"Bearer "+token,Accept:"application/json"}
+    }).then(r=>r.status)));
+    // No bodies, references, credentials or buyer details are returned.
+    if(status.every(code=>code===200))
+      return {http:200,code:"WALLET_API_READ_CONFIRMED"};
+    if(status.some(code=>code===401||code===403))
+      return {http:503,code:"WALLET_API_ACCESS_DENIED"};
+    if(status.some(code=>code===404))
+      return {http:200,code:"WALLET_OLD_REFERENCE_NOT_VISIBLE"};
+    return {http:503,code:"WALLET_API_READ_UNAVAILABLE"};
+  }catch{return {http:503,code:"WALLET_API_READ_UNAVAILABLE"};}
+}
+
 async function subscription(id:string){
   const m=await membership(id);
   if(!m)return {http:409,code:"ACCOUNT_ENROLLMENT_REQUIRED"};
@@ -478,6 +527,10 @@ Deno.serve(async(req:Request)=>{
     if(req.method==="POST"&&path.endsWith("/v1/account/enroll")){
       const result=await enroll(id);
       return response(result.created?201:200,result,origin);
+    }
+    if(req.method==="GET"&&path.endsWith("/v1/wallet/connection-test")){
+      const result=await walletConnectionTest(id);
+      const {http,...out}=result;return response(http,out,origin);
     }
     if(req.method==="GET"&&path.endsWith("/v1/wallet/my-subscription")){
       const result=await subscription(id);
