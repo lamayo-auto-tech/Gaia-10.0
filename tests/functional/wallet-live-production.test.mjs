@@ -68,3 +68,19 @@ test("Wallet Windows checkout retains stable request ID and does not request pay
    ui.indexOf("async function startCheckout"),"Wallet charge path only in submit");
  assert.match(ui,/disabled=\{!acceptedPolicies/);
 });
+
+
+test("GAIA Windows automatically checks pending PicPay payments without recharging",()=>{
+  const start=ui.indexOf('const pendingSyncWindow=useRef(');
+  const finish=ui.indexOf('function signOut()',start);
+  assert.ok(start>=0&&finish>start,"automatic payment-sync effect exists");
+  const effect=ui.slice(start,finish);
+  assert.match(effect,/useEffect\(/);
+  assert.match(effect,/window\.setInterval\(/);
+  assert.match(effect,/30_000/);
+  assert.match(effect,/15\*60_000/);
+  assert.match(effect,/document\.visibilityState==="hidden"/);
+  assert.match(effect,/latestRefresh\.current\(true\)/);
+  assert.match(effect,/pendingSyncWindow\.current\.order!==order/);
+  assert.doesNotMatch(effect,/\/v1\/wallet\/checkout|\/v1\/paymentlink\/checkout|startCheckout/);
+});
