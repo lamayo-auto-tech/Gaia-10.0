@@ -13,12 +13,24 @@ export function guestWalletSessionStore(root,{encrypt,decrypt}) {
   let writes=Promise.resolve();
   return Object.freeze({
     async read(){
-      try {
-        const size=(await stat(file)).size;
-        if(size<16||size>16384)return null;
+      let info;
+      try{info=await stat(file);}
+      catch(e){
+        if(e?.code==="ENOENT")return null;
+        throw new Error("GAIA_GUEST_SESSION_READ_UNAVAILABLE");
+      }
+      if(!info.isFile()||info.size<16||info.size>16384)
+        throw new Error("GAIA_GUEST_SESSION_CORRUPT");
+      try{
         const value=decrypt(await readFile(file));
-        return typeof value==="string"&&tokenPattern.test(value)?value:null;
-      }catch{return null;}
+        if(typeof value!=="string"||!tokenPattern.test(value))
+          throw new Error("INVALID_SESSION");
+        return value;
+      }catch{
+        // Never silently create a new paying identity if the previous
+        // installation has an unreadable paid session.
+        throw new Error("GAIA_GUEST_SESSION_CORRUPT");
+      }
     },
     async write(token){
       if(typeof token!=="string"||!tokenPattern.test(token))
