@@ -103,6 +103,27 @@ export default function Inventory({
           "Leitura disponível para Meta, Google e Pinterest. As demais plataformas aguardam integração de inventário; isso não altera suas capacidades de publicação."
         )}
       </p>
+      <article className="card" aria-label="O que oferece o Inventário externo">
+        <h2>Para que serve o Inventário externo?</h2>
+        <p>Para enxergar campanhas que já existem nas suas contas de anúncios,
+          mesmo quando foram criadas diretamente na plataforma e não no GAIA.</p>
+        <ul>
+          <li><strong>Leitura por conta:</strong> consulte campanhas de Meta Ads,
+            Google Ads e Pinterest Ads com uma conexão previamente verificada.</li>
+          <li><strong>Sincronização sob demanda:</strong> solicite uma busca,
+            acompanhe a fila, páginas consultadas e total observado.</li>
+          <li><strong>Histórico e cobertura:</strong> veja nome, identificador externo,
+            situação informada e data da última observação, com avisos quando
+            a listagem for incompleta ou estiver desatualizada.</li>
+          <li><strong>Relação com o planejamento:</strong> abra o plano GAIA
+            correspondente quando já houver vínculo. Campanhas descobertas
+            externamente não ganham autorização de controle automaticamente.</li>
+        </ul>
+        <p className="muted"><strong>Plano:</strong> GAIA Pro ou Studio.
+          Somente leitura: essa ferramenta não cria, publica, pausa ou
+          altera orçamento de anúncios. Limite técnico por consulta:
+          50 páginas de até 100 campanhas.</p>
+      </article>
       <Feedback action={action} />
       {(error || connectionError) && (
         <p role="alert">
