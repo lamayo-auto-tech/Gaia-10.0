@@ -224,6 +224,29 @@ export default function CommerceAccount() {
         ? "Cobrança avulsa criada. Abra o link PicPay. O pagamento não é renovado automaticamente."
         : "Pedido criado. Abra o pagamento do PicPay e aguarde a confirmação.");
     } catch(error) {
+      // If the provider response was ambiguous, the backend reserved the
+      // attempt before contacting PicPay. Recover its reference by READ ONLY
+      // before offering reconciliation. Never retry checkout here.
+      if(error instanceof Error &&
+         error.message.startsWith("O PicPay ainda não confirmou a criação do pedido.")) {
+        try {
+          const response=await fetch(licensingEndpoint("/v1/wallet/my-subscription"),{
+            method:"GET",cache:"no-store",redirect:"error",
+            headers:{Authorization:"Bearer "+accessToken}
+          });
+          if(response.ok) {
+            const latest=await response.json() as Subscription;
+            const open=latest.transactions?.find(x=>
+              ["created","creating","pending","uncertain","needs_review"].includes(x.status));
+            if(open?.referenceId)setWalletReferenceId(open.referenceId);
+            setSubscription(latest);
+            cachedCommerceSession={token:accessToken,receipt:latest};
+            updateCommerceSession(accessToken,latest);
+          }
+        } catch {
+          // Network errors do not authorize another payment attempt.
+        }
+      }
       setNotice(error instanceof Error?error.message:"Falha ao iniciar contratação.");
     } finally {
       setBusy(false);
@@ -285,6 +308,14 @@ export default function CommerceAccount() {
       setSubscription(next);
       cachedCommerceSession={token:accessToken,receipt:next};
       updateCommerceSession(accessToken,next);
+      // A previously uncertain order may be discovered by a status refresh
+      // even when the checkout response contained no reference. Next refresh
+      // can reconcile that order, without ever creating a new payment.
+      if(!next.oneTimePayments && !walletReferenceId) {
+        const existing=next.transactions?.find(x=>
+          ["created","creating","pending","uncertain","needs_review"].includes(x.status));
+        if(existing?.referenceId)setWalletReferenceId(existing.referenceId);
+      }
       // Background checks never flood the customer with "still pending"
       // notices. Report only a newly confirmed or suspended paid state.
       if(!automatic || (next.status!==subscription?.status &&
