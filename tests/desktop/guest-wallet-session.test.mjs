@@ -36,8 +36,8 @@ test("guest purchase store refuses invalid tokens and corrupt ciphertext",async(
   const store=guestWalletSessionStore(root,provider());
   await assert.rejects(store.write("veryshort"),/GAIA_GUEST_REFRESH_INVALID/);
   await writeFile(join(root,"guest-wallet-session.dpapi"),"plaintext");
-  assert.equal(await store.read(),null);
+  await assert.rejects(store.read(),/GAIA_GUEST_SESSION_CORRUPT/);
   await writeFile(join(root,"guest-wallet-session.dpapi"),"a".repeat(20000));
-  assert.equal(await store.read(),null);
+  await assert.rejects(store.read(),/GAIA_GUEST_SESSION_CORRUPT/);
  }finally{await rm(root,{recursive:true,force:true});}
 });
