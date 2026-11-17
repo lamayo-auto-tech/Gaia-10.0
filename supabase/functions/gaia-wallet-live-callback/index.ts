@@ -52,6 +52,23 @@ Deno.serve(async req=>{
           next_attempt_at=now()
       RETURNING reference_id`;
     if(rows.length!==1)return reply(503,"ORDER_NOT_FOUND");
+    // Process a provider-verified status immediately when the PicPay callback
+    // arrives. Do NOT authorize licenses from the callback payload itself.
+    // The protected worker re-reads PicPay's status AND payment details.
+    const operator=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")??"";
+    const url=Deno.env.get("SUPABASE_URL")??"";
+    if(operator.length>40 && url.startsWith("https://")) {
+      try {
+        const response=await fetch(url+
+          "/functions/v1/gaia-wallet-live-gateway/internal/reconcile",{
+          method:"POST",redirect:"error",signal:AbortSignal.timeout(12000),
+          headers:{"Content-Type":"application/json",
+            "Authorization":"Bearer "+operator},
+          body:JSON.stringify({referenceId:ref})
+        });
+        if(response.ok)return reply(200,"PROVIDER_STATUS_RECONCILED");
+      }catch{ /* queued event is durable; payment MUST NOT be marked paid */ }
+    }
     return reply(200,"QUEUED_FOR_AUTHENTICATED_PROVIDER_STATUS_CHECK");
   }catch{return reply(503,"CALLBACK_STORAGE_UNAVAILABLE");}
 });
