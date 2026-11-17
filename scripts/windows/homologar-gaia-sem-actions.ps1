@@ -169,9 +169,9 @@ foreach ($name in $stableMarkers.Keys) {
   }
 }
 # Distinct test-only user profile; never alter the operator's personal GAIA data.
-$profile = Join-Path ([IO.Path]::GetTempPath()) ("GAIA-Windows-Smoke-" + [guid]::NewGuid().ToString("N"))
+$smokeProfile = Join-Path ([IO.Path]::GetTempPath()) ("GAIA-Windows-Smoke-" + [guid]::NewGuid().ToString("N"))
 $env:GAIA_WINDOWS_INSTALL_DIR = $candidatePath
-$env:GAIA_WINDOWS_PROFILE = $profile
+$env:GAIA_WINDOWS_PROFILE = $smokeProfile
 & node --test tests/desktop/windows.smoke.mjs
 if ($LASTEXITCODE -ne 0) { throw "GAIA_WINDOWS_SMOKE_FAILED" }
 $uninstalled = $false
@@ -186,8 +186,8 @@ if ($UninstallAfterSmoke) {
     throw "GAIA_CANDIDATE_UNINSTALL_LEFT_EXECUTABLE"
   }
   # Test account data and DPAPI secrets are intentionally preserved.
-  if (-not (Test-Path -LiteralPath (Join-Path $profile "credentials.dpapi")) -or
-      -not (Test-Path -LiteralPath (Join-Path $profile "postgres\PG_VERSION"))) {
+  if (-not (Test-Path -LiteralPath (Join-Path $smokeProfile "credentials.dpapi")) -or
+      -not (Test-Path -LiteralPath (Join-Path $smokeProfile "postgres\PG_VERSION"))) {
     throw "GAIA_TEST_PROFILE_NOT_PRESERVED_AFTER_UNINSTALL"
   }
   $uninstalled = $true
