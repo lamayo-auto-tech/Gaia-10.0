@@ -1,4 +1,5 @@
 import { completeCommercePasswordRecovery } from "./commerceRecovery";
+import { commercialAuthErrorMessage } from "./commercialAuthErrors";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { updateCommerceSession,clearCommerceSession,activeCommerceTier } from "./commerceAccess";
 import { t } from "../i18n";
@@ -74,7 +75,15 @@ export default function CommerceAccount() {
       headers:{"Content-Type":"application/json",apikey:publicKey},
       body:JSON.stringify(body)
     });
-    if(!res.ok)throw new Error("Não foi possível confirmar a solicitação. Confira os dados e tente novamente.");
+    if(!res.ok) {
+      const errorBody=await res.json().catch(()=>null) as
+        {code?:unknown;error_code?:unknown}|null;
+      const code=typeof errorBody?.code==="string"?errorBody.code:
+        typeof errorBody?.error_code==="string"?errorBody.error_code:"";
+      const operation=path.includes("/token?")?"login":
+        path.endsWith("/signup")?"signup":"recover";
+      throw new Error(commercialAuthErrorMessage(res.status,code,operation));
+    }
     return res.json() as Promise<Record<string,unknown>>;
   }
   async function submit(e:FormEvent<HTMLFormElement>) {
@@ -377,6 +386,7 @@ export default function CommerceAccount() {
       ) : (
         <>
           <p className="muted">{t("A conta de assinatura é separada do login local do GAIA. Não altera suas campanhas nem os dados salvos no computador.")}</p>
+          {mode==="login" && <p className="muted">Primeiro acesso à assinatura? Clique em <strong>Criar conta</strong> abaixo, use seu e-mail e confirme o cadastro antes de entrar. O modo Free não exige pagamento.</p>}
           <form onSubmit={e=>void submit(e)}>
             <fieldset disabled={busy}>
               <label>{t("E-mail")}
