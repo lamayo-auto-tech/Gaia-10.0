@@ -1,0 +1,69 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const edge=readFileSync(new URL("../../supabase/functions/gaia-wallet-live-gateway/index.ts",import.meta.url),"utf8");
+const cb=readFileSync(new URL("../../supabase/functions/gaia-wallet-live-callback/index.ts",import.meta.url),"utf8");
+const ui=readFileSync(new URL("../../client/src/features/CommerceAccount.tsx",import.meta.url),"utf8");
+const migration=readFileSync(new URL("../../services/licensing/migrations/20261117_wallet_paid_entitlements.sql",import.meta.url),"utf8");
+test("Wallet production checks real PicPay OAuth and reads status and order independently",()=>{
+ assert.match(edge,/https:\/\/api\.picpay\.com/);
+ assert.match(edge,/\/ecommerce\/v2\/payments/);
+ assert.match(edge,/\+"/status"/);
+ assert.match(edge,/Promise\.all/);
+ assert.match(edge,/status\.referenceId!==ref\|\|details\.referenceId!==ref/);
+ assert.match(edge,/minor\(status\.summary\.paid\)/);
+ assert.match(edge,/minor\(details\.summary\.paid\)/);
+ assert.match(edge,/status\.status==="paid"&&a===expected&&ar===0/);
+ assert.match(edge,/details\.refunds\.length===0/);
+});
+test("Wallet production gateway cannot charge without buyer opt-in and server-approved terms",()=>{
+ for(const word of ["GAIA_PICPAY_WALLET_CLIENT_ID","GAIA_PICPAY_WALLET_CLIENT_SECRET",
+   "GAIA_PICPAY_WALLET_SELLER_TOKEN","charges_enabled","prices_approved",
+   "wallet_oauth_state","acceptedPolicies","idempotencyKey","termsVersion",
+   "privacyVersion","CONFIRMED_USER_REQUIRED","BILLING_MEMBERSHIP_REQUIRED",
+   "PAYMENT_CREATION_UNCERTAIN_DO_NOT_REPEAT","provider_intent_created_at"])
+   assert.ok(edge.includes(word),word);
+ assert.match(edge,/INSERT INTO gaia_licensing\.wallet_orders/);
+ assert.ok(edge.indexOf("INSERT INTO gaia_licensing.wallet_orders")<
+   edge.indexOf("await sendWalletPayment"),"charge must follow durable intent");
+ assert.match(edge,/SELECT pg_advisory_xact_lock/);
+ assert.match(edge,/created_at>now\(\)-interval '24 hours'/);
+ assert.doesNotMatch(edge,/service_role.*import\.meta\.env/);
+});
+test("Wallet verified receipt issues only one prepaid entitlement per provider reference",()=>{
+ for(const text of [
+ "wallet_entitlements","source_reference_id=EXCLUDED.source_reference_id",
+ "GREATEST(now(),gaia_licensing.wallet_entitlements.active_until)",
+ "wallet_provider_status_observations","wallet_orders",
+ "receipt.status","receipt.refundedMinor>0",
+ "state='suspended'","licenseActivated:updated.status"
+ ]) assert.ok(edge.includes(text),text);
+ assert.match(migration,/wallet_entitlements/);
+ assert.match(migration,/source_reference_id text NOT NULL UNIQUE/);
+ assert.match(migration,/active_until timestamptz/);
+ assert.match(migration,/ENABLE ROW LEVEL SECURITY/g);
+ assert.match(migration,/FROM PUBLIC,anon,authenticated/);
+ assert.doesNotMatch(migration,/CREATE POLICY.*USING\s*\(true\)/);
+});
+test("Wallet callback checks Seller Token first, and only then requests an authenticated receipt",()=>{
+ assert.match(cb,/x-seller-token/);
+ assert.match(cb,/secretEqual\(/);
+ assert.match(cb,/PROVIDER_STATUS_RECONCILED/);
+ assert.match(cb,/gaia-wallet-live-gateway\/internal\/reconcile/);
+ assert.match(cb,/SUPABASE_SERVICE_ROLE_KEY/);
+ assert.ok(cb.indexOf('secretEqual(req.headers.get("x-seller-token")')<
+   cb.indexOf("req.text()"));
+ assert.doesNotMatch(cb,/UPDATE gaia_licensing\.wallet_entitlements/);
+});
+test("Wallet Windows checkout retains stable request ID and does not request payment on login",()=>{
+ for(const key of [
+ "oneTimeAttemptKey.current",
+ "idempotencyKey:oneTimeAttemptKey.current",
+ "acceptedPolicies:true",
+ "/v1/wallet/checkout","/v1/wallet/reconcile",
+ "walletReferenceId","Pagamento confirmado no PicPay",
+ ]) assert.ok(ui.includes(key),key);
+ assert.ok(ui.indexOf('"/v1/wallet/checkout"')>
+   ui.indexOf("async function startCheckout"),"Wallet charge path only in submit");
+ assert.match(ui,/disabled=\{!acceptedPolicies/);
+});
