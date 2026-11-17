@@ -8,7 +8,7 @@ const migration=readFileSync(new URL("../../services/licensing/migrations/202611
 test("Wallet production checks real PicPay OAuth and reads status and order independently",()=>{
  assert.match(edge,/https:\/\/api\.picpay\.com/);
  assert.match(edge,/\/ecommerce\/v2\/payments/);
- assert.match(edge,/\+"/status"/);
+ assert.ok(edge.includes('+"/status"'));
  assert.match(edge,/Promise\.all/);
  assert.match(edge,/status\.referenceId!==ref\|\|details\.referenceId!==ref/);
  assert.match(edge,/minor\(status\.summary\.paid\)/);
@@ -25,7 +25,7 @@ test("Wallet production gateway cannot charge without buyer opt-in and server-ap
    assert.ok(edge.includes(word),word);
  assert.match(edge,/INSERT INTO gaia_licensing\.wallet_orders/);
  assert.ok(edge.indexOf("INSERT INTO gaia_licensing.wallet_orders")<
-   edge.indexOf("await sendWalletPayment"),"charge must follow durable intent");
+   edge.indexOf("const res=await fetch(PAYMENTS,"),"charge must follow durable intent");
  assert.match(edge,/SELECT pg_advisory_xact_lock/);
  assert.match(edge,/created_at>now\(\)-interval '24 hours'/);
  assert.doesNotMatch(edge,/service_role.*import\.meta\.env/);
