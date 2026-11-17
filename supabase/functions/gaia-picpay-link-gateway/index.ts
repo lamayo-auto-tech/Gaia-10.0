@@ -120,6 +120,15 @@ async function performOneShotOAuthAudit(){
     SET state='running',started_at=now(),updated_at=now()
     WHERE id=1 AND state='requested' RETURNING id`;
   if(requested.length!==1)return;
+  // List secret *NAMES*, never values. Only private backend operators
+  // can query this database receipt; no names appear in public HTTP JSON.
+  const names=Object.keys(Deno.env.toObject()).filter(key=>
+    /(?:PICPAY|GAIA_.*(?:CHECKOUT|WALLET|LINK))/i.test(key) &&
+    (Deno.env.get(key)??"").length>0
+  ).sort().slice(0,48);
+  await db()`UPDATE gaia_licensing.picpay_link_live_oauth_probe
+    SET available_picpay_secret_names=${names},updated_at=now()
+    WHERE id=1 AND state='running'`;
   let outcome="failed";
   const id=Deno.env.get("GAIA_PICPAY_LINK_PRODUCTION_CLIENT_ID")??"";
   const secret=Deno.env.get("GAIA_PICPAY_LINK_PRODUCTION_CLIENT_SECRET")??"";
