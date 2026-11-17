@@ -1,3 +1,16 @@
+# GAIA | Correção de 'Failed to fetch' no login comercial (17/11/2026)
+
+- Captura do usuário: tela **Assinatura e cobrança > Conta de assinatura GAIA** apresentava `Failed to fetch` ao tentar entrar.
+- Causa concreta em código Windows: `server/src/http/app.ts` fornecia Content-Security-Policy com `connect-src 'self'`, barrando o `fetch()` HTTPS a `https://mcyazcafcjefpqawepcy.supabase.co` (Auth e Gateway Wallet). Corrigido adicionando **somente** esse origin HTTPS na CSP local; deployment web conserva `connect-src 'self'`, sem permissões coringa. A mensagem no login agora distingue `TypeError` de erro de credenciais.
+- Testes: novo teste estático `tests/functional/commerce-desktop-csp.test.mjs` para impedir regressão de CSP; testes de preflight real OPTIONS `tests/integration/gaia-wallet-browser-cors.test.mjs` verificam Auth e Gateway Wallet para origin loopback Windows. Render staging `dep-dbu03o0n74is73f1hs6g` **LIVE**, 186 aprovados, 1 ignorado; teste integral do candidato depois **187/187** aprovados.
+- Compilação NSIS `dep-dbu0473m8hqs73dnmol0` **LIVE**, origem `c300c50ba19a01fc1855577f7b67b003fa941c18`; arquivo `gaia-1.4.0-candidate-c300c50ba19a-windows-x64.exe`, **156880642 bytes**, SHA-256 `096c610048c8332a5197f698ae11a24fc3c5bfe8be6d41417642b420ab9194f4`, `WALLET_UI true`.
+- Render staging `dep-dbu0802fngtc73adr5l0` fez download HTTPS integral do EXE e confirmou tamanho e SHA-256, **187/187 testes aprovados**.
+- Wix (site existente GAIA) atualizado com link direto ao novo arquivo e leitura posterior confirmada: https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-c300c50ba19a-windows-x64.exe . Avisos de possível cobrança real voluntária e instalador não assinado permanecem publicados.
+- Supabase verificado: `charges_enabled=true`, `wallet_orders=0`, `wallet_entitlements=0`. O erro apareceu na tentativa de autenticação, não é evidência de cobrança, recusa PicPay ou falha de pagamento.
+- Limite pendente: **ainda não houve teste nativo do instalador Windows nesta sessão nem transação financeira real liquidada com ativação de Premium comprovada**. Candidate continua não assinado, não homologado para vendas finais; preservado manifesto stable de atualizações.
+
+---
+
 # GAIA | Cadastro local livre, checkout Wallet e EXE publicado (17/11/2026)
 
 - Pedido: remover obrigatoriedade de convite no cadastro LOCAL do Windows; preservar convites válidos para entrar em espaço existente.
