@@ -1,4 +1,5 @@
 import { appearanceStore, trustedAppearanceSender } from "./appearance.mjs";
+import { guestWalletSessionStore } from "./guest-wallet-session.mjs";
 import { externalHelpUrl, openExternalHelp } from "../shared/external-help.mjs";
 import { languageStore } from "./language.mjs";
 import { translate } from "../shared/languages.mjs";
@@ -146,6 +147,10 @@ if (!app.requestSingleInstanceLock()) {
     });
 
     const preferences = appearanceStore(app.getPath("userData"));
+    const guestWalletSession = guestWalletSessionStore(app.getPath("userData"),{
+      encrypt: text => safeStorage.encryptString(text),
+      decrypt: data => safeStorage.decryptString(data)
+    });
     ipcMain.handle("gaia:appearance:read", event =>
       trustedAppearanceSender(event, window, allowedOrigin)
         ? preferences.read()
@@ -167,6 +172,23 @@ if (!app.requestSingleInstanceLock()) {
       await languages.write(value);
       language = value;
       return true;
+    });
+    // Only the trusted main frame can read/write its Windows DPAPI-encrypted
+    // guest refresh session. No generic filesystem or encryption bridge.
+    ipcMain.handle("gaia:guest-wallet:read", event =>
+      trustedAppearanceSender(event,window,allowedOrigin)
+        ? guestWalletSession.read()
+        : null
+    );
+    ipcMain.handle("gaia:guest-wallet:write", (event,token) => {
+      if(!trustedAppearanceSender(event,window,allowedOrigin))
+        throw new Error("GAIA_GUEST_SENDER_NOT_ALLOWED");
+      return guestWalletSession.write(token);
+    });
+    ipcMain.handle("gaia:guest-wallet:clear", event => {
+      if(!trustedAppearanceSender(event,window,allowedOrigin))
+        throw new Error("GAIA_GUEST_SENDER_NOT_ALLOWED");
+      return guestWalletSession.clear();
     });
     ipcMain.handle("gaia:update:check", event => {
       if(!trustedAppearanceSender(event,window,allowedOrigin))
