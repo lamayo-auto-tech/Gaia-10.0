@@ -395,20 +395,51 @@ export default function App() {
                   <div id="gaia-local-access-help" className="notice" role="region" aria-label="Recuperar acesso ao GAIA">
                     <h3>Recuperar acesso ao GAIA</h3>
                     <p>
-                      A senha desta instalação é local, protegida no computador.
-                      Por segurança, não é possível redefini-la apenas informando
-                      seu e-mail. O suporte poderá orientar a recuperação com sua
-                      cópia de segurança, quando disponível.
+                      Se você gerou uma chave de recuperação em Configurações,
+                      pode definir uma senha nova sem perder seus dados locais.
+                      A chave é pessoal, vale uma única vez e não é enviada por e-mail.
+                    </p>
+                    <form
+                      onSubmit={e => {
+                        const f = data(e);
+                        void action.run(async () => {
+                          const nextPassword = String(f.get("recoveredPassword") ?? "");
+                          if (nextPassword !== String(f.get("recoveredConfirmation") ?? ""))
+                            throw new ApiError("As senhas precisam ser iguais.", "INVALID_INPUT");
+                          await raw<"PasswordRecoveryResetResult">(
+                            "/auth/recovery/reset",
+                            "POST",
+                            {
+                              email: value(f, "recoveryEmail"),
+                              recoveryCode: value(f, "recoveryCode"),
+                              newPassword: nextPassword,
+                            },
+                            { "X-CSRF-Token": bootstrap.csrfToken }
+                          );
+                          setForgotLocalPassword(false);
+                        }, "Senha redefinida. Entre usando sua nova senha. Todas as sessões anteriores foram encerradas.");
+                      }}
+                    >
+                      <Field label="E-mail da sua conta">
+                        <input name="recoveryEmail" type="email" autoComplete="email" required maxLength={254}/>
+                      </Field>
+                      <Field label="Chave de recuperação guardada anteriormente">
+                        <input name="recoveryCode" required minLength={43} maxLength={43} autoComplete="off" spellCheck={false}/>
+                      </Field>
+                      <Secret label="Nova senha" name="recoveredPassword" autoComplete="new-password" minLength={12}/>
+                      <Secret label="Repita a nova senha" name="recoveredConfirmation" autoComplete="new-password" minLength={12}/>
+                      <button type="submit" className="wide" disabled={action.busy}>Redefinir minha senha</button>
+                    </form>
+                    <p>
+                      Não cadastrou uma chave antes de perder o acesso?
+                      O suporte poderá orientar o próximo passo, mas não consegue
+                      recuperar senhas antigas nem abrir o banco sem comprovar a titularidade.
                     </p>
                     <p>
                       Não desinstale o GAIA, não apague o banco de dados e
                       nunca envie sua senha ou arquivos de credenciais.
                     </p>
-                    <a
-                      href="https://wa.me/5521975867586"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
+                    <a href="https://wa.me/5521975867586" target="_blank" rel="noopener noreferrer">
                       Solicitar ajuda pelo WhatsApp
                     </a>
                   </div>
