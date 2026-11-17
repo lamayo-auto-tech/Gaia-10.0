@@ -1,3 +1,31 @@
+# Checkpoint adicional — PicPay Link webhook HTTPS (17/11/2026)
+
+- Supabase `GAIA-Licensing-Sandbox`: migração
+  `gaia_picpay_link_webhook_inbox` aplicada; tabela privada
+  `gaia_licensing.picpay_link_webhook_inbox` com RLS e acesso
+  anon/authenticated revogado.
+- Função `gaia-picpay-link-webhook` **ACTIVE v1**, separada do
+  webhook da API Checkout Recorrência. Exige token PicPay próprio
+  no cabeçalho Authorization, `TransactionPaymentMessage` e
+  status `PAYED/REFUNDED/PARTREFUNDED`. Deduplicação, vínculo de
+  pedido e nenhuma licença liberada por evento externo.
+- Em produção: segredos `GAIA_PICPAY_LINK_WEBHOOK_TOKEN`,
+  `GAIA_PICPAY_LINK_WEBHOOK_ENABLED=true` e
+  `GAIA_PICPAY_LINK_PAYMENT_MODE=production` ainda precisam ser
+  validados **com webhook real**. **Não ativados** nesta entrega.
+- Render staging `dep-dbtt9qgu01pc73d204tg`: testes HTTPS do
+  endpoint desarmado e verificações do novo ledger adicionados;
+  consultar resultado final antes de declarar homologação concluída.
+- Candidate do GAIA Windows `dep-dbtt7se7bikc73flvec0`
+  compilou TypeScript e 38 testes, mas etapa NSIS ainda estava
+  em andamento na última consulta. Não assinou exe nem promoveu
+  download público. A URL comercial continua bloqueada.
+- Nenhuma cobrança de produção, autenticação OAuth real com chave do
+  Link de Pagamento, pagamento liquidado, renovação ou concessão
+  de licença foi confirmada nesta sessão.
+
+---
+
 # Checkpoint GAIA — preparação de cobranças reais via PicPay Link (17/11/2026)
 
 - O usuário autorizou avançar até o processamento de cobranças reais;
