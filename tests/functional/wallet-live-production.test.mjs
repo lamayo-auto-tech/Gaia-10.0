@@ -162,3 +162,36 @@ test("Windows PicPay diagnostics button makes no payment request",()=>{
   assert.match(ui,/Testar conexão PicPay \(sem cobrança\)/);
   assert.doesNotMatch(code,/\/v1\/wallet\/checkout|method:"POST"|startCheckout\(|setWalletReferenceId|setSubscription\(/);
 });
+
+test("Wallet existing pending payment is resumed without charging again",()=>{
+  const begin=edge.indexOf("async function pendingCheckout(id:string)");
+  const end=edge.indexOf("async function subscription(id:string)",begin);
+  assert.ok(begin>=0&&end>begin);
+  const endpoint=edge.slice(begin,end);
+  assert.match(endpoint,/await membership\(id\)/);
+  assert.match(endpoint,/tenant_id=\$\{member\.tenant_id\} AND buyer_id=\$\{id\}/);
+  assert.match(endpoint,/status='pending' AND payment_url IS NOT NULL/);
+  assert.match(endpoint,/url\.hostname!=="app\.picpay\.com"/);
+  assert.match(endpoint,/url\.pathname\.startsWith\("\/checkout\/"\)/);
+  assert.match(endpoint,/return \{http:200,code:"EXISTING_PAYMENT_URL",paymentUrl:url\.toString\(\)\}/);
+  assert.match(edge,/req\.method==="GET"&&path\.endsWith\("\/v1\/wallet\/pending-checkout"\)/);
+  assert.doesNotMatch(endpoint,/method:"POST"|INSERT INTO|UPDATE gaia_licensing|DELETE FROM|createPayment|payment_intent/);
+});
+test("GAIA Windows accepts PicPay checkout URL with required query parameters",()=>{
+  const helper=ui.slice(ui.indexOf("function trustedPicPayCheckout("),ui.indexOf("export default function CommerceAccount()"));
+  assert.ok(helper.length>0);
+  assert.match(helper,/url\.hostname!=="app\.picpay\.com"/);
+  assert.match(helper,/url\.pathname\.startsWith\("\/checkout\/"\)/);
+  assert.doesNotMatch(helper,/url\.search\s*(\|\||&&|\?|!|===|!==)/);
+  assert.match(helper,/return url\.toString\(\)/);
+  assert.match(ui,/window\.open\(url,"_blank","noopener,noreferrer"\)/);
+  assert.match(ui,/const walletNeedsReview=Boolean\(openWalletOrder \|\| checkoutUrl\)/);
+  assert.match(ui,/licensingEndpoint\("\/v1\/wallet\/pending-checkout"\)/);
+  assert.match(ui,/Continuar pagamento seguro no PicPay \(pedido existente\)/);
+  assert.match(ui,/Recuperar link do pagamento existente/);
+  const start=ui.indexOf("async function recoverPendingWalletCheckout(");
+  const end=ui.indexOf("async function submit(",start);
+  const resume=ui.slice(start,end);
+  assert.match(resume,/method:"GET",cache:"no-store"/);
+  assert.doesNotMatch(resume,/method:"POST"|startCheckout\(|\/v1\/wallet\/checkout/);
+});
