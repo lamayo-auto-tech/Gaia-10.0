@@ -54,7 +54,7 @@ function secureEqual(a:string,b:string){
   for(let i=0;i<a.length;i++)different|=a.charCodeAt(i)^b.charCodeAt(i);
   return different===0;
 }
-async function userId(req:Request):Promise<string|null>{
+async function userId(req:Request,allowAnonymous=false):Promise<string|null>{
   const bearer=req.headers.get("authorization")??"";
   const authUrl=Deno.env.get("SUPABASE_URL")??"";
   const key=Deno.env.get("SUPABASE_ANON_KEY")??"";
@@ -67,8 +67,12 @@ async function userId(req:Request):Promise<string|null>{
     if(!r.ok||Number(r.headers.get("content-length")??"0")>8192)return null;
     const raw=await r.text();if(raw.length>8192)return null;
     const u=JSON.parse(raw);
+    // Guest checkout uses a real Supabase anonymous JWT bound to this
+    // installation, never an unauthenticated public checkout endpoint.
+    const identified=!!u.email_confirmed_at&&u.is_anonymous!==true;
+    const guest=allowAnonymous&&u.is_anonymous===true;
     return UUID.test(u?.id??"")&&typeof u.email==="string"&&
-      !!u.email_confirmed_at&&u.is_anonymous!==true?u.id:null;
+      (identified||guest)?u.id:null;
   }catch{return null;}
 }
 async function membership(id:string){
@@ -542,6 +546,46 @@ Deno.serve(async(req:Request)=>{
     try{body=await req.json();}catch{return response(400,{code:"INVALID_INPUT"},origin);}
     const result=await reconcile(String(body?.referenceId??""),null);
     const {http,...out}=result;return response(http,out,origin);
+  }
+  // Password-free checkout keeps the same authenticated tenant/order locks.
+  // Requires explicitly enabled server feature and Supabase anonymous sign-ins.
+  // Never bypass order reconciliation or grant a license from browser state.
+  if(path.includes("/v1/wallet/guest-")){
+    if(Deno.env.get("GAIA_WALLET_GUEST_CHECKOUT_ENABLED")!=="true")
+      return response(503,{code:"GUEST_CHECKOUT_NOT_ENABLED"},origin);
+    const id=await userId(req,true);
+    if(!id)return response(401,{code:"GUEST_SESSION_REQUIRED"},origin);
+    try{
+      if(req.method==="POST"&&path.endsWith("/v1/wallet/guest-enroll")){
+        const result=await enroll(id);
+        return response(result.created?201:200,{created:result.created},origin);
+      }
+      if(req.method==="GET"&&path.endsWith("/v1/wallet/guest-subscription")){
+        const result=await subscription(id);
+        const {http,...out}=result;return response(http,out,origin);
+      }
+      if(req.method==="GET"&&path.endsWith("/v1/wallet/guest-pending-checkout")){
+        const result=await pendingCheckout(id);
+        const {http,...out}=result;return response(http,out,origin);
+      }
+      if(req.method==="POST"&&path.endsWith("/v1/wallet/guest-reconcile")){
+        const raw=await req.text();
+        if(raw.length>256)return response(413,{code:"INVALID_INPUT"},origin);
+        let data;
+        try{data=JSON.parse(raw);}catch{return response(400,{code:"INVALID_INPUT"},origin);}
+        const result=await reconcile(String(data?.referenceId??""),id);
+        const {http,...out}=result;return response(http,out,origin);
+      }
+      if(req.method==="POST"&&path.endsWith("/v1/wallet/guest-checkout")){
+        const raw=await req.text();
+        if(raw.length>4096)return response(413,{code:"INPUT_TOO_LARGE"},origin);
+        let data;
+        try{data=JSON.parse(raw);}catch{return response(400,{code:"INVALID_INPUT"},origin);}
+        const result=await checkout(id,data);
+        const {http,...out}=result;return response(http,out,origin);
+      }
+      return response(404,{code:"NOT_FOUND"},origin);
+    }catch{return response(503,{code:"SERVICE_UNAVAILABLE"},origin);}
   }
   const id=await userId(req);
   if(!id)return response(401,{code:"CONFIRMED_USER_REQUIRED"},origin);
