@@ -16,8 +16,8 @@
   "licenseActivationEnabled": false,
   "commercialReleaseApproved": false,
   "status": "unsigned-candidate-commercial-supabase-network-fix",
-  "provenance": "Render Candidate LIVE dep-dbu0473m8hqs73dnmol0; SHA-256 verified during build",
-  "externalDownloadIndependentlyConfirmed": false,
-  "publicGetVerifiedFrom": null,
-  "publicGetVerification": null
+  "provenance": "Render Candidate dep-dbu0473m8hqs73dnmol0 LIVE; independent HTTPS full download and SHA-256 in staging dep-dbu0802fngtc73adr5l0",
+  "externalDownloadIndependentlyConfirmed": true,
+  "publicGetVerifiedFrom": "Render staging dep-dbu0802fngtc73adr5l0",
+  "publicGetVerification": "156880642 bytes streamed completely over HTTPS, SHA-256 matched; 187 tests passed"
 }
