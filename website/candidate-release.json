@@ -16,8 +16,8 @@
   "licenseActivationEnabled": false,
   "commercialReleaseApproved": false,
   "status": "unsigned-candidate-installer-directory-recovery",
-  "provenance": "Render Windows Candidate LIVE dep-dbu1q22fngtc73ai17qg; NSIS build SHA-256 verified",
-  "externalDownloadIndependentlyConfirmed": false,
-  "publicGetVerifiedFrom": null,
-  "publicGetVerification": null
+  "provenance": "Render Windows candidate dep-dbu1q22fngtc73ai17qg LIVE; exact public HTTPS download verified by staging dep-dbu1tvpsrm7s73eccbe0",
+  "externalDownloadIndependentlyConfirmed": true,
+  "publicGetVerifiedFrom": "Render staging dep-dbu1tvpsrm7s73eccbe0",
+  "publicGetVerification": "156884474 bytes streamed completely over public HTTPS; SHA-256 matched; 205 tests passed"
 }
