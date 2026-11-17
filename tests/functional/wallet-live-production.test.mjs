@@ -132,7 +132,7 @@ test("Merchant API 401/403 never clears an uncertain order or activates Premium"
 
 test("PicPay connection check uses only authenticated read-only provider requests",()=>{
   const start=edge.indexOf("async function walletConnectionTest(id:string)");
-  const stop=edge.indexOf("async function subscription(id:string)",start);
+  const stop=edge.indexOf("async function pendingCheckout(id:string)",start);
   assert.ok(start>=0&&stop>start);
   const diagnostic=edge.slice(start,stop);
   assert.match(diagnostic,/await membership\(id\)/);
