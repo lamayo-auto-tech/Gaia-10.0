@@ -2,6 +2,7 @@ import { appearanceStore, trustedAppearanceSender } from "./appearance.mjs";
 import { externalHelpUrl, openExternalHelp } from "../shared/external-help.mjs";
 import { languageStore } from "./language.mjs";
 import { translate } from "../shared/languages.mjs";
+import { checkGaiaRelease } from "./update-checker.mjs";
 import {
   app,
   BrowserWindow,
@@ -12,6 +13,7 @@ import {
   shell,
   clipboard,
   ipcMain,
+  Notification,
 } from "electron";
 import { safeStartupDiagnostic, startupGuidance } from "./native-process.mjs";
 import { writeFile } from "node:fs/promises";
@@ -41,6 +43,33 @@ if (!app.requestSingleInstanceLock()) {
   let quitting = false;
   let startup;
   let language = "pt-BR";
+  let lastNotifiedVersion = "";
+  let updateCheckFlight;
+  let updateTimer;
+  async function runUpdateCheck() {
+    if(updateCheckFlight)return updateCheckFlight;
+    updateCheckFlight = (async () => {
+      let result;
+      try {
+        result = await checkGaiaRelease({currentVersion:app.getVersion(),fetchImpl:net.fetch});
+      } catch {
+        result = {status:"unavailable",currentVersion:app.getVersion()};
+      }
+      if(result.status==="available" && result.version!==lastNotifiedVersion) {
+        lastNotifiedVersion=result.version;
+        if(window && !window.isDestroyed())
+          window.webContents.send("gaia:update:available",result);
+        try {
+          if(Notification.isSupported())
+            new Notification({title:"Atualização do GAIA disponível",
+              body:"Uma nova versão verificada do GAIA está disponível: "+result.version}).show();
+        } catch { /* OS notifications are optional. The in-app notice remains. */ }
+      }
+      return result;
+    })();
+    try{return await updateCheckFlight;}finally{updateCheckFlight=null;}
+  }
+
   app.on("second-instance", () => {
     if (window) {
       if (window.isMinimized()) window.restore();
@@ -134,6 +163,11 @@ if (!app.requestSingleInstanceLock()) {
       await languages.write(value);
       language = value;
       return true;
+    });
+    ipcMain.handle("gaia:update:check", event => {
+      if(!trustedAppearanceSender(event,window,allowedOrigin))
+        throw new Error("DESKTOP_UPDATE_NOT_ALLOWED");
+      return runUpdateCheck();
     });
     session.defaultSession.setPermissionRequestHandler(
       (contents, permission, callback, details) => {
@@ -234,6 +268,11 @@ if (!app.requestSingleInstanceLock()) {
         }
       );
       if (!quitting) await window.loadURL(allowedOrigin);
+      if(!quitting) {
+        void runUpdateCheck();
+        updateTimer=setInterval(() => {if(!quitting)void runUpdateCheck();},6*60*60*1000);
+        updateTimer.unref?.();
+      }
     })().catch(async error => {
       const report = safeStartupDiagnostic(error, app.getVersion());
       const diagnostic = JSON.stringify(report, null, 2);
@@ -263,6 +302,7 @@ if (!app.requestSingleInstanceLock()) {
     if (quitting) return;
     event.preventDefault();
     quitting = true;
+    if(updateTimer)clearInterval(updateTimer);
     void (async () => {
       await startup;
       if (services) {
