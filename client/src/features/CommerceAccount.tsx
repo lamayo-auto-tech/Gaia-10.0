@@ -256,7 +256,7 @@ export default function CommerceAccount() {
     setAccessToken("");setSubscription(null);setPassword("");setCheckoutUrl("");setBuyerCpf("");setNotice("Sessão comercial encerrada neste aplicativo.");
   }
   return (
-    <section className="card" aria-label={t("Conta de assinatura GAIA")}>
+    <section id="gaia-commerce-account" className="card" aria-label={t("Conta de assinatura GAIA")}>
       <h3>{t("Conta de assinatura GAIA")}</h3>
       {!configured ? (
         <p className="notice" role="status">
