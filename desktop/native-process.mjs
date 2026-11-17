@@ -186,11 +186,43 @@ export function nativeCommand(
     if (settled) clearTimeout(timer);
   });
 }
+// Report only fixed diagnostic identifiers; never copy private error text.
+const startupStages = new Set([
+  "preferences", "loading_view", "secure_storage", "backend_import",
+  "db_credentials", "db_init", "db_version", "db_start",
+  "db_connect", "db_migrate", "services", "web_server",
+  "interface_loading", "ready", "unknown",
+]);
+const startupFailureKinds = new Set([
+  "FILE_MISSING", "ACCESS_DENIED", "DISK_FULL", "PORT_IN_USE",
+  "SERVICE_UNREACHABLE", "PACKAGE_INCOMPLETE",
+  "DATABASE_AUTH_REJECTED", "DATABASE_SCHEMA_ERROR",
+  "UNCLASSIFIED",
+]);
+export function classifyStartupFailure(error) {
+  if (!error || typeof error !== "object") return "UNCLASSIFIED";
+  const code = typeof error.code === "string" ? error.code : "";
+  return ({
+    ENOENT: "FILE_MISSING",
+    EACCES: "ACCESS_DENIED",
+    EPERM: "ACCESS_DENIED",
+    ENOSPC: "DISK_FULL",
+    EADDRINUSE: "PORT_IN_USE",
+    ECONNREFUSED: "SERVICE_UNREACHABLE",
+    ETIMEDOUT: "SERVICE_UNREACHABLE",
+    ERR_MODULE_NOT_FOUND: "PACKAGE_INCOMPLETE",
+    MODULE_NOT_FOUND: "PACKAGE_INCOMPLETE",
+    "28P01": "DATABASE_AUTH_REJECTED",
+    "42P01": "DATABASE_SCHEMA_ERROR",
+    "42703": "DATABASE_SCHEMA_ERROR",
+  })[code] ?? "UNCLASSIFIED";
+}
 export function safeStartupDiagnostic(
   error,
   version,
   platform = process.platform,
-  architecture = process.arch
+  architecture = process.arch,
+  stage = "unknown"
 ) {
   const code =
     error instanceof Error && /^DESKTOP_[A-Z_]+$/.test(error.message)
@@ -203,6 +235,10 @@ export function safeStartupDiagnostic(
     platform,
     architecture,
     code,
+    stage: startupStages.has(stage) ? stage : "unknown",
+    failureKind: startupFailureKinds.has(error?.failureKind)
+      ? error.failureKind
+      : classifyStartupFailure(error),
     command,
     hints:
       error instanceof NativeCommandError
@@ -213,6 +249,31 @@ export function safeStartupDiagnostic(
   };
 }
 export function startupGuidance(report) {
+  const phase = {
+    preferences: "ler as preferencias",
+    loading_view: "preparar a tela inicial",
+    secure_storage: "verificar a protecao local das senhas",
+    backend_import: "carregar os arquivos do aplicativo",
+    db_credentials: "verificar credenciais do banco local",
+    db_init: "criar a estrutura inicial do banco local",
+    db_version: "verificar a versao e a integridade do banco",
+    db_start: "iniciar o PostgreSQL local",
+    db_connect: "conectar com seguranca ao banco",
+    db_migrate: "preparar a estrutura e atualizar tabelas",
+    services: "iniciar os servicos de campanhas",
+    web_server: "ativar a interface local",
+    interface_loading: "abrir a interface do GAIA",
+  }[report.stage];
+  const type = {
+    FILE_MISSING: "O sistema nao encontrou um arquivo necessario. Verifique a instalacao, sem apagar os seus dados.",
+    ACCESS_DENIED: "O Windows negou acesso a um arquivo ou pasta. Confira as permissoes do usuario atual.",
+    DISK_FULL: "Nao ha espaco livre suficiente. Libere espaco no disco e tente novamente.",
+    PORT_IN_USE: "Uma porta de comunicacao local esta ocupada. Feche outras instancias do GAIA.",
+    SERVICE_UNREACHABLE: "Um servico local nao respondeu. Feche o GAIA antes de tentar novamente.",
+    PACKAGE_INCOMPLETE: "Um modulo do aplicativo nao foi encontrado no pacote instalado.",
+    DATABASE_AUTH_REJECTED: "O banco local recusou a autenticacao. Preserve os arquivos de recuperacao.",
+    DATABASE_SCHEMA_ERROR: "O banco informou uma inconsistencia de estrutura. Preserve os dados para diagnostico.",
+  }[report.failureKind];
   const step = {
     init: "criar o banco local",
     status: "verificar o banco local",
@@ -248,10 +309,11 @@ export function startupGuidance(report) {
   return (
     (step
       ? "Falha ao " + step + ".\n\n"
-      : "Não foi possível concluir a inicialização.\n\n") +
+      : phase ? "Falha ao " + phase + ".\n\n" : "Não foi possível concluir a inicialização.\n\n") +
     (hintMessage ??
       reason ??
-      "Use Copiar diagnóstico para informar o código exato desta tentativa.") +
+      type ??
+      "Use Copiar diagnóstico para informar o código e a etapa exatos desta tentativa.") +
     "\n\nSeus dados foram preservados. Não apague a pasta de dados."
   );
 }
