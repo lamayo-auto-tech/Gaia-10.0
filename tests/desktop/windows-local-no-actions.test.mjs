@@ -70,6 +70,27 @@ test("isolated installed-app probe reports binary path and Electron ICU state sa
   assert.doesNotMatch(probe,/Remove-Item|Get-Content.*credentials|Read-Host.*password/);
 });
 
+test("installed GAIA cannot claim completion without component manifest, Postgres tools and app",()=>{
+  const required = [
+    "resources\\component-versions.json",
+    "resources\\app\\desktop\\main.mjs",
+    "resources\\postgres-tools\\bin\\pg_dump.exe",
+  ];
+  for (const requiredFile of required) {
+    assert.ok(installer.includes('IfFileExists "$INSTDIR\\'+requiredFile+'" 0 electron_runtime_missing'),requiredFile);
+    assert.ok(ps.includes(requiredFile),requiredFile);
+  }
+  assert.match(build,/DESKTOP_REQUIRED_PACKAGE_FILE_MISSING/);
+  for(const requiredFile of [
+    "resources/component-versions.json",
+    "resources/app/desktop/main.mjs",
+    "resources/postgres-tools/bin/pg_dump.exe"
+  ]) assert.ok(build.includes(requiredFile),requiredFile);
+  assert.match(ps,/GAIA_INSTALLED_PACKAGE_INCOMPLETE_/);
+  assert.match(ps,/gaia-install\.id/);
+  assert.match(ps,/Desinstalar GAIA Candidate\.exe/);
+});
+
 test("NSIS checks Electron runtime before claiming a Candidate install succeeded",()=>{
   const fileCopy=installer.indexOf('File /r "${APP_DIRECTORY}');
   const marker=installer.indexOf('FileOpen $0 "$INSTDIR\\gaia-install.id" w');
