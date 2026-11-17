@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+  <title>GAIA | Confirmação de e-mail</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+    *{box-sizing:border-box}body{background:#0c0e15;color:#f3f3ff;min-height:100vh;margin:0;display:grid;place-items:center;padding:28px}
+    main{width:min(100%,600px);background:#171924;border:1px solid #45435e;border-radius:16px;padding:clamp(22px,5vw,48px);box-shadow:0 15px 48px #0007}
+    .brand{font-weight:800;font-size:22px;letter-spacing:.02em}.brand span{color:#a393f2}
+    small{color:#b7b4cc;font-size:13px;display:block;margin-top:4px}.eyebrow{color:#aea0ff;font-size:12px;font-weight:700;letter-spacing:.12em;margin:30px 0 10px}
+    h1{font-size:clamp(24px,5vw,34px);line-height:1.22;margin:0 0 14px}
+    p{line-height:1.65;color:#c9c9d8}.status{margin:18px 0;background:#222434;border-left:3px solid #a393f2;padding:14px 16px;border-radius:6px}
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+    a{display:inline-block;border:1px solid #777297;color:#faf7ff;text-decoration:none;padding:12px 15px;border-radius:8px;font-weight:600}
+    a.primary{background:#a393f2;border-color:#a393f2;color:#0c0e15}
+    footer{margin-top:32px;color:#aaa6c0;font-size:12px}
+  </style>
+</head>
+<body>
+<main>
+  <div class="brand"><span>G</span> GAIA <small>Conta comercial · Confirmação de e-mail</small></div>
+  <div class="eyebrow">VALIDAÇÃO DE ACESSO</div>
+  <h1 id="title">Verificando o retorno do seu e-mail</h1>
+  <p class="status" id="status" role="status">O GAIA está analisando o resultado da confirmação.</p>
+  <p>O cadastro comercial é separado do login local do GAIA. Confirmar o endereço de e-mail não ativa o Premium nem gera cobranças.</p>
+  <div class="actions">
+    <a class="primary" href="index.html">Ir para o site do GAIA</a>
+    <a href="https://wa.me/5521975867586">Falar com suporte</a>
+  </div>
+  <footer>GAIA · Nunca compartilhe senha, link de autenticação ou códigos de acesso.</footer>
+</main>
+<script>
+(function(){
+  "use strict";
+  const hash=new URLSearchParams(location.hash.slice(1));
+  const query=new URLSearchParams(location.search);
+  // Tokens supplied by the identity provider remain only in the URL
+  // fragment; remove them immediately, without storage or network requests.
+  try{history.replaceState(null,"",location.pathname);}catch{}
+  const title=document.getElementById("title");
+  const status=document.getElementById("status");
+  if(hash.has("error")||query.has("error")||hash.has("error_code")||query.has("error_code")){
+    title.textContent="Não foi possível concluir a confirmação";
+    status.textContent="O link pode ter expirado ou já ter sido utilizado. Abra a tela Assinatura e cobrança no GAIA e tente entrar. Se precisar, solicite um novo link ao suporte.";
+  } else if(hash.has("access_token") && hash.get("token_type")?.toLowerCase()==="bearer"){
+    title.textContent="Confirmação recebida";
+    status.textContent="O provedor retornou uma sessão após a confirmação. Abra o aplicativo GAIA Windows, acesse Assinatura e cobrança e entre com a sua conta comercial para confirmar o acesso.";
+  } else {
+    title.textContent="Confirmação de e-mail GAIA";
+    status.textContent="Esta página é o destino de confirmação. Abra o link recebido por e-mail para concluir a verificação e depois entre na conta comercial pelo aplicativo GAIA Windows.";
+  }
+})();
+</script>
+</body>
+</html>
