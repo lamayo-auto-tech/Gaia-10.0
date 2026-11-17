@@ -1,3 +1,16 @@
+# GAIA | Cadastro local livre, checkout Wallet e EXE publicado (17/11/2026)
+
+- Pedido: remover obrigatoriedade de convite no cadastro LOCAL do Windows; preservar convites válidos para entrar em espaço existente.
+- Corrigidos `client/src/App.tsx`, `server/src/modules/auth/application.ts` e `server/src/http/product.ts`. Sem código, o cadastro local cria **um espaço próprio** com permissão de proprietário; com convite válido, ingressa no workspace convidado. Instalações web continuam fechadas a cadastramento administrativo sem convite após o primeiro bootstrap. O primeiro proprietário da instalação local mantém a proteção interna de bootstrap automaticamente injetada pelo Electron.
+- Adicionados três testes de regressão `tests/functional/local-signup-without-invite.test.mjs` ao conjunto de validação Render. Execução final completa: **183 testes aprovados, zero falhas**.
+- Executável Candidate gerado por Render: `dep-dbtvnpafngtc73aci6cg`, origem `ca5ac9c2e3a1ba29320e03dac5778b4d028fb694`, nome `gaia-1.4.0-candidate-ca5ac9c2e3a1-windows-x64.exe`, **156879716 bytes**, SHA256 `ae1890026cea35bab3d9452ba65487a38393894262289360d933014ab845f2b9`, `WALLET_UI true`.
+- Render staging `dep-dbtvrfsipgvc73aabur0`: **full GET HTTPS**, tamanho e SHA-256 do EXE conferidos, 183 testes aprovados.
+- Site Wix GAIA **publicado e confirmado**, botão apontando diretamente para https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-ca5ac9c2e3a1-windows-x64.exe. Mantidos avisos de avaliação não assinada/sem homologação nativa e possibilidade de cobrança real voluntária.
+- Cobranças PicPay Wallet: controles do Supabase `charges_enabled=true`, `prices_approved=true`, `wallet_oauth_state=confirmed`; Edge de produção `gaia-wallet-live-gateway` ACTIVE v5. Gateway oferece checkout pré-pago por 30 dias, sem recorrência automática, somente a usuário autenticado com aceite. Última verificação encontrou **zero pedidos, zero compradores comerciais e zero entitlements**. A saúde do serviço comprova a habilitação do checkout, não uma compra real liquidada ou ativação paga homologada.
+- **Não homologado para venda comercial final:** Candidate segue sem assinatura digital Authenticode, sem execução em Windows nativo demonstrada nesta sessão e sem emissão de licença offline vinculada a TPM. Não modificar `website/release.json` stable até os gates exigidos. Continuar exclusivamente na branch de desenvolvimento.
+
+---
+
 # Checkpoint GAIA — retomada Free/Premium e PicPay (17/11/2026)
 
 - Branch de desenvolvimento: `feature/gaia-0.7-reconstrucao`, sem merge
