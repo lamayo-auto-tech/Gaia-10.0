@@ -16,8 +16,8 @@
   "licenseActivationEnabled": false,
   "commercialReleaseApproved": false,
   "status": "unsigned-candidate-campaign-center-email-terms-wallet-safety",
-  "provenance": "Render candidate dep-dbu110942hec73b8o3m0 LIVE; build SHA-256 verified",
-  "externalDownloadIndependentlyConfirmed": false,
-  "publicGetVerifiedFrom": null,
-  "publicGetVerification": null
+  "provenance": "Render candidate LIVE dep-dbu110942hec73b8o3m0; independently verified full HTTPS download and 197 tests in staging dep-dbu14o6k1f9s73a12e30",
+  "externalDownloadIndependentlyConfirmed": true,
+  "publicGetVerifiedFrom": "Render staging dep-dbu14o6k1f9s73a12e30",
+  "publicGetVerification": "Full public HTTPS GET, 156881702 bytes, SHA-256 matched; 197/197 tests passed"
 }
