@@ -1,16 +1,16 @@
-> **Atualização de 17/11/2026: instalador GAIA Windows Candidate com seleção de pasta corrigida.**
-> O código com cadastro Free sem convite obrigatório, diagnóstico de inicialização e
-> verificação de arquivos foi atualizado para o commit `377113730d0d`.
-> O Render publicou o novo `.exe` (156.886.568 bytes; SHA-256
-> `09eccb668782824e82538bcd73938f678382f0fc9775aa7b2bd6d1efba1de3dd`).
-> [**Baixar Candidate atualizado**](https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-377113730d0d-windows-x64.exe)
-> · [guia e registro de integridade](docs/GAIA-WINDOWS-CANDIDATE-377113730D0D.md)
-> · [site GAIA atualizado](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/).
-> **Atenção:** sem assinatura Authenticode ou homologação de abertura no Windows 11;
-> o build declarou `WALLET_UI true`, portanto o checkout pode criar cobrança real.
-> NÃO faça pagamentos durante os testes. A versão estável antiga não foi substituída
-> por uma versão comercial homologada. O binário está hospedado no Render,
-> **não** anexado como asset de GitHub Releases.
+> **Atualização de 17/11/2026: novo GAIA Windows Candidate para avaliação.**
+> O código com cadastro Free sem convite, seleção de pasta corrigida e diagnóstico
+> da criação de pedidos PicPay incertos foi integrado ao commit cbbc228231a2.
+> O Render compilou o instalador Windows x64 (156.886.000 bytes; SHA-256:
+> a7e30a458bb16b5523b417486a7d20f5d715a9a04627338089de7fe9d68e41e4).
+> [**Baixar Candidate atualizado**](https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-cbbc228231a2-windows-x64.exe)
+> · [guia e estado da homologação](docs/GAIA-WINDOWS-CANDIDATE-CBBC228231A2.md)
+> · [site Wix atualizado](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/).
+> **Ainda não homologado para comercialização:** pagamentos reais e ativação Premium
+> não comprovados; dois pedidos PicPay incertos; publicação e métricas reais
+> nas APIs de anúncios dependem de contas autorizadas. NÃO repita cobranças.
+> Binário hospedado no Render, ainda não anexado ao GitHub Releases.
+
 
 > **PicPay Link para cobrança real (17/11/2026):** preparado
 > no backend de produção com OAuth segregado, consentimento do comprador,
