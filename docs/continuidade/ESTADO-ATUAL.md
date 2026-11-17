@@ -1,3 +1,69 @@
+# Checkpoint GAIA — preparação de cobranças reais via PicPay Link (17/11/2026)
+
+- O usuário autorizou avançar até o processamento de cobranças reais;
+  a execução externa segue condicionada a pedido individual do comprador
+  no GAIA, termos publicados e autenticação validada pelo PicPay.
+- Identificada diferença de produto: credencial `Link de Pagamento - API`
+  exibida no painel PicPay é distinta de `Checkout Recorrência` e
+  `Wallet Ecommerce`. Host OAuth e criação Link produção:
+  `ecommerce-api.svc.picpay.com`. A API de Recorrência exige outro
+  host/produto e permanece NO-GO.
+- Implementado `services/licensing/picpay-payment-link.mjs`:
+  OAuth de produção/sandbox segregado, preços fixados no catálogo
+  GAIA, criação de link de pagamento avulso após consentimento,
+  endpoint HTTPS fixo, validação estrita da URL/domínio, status,
+  valor, pedido e **limite de um pagamento por link** na resposta.
+  Não trata checkout avulso como assinatura recorrente.
+- Implementada migração privada de `picpay_link_orders` no Supabase
+  GAIA-Licensing-Sandbox: RLS, nenhuma política pública, idempotência
+  por usuário/tenant e bloqueio de pedidos simultâneos.
+  Após a migração: **0 pedidos**, 0 assinaturas recorrentes e acesso
+  direto anon/authenticated revogado.
+- Função HTTPS Supabase `gaia-picpay-link-gateway` implantada
+  **v3 ACTIVE**; `verify_jwt=false` somente porque o código
+  verifica diretamente o JWT Supabase e o e-mail confirmado na
+  Auth API, mais vínculo de tenant. Rotas:
+  `GET /health`, `POST /v1/account/enroll`,
+  `GET /v1/wallet/my-subscription`,
+  `POST /v1/paymentlink/verify-oauth` (autenticação real somente
+  após flag independente) e `POST /v1/paymentlink/checkout`.
+  O endpoint de criação exige chave de idempotência,
+  preço/plano fixo, consentimento avulso, legal aceito,
+  sessão de comprador confirmada, credenciais de **produção**
+  e flags expressas; grava intento antes de contatar o PicPay,
+  nunca repete pedido ambíguo e não libera licença.
+- `client/src/features/CommerceAccount.tsx` preparado para
+  reconhecer `oneTimePayments`, obter link `link.picpay.com`,
+  não pedir CPF desnecessário para Link, exigir consentimento
+  avulso e preservar idempotência entre tentativas.
+  O executável comercial ainda não foi recompilado e
+  homologado com esse backend de produção.
+- Testes Render `dep-dbtt7nivtthc73epti5g`: **156/156 verdes**,
+  incluindo verificação HTTPS real de `/health` e bloqueio
+  401 sem JWT. O teste de produção usa OAuth/provider
+  **simulados**; não se efetuou autenticação de produção,
+  assinatura real ou cobrança real neste checkpoint.
+- O PicPay pode permitir múltiplos pagamentos por link; embora o
+  código envie `max_payment_quantity=1`, só entrega link se a
+  resposta do provedor declarar `maxPaymentQuantity===1`.
+  Este parâmetro de requisição precisa ser validado com o
+  fornecedor antes de habilitar produção.
+- Chaves operacionais específicas permanecem em modo desligado:
+  `GAIA_PICPAY_LINK_PAYMENT_MODE=production`,
+  `GAIA_PICPAY_LINK_PRODUCTION_CHARGES_ENABLED=true`,
+  `GAIA_PICPAY_LINK_PRICES_APPROVED=true`.
+  Além disso são indispensáveis credenciais de
+  Link de Pagamento **produção**, aceite legal, reconciliação
+  por transação independente, webhook `TransactionPaymentMessage`,
+  restituição/chargeback e emissão/expiração de licença.
+  **Não alterar essas flags** sem validação operacional.
+- Detalhes e referências:
+  `docs/comercial/PICPAY-LINK-PRODUCAO-GAIA.md`.
+  A interface pública do site e `website/release.json` permanecem
+  sem download comercial ou cobranças ativas.
+
+---
+
 # Checkpoint GAIA — Checkout PicPay: webhook e recibos em sandbox (17/11/2026)
 
 - Supabase `GAIA-Licensing-Sandbox` (`mcyazcafcjefpqawepcy`):
