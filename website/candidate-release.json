@@ -2,11 +2,11 @@
   "schema": "gaia.public.candidate.v1",
   "channel": "candidate",
   "version": "1.4.0",
-  "artifact": "gaia-1.4.0-candidate-a80bc48071e1-windows-x64.exe",
-  "sourceCommit": "a80bc48071e1f04b9d104d024f6ab54c3b89f182",
-  "sizeBytes": 156886726,
-  "sha256": "193a53dca4fcc2926a77569baf188d5ffa17b17b78e1e02bf17c1f3da5e9b760",
-  "downloadUrl": "https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-a80bc48071e1-windows-x64.exe",
+  "artifact": "gaia-1.4.0-candidate-377113730d0d-windows-x64.exe",
+  "sourceCommit": "377113730d0d7b47e168aa3d20f219735eac54e1",
+  "sizeBytes": 156886568,
+  "sha256": "09eccb668782824e82538bcd73938f678382f0fc9775aa7b2bd6d1efba1de3dd",
+  "downloadUrl": "https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-377113730d0d-windows-x64.exe",
   "previewPage": "https://gaia-candidate-installer-preview.onrender.com/",
   "buildPlatform": "linux",
   "crossCompiledFor": "Windows 10/11 x64",
@@ -16,8 +16,8 @@
   "licenseActivationEnabled": false,
   "commercialReleaseApproved": false,
   "status": "candidate-built-from-current-source-awaiting-native-windows-validation",
-  "provenance": "Render static site successful build dep-dbu60p5ckfvc73b74gpg, source commit a80bc48071e1, NSIS output and publisher SHA-256 verified in build logs; Windows installation and paid entitlement not homologated",
+  "provenance": "Render static site dep-dbua8q5bedkc7398ji50, NSIS runtime selection fix and safe folder validation, source commit 377113730d0d, SHA-256 verified during publication",
   "externalDownloadIndependentlyConfirmed": false,
   "publicGetVerifiedFrom": null,
-  "publicGetVerification": "Render deploy marked LIVE; independent full HTTPS binary GET not yet verified"
+  "publicGetVerification": "Render deploy dep-dbua8q5bedkc7398ji50 LIVE; external GET and native Windows execution not confirmed yet"
 }
