@@ -31,6 +31,7 @@ import Billing from "./features/Billing";
 import PlanBenefits from "./features/PlanBenefits";
 import PicPayPixInfo from "./features/PicPayPixInfo";
 import LanguageSelector from "./features/LanguageSelector";
+import {gaiaUpdatePage} from "./features/Updates";
 type Page =
   | "home"
   | "inventory"
@@ -84,6 +85,11 @@ export default function App() {
     [openPlanId, setOpenPlanId] = useState<string>(),
     [requestedConnection, setRequestedConnection] = useState<"openai">();
   const action = useAction();
+  const [updateVersion,setUpdateVersion] = useState<string>();
+  useEffect(()=>{
+    const remove=window.gaiaUpdates?.onAvailable(result=>setUpdateVersion(result.version));
+    return ()=>{remove?.();};
+  },[]);
   const web = bootstrap?.deployment === "web";
   const updateSession = (s: Schemas["Session"] | undefined) => {
     setSession(s);
@@ -464,6 +470,19 @@ export default function App() {
     );
   return (
     <div className="application">
+      {updateVersion && (
+        <div className="notice" role="status">
+          <strong>Nova versão do GAIA disponível: {updateVersion}</strong>
+          {" "}
+          <a href={gaiaUpdatePage} target="_blank" rel="noopener noreferrer">
+            Consultar atualização
+          </a>
+          {" "}
+          <button className="quiet" type="button" onClick={()=>setUpdateVersion(undefined)}>
+            Dispensar aviso
+          </button>
+        </div>
+      )}
       <a className="skip-link" href="#main-content">
         {t("Pular para o conteúdo")}
       </a>
