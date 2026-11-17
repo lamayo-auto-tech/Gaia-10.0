@@ -1,5 +1,5 @@
 import { completeCommercePasswordRecovery } from "./commerceRecovery";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { updateCommerceSession,clearCommerceSession,activeCommerceTier } from "./commerceAccess";
 import { t } from "../i18n";
 
@@ -187,9 +187,9 @@ export default function CommerceAccount() {
       setBuyerCpf("");
     }
   }
-  async function refreshSubscription() {
+  async function refreshSubscription(automatic=false) {
     if(!configured || !accessToken || busy)return;
-    setBusy(true);setNotice("");
+    if(!automatic) { setBusy(true);setNotice(""); }
     try {
       let providerMessage="";
       if(subscription?.oneTimePayments && linkOrderId) {
@@ -242,13 +242,40 @@ export default function CommerceAccount() {
       setSubscription(next);
       cachedCommerceSession={token:accessToken,receipt:next};
       updateCommerceSession(accessToken,next);
-      setNotice(providerMessage || (next.status==="active"
-        ? "Acesso premium confirmado pelo servidor GAIA."
-        : "Modo Free disponível. Nenhum plano pago confirmado."));
+      // Background checks never flood the customer with "still pending"
+      // notices. Report only a newly confirmed or suspended paid state.
+      if(!automatic || (next.status!==subscription?.status &&
+          (next.status==="active" || next.status==="suspended"))) {
+        setNotice(providerMessage || (next.status==="active"
+          ? "Acesso premium confirmado pelo servidor GAIA."
+          : "Modo Free disponível. Nenhum plano pago confirmado."));
+      }
     } catch(error) {
-      setNotice(error instanceof Error?error.message:"Falha ao consultar assinatura.");
-    } finally {setBusy(false);}
+      if(!automatic) setNotice(error instanceof Error?error.message:"Falha ao consultar assinatura.");
+    } finally {if(!automatic)setBusy(false);}
   }
+  const latestRefresh=useRef(refreshSubscription);
+  latestRefresh.current=refreshSubscription;
+  // Checks only known orders from this buyer, for at most 15 minutes.
+  // It is a read/reconcile loop: it NEVER invokes the checkout endpoint.
+  useEffect(()=>{
+    const pendingOrder=(checkoutUrl.length>0 ||
+      subscription?.transactions?.some(x=>x.status==="pending" ||
+        x.status==="uncertain" || x.status==="needs_review")) &&
+      Boolean(walletReferenceId || linkOrderId);
+    if(!configured || !accessToken || !pendingOrder || busy ||
+       subscription?.status==="active")return;
+    const started=Date.now();
+    let inFlight=false;
+    const timer=window.setInterval(()=>{
+      if(inFlight || document.visibilityState==="hidden" ||
+         Date.now()-started>15*60_000)return;
+      inFlight=true;
+      void latestRefresh.current(true).finally(()=>{inFlight=false;});
+    },30_000);
+    return ()=>window.clearInterval(timer);
+  },[configured,accessToken,checkoutUrl,walletReferenceId,linkOrderId,
+     subscription?.status,subscription?.transactions,busy]);
   function signOut() {
     oneTimeAttemptKey.current="";setAcceptedOneTime(false);setLinkOrderId("");setWalletReferenceId("");
     cachedCommerceSession=undefined;
