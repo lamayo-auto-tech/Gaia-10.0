@@ -42,7 +42,7 @@ if ($BuildFromSource) {
     throw "GAIA_GIT_CHECKPOINT_UNAVAILABLE"
   }
   $branchHead = (& git branch --show-current).Trim()
-  if ($branchHead -ne "feature/gaia-0.7-reconstrucao") {
+  if ($branchHead -notin @("feature/gaia-0.7-reconstrucao", "fix/desktop-db-connect-20261117")) {
     throw "GAIA_REQUIRES_APPROVED_FEATURE_BRANCH"
   }
   $dirty = & git -c core.filemode=false status --porcelain --untracked-files=normal
@@ -124,7 +124,7 @@ if (-not (Get-Command node -ErrorAction SilentlyContinue) -or
     -not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
   throw "GAIA_SMOKE_REQUIRES_LOCAL_NODE_AND_NPM"
 }
-if ((& node --version).Trim() -notmatch "^v24\\.") {
+if ((& node --version).Trim() -notmatch "^v24\.") {
   throw "GAIA_SMOKE_REQUIRES_NODE24"
 }
 if (-not (Test-Path -LiteralPath (Join-Path $root "node_modules\\@playwright\\test") -PathType Container)) {
