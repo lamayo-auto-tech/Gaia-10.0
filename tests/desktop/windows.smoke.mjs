@@ -33,6 +33,7 @@ test(
       });
     let application;
     let original;
+    let recoveryCode = "";
     try {
       application = await launch();
       let page = await application.firstWindow();
@@ -124,6 +125,28 @@ test(
         ),
         ["read", "write"]
       );
+      // Native recovery key provisioning must be possible without cloud mail.
+      await expect(page.getByRole("button", { name: "Verificar atualizações" }))
+        .toBeVisible();
+      assert.deepEqual(
+        await page.evaluate(() => Object.keys(globalThis.gaiaUpdates).sort()),
+        ["check","onAvailable"]
+      );
+      await page.getByLabel("Confirme sua senha atual", { exact: true })
+        .fill("A-Windows-test-password-2026!");
+      await page.getByRole("button", {
+        name: "Gerar ou substituir chave de recuperação", exact: true
+      }).click();
+      const keyField = page.getByLabel(
+        "Chave de recuperação: copie e guarde em local seguro", { exact: true }
+      );
+      await expect(keyField).toBeVisible();
+      recoveryCode = await keyField.inputValue();
+      assert.match(recoveryCode, /^[A-Za-z0-9_-]{43}$/);
+      await page.getByRole("button", {
+        name: "Já guardei minha chave. Ocultar.", exact: true
+      }).click();
+      await expect(keyField).toHaveCount(0);
       original = await readFile(join(profile, "credentials.dpapi"));
       const encrypted = await application.evaluate(({ safeStorage }) =>
         safeStorage.isEncryptionAvailable()
@@ -160,6 +183,38 @@ test(
         { headers: { Origin: "https://foreign.invalid" } }
       );
       assert.equal(blocked.status(), 404);
+      // Genuine forgot-password flow on the installed app with an existing
+      // user and preserved campaign/database, not a synthetic front-end mock.
+      await page.getByRole("button", { name: "Sair", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "Entrar no GAIA", exact: true }))
+        .toBeVisible();
+      await page.getByRole("button", { name: "Esqueci minha senha" }).click();
+      await page.getByLabel("E-mail da sua conta", { exact: true })
+        .fill("windows@example.invalid");
+      await page.getByLabel(
+        "Chave de recuperação guardada anteriormente", { exact: true }
+      ).fill(recoveryCode);
+      await page.getByLabel("Nova senha", { exact: true })
+        .fill("Recovered-Windows-password-2026!");
+      await page.getByLabel("Repita a nova senha", { exact: true })
+        .fill("Recovered-Windows-password-2026!");
+      await page.getByRole("button", { name: "Redefinir minha senha", exact: true })
+        .click();
+      await expect(page.getByText(/Senha redefinida/)).toBeVisible();
+      await page.getByLabel("E-mail", { exact: true })
+        .fill("windows@example.invalid");
+      await page.getByLabel("Senha", { exact: true })
+        .fill("Recovered-Windows-password-2026!");
+      await page.getByRole("button", { name: "Entrar", exact: true }).click();
+      await expect(page.getByRole("heading", { name: "Visão geral", exact: true }))
+        .toBeVisible();
+      await page.getByRole("navigation")
+        .getByRole("button", { name: "Campanhas", exact: true }).click();
+      await page.getByRole("button", { name: /Persistência Windows/ }).click();
+      await expect(page.getByRole("heading", {
+        name: "Persistência Windows", exact: true
+      })).toBeVisible();
+
     } finally {
       if (application) await application.close();
     }
