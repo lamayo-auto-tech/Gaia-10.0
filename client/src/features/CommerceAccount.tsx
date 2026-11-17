@@ -43,6 +43,7 @@ export default function CommerceAccount() {
   const [buyerCpf,setBuyerCpf]=useState("");
   const [checkoutUrl,setCheckoutUrl]=useState("");
   const [linkOrderId,setLinkOrderId]=useState("");
+  const [walletReferenceId,setWalletReferenceId]=useState("");
   const approvedTermsVersion=(import.meta.env.VITE_GAIA_APPROVED_TERMS_VERSION??"").trim();
   const approvedPrivacyVersion=(import.meta.env.VITE_GAIA_APPROVED_PRIVACY_VERSION??"").trim();
   const legalDocumentsUrl=(import.meta.env.VITE_GAIA_APPROVED_LEGAL_URL??"").trim();
@@ -125,6 +126,7 @@ export default function CommerceAccount() {
         setAccessToken(token);setSubscription(data);
         const resumable=data.transactions?.find(x=>["pending","paid_observed","needs_review"].includes(x.status));
         setLinkOrderId(resumable?.orderId??"");
+        setWalletReferenceId(data.transactions?.find(x=>["pending","paid","uncertain","needs_review"].includes(x.status))?.referenceId??"");
         setNotice("Conta comercial conectada.");
       }
     } catch(err) {
@@ -143,7 +145,7 @@ export default function CommerceAccount() {
       const oneTime=subscription.oneTimePayments===true;
       if(oneTime && !acceptedOneTime)
         throw new Error("Confirme a contratação avulsa antes de iniciar o pagamento.");
-      if(oneTime && !oneTimeAttemptKey.current)
+      if(!oneTimeAttemptKey.current)
         oneTimeAttemptKey.current=crypto.randomUUID();
       const result=await fetch(licensingEndpoint(
         oneTime?"/v1/paymentlink/checkout":"/v1/wallet/checkout"
@@ -154,7 +156,8 @@ export default function CommerceAccount() {
           ? {plan:selectedPlan,idempotencyKey:oneTimeAttemptKey.current,
              termsVersion:approvedTermsVersion,privacyVersion:approvedPrivacyVersion,
              consentOneTime:true}
-          : {plan:selectedPlan,
+          : {plan:selectedPlan,idempotencyKey:oneTimeAttemptKey.current,
+             acceptedPolicies:true,
              termsVersion:approvedTermsVersion,privacyVersion:approvedPrivacyVersion,
              buyer:{firstName:buyerFirstName.trim(),
                lastName:buyerLastName.trim(),document:buyerCpf}})
@@ -162,6 +165,7 @@ export default function CommerceAccount() {
       if(!result.ok)throw new Error("A contratação não pôde ser concluída. Verifique o pedido antes de tentar novamente.");
       const payload=await result.json() as {paymentUrl?:unknown;referenceId?:unknown;orderId?:unknown};
       if(oneTime && typeof payload.orderId==="string")setLinkOrderId(payload.orderId);
+      if(!oneTime && typeof payload.referenceId==="string")setWalletReferenceId(payload.referenceId);
       const url=typeof payload.paymentUrl==="string"?new URL(payload.paymentUrl):null;
       if(!url || url.protocol!=="https:" || url.username || url.password || url.search || url.hash ||
          url.hostname!==(oneTime?"link.picpay.com":"app.picpay.com"))
@@ -200,6 +204,23 @@ export default function CommerceAccount() {
         } else if(reconcile.status===429)providerMessage="Aguarde um instante antes de verificar novamente.";
         else providerMessage="Não foi possível consultar o PicPay agora. O pagamento não foi repetido.";
       }
+      if(!subscription?.oneTimePayments && walletReferenceId){
+        const checked=await fetch(licensingEndpoint("/v1/wallet/reconcile"),{
+          method:"POST",cache:"no-store",redirect:"error",
+          headers:{"Content-Type":"application/json",Authorization:"Bearer "+accessToken},
+          body:JSON.stringify({referenceId:walletReferenceId})
+        });
+        if(checked.status===401||checked.status===403)
+          throw new Error("Sua sessão comercial expirou. Entre novamente.");
+        if(checked.ok){
+          const updated=await checked.json() as {status?:string;code?:string};
+          providerMessage=updated.status==="active"
+            ? "Pagamento confirmado no PicPay. Seu período de acesso GAIA foi ativado."
+            : updated.status==="suspended"
+              ? "Pagamento estornado ou contestado. Acesso pago suspenso; contate o suporte."
+              : "O PicPay ainda não confirmou este pagamento.";
+        }else providerMessage="Consulta do pagamento indisponível. Seu pedido não foi repetido.";
+      }
       const response=await fetch(licensingEndpoint("/v1/wallet/my-subscription"),{
         method:"GET",cache:"no-store",redirect:"error",
         headers:{Authorization:"Bearer "+accessToken}
@@ -219,7 +240,7 @@ export default function CommerceAccount() {
     } finally {setBusy(false);}
   }
   function signOut() {
-    oneTimeAttemptKey.current="";setAcceptedOneTime(false);setLinkOrderId("");
+    oneTimeAttemptKey.current="";setAcceptedOneTime(false);setLinkOrderId("");setWalletReferenceId("");
     setAccessToken("");setSubscription(null);setPassword("");setCheckoutUrl("");setBuyerCpf("");setNotice("Sessão comercial encerrada neste aplicativo.");
   }
   return (
