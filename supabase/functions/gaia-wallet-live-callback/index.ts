@@ -32,7 +32,10 @@ Deno.serve(async req=>{
   if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))
     return reply(422,"PAYLOAD_INVALID");
   const body=parsed as Record<string,unknown>;
-  const ref=body.referenceId,authorizationId=body.authorizationId;
+  const ref=body.referenceId;
+  // PicPay may omit authorizationId on expired or unapproved orders.
+  // It is never used as proof that an order was paid.
+  const authorizationId=body.authorizationId??"no-authorization";
   if(typeof ref!=="string"||!UUID.test(ref)||
      typeof authorizationId!=="string"||
      !/^[A-Za-z0-9_-]{1,128}$/.test(authorizationId))
