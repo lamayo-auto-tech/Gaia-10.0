@@ -16,8 +16,8 @@
   "licenseActivationEnabled": false,
   "commercialReleaseApproved": false,
   "status": "unsigned-live-wallet-evaluation-free-signup-no-invite",
-  "provenance": "Render candidate dep-dbtvnpafngtc73aci6cg; checksum verified during build",
-  "externalDownloadIndependentlyConfirmed": false,
-  "publicGetVerifiedFrom": null,
-  "publicGetVerification": null
+  "provenance": "Render candidate LIVE dep-dbtvnpafngtc73aci6cg; independent full HTTPS download and 183 tests in dep-dbtvrfsipgvc73aabur0",
+  "externalDownloadIndependentlyConfirmed": true,
+  "publicGetVerifiedFrom": "Render staging dep-dbtvrfsipgvc73aabur0",
+  "publicGetVerification": "156879716 bytes streamed over HTTPS; SHA256 matched; 183 tests passed"
 }
