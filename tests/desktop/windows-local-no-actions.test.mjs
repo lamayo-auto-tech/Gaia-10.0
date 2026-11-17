@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const ps=readFileSync(new URL("../../scripts/windows/homologar-gaia-sem-actions.ps1",import.meta.url),"utf8");
+test("Windows local runner does not depend on GitHub-hosted actions or require elevation",()=>{
+  assert.match(ps,/GAIA_REQUIRES_NATIVE_WINDOWS/);
+  assert.match(ps,/GAIA_WINDOWS_INSTALL_DIR/);
+  assert.match(ps,/GAIA_WINDOWS_PROFILE/);
+  assert.match(ps,/tests\/desktop\/windows\.smoke\.mjs/);
+  assert.doesNotMatch(ps,/gh run|GITHUB_TOKEN|Start-Process.*-Verb RunAs|ExecutionPolicy Bypass/);
+});
+test("Windows local runner blocks accidental stable upgrade or overwriting a candidate",()=>{
+  assert.match(ps,/GAIA_CANDIDATE_ALREADY_INSTALLED_DO_NOT_OVERWRITE/);
+  assert.match(ps,/GAIA_STABLE_INSTALLATION_CHANGED/);
+  assert.match(ps,/Programs\\GAIA Candidate/);
+  assert.match(ps,/GAIA_INSTALLER_HASH_MISMATCH/);
+});
+test("Windows local runner prevents silently promoting unsigned candidate",()=>{
+  assert.match(ps,/GAIA_UNSIGNED_DEVELOPMENT_CANDIDATE_REQUIRES_EXPLICIT_OPT_IN/);
+  assert.match(ps,/commercialReleaseApproved = \$false/);
+  assert.match(ps,/licensedPaymentsValidated = \$false/);
+  assert.match(ps,/sourceCommit = \$sourceCommit/);
+});
+test("Windows local runner keeps payments disabled and builds only a committed feature branch",()=>{
+  assert.match(ps,/GAIA_WINDOWS_BUILD_CHANNEL = "candidate"/);
+  assert.match(ps,/GAIA_WALLET_CHECKOUT_ENABLED = "false"/);
+  assert.match(ps,/GAIA_WALLET_LICENSE_ENABLED = "false"/);
+  assert.match(ps,/GAIA_REQUIRES_APPROVED_FEATURE_BRANCH/);
+  assert.match(ps,/GAIA_BUILD_REQUIRES_CLEAN_COMMITTED_SOURCE/);
+});
