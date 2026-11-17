@@ -38,7 +38,7 @@ test("a previously enrolled recovery key resets a local password exactly once, p
     consumed_at:null as Date|null,name:user.name,email:user.email,
     user_created_at:user.created_at,disabled_at:null
   };
-  let record:{code_hash:string;expires_at:Date;consumed_at:Date|null}|null=null;
+  const state={record:null as {code_hash:string;expires_at:Date;consumed_at:Date|null}|null};
   const actions:string[]=[];
   const queries:string[]=[];
   const query=async(sql:string,values:unknown[]=[])=>{
@@ -54,7 +54,7 @@ test("a previously enrolled recovery key resets a local password exactly once, p
     if(sql.includes("FROM gaia_identity.refresh_tokens r JOIN"))
       return {rows:[session],rowCount:1};
     if(sql.includes("INSERT INTO gaia_identity.password_recovery")){
-      record={code_hash:String(values[1]),expires_at:new Date(String(values[2])),
+      state.record={code_hash:String(values[1]),expires_at:new Date(String(values[2])),
         consumed_at:null};
       return {rows:[],rowCount:1};
     }
@@ -65,12 +65,12 @@ test("a previously enrolled recovery key resets a local password exactly once, p
       return {rows:values[0]===user.email?[user]:[],rowCount:Number(values[0]===user.email)};
     }
     if(sql.includes("SELECT code_hash,expires_at,consumed_at FROM gaia_identity.password_recovery"))
-      return {rows:record?[record]:[],rowCount:record?1:0};
+      return {rows:state.record?[state.record]:[],rowCount:state.record?1:0};
     if(sql.includes("UPDATE gaia_identity.users SET password_hash=")){
       user.password_hash=String(values[0]);return {rows:[],rowCount:1};
     }
     if(sql.includes("UPDATE gaia_identity.password_recovery SET consumed_at=")){
-      if(record)record.consumed_at=new Date();return {rows:[],rowCount:1};
+      if(state.record)state.record.consumed_at=new Date();return {rows:[],rowCount:1};
     }
     if(sql.includes("UPDATE gaia_identity.sessions SET revoked_at=now()")){
       session.revoked_at=new Date();return {rows:[],rowCount:1};
@@ -88,8 +88,8 @@ test("a previously enrolled recovery key resets a local password exactly once, p
   });
   const enrolled=await auth.issueRecoveryKey(actor,originalPassword,token,csrf);
   assert.match(enrolled.recoveryCode,/^[A-Za-z0-9_-]{43}$/);
-  assert.ok(record);
-  assert.equal(record.code_hash,vault.hash("recovery-key",enrolled.recoveryCode));
+  assert.ok(state.record);
+  assert.equal(state.record.code_hash,vault.hash("recovery-key",enrolled.recoveryCode));
   assert.equal(queries.some(x=>x.includes(enrolled.recoveryCode)),false);
   assert.ok(Date.parse(enrolled.expiresAt)>Date.now()+179*24*3600*1000);
   await assert.rejects(auth.recoverPassword(user.email,"z".repeat(43),
@@ -98,7 +98,7 @@ test("a previously enrolled recovery key resets a local password exactly once, p
   const result=await auth.recoverPassword(user.email,enrolled.recoveryCode,
     nextPassword,"127.0.0.1");
   assert.deepEqual(result,{reset:true});
-  assert.equal(record.consumed_at instanceof Date,true);
+  assert.equal(state.record.consumed_at instanceof Date,true);
   assert.equal(session.revoked_at instanceof Date,true);
   assert.equal(await verifyPassword(nextPassword,user.password_hash),true);
   assert.equal(await verifyPassword(originalPassword,user.password_hash),false);
