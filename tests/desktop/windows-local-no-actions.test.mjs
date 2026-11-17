@@ -37,6 +37,12 @@ test("Actions-free Windows candidate builder permits the isolated db-connect rep
 });
 test("installed GAIA probe does not change user data, require source checkout or expose secrets",()=>{
   assert.match(probe,/GAIA-Startup-Probe-/);
+  assert.match(probe,/Resolve-GaiaExecutable/);
+  assert.match(probe,/\[string\] \$ExecutablePath/);
+  assert.match(probe,/CreateShortcut/);
+  assert.match(probe,/InstallLocation/);
+  assert.match(probe,/GAIA_EXECUTABLE_NOT_FOUND_CHECK_SHORTCUT_TARGET_OR_USE_EXECUTABLEPATH/);
+  assert.doesNotMatch(probe,/GAIA_STABLE_EXECUTABLE_NOT_FOUND/);
   assert.match(probe,/--user-data-dir=/);
   assert.match(probe,/originalProfileUntouched = \$true/);
   assert.match(probe,/diagnostico-inicializacao\.json/);
