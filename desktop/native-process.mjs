@@ -193,10 +193,22 @@ const startupStages = new Set([
   "db_connect", "db_migrate", "services", "web_server",
   "interface_loading", "ready", "unknown",
 ]);
+const databaseOperations = new Set([
+  "profile_selection", "admin_pool_open", "cluster_identity_read",
+  "cluster_identity_verify", "database_lookup", "database_create",
+  "profile_pool_open", "schema_probe", "security_profile",
+]);
+// Never include arbitrary driver codes, SQL text, paths or credentials in a diagnostic.
+const safeSqlStates = new Set([
+  "08001", "08003", "08006", "08P01", "28P01", "28000",
+  "42501", "42P01", "42703", "3D000", "57P03", "58P01",
+  "53300", "XX000",
+]);
 const startupFailureKinds = new Set([
   "FILE_MISSING", "ACCESS_DENIED", "DISK_FULL", "PORT_IN_USE",
   "SERVICE_UNREACHABLE", "PACKAGE_INCOMPLETE",
   "DATABASE_AUTH_REJECTED", "DATABASE_SCHEMA_ERROR",
+  "DATABASE_ACCESS_DENIED", "DATABASE_MISSING", "DATABASE_INTERNAL_ERROR",
   "UNCLASSIFIED",
 ]);
 export function classifyStartupFailure(error) {
@@ -210,12 +222,24 @@ export function classifyStartupFailure(error) {
     EADDRINUSE: "PORT_IN_USE",
     ECONNREFUSED: "SERVICE_UNREACHABLE",
     ETIMEDOUT: "SERVICE_UNREACHABLE",
+    ECONNRESET: "SERVICE_UNREACHABLE",
+    EPIPE: "SERVICE_UNREACHABLE",
+    ENETUNREACH: "SERVICE_UNREACHABLE",
+    EHOSTUNREACH: "SERVICE_UNREACHABLE",
     ERR_MODULE_NOT_FOUND: "PACKAGE_INCOMPLETE",
     MODULE_NOT_FOUND: "PACKAGE_INCOMPLETE",
     "28P01": "DATABASE_AUTH_REJECTED",
+    "28000": "DATABASE_AUTH_REJECTED",
+    "42501": "DATABASE_ACCESS_DENIED",
+    "3D000": "DATABASE_MISSING",
+    "58P01": "FILE_MISSING",
+    "57P03": "SERVICE_UNREACHABLE",
+    "53300": "SERVICE_UNREACHABLE",
+    "XX000": "DATABASE_INTERNAL_ERROR",
     "42P01": "DATABASE_SCHEMA_ERROR",
     "42703": "DATABASE_SCHEMA_ERROR",
-  })[code] ?? "UNCLASSIFIED";
+  })[code] ?? (code.startsWith("08") && /^[A-Z0-9]{5}$/.test(code)
+    ? "SERVICE_UNREACHABLE" : "UNCLASSIFIED");
 }
 export function safeStartupDiagnostic(
   error,
@@ -236,6 +260,10 @@ export function safeStartupDiagnostic(
     architecture,
     code,
     stage: startupStages.has(stage) ? stage : "unknown",
+    operation: stage === "db_connect" && databaseOperations.has(error?.dbOperation)
+      ? error.dbOperation : null,
+    sqlState: stage === "db_connect" && safeSqlStates.has(error?.sqlState)
+      ? error.sqlState : null,
     failureKind: startupFailureKinds.has(error?.failureKind)
       ? error.failureKind
       : classifyStartupFailure(error),
@@ -273,7 +301,21 @@ export function startupGuidance(report) {
     PACKAGE_INCOMPLETE: "Um modulo do aplicativo nao foi encontrado no pacote instalado.",
     DATABASE_AUTH_REJECTED: "O banco local recusou a autenticacao. Preserve os arquivos de recuperacao.",
     DATABASE_SCHEMA_ERROR: "O banco informou uma inconsistencia de estrutura. Preserve os dados para diagnostico.",
+    DATABASE_ACCESS_DENIED: "O banco recusou uma operacao por falta de permissao. Preserve os dados.",
+    DATABASE_MISSING: "O banco de dados solicitado nao existe. Preserve os dados para diagnostico.",
+    DATABASE_INTERNAL_ERROR: "O PostgreSQL informou erro interno. Preserve os dados e copie o diagnostico.",
   }[report.failureKind];
+  const operation = {
+    profile_selection: "selecionar o perfil local",
+    admin_pool_open: "preparar a conexao administrativa",
+    cluster_identity_read: "consultar a identidade do servidor",
+    cluster_identity_verify: "validar a identidade do banco",
+    database_lookup: "consultar a existencia do banco de dados",
+    database_create: "criar o banco de dados inicial",
+    profile_pool_open: "preparar a conexao do perfil",
+    schema_probe: "consultar o esquema de seguranca",
+    security_profile: "abrir o cofre seguro do perfil",
+  }[report.operation];
   const step = {
     init: "criar o banco local",
     status: "verificar o banco local",
@@ -310,6 +352,7 @@ export function startupGuidance(report) {
     (step
       ? "Falha ao " + step + ".\n\n"
       : phase ? "Falha ao " + phase + ".\n\n" : "Não foi possível concluir a inicialização.\n\n") +
+    (operation ? "Operacao: " + operation + ".\n\n" : "") +
     (hintMessage ??
       reason ??
       type ??
