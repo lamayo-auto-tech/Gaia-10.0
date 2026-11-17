@@ -1,3 +1,14 @@
+# Checkpoint GAIA — alternativa ao GitHub Actions e OAuth PicPay (16/11/2026)
+
+- **GitHub Actions** segue sem alocar runner Windows (`runner_id=0`, zero ms de execução); a falta de runner é comprovada, mas a causa exata no faturamento/assinatura do usuário requer verificação da própria conta GitHub.
+- Criado `scripts/windows/homologar-gaia-sem-actions.ps1`. Permite baixar Candidate pelo Render e validar SHA-256, ou compilar Candidate a partir de um HEAD limpo e checado, **diretamente numa máquina Windows 10/11**, com isolamento de `GAIA Candidate` e perfil de teste, smoke via Playwright, preservação do estável e relatório após sucesso. Inclui opt-in explícito para binário de desenvolvimento não assinado. **Ainda não executado no Windows real**.
+- Criado `scripts/picpay/validar-oauth-checkout-sandbox.ps1`. Valida diretamente OAuth `client_credentials` na API de **PicPay Checkout Sandbox** com Client Secret digitado de forma oculta e sem registrar token/segredo; apenas autenticação, sem cobranças. **Não foi executado com as credenciais reais da conta**. Os documentos anteriormente enviados denominam-se "Credenciais de contestações"; não provam habilitação Checkout.
+- Guia de uso: `docs/comercial/ALTERNATIVA-WINDOWS-E-AUTENTICACAO-PICPAY.md`.
+- Render `gaia-site-staging`: publicação `dep-dbtqovqfngtc739uplv0` LIVE, revisão `350929f10c6b8fc84ee334aca9224161e29be74a`, com **125 testes, todos aprovados, zero falhas**; esse número cobre a verificação estática dos novos scripts, não a execução de PowerShell em Windows nem OAuth com credenciais de lojista.
+- **Commercial NO-GO** mantido: assinatura digital do editor e timestamp ausentes; OAuth da conta e transações de Recorrência não homologados, Windows nativo não testado, nova licença paga não emitida, instalador comercial não substituído. O site estável segue com download comercial desativado.
+
+---
+
 # Checkpoint comercial GAIA — 16/11/2026 — PicPay Checkout Recorrência e Windows
 
 - Implementados na feature os módulos de **PicPay Checkout Recorrência SANDBOX** (separado de Wallet), com OAuth/cache, leitura de planos, criação e cancelamento de assinaturas tokenizadas, fluxo de persistência antes de solicitar assinatura, tratamento explícito de resposta incerta, MFA para cancelamento e store PostgreSQL transacional com auditoria sem dados de cartão. Os módulos ainda não estão ligados ao desktop público e as operações que movimentariam dinheiro permanecem desarmadas por padrão.
