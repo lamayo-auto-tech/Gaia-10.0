@@ -80,6 +80,17 @@ $exe = Resolve-GaiaExecutable -RequestedPath $ExecutablePath
 if (-not $exe) {
   throw 'GAIA_EXECUTABLE_NOT_FOUND_CHECK_SHORTCUT_TARGET_OR_USE_EXECUTABLEPATH'
 }
+$installedFolder = Split-Path -Parent $exe
+# File metadata only; no private database values, SQL, configuration or credentials.
+$electronRuntime = @{}
+foreach ($name in @('icudtl.dat', 'resources.pak', 'v8_context_snapshot.bin')) {
+  $path = Join-Path $installedFolder $name
+  $asset = Get-Item -LiteralPath $path -ErrorAction SilentlyContinue
+  $electronRuntime[$name] = [ordered]@{
+    present = [bool]$asset
+    sizeBytes = if ($asset) { [int64]$asset.Length } else { 0 }
+  }
+}
 $probeProfile = Join-Path $env:TEMP ('GAIA-Startup-Probe-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $probeProfile | Out-Null
 $diagnostic = Join-Path $probeProfile 'diagnostico-inicializacao.json'
@@ -97,6 +108,9 @@ $process = Start-Process -FilePath $exe -ArgumentList @("--user-data-dir=`"$prob
 $result = [ordered]@{
   schema = 'gaia.windows.startup-probe.v1'
   source = 'installed-gaia-executable'
+  executablePath = $exe
+  electronRuntime = $electronRuntime
+  exitCode = $null
   profileIsolation = 'temporary'
   originalProfileUntouched = $true
   outcome = 'INCONCLUSIVE'
@@ -130,6 +144,7 @@ while ((Get-Date) -lt $deadline) {
   $process.Refresh()
   if ($process.HasExited) {
     $result.outcome = 'PROCESS_EXITED'
+    $result.exitCode = $process.ExitCode
     break
   }
   $newPorts = @(Get-LocalListenPorts | Where-Object { $initialPorts -notcontains $_ })
