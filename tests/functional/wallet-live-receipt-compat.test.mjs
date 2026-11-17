@@ -22,7 +22,7 @@ function provider(status,details){
     PAYMENTS:"https://api.picpay.com/ecommerce/v2/payments",
     picpayGet:async url=>url.endsWith("/status")?status:details
   };
-  return runInNewContext(compiled+"\\nproviderPaymentState;",scope);
+  return runInNewContext(compiled+"\nproviderPaymentState;",scope);
 }
 function details(fields={}){
   return {referenceId,status:"paid",summary:{paid:39.90,refunded:0},...fields};
