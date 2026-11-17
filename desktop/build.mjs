@@ -40,6 +40,12 @@ function requireCheckpoint() {
 }
 requireCheckpoint();
 requireCommittedMigrationBytes(root);
+// Registration must stay open for local Free users without an invitation.
+// Block a Windows installer build before packaging if this critical product
+// contract regresses, including on emergency startup-fix branches.
+execFileSync(process.execPath, [
+  "--test", "tests/functional/local-signup-without-invite.test.mjs",
+], { stdio: "inherit" });
 // Never emit an installer that has mismatched HTTP contracts or TS errors.
 for(const script of ["contracts:check","type-check","test"]){
   execFileSync(
