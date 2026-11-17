@@ -3,6 +3,7 @@
 export const HELP_URLS = Object.freeze({
   gaia_account_support: "https://wa.me/5521975867586",
   gaia_release_page: "https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/",
+  gaia_commercial_terms: "https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/termos-contratacao.html",
   tiktok_ads: "https://business-api.tiktok.com/portal/docs",
   spotify_ads: "https://developer.spotify.com/documentation/ads-api",
   pinterest_ads: "https://developers.pinterest.com/docs/api/v5/",
