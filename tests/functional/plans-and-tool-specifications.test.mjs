@@ -52,7 +52,7 @@ test("GAIA site exposes same four tiers and limits plus tool purposes",()=>{
   assert.match(web,/Sem renovação automática|sem renovação automática/);
   assert.match(web,/Meta Ads, Google Ads e Pinterest Ads/);
   assert.match(web,/até 20 planos por revisão/);
-  assert.match(web,/Cada operação externa|dependem de|exige aprovação/);
+  assert.match(web,/operações externas dependem da conexão/i);
   assert.match(css,/\.customer-plan-grid/);
   assert.match(css,/@media\(max-width:700px\)/);
 });
