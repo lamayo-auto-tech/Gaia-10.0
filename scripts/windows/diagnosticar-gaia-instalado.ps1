@@ -2,14 +2,83 @@
 # Uses a new disposable profile; NEVER opens, copies, writes to or deletes %APPDATA%\GAIA.
 [CmdletBinding()]
 param(
-  [int] $TimeoutSeconds = 90
+  [int] $TimeoutSeconds = 90,
+  [string] $ExecutablePath = ""
 )
 $ErrorActionPreference = 'Stop'
 if ($env:OS -ne 'Windows_NT') { throw 'GAIA_WINDOWS_REQUIRED' }
 if ($TimeoutSeconds -lt 10 -or $TimeoutSeconds -gt 300) { throw 'GAIA_TIMEOUT_INVALID' }
-$exe = Join-Path $env:LOCALAPPDATA 'Programs\GAIA\GAIA.exe'
-if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) {
-  throw 'GAIA_STABLE_EXECUTABLE_NOT_FOUND'
+# Resolve an installed GAIA executable without assuming one fixed install directory.
+# Never treat a setup/installer package as the installed GAIA.exe.
+function Resolve-GaiaExecutable {
+  param([string] $RequestedPath)
+  if ($RequestedPath) {
+    $resolved = [IO.Path]::GetFullPath($RequestedPath)
+    if ([IO.Path]::GetFileName($resolved) -ine 'GAIA.exe') {
+      throw 'GAIA_EXECUTABLE_MUST_BE_GAIA_EXE_NOT_INSTALLER'
+    }
+    if (-not (Test-Path -LiteralPath $resolved -PathType Leaf)) {
+      throw 'GAIA_EXECUTABLE_PATH_DOES_NOT_EXIST'
+    }
+    return $resolved
+  }
+  $candidates = New-Object 'System.Collections.Generic.List[string]'
+  foreach ($root in @($env:LOCALAPPDATA, $env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:USERPROFILE)) {
+    if (-not $root) { continue }
+    foreach ($suffix in @(
+      'Programs\GAIA\GAIA.exe', 'Programs\GAIA Candidate\GAIA.exe',
+      'GAIA\GAIA.exe', 'GAIA Candidate\GAIA.exe',
+      'Desktop\GAIA.exe', 'Downloads\GAIA.exe'
+    )) {
+      $candidates.Add((Join-Path $root $suffix))
+    }
+  }
+  foreach ($path in $candidates) {
+    if (Test-Path -LiteralPath $path -PathType Leaf) { return $path }
+  }
+  # Windows Start Menu/Desktop shortcuts are reliable when NSIS chose a custom install folder.
+  $shortcutFolders = @(
+    (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'),
+    (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs'),
+    (Join-Path $env:USERPROFILE 'Desktop'),
+    (Join-Path $env:PUBLIC 'Desktop')
+  )
+  try {
+    $shell = New-Object -ComObject WScript.Shell
+    foreach ($folder in $shortcutFolders) {
+      if (-not $folder -or -not (Test-Path -LiteralPath $folder)) { continue }
+      foreach ($shortcut in @(Get-ChildItem -LiteralPath $folder -Filter '*GAIA*.lnk' -File -Recurse -ErrorAction SilentlyContinue)) {
+        $target = $shell.CreateShortcut($shortcut.FullName).TargetPath
+        if ($target -and [IO.Path]::GetFileName($target) -ieq 'GAIA.exe' -and (Test-Path -LiteralPath $target -PathType Leaf)) {
+          return $target
+        }
+      }
+    }
+  } catch {
+    # Shortcut lookup is optional, never prevents an explicit path from working.
+  }
+  # Per-user/uninstall registration is another non-destructive lookup.
+  foreach ($registry in @(
+    'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall',
+    'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall',
+    'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall'
+  )) {
+    foreach ($key in @(Get-ChildItem -Path $registry -ErrorAction SilentlyContinue)) {
+      try {
+        $entry = Get-ItemProperty -LiteralPath $key.PSPath -ErrorAction Stop
+        if ($entry.DisplayName -notmatch '^GAIA( Candidate)?(\b|$)') { continue }
+        if ($entry.InstallLocation) {
+          $candidate = Join-Path ([string]$entry.InstallLocation) 'GAIA.exe'
+          if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
+        }
+      } catch { continue }
+    }
+  }
+  return $null
+}
+$exe = Resolve-GaiaExecutable -RequestedPath $ExecutablePath
+if (-not $exe) {
+  throw 'GAIA_EXECUTABLE_NOT_FOUND_CHECK_SHORTCUT_TARGET_OR_USE_EXECUTABLEPATH'
 }
 $probeProfile = Join-Path $env:TEMP ('GAIA-Startup-Probe-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $probeProfile | Out-Null
@@ -27,7 +96,7 @@ $initialPorts = @(Get-LocalListenPorts)
 $process = Start-Process -FilePath $exe -ArgumentList @("--user-data-dir=`"$probeProfile`"") -PassThru
 $result = [ordered]@{
   schema = 'gaia.windows.startup-probe.v1'
-  source = 'installed-stable-executable'
+  source = 'installed-gaia-executable'
   profileIsolation = 'temporary'
   originalProfileUntouched = $true
   outcome = 'INCONCLUSIVE'
