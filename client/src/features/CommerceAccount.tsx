@@ -291,7 +291,12 @@ export default function CommerceAccount() {
             : updated.status==="suspended"
               ? "Pagamento estornado ou contestado. Acesso pago suspenso; contate o suporte."
               : "O PicPay ainda não confirmou este pagamento.";
-        }else providerMessage="Consulta do pagamento indisponível. Seu pedido não foi repetido.";
+        } else {
+          const failure=await checked.json().catch(()=>null) as {code?:unknown}|null;
+          providerMessage=failure?.code==="PROVIDER_AUTHORIZATION_DENIED"
+            ? "O PicPay recusou o acesso do GAIA à consulta do pedido (HTTP 403). O suporte GAIA precisa conferir as permissões da Carteira PicPay Ecommerce e as credenciais do servidor. Seu pedido continua em conferência; não inicie outra cobrança."
+            : "Consulta do pagamento indisponível. Seu pedido não foi repetido.";
+        }
       }
       const response=await fetch(licensingEndpoint("/v1/wallet/my-subscription"),{
         method:"GET",cache:"no-store",redirect:"error",
