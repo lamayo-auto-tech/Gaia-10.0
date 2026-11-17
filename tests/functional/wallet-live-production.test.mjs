@@ -104,3 +104,15 @@ test("manual subscription refresh restores missing wallet reconciliation referen
   assert.match(refresh,/setWalletReferenceId\(existing\.referenceId\)/);
   assert.doesNotMatch(refresh,/\/v1\/wallet\/checkout|\/v1\/paymentlink\/checkout/);
 });
+
+test("PicPay live gateway logs only safe HTTP status and internal stage for creation or reconciliation errors",()=>{
+  assert.match(edge,/GAIA_WALLET_OAUTH_HTTP_STATUS/);
+  assert.match(edge,/GAIA_WALLET_CREATE_PROVIDER_HTTP/);
+  assert.match(edge,/GAIA_WALLET_RECONCILE_PROVIDER_HTTP/);
+  assert.match(edge,/GAIA_WALLET_CREATE_UNCERTAIN_STAGE/);
+  assert.match(edge,/uri\.endsWith\("\/status"\)\?"status":"details"/);
+  assert.match(edge,/console\.warn\("GAIA_WALLET_CREATE_PROVIDER_HTTP",res\.status\)/);
+  assert.match(edge,/console\.warn\("GAIA_WALLET_CREATE_UNCERTAIN_STAGE",stage\)/);
+  assert.doesNotMatch(edge,/console\.(log|warn|error)\([^\n]*(?:raw|bearer|buyer|buyerCpf|document|access_token|client_secret|payment_url|referenceId|orderId)/i);
+  assert.match(edge,/return \{http:503,code:"PAYMENT_CREATION_UNCERTAIN_DO_NOT_REPEAT"\}/);
+});
