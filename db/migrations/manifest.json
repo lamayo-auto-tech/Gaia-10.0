@@ -66,5 +66,9 @@
   {
     "version": "0017",
     "file": "0017_billing.sql"
+  },
+  {
+    "version": "0018",
+    "file": "0018_password_recovery.sql"
   }
 ]
