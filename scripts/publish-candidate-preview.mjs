@@ -8,6 +8,7 @@ import {execFileSync} from "node:child_process";
 import {basename,resolve,join} from "node:path";
 
 const cwd=process.cwd();
+const checkoutUiCompiled=process.env.GAIA_CANDIDATE_COMMERCE_PREVIEW==="true";
 const commit=execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim();
 const pkg=JSON.parse(await readFile("package.json","utf8"));
 const fileName=`gaia-${pkg.version}-candidate-${commit.slice(0,12)}-windows-x64.exe`;
@@ -38,12 +39,32 @@ const manifest={
   name:safe,version:pkg.version,sourceCommit:commit,
   sha256:digest,sizeBytes:bytes,
   codeSigned:false,windowsExecutionValidated:false,
-  commercialBillingEnabled:false,licenseIssuanceEnabled:false,
-  intendedUse:"isolated-test-only",
-  disclaimer:"NAO HOMOLOGADO PARA VENDAS. Teste somente em Windows isolado."
+  // True means the candidate was compiled with a live Wallet checkout UI.
+  // The server still independently controls whether a payment is accepted.
+  commercialBillingEnabled:checkoutUiCompiled,
+  checkoutUiCompiled,
+  mayInitiateRealWalletCharges:checkoutUiCompiled,
+  prepaidEntitlementSupport:checkoutUiCompiled,
+  licenseIssuanceEnabled:false,
+  intendedUse:checkoutUiCompiled?"free-premium-evaluation-live-wallet-checkout":"isolated-test-only",
+  disclaimer:checkoutUiCompiled
+    ? "CANDIDATE NAO ASSINADO. Checkout Wallet pode gerar cobrancas reais iniciadas pelo comprador. Sem homologacao nativa Windows."
+    : "NAO HOMOLOGADO PARA VENDAS. Teste somente em Windows isolado."
 };
 await writeFile(join(dir,"candidate.json"),JSON.stringify(manifest,null,2)+"\n");
-const title="GAIA Candidate | Instalação de teste";
+const title=checkoutUiCompiled?"GAIA Free + Premium | Windows Candidate":"GAIA Candidate | Instalação de teste";
+const billingNotice=checkoutUiCompiled
+  ? `<p><strong>ATENÇÃO: ESTA VERSÃO INCLUI CHECKOUT PICPAY WALLET.</strong></p>
+     <p>O GAIA inicia em modo Free. Quem criar uma conta comercial e confirmar
+     voluntariamente uma contratação pode gerar uma COBRANÇA REAL no PicPay.
+     Os planos são pré-pagos por 30 dias, sem renovação automática.
+     O servidor confirma o pagamento antes de liberar recursos premium.</p>
+     <p>Esta versão de avaliação NÃO tem assinatura digital Authenticode nem
+     homologação de instalação em Windows nativo. Não utilize compras
+     involuntárias, não insira suas chaves em computador de terceiros e
+     confira as condições comerciais antes de pagar.</p>`
+  : `<p>Esta versão não tem checkout habilitado e não processa
+     contratações, cobranças ou licenças pagas.</p>`;
 const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
@@ -53,9 +74,8 @@ max-width:760px;margin:8vh auto;padding:25px;line-height:1.65}
 h1{color:#80ebdb}section{background:#161f35;padding:24px;border:1px solid #36505d;border-radius:14px}
 a{color:#8cebdc}code{overflow-wrap:anywhere}strong{color:#ffce83}</style></head>
 <body><h1>GAIA Candidate</h1><section>
-<p><strong>VERSÃO DE TESTES. NÃO HOMOLOGADA PARA VENDAS.</strong></p>
-<p>Este arquivo foi gerado para testar a instalação no Windows e NÃO permite
-contratações, cobranças ou emissão de licenças pagas.</p>
+<p><strong>VERSÃO DE AVALIAÇÃO NÃO ASSINADA.</strong></p>
+${billingNotice}
 <p>Compilação cruzada em Linux. Sem assinatura Authenticode e sem execução
 validada em Windows nesta compilação.</p>
 <p><a href="./${safe}" download>Baixar GAIA Candidate (.exe)</a></p>
@@ -67,4 +87,4 @@ Commit: <code>${commit}</code><br>SHA-256: <code>${digest}</code></p>
 <a href="https://gaia-site-staging.onrender.com/">Site principal do GAIA</a></p>
 </section></body></html>`;
 await writeFile(join(dir,"index.html"),html);
-console.log("CANDIDATE_PREVIEW_CHECKSUM_VERIFIED",digest,"SOURCE",commit,"BYTES",bytes);
+console.log("CANDIDATE_PREVIEW_CHECKSUM_VERIFIED",digest,"SOURCE",commit,"BYTES",bytes,"WALLET_UI",checkoutUiCompiled);
