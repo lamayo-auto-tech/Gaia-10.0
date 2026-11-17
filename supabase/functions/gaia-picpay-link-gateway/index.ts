@@ -147,6 +147,105 @@ async function createLink({plan,amount,orderNumber,expiresAt}:{
     throw new Error("PROVIDER_RESULT_UNCERTAIN");
   return {paymentUrl:url.toString(),linkId:url.pathname.split("/").at(-1)!};
 }
+async function reconcilePaymentLink(userId:string,orderId:string){
+  if(!UUID.test(orderId))return {status:400,code:"ORDER_ID_INVALID"};
+  const m=await member(userId);
+  if(!m)return {status:403,code:"BILLING_MEMBERSHIP_REQUIRED"};
+  if((Deno.env.get("GAIA_PICPAY_LINK_PRODUCTION_CLIENT_ID")??"").length<8||
+     (Deno.env.get("GAIA_PICPAY_LINK_PRODUCTION_CLIENT_SECRET")??"").length<8)
+    return {status:503,code:"PRODUCTION_CREDS_NOT_CONFIGURED"};
+  const rows=await db()`SELECT id,payment_link_id,amount_minor,state,
+    last_reconciled_at FROM gaia_licensing.picpay_link_orders
+    WHERE id=${orderId} AND buyer_id=${userId} AND tenant_id=${m.tenant_id}
+    LIMIT 1`;
+  if(rows.length!==1||!rows[0].payment_link_id)
+    return {status:404,code:"PAYMENT_ORDER_NOT_FOUND"};
+  const order=rows[0];
+  if(!["pending","paid_observed","needs_review"].includes(order.state))
+    return {status:409,code:"PAYMENT_ORDER_NOT_RECONCILABLE"};
+  if(order.last_reconciled_at&&
+     Date.now()-new Date(order.last_reconciled_at).getTime()<30000)
+    return {status:429,code:"RECHECK_TOO_SOON"};
+  let transactions:Array<{id:string;status:string;amount:number}>;
+  try{
+    const token=await oauth();
+    const linkId=String(order.payment_link_id);
+    if(!/^[A-Za-z0-9_-]{8,100}$/.test(linkId))
+      throw new Error("INVALID_PROVIDER_ID");
+    const response=await fetch(
+      ORIGIN+"/v1/paymentlink/"+encodeURIComponent(linkId)+
+        "/transactions?page=1&perPage=100",{
+      method:"GET",redirect:"error",signal:AbortSignal.timeout(10000),
+      headers:{Accept:"application/json",Authorization:"Bearer "+token}
+    });
+    if(!response.ok||Number(response.headers.get("content-length")??"0")>32768)
+      throw new Error("PROVIDER_FAILED");
+    const raw=await response.text();
+    if(raw.length>32768)throw new Error("PROVIDER_FAILED");
+    const data=JSON.parse(raw);
+    if(data?.originId!==linkId||!Array.isArray(data.transactions)||
+       data.transactions.length>100||data.nextPage!==null||data.currentPage!==1)
+      throw new Error("INCOMPLETE_PROVIDER_RESPONSE");
+    transactions=data.transactions.map((t:Record<string,unknown>)=>{
+      const id=t.transactionId??t.id;
+      if(typeof id!=="string"||!UUID.test(id)||
+         !["DENIED","PAYED","AUTHORIZED","PENDING","CANCELLED",
+           "PARTREFUNDED","REFUNDED"].includes(String(t.status))||
+         !Number.isSafeInteger(t.amount)||Number(t.amount)<0)
+        throw new Error("PROVIDER_STATUS_INVALID");
+      return {id,status:String(t.status),amount:Number(t.amount)};
+    });
+  }catch{return {status:503,code:"PROVIDER_RECONCILIATION_UNAVAILABLE"};}
+  const paid=transactions.filter(t=>t.status==="PAYED");
+  const reversed=transactions.some(t=>["REFUNDED","PARTREFUNDED"].includes(t.status));
+  const mismatch=paid.some(t=>t.amount!==order.amount_minor);
+  const status=reversed||mismatch||paid.length>1?"needs_review":
+    paid.length===1?"paid_observed":"pending";
+  try{
+    await db().begin(async tx=>{
+      const bound=await tx`SELECT id,state,payment_link_id,amount_minor
+        FROM gaia_licensing.picpay_link_orders
+        WHERE id=${orderId} AND buyer_id=${userId}
+          AND tenant_id=${m.tenant_id} FOR UPDATE`;
+      if(bound.length!==1||bound[0].payment_link_id!==order.payment_link_id||
+         bound[0].amount_minor!==order.amount_minor)
+        throw new Error("ORDER_BINDING_CHANGED");
+      for(const t of transactions)
+        await tx`INSERT INTO gaia_licensing.picpay_link_provider_observations
+          (order_id,transaction_id,payment_link_id,status,amount_minor)
+          VALUES(${orderId},${t.id},${order.payment_link_id},
+            ${t.status},${t.amount})
+          ON CONFLICT DO NOTHING`;
+      await tx`UPDATE gaia_licensing.picpay_link_orders
+        SET state=CASE WHEN state IN ('pending','paid_observed')
+                  THEN ${status} ELSE state END,
+            last_reconciled_at=now(),updated_at=now()
+        WHERE id=${orderId}`;
+    });
+  }catch{return {status:503,code:"RECONCILIATION_RECORD_FAILED"};}
+  if(status==="paid_observed"){
+    try{
+      const token=await oauth();
+      const result=await fetch(ORIGIN+"/v1/paymentlink/"+
+        encodeURIComponent(String(order.payment_link_id))+"/inactive",{
+        method:"POST",redirect:"error",signal:AbortSignal.timeout(10000),
+        headers:{Accept:"application/json",Authorization:"Bearer "+token}
+      });
+      if(!result.ok)throw new Error("INACTIVATION_UNCONFIRMED");
+    }catch{
+      await db()`UPDATE gaia_licensing.picpay_link_orders
+        SET state='needs_review',updated_at=now()
+        WHERE id=${orderId} AND state='paid_observed'`;
+      return {status:202,code:"PAYMENT_OBSERVED_INACTIVATION_REVIEW",
+        paymentObserved:true,licenseActivated:false};
+    }
+  }
+  return {status:200,code:status==="paid_observed"?
+    "PAYMENT_OBSERVED_PENDING_LICENSE":"PAYMENT_NOT_CONFIRMED",
+    orderId,orderStatus:status,paymentObserved:status==="paid_observed",
+    licenseActivated:false};
+}
+
 async function checkout(userId:string,input:unknown){
   if(!ready())return {status:503,code:"PRODUCTION_PAYMENTS_NOT_APPROVED"};
   if(!input||typeof input!=="object"||Array.isArray(input))
@@ -286,6 +385,19 @@ Deno.serve(async req=>{
       }catch{
         return json(502,{code:"PRODUCTION_OAUTH_NOT_CONFIRMED"},origin);
       }
+    }
+    if(req.method==="POST"&&path.endsWith("/v1/paymentlink/reconcile")){
+      const raw=await req.text();
+      if(raw.length>256)return json(413,{code:"INVALID_INPUT"},origin);
+      let input:unknown;
+      try{input=JSON.parse(raw);}catch{return json(400,{code:"INVALID_INPUT"},origin);}
+      if(!input||typeof input!=="object"||Array.isArray(input)||
+         Object.keys(input).length!==1||!Object.hasOwn(input,"orderId"))
+        return json(400,{code:"INVALID_INPUT"},origin);
+      const response=await reconcilePaymentLink(userId,
+        String((input as {orderId:unknown}).orderId));
+      const {status,...body}=response;
+      return json(status,body,origin);
     }
     if(req.method==="POST"&&path.endsWith("/v1/paymentlink/checkout")){
       const raw=await req.text();
