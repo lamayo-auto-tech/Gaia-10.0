@@ -67,8 +67,19 @@ const navigation: Record<Page, string> = {
   diagnostics: "Estado do aplicativo",
 };
 export default function App() {
-  // Restore the purchase identity before checking gated premium pages.
-  useEffect(()=>{void guestWalletInit().catch(()=>{});},[]);
+  // Rehydrate the Windows-protected guest identity at startup and renew
+  // its short-lived access token while the application stays open.
+  useEffect(()=>{
+    const refresh=()=>{void guestWalletInit().catch(()=>{});};
+    refresh();
+    const timer=window.setInterval(refresh,40*60_000);
+    const onVisible=()=>{if(document.visibilityState==="visible")refresh();};
+    document.addEventListener("visibilitychange",onVisible);
+    return ()=>{
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange",onVisible);
+    };
+  },[]);
   useEffect(() => {
     applyAppearance(readAppearance());
     void loadNativeAppearance();
