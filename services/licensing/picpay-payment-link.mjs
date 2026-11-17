@@ -114,11 +114,11 @@ export function picpayPaymentLinkClient({
           amounts:{product:amountMinor,delivery:0}
         },
         options:{allow_create_pix_key:false,card_max_installment_number:1,
-          expired_at:expiresAt}
+          expired_at:expiresAt,max_payment_quantity:1}
       };
       const data=await provider("POST","/paymentlink/create",body,201);
       if(data.amount!==amountMinor||
-         data.details?.orderNumber!==orderNumber||
+         data.details?.orderNumber!==orderNumber||data.maxPaymentQuantity!==1||
          typeof data.link!=="string"||data.status!=="active")
         throw new Error("LINK_PROVIDER_RESPONSE_UNCERTAIN");
       const link=safeLink(data.link,target.hosts);
