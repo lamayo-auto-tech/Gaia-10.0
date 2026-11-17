@@ -12,7 +12,10 @@ const allowedOrigin="https://gaia-site-staging.onrender.com";
 const rejectedOrigin="https://untrusted-gaia.example";
 async function probe(path,{method="GET",origin,body}={}) {
   const response=await fetch(root+path,{
-    method,redirect:"error",cache:"no-store",signal:AbortSignal.timeout(15000),
+    method,redirect:"error",cache:"no-store",
+    // Cold starts and transient HTTPS latency may exceed 15 seconds. Do not
+    // retry POST requests: negative payment probes must stay single-shot.
+    signal:AbortSignal.timeout(30000),
     headers:{
       ...(origin?{Origin:origin}:{}),
       ...(body?{"Content-Type":"application/json"}:{})
