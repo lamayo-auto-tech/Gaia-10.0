@@ -215,11 +215,12 @@ async function checkout(userId:string,input:unknown){
     // ONE provider POST per recorded order. Network ambiguity is never retried.
     const link=await createLink({plan:body.plan,amount,orderNumber,
       expiresAt:expiresAt.toISOString().slice(0,10)});
-    await db()`
+    const persisted=await db()`
       UPDATE gaia_licensing.picpay_link_orders
       SET state='pending',payment_url=${link.paymentUrl},
           payment_link_id=${link.linkId},provider_created_at=now(),updated_at=now()
-      WHERE id=${id} AND state='creating'`;
+      WHERE id=${id} AND state='creating' RETURNING id`;
+    if(persisted.length!==1)throw new Error("PAYMENT_LINK_NOT_RECORDED");
     return {status:201,code:"PAYMENT_LINK_CREATED",paymentUrl:link.paymentUrl,
       amountMinor:amount,plan:body.plan,orderId:id,oneTime:true,
       licenseActivated:false};
@@ -269,6 +270,22 @@ Deno.serve(async req=>{
           plan:x.plan_code,status:x.state,expiresAt:x.expires_at})),
         paymentsEnabled:ready(),oneTimePayments:true,
         automaticRecurrence:false},origin);
+    }
+    if(req.method==="POST"&&path.endsWith("/v1/paymentlink/verify-oauth")){
+      const m=await member(userId);
+      if(!m)return json(403,{code:"BILLING_MEMBERSHIP_REQUIRED"},origin);
+      if(Deno.env.get("GAIA_PICPAY_LINK_OAUTH_DIAGNOSTIC_ENABLED")!=="true")
+        return json(503,{code:"OAUTH_DIAGNOSTIC_DISABLED"},origin);
+      if((Deno.env.get("GAIA_PICPAY_LINK_PRODUCTION_CLIENT_ID")??"").length<8 ||
+         (Deno.env.get("GAIA_PICPAY_LINK_PRODUCTION_CLIENT_SECRET")??"").length<8)
+        return json(503,{code:"PRODUCTION_CREDS_NOT_CONFIGURED"},origin);
+      try{
+        await oauth();
+        return json(200,{code:"OAUTH_CONFIRMED",
+          environment:"production",chargesCreated:false},origin);
+      }catch{
+        return json(502,{code:"PRODUCTION_OAUTH_NOT_CONFIRMED"},origin);
+      }
     }
     if(req.method==="POST"&&path.endsWith("/v1/paymentlink/checkout")){
       const raw=await req.text();
