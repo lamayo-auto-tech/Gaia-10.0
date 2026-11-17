@@ -116,3 +116,16 @@ test("PicPay live gateway logs only safe HTTP status and internal stage for crea
   assert.doesNotMatch(edge,/console\.(log|warn|error)\([^\n]*(?:raw|bearer|buyer|buyerCpf|document|access_token|client_secret|payment_url|referenceId|orderId)/i);
   assert.match(edge,/return \{http:503,code:"PAYMENT_CREATION_UNCERTAIN_DO_NOT_REPEAT"\}/);
 });
+
+test("Merchant API 401/403 never clears an uncertain order or activates Premium",()=>{
+  assert.match(edge,/if\(res\.status===401\|\|res\.status===403\)/);
+  assert.match(edge,/throw Error\("PIC_PAY_PROVIDER_AUTHORIZATION_DENIED"\)/);
+  assert.match(edge,/error\.message==="PIC_PAY_PROVIDER_AUTHORIZATION_DENIED"/);
+  assert.match(edge,/\?"PROVIDER_AUTHORIZATION_DENIED":"PROVIDER_STATUS_UNAVAILABLE"/);
+  const reconcile=edge.slice(edge.indexOf("async function reconcile("),edge.indexOf("async function subscription("));
+  const denial=reconcile.slice(reconcile.indexOf('catch(error) {'),reconcile.indexOf('try{',reconcile.indexOf('catch(error) {')+13));
+  assert.doesNotMatch(denial,/INSERT INTO|UPDATE gaia_licensing|checkout\(/);
+  assert.match(ui,/failure\?\.code==="PROVIDER_AUTHORIZATION_DENIED"/);
+  assert.match(ui,/HTTP 403/);
+  assert.match(ui,/não inicie outra cobrança/);
+});
