@@ -21,6 +21,7 @@ import "../desktop/candidate-isolation.test.mjs";
 import "../desktop/tpm-device.test.mjs";
 import "../desktop/commercial-signing-gate.test.mjs";
 import "../desktop/windows-local-no-actions.test.mjs";
+import "../desktop/picpay-local-oauth.test.mjs";
 // Real staging HTTPS integration: no credentials, no money movements.
 import "../integration/gaia-supabase-live.test.mjs";
 import "../integration/candidate-download-live.test.mjs";
