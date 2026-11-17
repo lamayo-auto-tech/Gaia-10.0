@@ -73,11 +73,20 @@ executável e não no site. Não enviar seus valores pelo chat.
    link e a modalidade deve ser ajustada antes de produção.
 3. Homologar retorno seguro de link Pix, cartão e carteira, com
    documentos/condições legais do negócio e preço do plano.
-4. Implementar webhook **específico de Link de Pagamento**
-   (`TransactionPaymentMessage` / status `PAYED`), diferente do
-   webhook Checkout Recorrência (`TransactionUpdateMessage`).
-   Confirmar pagamento por consulta independente ao provedor; idempotência
-   e bloqueio de estorno/chargeback. Nenhum webhook sozinho libera licença.
+4. **Webhook específico de Link de Pagamento criado, publicado e
+   DESATIVADO por padrão:** `gaia-picpay-link-webhook` em
+   `https://mcyazcafcjefpqawepcy.supabase.co/functions/v1/gaia-picpay-link-webhook`.
+   A função verifica o token exclusivo do PicPay no cabeçalho
+   `authorization`, exige `event-type: TransactionPaymentMessage`,
+   valida status `PAYED/REFUNDED/PARTREFUNDED`, vincula a um pedido
+   conhecido por `paymentLinkId` e registra eventos deduplicados na
+   tabela privada `gaia_licensing.picpay_link_webhook_inbox`.
+   Exige `GAIA_PICPAY_LINK_PAYMENT_MODE=production`,
+   `GAIA_PICPAY_LINK_WEBHOOK_ENABLED=true` e
+   `GAIA_PICPAY_LINK_WEBHOOK_TOKEN` gerado pelo PicPay.
+   Falta homologar evento PicPay REAL e a consulta independente da
+   transação/estorno para decidir licença ou revogação. Um webhook
+   isolado **nunca** ativa licença.
 5. Implementar vigência de licença, reembolso, contestação,
    expiração e cancelamento/transferência de dispositivo. Cobrança
    avulsa NÃO renova sozinha.
