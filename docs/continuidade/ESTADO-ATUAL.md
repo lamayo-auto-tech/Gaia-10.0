@@ -25,14 +25,20 @@
   consulta de status não gera uma nova cobrança, a consulta manual
   continua, e resultados pendentes não exibem alertas repetitivos.
   Fonte das alterações: commit `1bedc01efeb111437ff47e1a04dfb48145bb01a6`.
-- Candidate Render `dep-dbtvcep42hec73b47dmg` solicitado para
-  recompilar o Windows após essa alteração. **Resultado final ainda
-  pendente no momento deste checkpoint.** Confirmar build, SHA-256 e
-  `candidate.json` antes de repontar o site Wix.
-- O site Wix permanece com link direto para Candidate anterior
-  `gaia-1.4.0-candidate-2f5ae34df5dc-windows-x64.exe` até a
-  verificação do novo instalador. Candidate não é assinado nem foi
-  executado em Windows nesta sessão.
+- Candidate Render `dep-dbtvcep42hec73b47dmg` **LIVE**:
+  `gaia-1.4.0-candidate-1bedc01efeb1-windows-x64.exe`,
+  **156.879.299 bytes**, SHA-256
+  `c13a2213f77879135f001fefb2a4d00fc92dac99be0cdb8704f3e97ac0b12148`.
+  O manifesto `candidate.json` foi gerado com `WALLET_UI true`,
+  `licenseIssuanceEnabled:false` e avisos explícitos de cobrança real
+  voluntária e ausência de homologação nativa.
+- Render staging `dep-dbtvgapsrm7s73e5q05g` validou o novo EXE
+  por **download HTTPS integral de 156.879.299 bytes**, correspondência
+  SHA-256 e **180 testes aprovados**.
+- Wix publicado e confirmado, preservando os avisos de segurança;
+  link direto atual:
+  https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-1bedc01efeb1-windows-x64.exe
+  O Candidate não é assinado nem foi executado em Windows nesta sessão.
 - **Sem homologação comercial completa**: não há pagamento real de
   comprador com liberação comprovada, assinatura digital Authenticode,
   testes Windows nativos ou emissão de token TPM/Ed25519 por dispositivo.
