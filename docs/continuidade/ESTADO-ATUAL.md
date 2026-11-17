@@ -1,3 +1,46 @@
+# Checkpoint GAIA — Checkout PicPay: webhook e recibos em sandbox (17/11/2026)
+
+- Supabase `GAIA-Licensing-Sandbox` (`mcyazcafcjefpqawepcy`):
+  migradas três tabelas privadas aditivas,
+  `checkout_recurrence_webhook_inbox`,
+  `checkout_recurrence_charge_observations` e
+  `checkout_recurrence_charge_receipts`.
+  RLS ativo, sem políticas públicas, sem acesso anon/authenticated.
+  Não foi criada conta, assinatura ou cobrança: as tabelas estão vazias.
+- Supabase Edge Function `gaia-checkout-webhook-sandbox` publicada
+  (v1; `verify_jwt=false` porque PicPay envia token de webhook próprio;
+  valida `Authorization` em tempo constante). Recebe somente
+  `TransactionUpdateMessage` com `PAYMENT`, rejeita payload inválido,
+  deduplica por hash e persiste somente dados operacionais. O código
+  exige `GAIA_COMMERCE_MODE=sandbox` e
+  `GAIA_CHECKOUT_WEBHOOK_ENABLED=true`; sem segredos continua
+  respondendo 503. Nenhum evento de PicPay foi validado nesta sessão.
+- Novo cliente de leitura PicPay Checkout:
+  `getSubscriptionForReconciliation` sanitiza a lista de cobranças;
+  `getChargeReceipt` consulta via OAuth
+  `GET /sandbox/v1/charge/:merchantChargeId`, confirma identidade
+  da cobrança e diferencia pagamento integral de reembolso/chargeback.
+  Nenhum dado de cartão/nome/CPF passa ao frontend/ledger.
+- Reconciliação privada valida planId, assinatura, valor do servidor
+  e charge id antes de gravar evidências do PicPay. **Não ativa
+  automaticamente licenças**, pois resta homologar estados financeiros,
+  vigência, reconciliação periódica e revogações. O PicPay gerencia a
+  recorrência, e o GAIA não repete POST ambíguos.
+- Render staging `dep-dbtsldm7bikc73fkapug` **LIVE**,
+  **148 testes automatizados aprovados, zero falhas**.
+  Esse resultado cobre mocks de provider e regras de segurança, não
+  prova uma transação real no PicPay ou um webhook ativo.
+- Pendente: credenciais específicas de **PicPay Checkout Sandbox**,
+  autenticação OAuth real, token do webhook gerado no painel e
+  habilitação controlada do recebimento, teste real de assinatura
+  de sandbox, recibos/reembolsos e licenciamento GAIA Windows.
+  Produção e cobrança real continuam desativadas.
+- Guia operacional:
+  `docs/comercial/PICPAY-CHECKOUT-STAGING-20261117.md`.
+  Não publicar documentação de engenharia no site do cliente.
+
+---
+
 # Checkpoint GAIA — recuperação, atualizações e assinatura Windows (16/11/2026)
 
 - **Recuperação da senha local com chave pré-cadastrada:** migração aditiva
