@@ -27,6 +27,7 @@ import "../desktop/picpay-local-oauth.test.mjs";
 import "./gaia-update-and-password-recovery.test.mjs";
 // Real staging HTTPS integration: no credentials, no money movements.
 import "../integration/gaia-supabase-live.test.mjs";
+import "../integration/picpay-link-production-health.test.mjs";
 import "../integration/candidate-download-live.test.mjs";
 
 import test from "node:test";
