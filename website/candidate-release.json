@@ -16,8 +16,8 @@
   "licenseActivationEnabled": false,
   "commercialReleaseApproved": false,
   "status": "unsigned-candidate-detailed-plans-and-premium-tool-explanations",
-  "provenance": "Render candidate LIVE dep-dbu1cnqvtthc73esr5vg; SHA-256 verified during Windows NSIS build",
-  "externalDownloadIndependentlyConfirmed": false,
-  "publicGetVerifiedFrom": null,
-  "publicGetVerification": null
+  "provenance": "Render Windows candidate LIVE dep-dbu1cnqvtthc73esr5vg; independently SHA256 verified by staging deploy dep-dbu1im0n74is73f5j4eg",
+  "externalDownloadIndependentlyConfirmed": true,
+  "publicGetVerifiedFrom": "Render staging dep-dbu1im0n74is73f5j4eg",
+  "publicGetVerification": "156883284 bytes streamed completely over HTTPS, SHA256 matched; 202 tests passed"
 }
