@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {completeCommercePasswordRecovery} from "../../client/src/features/commerceRecovery";
+import {completeCommercePasswordRecovery} from "../../client/src/features/commerceRecovery.js";
 
 test("recovery rejects malformed OTP and never calls provider",async()=>{
   let n=0;
