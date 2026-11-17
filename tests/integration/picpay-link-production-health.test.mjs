@@ -32,3 +32,17 @@ test("Real Supabase payment creation requires verified commercial account before
   assert.equal(data.code,"CONFIRMED_LOGIN_REQUIRED");
   assert.ok(!("paymentUrl" in data));
 });
+
+test("Live PicPay Link webhook is deliberately disabled until provider-authenticated rollout",async()=>{
+  const url="https://mcyazcafcjefpqawepcy.supabase.co/functions/v1/gaia-picpay-link-webhook";
+  const res=await fetch(url,{
+    method:"POST",cache:"no-store",redirect:"error",
+    signal:AbortSignal.timeout(12000),
+    headers:{"Content-Type":"application/json","event-type":"TransactionPaymentMessage"},
+    body:"{}"
+  });
+  assert.equal(res.status,503);
+  const json=await res.json();
+  assert.equal(json.code,"WEBHOOK_DISABLED");
+  assert.equal(json.licenseActivated,false);
+});
