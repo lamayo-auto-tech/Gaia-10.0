@@ -96,23 +96,25 @@ test("GAIA site unlocks actual EXE URL only on explicit public release manifest"
   assert.equal(r.link.href,"https://cdn.example.com/releases/gaia-1.4.0-windows-x64.exe");
 });
 
-// Staging Candidate is downloadable but must never be advertised as an
-// approved commercial release. The main stable CTA remains fail-closed.
-test("GAIA candidate download is labeled noncommercial and preserves stable gate",()=>{
-  const candidate=JSON.parse(readFileSync(new URL("../../website/candidate-release.json",import.meta.url),"utf8"));
+// The customer-facing page is polished while development candidates stay
+// on their separate testing host. Never give customers an unhomologated EXE.
+test("Customer homepage uses genuine WhatsApp contacts and no engineering-status copy",()=>{
   const html=readFileSync(new URL("../../website/index.html",import.meta.url),"utf8");
-  const stable=JSON.parse(readFileSync(new URL("../../website/release.json",import.meta.url),"utf8"));
-  assert.equal(candidate.channel,"candidate");
-  assert.equal(candidate.commercialReleaseApproved,false);
-  assert.equal(candidate.commercialBillingEnabled,false);
-  assert.equal(candidate.licenseActivationEnabled,false);
-  assert.equal(candidate.signed,false);
-  assert.equal(candidate.windowsExecutionValidated,false);
-  assert.match(candidate.downloadUrl,/^https:\/\/gaia-candidate-installer-preview\.onrender\.com\/gaia-[0-9.]+-candidate-[a-f0-9]{12}-windows-x64\.exe$/);
-  assert.match(candidate.sha256,/^[a-f0-9]{64}$/);
-  assert.equal(stable.publicDownloadAvailable,false);
-  assert.equal(stable.downloadUrl,null);
-  assert.ok(html.includes(candidate.downloadUrl));
-  assert.match(html,/Candidate para testes/);
-  assert.match(html,/não permite cobranças ou licenças pagas/);
+  const css=readFileSync(new URL("../../website/assets/customer-site.css",import.meta.url),"utf8");
+  assert.match(html,/class="customer-whatsapp-float"/);
+  assert.match(html,/https:\/\/wa\.me\/5521975867586\?/);
+  assert.match(html,/id="download"/);
+  assert.match(html,/id="gaia-direct-download" hidden/);
+  assert.match(css,/position:fixed/);
+  assert.match(css,/prefers-reduced-motion/);
+  assert.doesNotMatch(html,/em preparação|preview técnico|prévia técnica|candidato não homologado|Baixar Candidate|pagamentos ainda não habilitados|Proposta de R\$/i);
+  assert.doesNotMatch(html,/gaia-candidate-installer-preview\.onrender\.com/);
+  assert.doesNotMatch(html,/github\.com\/keday49c/);
+});
+test("Customer homepage does not claim payment, subscription or download is active",()=>{
+  const html=readFileSync(new URL("../../website/index.html",import.meta.url),"utf8");
+  assert.doesNotMatch(html,/href=["'](?:https:\/\/[^"']*)?\/payments\/checkout/);
+  assert.doesNotMatch(html,/data-plan-select|id="gaia-direct-download"[^>]*href=/);
+  assert.equal(manifest.publicDownloadAvailable,false);
+  assert.equal(manifest.downloadUrl,null);
 });
