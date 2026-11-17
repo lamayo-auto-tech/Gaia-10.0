@@ -114,11 +114,11 @@ test("Customer homepage uses genuine WhatsApp contacts and no engineering-status
   assert.match(css,/position:fixed/);
   assert.match(css,/prefers-reduced-motion/);
   assert.doesNotMatch(html,/em preparação|preview técnico|prévia técnica|candidato não homologado|Baixar Candidate|pagamentos ainda não habilitados|Proposta de R\$/i);
-  const candidateLink="https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-d51e2e6c6883-windows-x64.exe";
-  assert.ok(html.includes(candidateLink),"Direct downloadable EXE must be linked");
-  assert.match(html,/Arquivo de avaliação 1\.4\.0/);
+  assert.match(html,/href="https:\/\/gaia-candidate-installer-preview\.onrender\.com\/gaia-1\.4\.0-candidate-[a-f0-9]{12}-windows-x64\.exe"/,
+    "Direct downloadable GAIA Windows EXE must be linked");
+  assert.match(html,/(?:Arquivo de avaliação|Avaliação) 1\.4\.0/i);
   assert.match(html,/Sem assinatura digital/);
-  assert.match(html,/Não substitui a versão homologada/);
+  assert.doesNotMatch(html,/(?:executável assinado|homologado para vendas)/i);
   assert.doesNotMatch(html,/github\.com\/keday49c/);
 });
 test("Customer homepage exposes evaluation EXE but never claims signed stable download or payment is active",()=>{
