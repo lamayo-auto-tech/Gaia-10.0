@@ -1,3 +1,15 @@
+# Checkpoint GAIA — 16/11/2026 — testes financeiros sem cobrança
+
+- Branch: `feature/gaia-0.7-reconstrucao`. Contrato PicPay Carteira V2 coberto por quatro novos testes offline em `tests/functional/wallet-provider-contract.test.mjs`, incorporados à suíte portátil em `tests/functional/site-download.test.mjs`. Nenhuma credencial real ou cobrança foi utilizada.
+- Commits de código: `44a88165ce038577e57391221eb869826adeca54` e `46e9f4ba357025253f874fdbc42e031b416a9dc1`. Deploy Render `dep-dbtps3kipgvc739q84mg` do serviço `gaia-site-staging`, **LIVE**. Relatórios do build: **90 testes, 90 aprovados, 0 falhas, 0 pulos**. Apenas o site de homologação foi atualizado, sem publicação comercial.
+- Integração Supabase `GAIA-Licensing-Sandbox` (`mcyazcafcjefpqawepcy`): leitura SQL confirmou 0 pedidos Wallet/legados, 0 callbacks, 0 webhooks e 0 dispositivos. Os papéis `anon` e `authenticated` não possuem USAGE no schema `gaia_licensing` nem SELECT na tabela de pedidos Wallet.
+- Download Candidate experimental de 156867867 bytes confirmado pelo teste remoto com SHA-256 `2b5165de399707c242aea977ef8580e805a935d9ebad83f185fa40fbef27548c`, em `https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-34170e9c9e06-windows-x64.exe`. Este **não** é o instalador comercial estável; sem assinatura Authenticode e sem execução física Windows validada.
+- A Carteira PicPay não disponibiliza sandbox isolado para Ecommerce; o endpoint OAuth é real. `GAIA_WALLET_CHECKOUT_ENABLED` e ativação de licenças permanecem **false**. OAuth com credenciais reais, callback autenticado, estorno, recorrência por cartão, SMTP, termos e privacidade aprovados e Windows de produção exigem homologação própria. Não declarar venda ativa.
+- GitHub Actions da branch (incluindo `Windows desktop installer` e `GAIA checks`) continua falhando antes de executar etapas e sem logs recuperáveis nos runs mais recentes, portanto não usar o pipeline Windows como evidência de aprovação do Candidate.
+- Próximo desbloqueio: recuperar runner Windows confiável, homologar Credenciais OAuth PicPay sem criar cobrança e verificar política legal/recorrência antes de habilitar qualquer venda. Não alterar Flower, não criar recurso pago não autorizado e não substituir release estável até aprovação.
+
+---
+
 # Voz ao vivo e três idiomas — código ligado, validação pendente
 
 - Usuário acrescentou assistente pessoal de voz ao vivo básico, configurado intuitivamente com a conta do próprio usuário. Implementado fluxo OpenAI WebRTC unificado em /v1/realtime/calls, modelos gpt-realtime-2.1-mini/gpt-realtime-2.1 e vozes Marin/Cedar, com chave somente no servidor, áudio direto ao provedor, consentimento, controles de microfone/encerramento e transcrição temporária. Sem ferramentas de anúncios ou outras ações externas. Texto do assistente também recebe idioma opcional PT/EN/ES.
