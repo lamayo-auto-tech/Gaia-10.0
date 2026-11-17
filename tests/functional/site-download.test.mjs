@@ -25,6 +25,7 @@ import "./device-transfer-http.test.mjs";
 import "./commerce-account.test.mjs";
 import "./commerce-auth-error-messages.test.mjs";
 import "./gaia-campaign-center-and-commerce-ux.test.mjs";
+import "./plans-and-tool-specifications.test.mjs";
 import "./commerce-desktop-csp.test.mjs";
 import "../desktop/candidate-isolation.test.mjs";
 import "../desktop/tpm-device.test.mjs";
