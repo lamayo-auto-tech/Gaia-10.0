@@ -256,6 +256,7 @@ export default function CommerceAccount() {
   }
   const latestRefresh=useRef(refreshSubscription);
   latestRefresh.current=refreshSubscription;
+  const pendingSyncWindow=useRef({order:"",startedAt:0});
   // Checks only known orders from this buyer, for at most 15 minutes.
   // It is a read/reconcile loop: it NEVER invokes the checkout endpoint.
   useEffect(()=>{
@@ -265,11 +266,14 @@ export default function CommerceAccount() {
       Boolean(walletReferenceId || linkOrderId);
     if(!configured || !accessToken || !pendingOrder || busy ||
        subscription?.status==="active")return;
-    const started=Date.now();
+    const order=walletReferenceId || linkOrderId;
+    if(pendingSyncWindow.current.order!==order)
+      pendingSyncWindow.current={order,startedAt:Date.now()};
+    if(Date.now()-pendingSyncWindow.current.startedAt>=15*60_000)return;
     let inFlight=false;
     const timer=window.setInterval(()=>{
       if(inFlight || document.visibilityState==="hidden" ||
-         Date.now()-started>15*60_000)return;
+         Date.now()-pendingSyncWindow.current.startedAt>15*60_000)return;
       inFlight=true;
       void latestRefresh.current(true).finally(()=>{inFlight=false;});
     },30_000);
