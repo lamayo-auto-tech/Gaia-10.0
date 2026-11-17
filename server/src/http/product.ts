@@ -109,7 +109,8 @@ export function productRouter(p: Product, web = false) {
           body,
           key(req),
           req.get("X-Gaia-Bootstrap-Token"),
-          req.ip ?? "local"
+          req.ip ?? "local",
+          !web // Open local Free self-registration, never public cloud admin provisioning.
         ),
         201
       );
