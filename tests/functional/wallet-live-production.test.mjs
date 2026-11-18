@@ -283,3 +283,17 @@ test("PicPay 403 and missing 404 references remain locked for human review",()=>
  assert.match(payment,/PROVIDER_AUTHORIZATION_DENIED/);
  assert.doesNotMatch(reads,/POST|INSERT INTO|UPDATE gaia_licensing/);
 });
+
+test("Disabling new guest purchases never blocks owner-verified paid receipt recovery",()=>{
+ const gate=edge.slice(edge.indexOf('if(path.includes("/v1/wallet/guest-"))'));
+ assert.match(gate,/const recoveryOnly=/);
+ assert.match(gate,/guest-subscription/);
+ assert.match(gate,/guest-pending-checkout/);
+ assert.match(gate,/guest-reconcile/);
+ assert.match(gate,/if\(!recoveryOnly &&/);
+ assert.match(gate,/const id=await userId\(req,true\)/);
+ assert.match(gate,/GUEST_SESSION_REQUIRED/);
+ assert.match(guestUI,/const status=await guestWalletInit\(\)/);
+ assert.doesNotMatch(guestUI,/setReady\(available\);\s*if\(!available\)return/);
+ assert.match(guestSession,/p\.guestCheckoutEnabled===true&&p\.chargesEnabled===true/);
+});
