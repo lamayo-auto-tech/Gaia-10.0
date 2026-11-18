@@ -11,6 +11,10 @@ jobs:
     timeout-minutes: 45
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      # Feature pushes build an isolated candidate; only master builds stable.
+      GAIA_WINDOWS_BUILD_CHANNEL: ${{ github.ref == 'refs/heads/feature/gaia-0.7-reconstrucao' && 'candidate' || '' }}
+      GAIA_CANDIDATE_COMMERCE_PREVIEW: "false"
+      GAIA_GUEST_CHECKOUT_VERIFIED: "false"
     steps:
       - uses: actions/checkout@v4
       - name: Configure isolated Windows paths
@@ -35,6 +39,23 @@ jobs:
       - run: npm run desktop:test
       - run: npm run test:functional
       - run: npm run desktop:build
+      - name: Identify exactly the installer built from this commit
+        id: installer
+        shell: pwsh
+        run: |
+          if ($env:GAIA_WINDOWS_BUILD_CHANNEL -eq 'candidate') {
+            $short = $env:GITHUB_SHA.Substring(0, 12).ToLowerInvariant()
+            $name = "gaia-1.4.0-candidate-$short-windows-x64.exe"
+          } else {
+            $name = 'gaia-1.4.0-windows-x64.exe'
+          }
+          foreach ($item in @($name, "$name.sha256", "$name.build.json")) {
+            if (-not (Test-Path -LiteralPath (Join-Path $PWD $item) -PathType Leaf)) {
+              throw "MISSING_BUILT_INSTALLER_COMPONENT: $item"
+            }
+          }
+          "GAIA_WINDOWS_INSTALLER_NAME=$name" >> $env:GITHUB_ENV
+          "name=$name" >> $env:GITHUB_OUTPUT
       - run: pwsh -File desktop/windows-trust.ps1
       - uses: actions/upload-artifact@v4
         if: always()
@@ -44,7 +65,7 @@ jobs:
       - name: Install the actual package silently
         shell: pwsh
         run: |
-          $installer = Join-Path $PWD 'gaia-1.4.0-windows-x64.exe'
+          $installer = Join-Path $PWD $env:GAIA_WINDOWS_INSTALLER_NAME
           $process = Start-Process -FilePath $installer -ArgumentList "/S /D=$env:GAIA_WINDOWS_INSTALL_DIR" -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw 'Installer failed' }
           if (-not (Test-Path "$env:GAIA_WINDOWS_INSTALL_DIR\GAIA.exe")) { throw 'Installed application missing' }
@@ -52,17 +73,18 @@ jobs:
       - name: Uninstall preserves the database and protected credentials
         shell: pwsh
         run: |
-          $uninstaller = Join-Path $env:GAIA_WINDOWS_INSTALL_DIR 'Desinstalar GAIA.exe'
+          $uninstallName = if ($env:GAIA_WINDOWS_BUILD_CHANNEL -eq 'candidate') { 'Desinstalar GAIA Candidate.exe' } else { 'Desinstalar GAIA.exe' }
+          $uninstaller = Join-Path $env:GAIA_WINDOWS_INSTALL_DIR $uninstallName
           Start-Process -FilePath $uninstaller -ArgumentList '/S' -Wait
           if (-not (Test-Path "$env:GAIA_WINDOWS_PROFILE\credentials.dpapi")) { throw 'Credentials were removed' }
           if (-not (Test-Path "$env:GAIA_WINDOWS_PROFILE\postgres\PG_VERSION")) { throw 'Database was removed' }
       - uses: actions/upload-artifact@v4
         with:
-          name: gaia-1.4.0-windows-x64
+          name: gaia-windows-${{ github.sha }}
           path: |
-            gaia-1.4.0-windows-x64.exe
-            gaia-1.4.0-windows-x64.exe.sha256
-            gaia-1.4.0-windows-x64.exe.build.json
+            ${{ steps.installer.outputs.name }}
+            ${{ steps.installer.outputs.name }}.sha256
+            ${{ steps.installer.outputs.name }}.build.json
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
