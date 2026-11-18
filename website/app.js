@@ -103,6 +103,24 @@
       }).catch(unavailable);
   }
 
+  // Keep version labels current without changing the official customer URL.
+  const homeVersion = document.getElementById('gaia-current-version');
+  const downloadVersion = document.getElementById('gaia-download-current-version');
+  if (homeVersion || downloadVersion) {
+    fetch('download-channel.json', { cache: 'no-store' })
+      .then(response => {
+        if (!response.ok) throw new Error('channel-unavailable');
+        return response.json();
+      })
+      .then(channel => {
+        if (channel.schema !== 'gaia.public.download-channel.v1' ||
+            !/^\d+\.\d+\.\d+$/.test(channel.latestVersion ?? '')) return;
+        if (homeVersion) homeVersion.textContent = channel.latestVersion;
+        if (downloadVersion) downloadVersion.textContent = channel.latestVersion;
+      })
+      .catch(() => {}); // Keep last known version visible while offline.
+  }
+
   const year = document.getElementById('year');
   if (year) year.textContent = String(new Date().getFullYear());
 })();
