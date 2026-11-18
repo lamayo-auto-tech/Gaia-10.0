@@ -85,10 +85,15 @@ export default function GuestWalletCheckout(){
           notice=result.status==="active"
             ?"Pagamento confirmado pelo servidor. Confira seu plano Premium."
             :"Pagamento ainda não confirmado. O pedido não foi repetido.";
-        }catch{
-          // The provider may be temporarily offline or deny a read. Its
-          // failure must not suppress recovery of a previously saved link.
-          notice="Consulta do PicPay indisponível. Seu pedido não foi repetido.";
+        }catch(error){
+          // The provider may be temporarily offline, deny a read or report
+          // that a reference is missing. None permits a second charge.
+          const code=error instanceof Error?error.message:"";
+          notice=code==="PROVIDER_REFERENCE_NOT_FOUND_REVIEW_REQUIRED"
+            ?"O PicPay não encontrou a referência do pedido. O suporte precisa revisar antes de outra cobrança."
+            :code==="PROVIDER_AUTHORIZATION_DENIED"
+              ?"O PicPay recusou a consulta do pedido (permissão 403). O suporte precisa conferir a integração."
+              :"Consulta do PicPay indisponível. Seu pedido não foi repetido.";
         }
       }
       const next=await guestWalletSnapshot();
