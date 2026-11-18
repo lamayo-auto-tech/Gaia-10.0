@@ -125,6 +125,18 @@ test("Pix CNPJ produces stable txid but never fabricates QR or activation",()=>{
   const key=syntheticCnpj();
   assert.equal(validCnpjPixKey(key),true);
   assert.equal(validCnpjPixKey("00000000000000"),false);
+  // Since July 2026, new CNPJ registrations may contain A-Z as Pix keys.
+  const prefix="12A4567800B1";
+  const vals=[...prefix].map(c=>c.charCodeAt(0)-48);
+  const check=(digits,weights)=>{
+    const mod=digits.reduce((s,n,i)=>s+n*weights[i],0)%11;
+    return mod<2?0:11-mod;
+  };
+  const dv1=check(vals,[5,4,3,2,9,8,7,6,5,4,3,2]);
+  const alphaKey=prefix+dv1+
+    check([...vals,dv1],[6,5,4,3,2,9,8,7,6,5,4,3,2]);
+  assert.equal(validCnpjPixKey(alphaKey),true);
+  assert.equal(validCnpjPixKey(alphaKey.toLowerCase()),false);
   const txid=pixTxidForOrder(orderId);
   const pixOrder={...order,provider:"pix_cnpj",planCode:"studio",
     amountMinor:15990,providerReference:txid};
