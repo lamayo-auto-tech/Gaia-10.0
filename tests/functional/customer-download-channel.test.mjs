@@ -87,3 +87,18 @@ test("the customer homepage does not expose developer branches or build logs",()
     assert.doesNotMatch(section,privateWords);
   }
 });
+
+test("the same channel updates both homepage and download-page version labels",async()=>{
+  assert.match(homepage,/id="gaia-current-version"/);
+  assert.match(downloadPage,/id="gaia-download-current-version"/);
+  const home={textContent:"1.5.0"},page={textContent:"1.5.0"};
+  const document={getElementById(id){
+    return id==="gaia-current-version"?home:
+      id==="gaia-download-current-version"?page:null;
+  }};
+  const fetch=async()=>({ok:true,json:async()=>release});
+  runInNewContext(appScript,{document,fetch,URL});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(home.textContent,"1.6.0");
+  assert.equal(page.textContent,"1.6.0");
+});
