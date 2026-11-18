@@ -297,3 +297,25 @@ test("Disabling new guest purchases never blocks owner-verified paid receipt rec
  assert.doesNotMatch(guestUI,/setReady\(available\);\s*if\(!available\)return/);
  assert.match(guestSession,/p\.guestCheckoutEnabled===true&&p\.chargesEnabled===true/);
 });
+
+test("Candidate installer includes every direct desktop purchase import",()=>{
+ const build=readFileSync(new URL("../../desktop/build.mjs",import.meta.url),"utf8");
+ const installer=readFileSync(new URL("../../desktop/installer.nsi",import.meta.url),"utf8");
+ const candidates=["guest-wallet-session.mjs","checkout-url.mjs","preload.cjs"];
+ const fileStart=build.indexOf('for (const file of [\n  "main.mjs"');
+ const fileEnd=build.indexOf('const candidateBuild',fileStart);
+ assert.ok(fileStart>0 && fileEnd>fileStart);
+ const staged=build.slice(fileStart,fileEnd);
+ for(const name of candidates){
+   assert.ok(staged.includes('"'+name+'"'),"Missing staged module "+name);
+   assert.ok(build.includes('["resources/app/desktop/'+name+'",'),
+     "Missing build size gate "+name);
+   assert.ok(installer.includes(name+'" 0 electron_runtime_missing'),
+     "Missing NSIS copy gate "+name);
+ }
+ for(const name of ["icudtl.dat","resources.pak","v8_context_snapshot.bin"]){
+   assert.ok(build.includes('["'+name+'",'),"Missing Electron runtime build gate "+name);
+   assert.ok(installer.includes(name+'" 0 electron_runtime_missing'),
+     "Missing Electron runtime NSIS gate "+name);
+ }
+});
