@@ -343,3 +343,17 @@ test("Both payer and gateway enforce CPF check digits before reserving charges",
  const start=guestUI.slice(guestUI.indexOf("async function start("));
  assert.ok(start.indexOf("if(!validCpf(cpf))") < start.indexOf("await guestWalletEnroll()"));
 });
+
+test("Windows startup rechecks only an existing pending PicPay reference, never makes a new charge",()=>{
+ const start=guestSession.indexOf("export async function guestWalletInit()");
+ const end=guestSession.indexOf("export async function guestWalletEnroll()",start);
+ assert.ok(start>=0&&end>start);
+ const logic=guestSession.slice(start,end);
+ assert.match(logic,/const previous=await guestWalletSnapshot\(\)/);
+ assert.match(logic,/previous\.transactions\.find\(x=>x\.status==="pending"\)/);
+ assert.match(logic,/now-lastPendingReconcileAt<5\*60_000/);
+ assert.match(logic,/guestWalletRequest\("\/v1\/wallet\/guest-reconcile","POST",\{/);
+ assert.match(logic,/referenceId:pending\.referenceId/);
+ assert.doesNotMatch(logic,/guestWalletRequest\("\/v1\/wallet\/guest-checkout"/);
+ assert.match(logic,/return previous/);
+});
