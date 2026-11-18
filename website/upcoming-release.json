@@ -1,0 +1,18 @@
+{
+  "schema": "gaia.public.upcoming.v1",
+  "channel": "candidate",
+  "version": "1.5.0",
+  "buildStatus": "PENDING_WINDOWS_RUNNER",
+  "artifact": null,
+  "executableCreated": false,
+  "sourceBranch": "fix/gaia-provider-foundation-20261118",
+  "windowsExecutionValidated": false,
+  "stripeTestPaymentValidated": false,
+  "pixSandboxPaymentValidated": false,
+  "premiumLicenseIssuedOnWindows": false,
+  "publicDownloadAvailable": false,
+  "downloadUrl": null,
+  "commercialReleaseApproved": false,
+  "note": "Versao 1.5.0 preparada no codigo. Sem binario novo publicado nem validação Windows. Nao utilizar artefatos 1.4.0 como 1.5.0.",
+  "lastReviewed": "2026-11-18"
+}
