@@ -32,6 +32,7 @@ export const guestWalletConfigured=
   import.meta.env.VITE_GAIA_COMMERCE_CHECKOUT_ENABLED==="true";
 let active:{token:string;validUntil:number}|null=null;
 let authInFlight:Promise<string|null>|null=null;
+let lastPendingReconcileAt=0;
 function endpoint(path:string){
   const base=new URL(apiOrigin);
   if(base.pathname.startsWith("/functions/v1/")){
@@ -116,10 +117,27 @@ export async function guestWalletAvailable(){
   return p.guestCheckoutEnabled===true&&p.chargesEnabled===true;
 }
 export async function guestWalletInit(){
-  // Do not start an anonymous session automatically, only restore one.
+  // Do not create a buyer identity or a new charge automatically.
   if(!guestWalletRecoveryConfigured||!window.gaiaGuestWallet)return null;
   if(!await session(false))return null;
-  return guestWalletSnapshot();
+  const previous=await guestWalletSnapshot();
+  // An existing pending checkout might have been paid while GAIA was closed
+  // and its PicPay callback might have failed. Read that exact reference,
+  // NEVER call guest-checkout. Throttle reads across App and billing screens.
+  const pending=previous.transactions.find(x=>x.status==="pending");
+  const now=Date.now();
+  if(!pending||now-lastPendingReconcileAt<5*60_000)return previous;
+  lastPendingReconcileAt=now;
+  try{
+    await guestWalletRequest("/v1/wallet/guest-reconcile","POST",{
+      referenceId:pending.referenceId
+    });
+    return await guestWalletSnapshot();
+  }catch{
+    // If PicPay is unavailable, no premium is granted from local state.
+    // The existing payment remains recoverable with the same reference.
+    return previous;
+  }
 }
 export async function guestWalletEnroll(){
   return guestWalletRequest("/v1/wallet/guest-enroll","POST",{},true);
