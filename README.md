@@ -1,3 +1,22 @@
+> **GAIA Windows | Página permanente para clientes:**
+> [**Site oficial GAIA**](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/)
+> · [**Central de downloads com endereço fixo**](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/baixar.html).
+>
+> **Estado em 18/11/2026:** versão 1.5.0 Candidate já foi compilada e verificada por
+> SHA-256, mas **o download está suspenso** porque as hospedagens Render foram
+> marcadas `suspended`, `suspenders: [billing]`. As duas URLs Render respondem HTTP 503.
+> Não publicar links diretos dessas hospedagens para clientes até a recuperação.
+> Não há cobrança comercial nem validação de instalador em Windows nativo.
+> Quando houver um novo binário aprovado, atualizar `website/download-channel.json`
+> no Wix, **sem criar outro URL público** e sem apagar o histórico financeiro.
+>
+> **Artefato histórico da compilação 1.5.0:** `gaia-1.5.0-candidate-82246100864e-windows-x64.exe`.
+> **SHA-256 registrado:** `d7b8525c63579f57bee86ed9a08c72982f8415e170ae0a9082cf2c58fdaeac9a`.
+> O binário está na hospedagem atualmente indisponível, não no GitHub Releases.
+> [**Registro técnico da compilação**](docs/releases/GAIA-1.5.0-CANDIDATE.md).
+> Stripe real autorizado (`livemode=true`), porém cobranças Windows e liberação
+> de licenças Premium ainda não são operacionais na versão distribuída.
+
 > **Checkpoint de comercialização: 17/11/2026, correções no código e site publicado.**
 > O [site GAIA](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/)
 > e a [página de homologação](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/status.html)
@@ -15,8 +34,8 @@
 > **26 verificações isoladas de pagamento/licença passaram (9 autorização, 8 recibo e 9 CPF);**
 > permanecem pendentes a transação real e um ensaio Windows. Veja
 > [**relatório de homologação PicPay + Premium**](docs/comercial/HOMOLOGACAO-PICPAY-PREMIUM-20261117.md).
-> O candidato anterior continua apenas como evidência histórica no
-> `website/candidate-release.json`, marcado como substituído, sem oferta no site.
+> O candidato 1.4 anterior permanece como evidência histórica no
+> `website/archive/candidate-release-1.4.0.json`, marcado como substituído; a versão 1.5 de avaliação tem distribuição própria.
 >
 > **Em desenvolvimento: compra sem conta comercial.** O cliente escolherá
 > Starter/Pro/Studio e seguirá ao PicPay sem criar senha ou e-mail comercial.
@@ -32,7 +51,7 @@
 > o link do pedido pendente do próprio comprador sem criar nova cobrança.
 > Build: 33d7264853f3 · 156.887.099 bytes · SHA-256:
 > af97b11eb334601e7513b395054d50f010c9bd5eb678236ae276d59e635b7993
-> **Candidate histórico 33d7264853f3: não homologado e substituído**, ver [registro técnico](website/candidate-release.json)
+> **Candidate histórico 33d7264853f3: não homologado e substituído**, ver [registro técnico](website/archive/candidate-release-1.4.0.json)
 > · [guia de teste e integridade](docs/GAIA-WINDOWS-CANDIDATE-33D7264853F3.md)
 > · [site Wix atualizado](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/).
 > **Aviso:** 17 testes específicos e 43 gerais passaram. Abre o checkout

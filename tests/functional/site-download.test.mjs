@@ -123,14 +123,15 @@ test("Customer homepage uses genuine WhatsApp contacts and no engineering-status
   assert.match(css,/position:fixed/);
   assert.match(css,/prefers-reduced-motion/);
   assert.doesNotMatch(html,/em preparação|preview técnico|prévia técnica|candidato não homologado|Baixar Candidate|pagamentos ainda não habilitados|Proposta de R\$/i);
-  assert.match(html,/href="https:\/\/gaia-candidate-installer-preview\.onrender\.com\/gaia-1\.4\.0-candidate-[a-f0-9]{12}-windows-x64\.exe"/,
-    "Direct downloadable GAIA Windows EXE must be linked");
-  assert.match(html,/(?:Arquivo de avaliação|Avaliação) 1\.4\.0/i);
-  assert.match(html,/Sem assinatura digital/);
+  assert.match(html,/href="baixar\\.html"/,
+    "Customers must always access a permanent GAIA download page");
+  assert.doesNotMatch(html,/gaia-1-5-candidate-installer\\.onrender\\.com/,
+    "Never direct customers to suspended Render hosting");
+  assert.match(html,/central de downloads/i);
   assert.doesNotMatch(html,/(?:executável assinado|homologado para vendas)/i);
   assert.doesNotMatch(html,/github\.com\/keday49c/);
 });
-test("Customer homepage exposes evaluation EXE but never claims signed stable download or payment is active",()=>{
+test("Customer homepage uses the permanent download page and never claims payment is active",()=>{
   const html=readFileSync(new URL("../../website/index.html",import.meta.url),"utf8");
   assert.doesNotMatch(html,/href=["'](?:https:\/\/[^"']*)?\/payments\/checkout/);
   assert.doesNotMatch(html,/data-plan-select|id="gaia-direct-download"[^>]*href=/);

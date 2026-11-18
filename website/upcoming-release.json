@@ -1,0 +1,23 @@
+{
+  "schema": "gaia.public.upcoming.v1",
+  "channel": "candidate",
+  "version": "1.5.0",
+  "buildStatus": "CANDIDATE_PUBLISHED_EXTERNAL_SHA256_VERIFIED",
+  "artifact": "gaia-1.5.0-candidate-82246100864e-windows-x64.exe",
+  "executableCreated": true,
+  "sourceBranch": "fix/gaia-provider-foundation-20261118",
+  "windowsExecutionValidated": false,
+  "stripeTestPaymentValidated": false,
+  "pixSandboxPaymentValidated": false,
+  "premiumLicenseIssuedOnWindows": false,
+  "publicDownloadAvailable": false,
+  "downloadUrl": null,
+  "commercialReleaseApproved": false,
+  "note": "Candidate 1.5.0 gerado, verificado por download completo, disponivel apenas para avaliacao; sem teste nativo Windows, assinatura digital ou pagamentos. Link publico comercial continua bloqueado.",
+  "lastReviewed": "2026-11-18",
+  "sourceCommit": "82246100864ec5fb1de3e91916e941a762ec24d0",
+  "sha256": "d7b8525c63579f57bee86ed9a08c72982f8415e170ae0a9082cf2c58fdaeac9a",
+  "sizeBytes": 156886767,
+  "candidatePublicDownloadAvailable": true,
+  "candidateDownloadUrl": "https://gaia-1-5-candidate-installer.onrender.com/gaia-1.5.0-candidate-82246100864e-windows-x64.exe"
+}

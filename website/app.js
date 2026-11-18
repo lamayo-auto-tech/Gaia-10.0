@@ -61,6 +61,66 @@
       .catch(disabled);
   }
 
+  // A permanent public download entrypoint, independent of installer version.
+  // Never expose a stale or blocked Render URL to visitors.
+  const customerLink = document.getElementById('gaia-latest-exe');
+  const customerMessage = document.getElementById('gaia-download-message');
+  if (customerLink && customerMessage) {
+    const unavailable = () => {
+      customerLink.hidden = true;
+      customerLink.removeAttribute('href');
+      customerMessage.textContent =
+        'O download está temporariamente indisponível. Nosso atendimento pode orientar você.';
+    };
+    unavailable();
+    fetch('download-channel.json', { cache: 'no-store' })
+      .then(response => {
+        if (!response.ok) throw new Error('download-channel-unavailable');
+        return response.json();
+      })
+      .then(channel => {
+        if (channel.schema !== 'gaia.public.download-channel.v1' ||
+            channel.downloadAvailable !== true ||
+            channel.publisherApproved !== true ||
+            channel.windowsExecutionValidated !== true ||
+            channel.signed !== true ||
+            !/^\d+\.\d+\.\d+$/.test(channel.latestVersion ?? '') ||
+            !/^[a-f0-9]{64}$/i.test(channel.sha256 ?? '') ||
+            typeof channel.downloadUrl !== 'string' ||
+            !/^gaia-[a-zA-Z0-9._-]+-windows-x64\.exe$/.test(channel.artifact ?? ''))
+          return;
+        let url;
+        try { url = new URL(channel.downloadUrl); } catch { return; }
+        if (url.protocol !== 'https:' || url.username || url.password ||
+            url.search || url.hash || url.hostname === 'github.com' ||
+            url.hostname.endsWith('.github.com') ||
+            !url.pathname.endsWith('/' + channel.artifact)) return;
+        customerLink.href = url.href;
+        customerLink.hidden = false;
+        customerLink.rel = 'noopener noreferrer';
+        customerLink.textContent = 'Baixar GAIA ' + channel.latestVersion + ' para Windows ↓';
+        customerMessage.textContent = 'Download disponível para Windows 10/11, 64 bits.';
+      }).catch(unavailable);
+  }
+
+  // Keep version labels current without changing the official customer URL.
+  const homeVersion = document.getElementById('gaia-current-version');
+  const downloadVersion = document.getElementById('gaia-download-current-version');
+  if (homeVersion || downloadVersion) {
+    fetch('download-channel.json', { cache: 'no-store' })
+      .then(response => {
+        if (!response.ok) throw new Error('channel-unavailable');
+        return response.json();
+      })
+      .then(channel => {
+        if (channel.schema !== 'gaia.public.download-channel.v1' ||
+            !/^\d+\.\d+\.\d+$/.test(channel.latestVersion ?? '')) return;
+        if (homeVersion) homeVersion.textContent = channel.latestVersion;
+        if (downloadVersion) downloadVersion.textContent = channel.latestVersion;
+      })
+      .catch(() => {}); // Keep last known version visible while offline.
+  }
+
   const year = document.getElementById('year');
   if (year) year.textContent = String(new Date().getFullYear());
 })();
