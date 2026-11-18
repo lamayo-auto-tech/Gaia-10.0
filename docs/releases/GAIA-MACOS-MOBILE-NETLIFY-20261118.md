@@ -21,7 +21,7 @@ Este é um Companion de planejamento local. Não há sincronização com o GAIA 
 1. Entrar em https://app.netlify.com
 2. Escolher Add new project > Import an existing project > GitHub e conceder acesso ao repositório privado keday49c/Gaia-10.0.
 3. Selecionar para avaliação a branch feature/gaia-macos-mobile-netlify-20261118.
-4. Respeitar o netlify.toml na raiz: build com Node 24 usando node scripts/check-mobile-release.mjs e publish directory mobile.
+4. Respeitar o netlify.toml na raiz: base directory mobile, build com Node 24 usando node ../scripts/check-mobile-release.mjs e publish directory . (relativa à base). Evita instalar as dependências pesadas do desktop.
 5. Verificar no endereço GERADO pela própria Netlify a PWA, cache/offline e instalação em um dispositivo Android/iOS.
 6. Conservar o mesmo domínio/Site ID Netlify ao publicar versões posteriores. Não criar novo subdomínio por versão.
 
