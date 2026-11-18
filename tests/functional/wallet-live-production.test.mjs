@@ -307,7 +307,7 @@ test("Candidate installer includes every direct desktop purchase import",()=>{
  assert.ok(fileStart>0 && fileEnd>fileStart);
  const staged=build.slice(fileStart,fileEnd);
  // A new import in desktop/main.mjs must not silently disappear from NSIS.
- const imports=[...main.matchAll(/from "\\.\\/([^"]+)"/g)].map(match=>match[1]);
+ const imports=[...main.matchAll(/from "\.\/([^"]+)"/g)].map(match=>match[1]);
  assert.ok(imports.length>=5);
  for(const imported of imports)
    assert.ok(staged.includes('"'+imported+'"'),
