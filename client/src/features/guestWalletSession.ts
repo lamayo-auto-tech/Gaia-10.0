@@ -13,6 +13,7 @@ declare global {
       read:()=>Promise<string|null>;
       write:(token:string)=>Promise<boolean>;
       clear:()=>Promise<boolean>;
+      openCheckout?:(url:string)=>Promise<boolean>;
     }
   }
 }
