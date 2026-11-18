@@ -2,64 +2,42 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,follow">
   <meta name="theme-color" content="#0b1020">
-  <title>GAIA | Situação do instalador e das assinaturas</title>
-  <meta name="description" content="Acompanhe o GAIA 1.5.0 Candidate para Windows, o teste de inicialização local e a homologação financeira Stripe/Pix.">
+  <title>GAIA | Download e atendimento</title>
+  <meta name="description" content="Consulte a disponibilidade do GAIA para Windows e encontre o atendimento oficial.">
+  <link rel="icon" href="assets/gaia-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/customer-site.css">
   <style>
-    :root{color-scheme:dark;--bg:#090d1a;--card:#13192b;--line:#2b3654;--ink:#f1f5ff;--muted:#b2bfd9;--mint:#8df2db}
-    *{box-sizing:border-box}
-    body{margin:0;background:radial-gradient(circle at 85% 4%,#212345 0,transparent 32%),var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
-    a{color:var(--mint)}.wrap{width:min(850px,calc(100% - 40px));margin:auto}
-    header{border-bottom:1px solid var(--line);padding:22px 0}
-    header .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px}
-    .brand{text-decoration:none;font-size:1.55rem;letter-spacing:-.07em;font-weight:850;color:white}
-    main{padding:60px 0 75px}h1{font-size:clamp(2.25rem,6vw,4rem);line-height:1.13;letter-spacing:-.05em;margin:.3rem 0 1rem}h2{font-size:1.3rem}
-    .intro{font-size:1.12rem;max-width:700px;color:var(--muted)}
-    .eyebrow{color:var(--mint);font-weight:800;letter-spacing:.12em;font-size:.73rem;text-transform:uppercase}
-    .card{margin:28px 0;padding:28px;border:1px solid var(--line);background:var(--card);border-radius:18px}
-    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-    .grid .card{margin:0}.card p{color:var(--muted);margin:.5rem 0 0}
-    ul{padding-left:1.3rem;color:var(--muted)}li{margin:10px 0}strong{color:var(--ink)}
-    .cta{display:inline-flex;align-items:center;justify-content:center;margin-top:18px;border-radius:12px;background:var(--mint);padding:12px 18px;color:#071826;text-decoration:none;font-weight:800}
-    footer{border-top:1px solid var(--line);color:var(--muted);padding:23px 0;font-size:.9rem}
-    @media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:22px}header .wrap{flex-direction:column;align-items:flex-start}}
+    .gaia-status-wrapper{max-width:870px;margin:0 auto;padding:45px 24px 90px;min-height:70vh;color:#edf5ff}
+    .gaia-status-wrapper h1{font-size:clamp(2.3rem,5.5vw,4rem);line-height:1.15;margin:48px 0 22px}
+    .gaia-status-wrapper p{font-size:16px;line-height:1.8;color:#c1cee0;max-width:720px}
+    .gaia-status-brand{font-size:24px;font-weight:800;text-decoration:none;color:#fff}
+    .gaia-status-panel{border:1px solid #34435c;background:linear-gradient(130deg,#162237,#111824);border-radius:18px;padding:clamp(24px,5vw,42px);margin-top:26px}
+    .gaia-status-panel h2{font-size:1.55rem;margin:0 0 13px}
+    .gaia-status-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
+    .gaia-status-action{background:#9cf4e4;color:#071823;padding:13px 20px;border-radius:10px;font-weight:800;text-decoration:none}
+    .gaia-status-action.secondary{background:transparent;border:1px solid #4d6076;color:#e1ebfc}
   </style>
 </head>
 <body>
-  <header><div class="wrap"><a class="brand" href="./">GAIA.</a><a href="./#download">Voltar ao GAIA Windows</a></div></header>
-  <main class="wrap">
-    <p class="eyebrow">Atualizado em 18 de novembro de 2026</p>
-    <h1>GAIA 1.5.0: situação do instalador Windows</h1>
-    <p class="intro">O instalador GAIA 1.5.0 Candidate está disponível para avaliação e seu SHA-256 foi confirmado após um download completo. Ainda faltam testes de instalação e inicialização no Windows nativo, assinatura digital e homologação dos pagamentos Stripe/Pix. Não há cobrança comercial liberada.</p>
-    <div class="card">
-      <h2>Testes financeiros do código</h2>
-      <p>Foram executados 42 casos de teste isolados em Node.js 24 para os novos módulos financeiros, reconciliação Stripe e proteção Premium por dispositivo. Os testes usam respostas simuladas de provedores e desafios de assinatura P-256. Não equivalem a um pagamento real confirmado nem a uma licença funcional no Windows.</p>
-      <p><strong>Pendência decisiva:</strong> ainda não há uma transação paga e uma licença Premium comprovada de ponta a ponta. A versão comercial permanece indisponível, e nenhum pagamento deve ser realizado em executáveis de avaliação antigos.</p>
-    </div>
-    <div class="card">
-      <h2>Baixar o GAIA 1.5.0 Candidate</h2>
-      <p>O arquivo GAIA 1.5.0 Candidate foi gerado a partir do código atualizado, com SHA-256 conferido também após um download completo. Foi compilado em Linux para Windows e ainda não passou por execução nativa em Windows 10/11 nem assinatura digital. Use apenas para avaliação, com pagamentos desabilitados.</p>
-      <p><a class="cta" href="https://gaia-1-5-candidate-installer.onrender.com/gaia-1.5.0-candidate-82246100864e-windows-x64.exe" target="_blank" rel="noopener noreferrer">Baixar GAIA 1.5.0 (.exe), versão de avaliação</a></p>
-      <p><strong>Já instalou o Candidate?</strong> <a href="diagnosticar-gaia-1.5.txt" download>Baixe o código do diagnóstico PowerShell (.txt)</a>. O script utiliza um perfil temporário, não modifica os dados do GAIA anterior, não exige acesso de administrador e produz um resumo da inicialização. Revise o conteúdo, renomeie o arquivo de <code>.txt</code> para <code>.ps1</code> no computador e execute com <code>pwsh -File .\diagnosticar-gaia-1.5.ps1</code>, sem usar permissões de administrador. Não envie arquivos de credenciais.</p>
-    </div>
-    <div class="grid">
-      <section class="card"><h2>Recursos gratuitos</h2><p>O plano Free não exige pagamento. Central de campanhas, rascunhos e configurações são a base prevista. A disponibilidade depende de um instalador funcional.</p></section>
-      <section class="card"><h2>Starter, Pro e Studio</h2><p>Planos de 30 dias pré-pagos. Stripe e Pix por chave CNPJ são as opções planejadas para a versão 1.5.0, após validação dos provedores e do vínculo da licença Premium. O PicPay legado terá seu histórico preservado.</p></section>
-    </div>
-    <section class="card">
-      <h2>Etapas que ainda dependem de comprovação</h2>
-      <ul>
-        <li>Executar o Candidate 1.5.0 em um Windows real, confirmar instalação, inicialização e preservação dos dados locais.</li>
-        <li>Homologar uma compra Stripe em modo de teste, uma cobrança Pix no PSP sandbox e a conciliação dos pedidos PicPay anteriores.</li>
-        <li>Confirmar a ativação e o bloqueio de recursos Premium de ponta a ponta.</li>
-        <li>Publicar a versão comercial aprovada e assinada digitalmente após teste Windows; o link atual é somente do Candidate de avaliação.</li>
-      </ul>
-      <p><strong>Segurança:</strong> não informe CPF, cartão ou dados de pagamento neste site. O atendimento não é uma página de cobrança.</p>
-      <a class="cta" href="https://wa.me/5521975867586?text=Ol%C3%A1%21%20Quero%20ser%20avisado%20sobre%20a%20vers%C3%A3o%20homologada%20do%20GAIA%20Windows." target="_blank" rel="noopener noreferrer">Consultar disponibilidade pelo WhatsApp</a>
+  <main class="gaia-status-wrapper">
+    <a class="gaia-status-brand" href="./">GAIA.</a>
+    <h1>Instalação e atendimento GAIA</h1>
+    <p>Você encontra a versão mais recente do GAIA para Windows em um único endereço. Nossa equipe está disponível para esclarecer dúvidas sobre instalação e planos.</p>
+    <section class="gaia-status-panel">
+      <h2>Consultar download</h2>
+      <p>O download está temporariamente indisponível. Para consultar a disponibilidade e receber orientações, acesse nossa central oficial.</p>
+      <div class="gaia-status-actions">
+        <a class="gaia-status-action" href="baixar.html">Central de downloads</a>
+        <a class="gaia-status-action secondary" href="https://wa.me/5521975867586?text=Ol%C3%A1%21%20Preciso%20de%20suporte%20para%20o%20GAIA." target="_blank" rel="noopener noreferrer">Falar com atendimento</a>
+      </div>
+    </section>
+    <section class="gaia-status-panel">
+      <h2>Já utiliza o GAIA?</h2>
+      <p>Preserve uma cópia dos seus dados antes de reinstalar. Se o programa apresentar algum erro, informe a versão instalada e a mensagem exibida à equipe de suporte. Nunca envie senhas, chaves ou dados bancários por mensagem.</p>
     </section>
   </main>
-  <footer><div class="wrap">GAIA · Informações de homologação, sem checkout neste site.</div></footer>
 </body>
 </html>
