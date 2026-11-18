@@ -57,9 +57,9 @@ jobs:
         run: |
           if ($env:GAIA_WINDOWS_BUILD_CHANNEL -eq 'candidate') {
             $short = $env:GITHUB_SHA.Substring(0, 12).ToLowerInvariant()
-            $name = "gaia-1.4.0-candidate-$short-windows-x64.exe"
+            $name = "gaia-1.5.0-candidate-$short-windows-x64.exe"
           } else {
-            $name = 'gaia-1.4.0-windows-x64.exe'
+            $name = 'gaia-1.5.0-windows-x64.exe'
           }
           foreach ($item in @($name, "$name.sha256", "$name.build.json")) {
             if (-not (Test-Path -LiteralPath (Join-Path $PWD $item) -PathType Leaf)) {
