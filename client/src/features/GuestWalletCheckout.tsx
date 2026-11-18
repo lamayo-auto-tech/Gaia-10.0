@@ -133,6 +133,12 @@ export default function GuestWalletCheckout(){
         }else setMessage("Há um pedido em conferência. Não será criada outra cobrança.");
         return;
       }
+      // A confirmed terminal order may be followed by a fresh purchase.
+      // Reusing its prior idempotency key would keep returning 409 forever.
+      // Never reset the key for a created/pending/uncertain order.
+      if(existing.transactions.length>0 &&
+         existing.transactions.every(x=>!openStates.includes(x.status)))
+        attempt.current="";
       if(!attempt.current)attempt.current=crypto.randomUUID();
       const created=await guestWalletRequest("/v1/wallet/guest-checkout","POST",{
         plan,idempotencyKey:attempt.current,
