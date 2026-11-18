@@ -127,7 +127,7 @@ test("Customer homepage uses genuine WhatsApp contacts and no engineering-status
     "Customers must always access a permanent GAIA download page");
   assert.doesNotMatch(html,/gaia-1-5-candidate-installer\\.onrender\\.com/,
     "Never direct customers to suspended Render hosting");
-  assert.match(html,/download está temporariamente indisponível/i);
+  assert.match(html,/central de downloads/i);
   assert.doesNotMatch(html,/(?:executável assinado|homologado para vendas)/i);
   assert.doesNotMatch(html,/github\.com\/keday49c/);
 });
