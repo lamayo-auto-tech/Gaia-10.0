@@ -118,12 +118,10 @@ export default function GuestWalletCheckout(){
       if(!url)throw new Error("GAIA_WALLET_CHECKOUT_URL_INVALID");
       setCheckoutUrl(url);
       setCpf("");
-      const next=await guestWalletSnapshot();
-      setSubscription(next);
-      setMessage("Pedido criado. Clique em Abrir pagamento seguro no PicPay. O GAIA não recebe dados do cartão.");
-      // On Windows use the trusted main-process bridge after the async
-      // response. A popup opened here may otherwise be blocked by Electron.
-      // Always keep the verified fallback link visible.
+      // Open the successfully created checkout BEFORE consulting the
+      // subscription again. A transient snapshot outage must never prevent
+      // the customer from reaching their existing PicPay payment page.
+      setMessage("Pedido criado. Abra o PicPay pelo navegador. O GAIA não recebe dados do cartão.");
       try {
         if(window.gaiaGuestWallet?.openCheckout){
           await window.gaiaGuestWallet.openCheckout(url);
@@ -134,6 +132,9 @@ export default function GuestWalletCheckout(){
       } catch {
         setMessage("Pedido salvo. O navegador não abriu automaticamente; use o link do PicPay abaixo.");
       }
+      // Payment recovery is possible through the saved link even when
+      // the follow-up subscription refresh temporarily fails.
+      try{setSubscription(await guestWalletSnapshot());}catch{}
     }catch(e){
       const code=e instanceof Error?e.message:"";
       setMessage(
