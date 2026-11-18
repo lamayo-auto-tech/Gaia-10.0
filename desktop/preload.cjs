@@ -42,6 +42,7 @@ contextBridge.exposeInMainWorld(
   Object.freeze({
     read: () => ipcRenderer.invoke("gaia:guest-wallet:read"),
     write: token => ipcRenderer.invoke("gaia:guest-wallet:write",token),
-    clear: () => ipcRenderer.invoke("gaia:guest-wallet:clear")
+    clear: () => ipcRenderer.invoke("gaia:guest-wallet:clear"),
+    openCheckout: url => ipcRenderer.invoke("gaia:guest-wallet:open-checkout",url)
   })
 );
