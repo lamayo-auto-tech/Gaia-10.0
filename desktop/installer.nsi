@@ -184,6 +184,9 @@ Section "GAIA"
   ; These were also absent from a real-world incomplete GAIA Candidate install.
   IfFileExists "$INSTDIR\resources\component-versions.json" 0 electron_runtime_missing
   IfFileExists "$INSTDIR\resources\app\desktop\main.mjs" 0 electron_runtime_missing
+  IfFileExists "$INSTDIR\resources\app\desktop\guest-wallet-session.mjs" 0 electron_runtime_missing
+  IfFileExists "$INSTDIR\resources\app\desktop\checkout-url.mjs" 0 electron_runtime_missing
+  IfFileExists "$INSTDIR\resources\app\desktop\preload.cjs" 0 electron_runtime_missing
   IfFileExists "$INSTDIR\resources\postgres-tools\bin\pg_dump.exe" 0 electron_runtime_missing
   Goto electron_runtime_ready
   electron_runtime_missing:
