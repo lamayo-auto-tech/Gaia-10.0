@@ -13,6 +13,20 @@ const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]
 const REF=/^[0-9a-f]{8}-[0-9a-f-]{27,50}$/i;
 const SAFE_BEARER=/^Bearer [A-Za-z0-9_.-]{40,8192}$/;
 const NAME=/^[\p{L} .'-]{2,80}$/u;
+// Reject obvious bad payer documents before recording a financial intent.
+// This does not prove the buyer owns the CPF; PicPay still authenticates payer.
+function validCpf(value:unknown):value is string {
+  if(typeof value!=="string"||!/^[0-9]{11}$/.test(value)||
+     /^([0-9])\1{10}$/.test(value))return false;
+  const digits=[...value].map(Number);
+  for(const length of [9,10]){
+    const sum=digits.slice(0,length)
+      .reduce((total,digit,index)=>total+digit*(length+1-index),0);
+    const digit=(sum*10)%11;
+    if(digits[length]!== (digit===10?0:digit))return false;
+  }
+  return true;
+}
 const THREE_MIN=180000, DAY=86400000;
 let pool:ReturnType<typeof postgres>|undefined;
 let cached:{token:string,until:number}|undefined;
@@ -226,7 +240,7 @@ async function checkout(id:string,input:unknown){
     data.acceptedPolicies!==true||!buyer||
     typeof buyer.firstName!=="string"||!NAME.test(buyer.firstName)||
     typeof buyer.lastName!=="string"||!NAME.test(buyer.lastName)||
-    typeof buyer.document!=="string"||!/^\d{11}$/.test(buyer.document))
+    !validCpf(buyer.document))
     return {http:400,code:"CONSENT_OR_BUYER_INVALID"};
   const m=await membership(id);
   if(!m)return {http:403,code:"BILLING_MEMBERSHIP_REQUIRED"};
