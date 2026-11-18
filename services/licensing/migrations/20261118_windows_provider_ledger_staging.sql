@@ -60,6 +60,7 @@ CREATE TABLE IF NOT EXISTS gaia_licensing.windows_provider_webhook_inbox (
   environment text NOT NULL DEFAULT 'test' CHECK(environment='test'),
   event_id text NOT NULL CHECK(length(event_id) BETWEEN 8 AND 255),
   event_kind text NOT NULL CHECK(length(event_kind) BETWEEN 3 AND 128),
+  provider_object_id text NOT NULL CHECK(length(provider_object_id) BETWEEN 3 AND 255),
   order_id uuid REFERENCES gaia_licensing.windows_provider_orders(order_id),
   state text NOT NULL DEFAULT 'queued' CHECK(state IN
     ('queued','processing','retry','processed','unmatched','needs_review')),
