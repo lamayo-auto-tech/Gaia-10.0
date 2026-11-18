@@ -28,7 +28,7 @@ if(!sw.includes('CACHE="gaia-mobile-v1-')||!sw.includes('path.startsWith("/api/"
    !sw.includes("caches.match"))throw Error("GAIA_MOBILE_OFFLINE_INVALID");
 if(!headers.includes("Content-Security-Policy:")||
    !headers.includes("payment=()")||
-   !netlify.includes('publish = "mobile"'))
+   !netlify.includes('base = "mobile"')||!netlify.includes('publish = "."'))
    throw Error("GAIA_MOBILE_SECURITY_CONFIGURATION_INVALID");
 if(manifest.display!=="standalone"||manifest.start_url!=="./"||
    manifest.name.indexOf("GAIA")!==0)throw Error("GAIA_MOBILE_MANIFEST_INVALID");
