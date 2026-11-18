@@ -114,8 +114,20 @@ test("403 from normal subscription never falls back to guest route",async()=>{
 });
 
 test("Remote identity or licensing unavailable never grants premium permissions",async()=>{
-  await assert.rejects(verifyDesktopPremium(request(),"starter",respond({},401)),
+  // A 401 on the regular membership route now triggers the authenticated
+  // guest-status lookup. Both 401 replies must still deny Premium access.
+  const seen:string[]=[];
+  const unavailableIdentity=(async(url)=>{
+    seen.push(String(url));
+    return Response.json({}, {status:401});
+  }) as typeof fetch;
+  await assert.rejects(verifyDesktopPremium(request(),"starter",unavailableIdentity),
     (e:unknown)=>(e as {code:string}).code==="BILLING_ACCESS_REQUIRED");
+  assert.deepEqual(seen,[
+    "https://mcyazcafcjefpqawepcy.supabase.co/functions/v1/gaia-wallet-live-gateway/v1/wallet/my-subscription",
+    "https://mcyazcafcjefpqawepcy.supabase.co/functions/v1/gaia-wallet-live-gateway/v1/wallet/guest-subscription"
+  ]);
+  // A provider outage MUST NOT fall back to guest or grant Premium.
   await assert.rejects(verifyDesktopPremium(request(),"starter",respond({},503)),
     (e:unknown)=>(e as {code:string}).code==="BILLING_PROVIDER_UNAVAILABLE");
 });
