@@ -82,5 +82,5 @@ test("customer diagnostic is byte-identical to the audited source and linked fro
   assert.match(diagnostic,/originalProfileUntouched = \$true/);
   assert.match(diagnostic,/--user-data-dir=/);
   assert.doesNotMatch(diagnostic,/Remove-Item|ExecutionPolicy Bypass|GITHUB_TOKEN/);
-  assert.match(status,/sem cobrança comercial liberada/i);
+  assert.match(status,/Não há cobrança comercial liberada/i);
 });
