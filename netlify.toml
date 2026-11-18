@@ -1,0 +1,9 @@
+[build]
+  command = "node scripts/check-mobile-release.mjs"
+  publish = "mobile"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Mobile GAIA is a local-first companion. Static hosting contains no API keys
+# or server-side payment logic. Connect a real backend separately in a later PR.
