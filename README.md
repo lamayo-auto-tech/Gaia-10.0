@@ -1,15 +1,21 @@
-> **GAIA 1.5.0 Candidate gerado em 18/11/2026. Download direto (.exe) de avaliação:**
-> [**Baixar GAIA 1.5.0 para Windows 10/11 x64 (156,9 MB)**](https://gaia-1-5-candidate-installer.onrender.com/gaia-1.5.0-candidate-82246100864e-windows-x64.exe)
-> · [site oficial](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/)
-> · [manifesto e SHA-256](website/candidate-release.json)
-> · [registro técnico](docs/releases/GAIA-1.5.0-CANDIDATE.md).
-> **Commit binário:** `82246100864ec5fb1de3e91916e941a762ec24d0`.
-> **SHA-256:** `d7b8525c63579f57bee86ed9a08c72982f8415e170ae0a9082cf2c58fdaeac9a`.
-> Compilação real NSIS/Linux no Render, baixada integralmente e hash verificado
-> externamente. **Sem assinatura digital, sem ensaio nativo Windows e sem cobrança.**
-> Stripe/Pix e licenças novas ainda não estão integrados para uso comercial.
-> O executável é hospedado no Render, não em asset do GitHub Releases.
-> **Os relatos anteriores abaixo são históricos da versão 1.4 e não invalidam o novo Candidate.**
+> **GAIA Windows | Página permanente para clientes:**
+> [**Site oficial GAIA**](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/)
+> · [**Central de downloads com endereço fixo**](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/baixar.html).
+>
+> **Estado em 18/11/2026:** versão 1.5.0 Candidate já foi compilada e verificada por
+> SHA-256, mas **o download está suspenso** porque as hospedagens Render foram
+> marcadas `suspended`, `suspenders: [billing]`. As duas URLs Render respondem HTTP 503.
+> Não publicar links diretos dessas hospedagens para clientes até a recuperação.
+> Não há cobrança comercial nem validação de instalador em Windows nativo.
+> Quando houver um novo binário aprovado, atualizar `website/download-channel.json`
+> no Wix, **sem criar outro URL público** e sem apagar o histórico financeiro.
+>
+> **Artefato histórico da compilação 1.5.0:** `gaia-1.5.0-candidate-82246100864e-windows-x64.exe`.
+> **SHA-256 registrado:** `d7b8525c63579f57bee86ed9a08c72982f8415e170ae0a9082cf2c58fdaeac9a`.
+> O binário está na hospedagem atualmente indisponível, não no GitHub Releases.
+> [**Registro técnico da compilação**](docs/releases/GAIA-1.5.0-CANDIDATE.md).
+> Stripe real autorizado (`livemode=true`), porém cobranças Windows e liberação
+> de licenças Premium ainda não são operacionais na versão distribuída.
 
 > **Checkpoint de comercialização: 17/11/2026, correções no código e site publicado.**
 > O [site GAIA](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/)
