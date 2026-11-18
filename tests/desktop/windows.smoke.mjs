@@ -19,6 +19,18 @@ test(
   { timeout: 120000 },
   async () => {
     await access(join(install, "GAIA.exe"));
+    // Fail the native smoke test on an incomplete installed Electron package.
+    for (const relative of [
+      "icudtl.dat",
+      "resources.pak",
+      "v8_context_snapshot.bin",
+      "resources/component-versions.json",
+      "resources/app/desktop/main.mjs",
+      "resources/app/desktop/preload.cjs",
+      "resources/app/desktop/guest-wallet-session.mjs",
+      "resources/app/desktop/checkout-url.mjs",
+      "resources/postgres-tools/bin/pg_dump.exe",
+    ]) await access(join(install, relative));
     await mkdir(profile, { recursive: true });
     const env = {
       ...process.env,
