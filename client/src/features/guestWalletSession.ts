@@ -20,13 +20,16 @@ declare global {
 const authOrigin=(import.meta.env.VITE_GAIA_COMMERCE_AUTH_URL??"").trim();
 const apiOrigin=(import.meta.env.VITE_GAIA_LICENSING_API_URL??"").trim();
 const key=(import.meta.env.VITE_GAIA_COMMERCE_PUBLIC_KEY??"").trim();
-export const guestWalletConfigured=
-  // A compiled checkout form is NOT permission to sell. Require explicit
-  // client and server readiness after purchase recovery/antiabuse validation.
-  import.meta.env.VITE_GAIA_GUEST_CHECKOUT_VERIFIED==="true" &&
+// Reading an EXISTING paid receipt is independent of permission to create
+// NEW charges. Turning off checkout must never lock out paying customers.
+export const guestWalletRecoveryConfigured=
   import.meta.env.VITE_GAIA_COMMERCE_ENABLED==="true" &&
-  import.meta.env.VITE_GAIA_COMMERCE_CHECKOUT_ENABLED==="true" &&
   /^https:\/\//.test(authOrigin)&&/^https:\/\//.test(apiOrigin)&&key.length>10;
+export const guestWalletConfigured=
+  guestWalletRecoveryConfigured &&
+  // Only reviewed builds may initiate a new guest checkout.
+  import.meta.env.VITE_GAIA_GUEST_CHECKOUT_VERIFIED==="true" &&
+  import.meta.env.VITE_GAIA_COMMERCE_CHECKOUT_ENABLED==="true";
 let active:{token:string;validUntil:number}|null=null;
 let authInFlight:Promise<string|null>|null=null;
 function endpoint(path:string){
@@ -53,8 +56,10 @@ function checkTokens(data:Session){
   return {token,refresh,expires:Math.max(30,Number(data.expires_in)||60)};
 }
 async function session(create:boolean):Promise<string|null>{
-  if(!guestWalletConfigured||typeof window==="undefined"||!window.gaiaGuestWallet)
+  if(!guestWalletRecoveryConfigured||typeof window==="undefined"||!window.gaiaGuestWallet)
     return null;
+  if(create&&!guestWalletConfigured)
+    throw new Error("GAIA_GUEST_NEW_CHECKOUT_DISABLED");
   if(active&&active.validUntil>Date.now()+60_000)return active.token;
   if(authInFlight)return authInFlight;
   const perform=async()=>{
@@ -112,7 +117,7 @@ export async function guestWalletAvailable(){
 }
 export async function guestWalletInit(){
   // Do not start an anonymous session automatically, only restore one.
-  if(!guestWalletConfigured||!window.gaiaGuestWallet)return null;
+  if(!guestWalletRecoveryConfigured||!window.gaiaGuestWallet)return null;
   if(!await session(false))return null;
   return guestWalletSnapshot();
 }
