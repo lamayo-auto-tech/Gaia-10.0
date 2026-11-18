@@ -51,7 +51,7 @@ if ($BuildFromSource) {
     throw "GAIA_GIT_CHECKPOINT_UNAVAILABLE"
   }
   $branchHead = (& git branch --show-current).Trim()
-  if ($branchHead -notin @("feature/gaia-0.7-reconstrucao", "fix/desktop-db-connect-20261117")) {
+  if ($branchHead -notin @("feature/gaia-0.7-reconstrucao", "fix/desktop-db-connect-20261117", "fix/gaia-provider-foundation-20261118")) {
     throw "GAIA_REQUIRES_APPROVED_FEATURE_BRANCH"
   }
   $dirty = & git -c core.filemode=false status --porcelain --untracked-files=normal
@@ -100,11 +100,22 @@ if ($BuildFromSource) {
   $expectedHash = ([string]$metadata.sha256).ToLowerInvariant()
 } else {
   $manifest = Get-Content -LiteralPath (Join-Path $root "website\candidate-release.json") -Raw | ConvertFrom-Json
-  if ($manifest.channel -ne $expectedChannel -or
+  if ($manifest.schema -ne "gaia.public.candidate.v1" -or
+      $manifest.channel -ne $expectedChannel -or
+      $manifest.version -ne "1.5.0" -or
+      $manifest.artifact -notmatch "^gaia-1\.5\.0-candidate-[a-f0-9]{12}-windows-x64\.exe$" -or
+      $manifest.sourceCommit -notmatch "^[a-f0-9]{40}$" -or
       $manifest.commercialReleaseApproved -ne $false -or
       $manifest.windowsExecutionValidated -ne $false -or
-      $manifest.downloadUrl -notmatch "^https://gaia-candidate-installer-preview\.onrender\.com/") {
+      $manifest.paymentUseAllowed -eq $true -or
+      $manifest.commercialBillingEnabled -ne $false -or
+      $manifest.downloadUrl -notmatch "^https://gaia-1-5-candidate-installer\.onrender\.com/gaia-1\.5\.0-candidate-[a-f0-9]{12}-windows-x64\.exe$") {
     throw "GAIA_CANDIDATE_MANIFEST_UNTRUSTED"
+  }
+  $sourceCommit = [string]$manifest.sourceCommit
+  if (-not ([string]$manifest.artifact).Contains($sourceCommit.Substring(0,12)) -or
+      -not ([string]$manifest.downloadUrl).EndsWith("/" + [string]$manifest.artifact)) {
+    throw "GAIA_CANDIDATE_SOURCE_COMMIT_OR_URL_MISMATCH"
   }
   $expectedHash = ([string]$manifest.sha256).ToLowerInvariant()
   if ($InstallerPath) {
