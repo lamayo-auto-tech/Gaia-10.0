@@ -23,6 +23,17 @@ import { join, isAbsolute } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 const directory = fileURLToPath(new URL(".", import.meta.url));
 const candidate = existsSync(join(directory,"candidate.marker"));
+// Only PicPay-hosted checkout pages may leave the GAIA payment screen.
+function trustedPicPayCheckoutUrl(raw) {
+  if (typeof raw !== "string" || raw.length > 4096) return false;
+  try {
+    const u = new URL(raw);
+    return u.protocol === "https:" &&
+      u.hostname === "app.picpay.com" &&
+      u.port === "" && !u.username && !u.password && !u.hash &&
+      u.pathname.startsWith("/checkout/");
+  } catch { return false; }
+}
 // Both evaluation and commercial Windows builds enforce the same Free/Premium
 // server boundary; a renderer-only toggle never authorizes paid operations.
 process.env.GAIA_DESKTOP_FREEMIUM_ENABLED="true";
@@ -85,18 +96,7 @@ if (!app.requestSingleInstanceLock()) {
     contents.setWindowOpenHandler(({ url }) => {
       // Never embed payment in Electron. Only allow the PicPay hosted
       // checkout to open in the OS browser; all other URLs remain blocked.
-      let approvedPicPayCheckout = false;
-      try {
-        const payment = new URL(url);
-        approvedPicPayCheckout =
-          payment.protocol === "https:" &&
-          payment.hostname === "app.picpay.com" &&
-          payment.port === "" &&
-          !payment.username && !payment.password &&
-          payment.pathname.startsWith("/checkout/");
-      } catch {
-        approvedPicPayCheckout = false;
-      }
+      const approvedPicPayCheckout = trustedPicPayCheckoutUrl(url);
       if (approvedPicPayCheckout)
         void shell.openExternal(url).catch(() => {
           if (window && !window.isDestroyed())
@@ -189,6 +189,17 @@ if (!app.requestSingleInstanceLock()) {
       if(!trustedAppearanceSender(event,window,allowedOrigin))
         throw new Error("GAIA_GUEST_SENDER_NOT_ALLOWED");
       return guestWalletSession.clear();
+    });
+    // Open checkout after the asynchronous PicPay response using the OS
+    // browser directly. Renderer popups can be blocked outside a click event.
+    // This narrow IPC refuses arbitrary URLs, local files and untrusted frames.
+    ipcMain.handle("gaia:guest-wallet:open-checkout", async (event, url) => {
+      if(!trustedAppearanceSender(event,window,allowedOrigin))
+        throw new Error("GAIA_GUEST_SENDER_NOT_ALLOWED");
+      if(!trustedPicPayCheckoutUrl(url))
+        throw new Error("GAIA_GUEST_CHECKOUT_URL_INVALID");
+      await shell.openExternal(url);
+      return true;
     });
     ipcMain.handle("gaia:update:check", event => {
       if(!trustedAppearanceSender(event,window,allowedOrigin))
