@@ -71,3 +71,16 @@ test("public site exposes the exact verified EXE without activating checkout",()
   assert.match(html,/sem execução nativa Windows/);
   assert.match(html,/Baixar GAIA 1\.5\.0 \(\.exe\)/);
 });
+
+test("customer diagnostic is byte-identical to the audited source and linked from status",()=>{
+  const diagnostic=read("scripts/windows/diagnosticar-gaia-instalado.ps1");
+  const hosted=read("website/diagnosticar-gaia-1.5.ps1");
+  const status=read("website/status.html");
+  assert.equal(hosted,diagnostic);
+  assert.match(status,/href="diagnosticar-gaia-1\.5\.ps1"/);
+  assert.match(diagnostic,/GAIA-Startup-Probe-/);
+  assert.match(diagnostic,/originalProfileUntouched = \$true/);
+  assert.match(diagnostic,/--user-data-dir=/);
+  assert.doesNotMatch(diagnostic,/Remove-Item|ExecutionPolicy Bypass|GITHUB_TOKEN/);
+  assert.match(status,/sem cobrança comercial liberada/i);
+});
