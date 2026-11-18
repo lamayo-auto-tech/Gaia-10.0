@@ -1,9 +1,11 @@
 [build]
-  command = "node scripts/check-mobile-release.mjs"
-  publish = "mobile"
+  # Build from the isolated static mobile folder, not the desktop monorepo.
+  # Avoid installing Electron and Windows native dependencies on Netlify.
+  base = "mobile"
+  command = "node ../scripts/check-mobile-release.mjs"
+  publish = "."
 
 [build.environment]
   NODE_VERSION = "24"
 
-# Mobile GAIA is a local-first companion. Static hosting contains no API keys
-# or server-side payment logic. Connect a real backend separately in a later PR.
+# Public static PWA only. No API secrets, server, payments or customer sync.
