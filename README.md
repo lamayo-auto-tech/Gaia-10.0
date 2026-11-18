@@ -1,3 +1,16 @@
+> **GAIA 1.5.0 Candidate gerado em 18/11/2026. Download direto (.exe) de avaliação:**
+> [**Baixar GAIA 1.5.0 para Windows 10/11 x64 (156,9 MB)**](https://gaia-1-5-candidate-installer.onrender.com/gaia-1.5.0-candidate-82246100864e-windows-x64.exe)
+> · [site oficial](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/)
+> · [manifesto e SHA-256](website/candidate-release.json)
+> · [registro técnico](docs/releases/GAIA-1.5.0-CANDIDATE.md).
+> **Commit binário:** `82246100864ec5fb1de3e91916e941a762ec24d0`.
+> **SHA-256:** `d7b8525c63579f57bee86ed9a08c72982f8415e170ae0a9082cf2c58fdaeac9a`.
+> Compilação real NSIS/Linux no Render, baixada integralmente e hash verificado
+> externamente. **Sem assinatura digital, sem ensaio nativo Windows e sem cobrança.**
+> Stripe/Pix e licenças novas ainda não estão integrados para uso comercial.
+> O executável é hospedado no Render, não em asset do GitHub Releases.
+> **Os relatos anteriores abaixo são históricos da versão 1.4 e não invalidam o novo Candidate.**
+
 > **Checkpoint de comercialização: 17/11/2026, correções no código e site publicado.**
 > O [site GAIA](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/)
 > e a [página de homologação](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/status.html)
@@ -15,8 +28,8 @@
 > **26 verificações isoladas de pagamento/licença passaram (9 autorização, 8 recibo e 9 CPF);**
 > permanecem pendentes a transação real e um ensaio Windows. Veja
 > [**relatório de homologação PicPay + Premium**](docs/comercial/HOMOLOGACAO-PICPAY-PREMIUM-20261117.md).
-> O candidato anterior continua apenas como evidência histórica no
-> `website/candidate-release.json`, marcado como substituído, sem oferta no site.
+> O candidato 1.4 anterior permanece como evidência histórica no
+> `website/archive/candidate-release-1.4.0.json`, marcado como substituído; a versão 1.5 de avaliação tem distribuição própria.
 >
 > **Em desenvolvimento: compra sem conta comercial.** O cliente escolherá
 > Starter/Pro/Studio e seguirá ao PicPay sem criar senha ou e-mail comercial.
@@ -32,7 +45,7 @@
 > o link do pedido pendente do próprio comprador sem criar nova cobrança.
 > Build: 33d7264853f3 · 156.887.099 bytes · SHA-256:
 > af97b11eb334601e7513b395054d50f010c9bd5eb678236ae276d59e635b7993
-> **Candidate histórico 33d7264853f3: não homologado e substituído**, ver [registro técnico](website/candidate-release.json)
+> **Candidate histórico 33d7264853f3: não homologado e substituído**, ver [registro técnico](website/archive/candidate-release-1.4.0.json)
 > · [guia de teste e integridade](docs/GAIA-WINDOWS-CANDIDATE-33D7264853F3.md)
 > · [site Wix atualizado](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/).
 > **Aviso:** 17 testes específicos e 43 gerais passaram. Abre o checkout
