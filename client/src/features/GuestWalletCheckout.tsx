@@ -71,24 +71,49 @@ export default function GuestWalletCheckout(){
   },[]);
 
   async function refresh(){
-    setBusy(true);setMessage("");try{
+    setBusy(true);setMessage("");
+    try{
       const current=await guestWalletSnapshot();
       const previous=current.transactions.find(x=>openStates.includes(x.status));
+      let notice=previous?"Consultando o PicPay. Não gere outra cobrança.":"Nenhum pedido aberto para esta instalação.";
       if(previous){
-        const result=await guestWalletRequest("/v1/wallet/guest-reconcile","POST",{
-          referenceId:previous.referenceId
-        });
-        setMessage(result.status==="active"?"Pagamento validado. Confira a ativação do plano e a licença.":"Ainda não há confirmação de pagamento.");
+        try{
+          // Read/settle the EXISTING reference only; never create or repeat a payment.
+          const result=await guestWalletRequest("/v1/wallet/guest-reconcile","POST",{
+            referenceId:previous.referenceId
+          });
+          notice=result.status==="active"
+            ?"Pagamento confirmado pelo servidor. Confira seu plano Premium."
+            :"Pagamento ainda não confirmado. O pedido não foi repetido.";
+        }catch{
+          // The provider may be temporarily offline or deny a read. Its
+          // failure must not suppress recovery of a previously saved link.
+          notice="Consulta do PicPay indisponível. Seu pedido não foi repetido.";
+        }
       }
       const next=await guestWalletSnapshot();
       setSubscription(next);
-      if(next.transactions.some(x=>x.status==="pending"))await recoverLink();
-      else setCheckoutUrl("");
-      if(!previous)setMessage("Nenhum pedido aberto para esta instalação.");
+      if(next.transactions.some(x=>x.status==="pending")){
+        const link=await recoverLink();
+        if(!link)notice+=" Se o pedido estiver pendente, recupere o link abaixo.";
+      }else if(!next.transactions.some(x=>openStates.includes(x.status))){
+        setCheckoutUrl("");
+      }
+      setMessage(notice);
     }catch(e){
       setMessage(e instanceof Error&&e.message==="GAIA_GUEST_NO_SESSION"
         ?"Ainda não há compra nesta instalação."
-        :"A situação precisa ser conferida. Não gere uma segunda cobrança.");
+        :"Não foi possível consultar o pedido agora. Não gere outra cobrança.");
+    }finally{setBusy(false);}
+  }
+  async function recoverPending(){
+    if(busy)return;
+    setBusy(true);
+    try{
+      const url=await recoverLink();
+      setMessage(url
+        ?"Link do pedido existente recuperado. Clique em Abrir pagamento seguro no PicPay."
+        :"Link ainda indisponível. Consulte o suporte do GAIA antes de pedir nova cobrança.");
     }finally{setBusy(false);}
   }
   async function start(e:FormEvent<HTMLFormElement>){
@@ -187,6 +212,11 @@ export default function GuestWalletCheckout(){
             Abrir pagamento seguro no PicPay (pedido existente)
           </a>
         </p>
+      )}
+      {openOrder?.status==="pending" && !checkoutUrl && (
+        <button type="button" className="secondary" disabled={busy} onClick={()=>void recoverPending()}>
+          Recuperar link do pagamento existente
+        </button>
       )}
       {subscription && <button type="button" className="secondary" disabled={busy} onClick={()=>void refresh()}>
         Atualizar status do pagamento
