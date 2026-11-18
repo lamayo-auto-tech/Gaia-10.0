@@ -1,3 +1,20 @@
+> **Checkpoint de comercialização: 17/11/2026, correções no código e site publicado.**
+> O [site GAIA](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/)
+> e a [página de homologação](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/status.html)
+> estão atualizados. O backend financeiro `gaia-wallet-live-gateway` v15 está ativo no
+> projeto Supabase de licenciamento e diferencia erro de autorização PicPay (403)
+> de referência não encontrada (404), mantendo a trava contra duplicações.
+> Corrigidos o caminho de autorização Premium da compra sem cadastro comercial,
+> a recuperação de links e o pacote dos módulos Electron ausentes.
+> **Não há novo executável homologado nem cobrança/ativação Premium comprovada.**
+> Os workflows recentes do GitHub Actions falharam antes de executar etapas,
+> inclusive o [build Windows](https://github.com/keday49c/Gaia-10.0/actions/runs/44213291197);
+> esse bloqueio precisa ser resolvido antes de publicar novo `.exe`.
+> O banco tinha três pedidos incertos, um expirado e zero licenças ativas
+> na última leitura. Não apagar pedidos sem comprovação financeira.
+> O candidato anterior continua apenas como evidência histórica no
+> `website/candidate-release.json`, marcado como substituído, sem oferta no site.
+>
 > **Em desenvolvimento: compra sem conta comercial.** O cliente escolherá
 > Starter/Pro/Studio e seguirá ao PicPay sem criar senha ou e-mail comercial.
 > Há novas rotas de sessão autenticada anônima, com dados da sessão cifrados
@@ -12,7 +29,7 @@
 > o link do pedido pendente do próprio comprador sem criar nova cobrança.
 > Build: 33d7264853f3 · 156.887.099 bytes · SHA-256:
 > af97b11eb334601e7513b395054d50f010c9bd5eb678236ae276d59e635b7993
-> [**Baixar GAIA Candidate atualizado**](https://gaia-candidate-installer-preview.onrender.com/gaia-1.4.0-candidate-33d7264853f3-windows-x64.exe)
+> **Candidate histórico 33d7264853f3: não homologado e substituído**, ver [registro técnico](website/candidate-release.json)
 > · [guia de teste e integridade](docs/GAIA-WINDOWS-CANDIDATE-33D7264853F3.md)
 > · [site Wix atualizado](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/).
 > **Aviso:** 17 testes específicos e 43 gerais passaram. Abre o checkout
