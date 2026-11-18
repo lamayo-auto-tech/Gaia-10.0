@@ -115,7 +115,7 @@ CREATE TABLE IF NOT EXISTS gaia_licensing.windows_provider_entitlements (
   source_order_id uuid NOT NULL UNIQUE,
   receipt_id bigint NOT NULL UNIQUE,
   plan_code text NOT NULL CHECK(plan_code IN ('starter','pro','studio')),
-  device_id char(64) NOT NULL CHECK(device_id ~ '^[a-f0-9]{64}
+  device_id char(64) NOT NULL CHECK(device_id ~ '^[a-f0-9]{64}$'),
   active_from timestamptz NOT NULL,
   active_until timestamptz NOT NULL,
   state text NOT NULL CHECK(state IN ('active','suspended','expired')),
@@ -125,34 +125,6 @@ CREATE TABLE IF NOT EXISTS gaia_licensing.windows_provider_entitlements (
     FOREIGN KEY(receipt_id,source_order_id,tenant_id,buyer_id,plan_code)
     REFERENCES gaia_licensing.windows_provider_receipts
       (receipt_id,order_id,tenant_id,buyer_id,plan_code),
-  CHECK(active_until>active_from)
-);
-CREATE INDEX IF NOT EXISTS windows_entitlements_expiring
-  ON gaia_licensing.windows_provider_entitlements(active_until)
-  WHERE state='active';
-ALTER TABLE gaia_licensing.windows_provider_orders ENABLE ROW LEVEL SECURITY;
-ALTER TABLE gaia_licensing.windows_provider_webhook_inbox ENABLE ROW LEVEL SECURITY;
-ALTER TABLE gaia_licensing.windows_provider_receipts ENABLE ROW LEVEL SECURITY;
-ALTER TABLE gaia_licensing.windows_provider_entitlements ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON gaia_licensing.windows_provider_orders,
-  gaia_licensing.windows_provider_webhook_inbox,
-  gaia_licensing.windows_provider_receipts,
-  gaia_licensing.windows_provider_entitlements
-  FROM PUBLIC,anon,authenticated;
-REVOKE ALL ON SEQUENCE gaia_licensing.windows_provider_webhook_inbox_inbox_id_seq,
-  gaia_licensing.windows_provider_receipts_receipt_id_seq
-  FROM PUBLIC,anon,authenticated;
-COMMIT;
-),
-  active_from timestamptz NOT NULL,
-  active_until timestamptz NOT NULL,
-  state text NOT NULL CHECK(state IN ('active','suspended','expired')),
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT windows_entitlement_source_receipt
-    FOREIGN KEY(receipt_id,source_order_id,tenant_id,buyer_id)
-    REFERENCES gaia_licensing.windows_provider_receipts
-      (receipt_id,order_id,tenant_id,buyer_id),
   CHECK(active_until>active_from)
 );
 CREATE INDEX IF NOT EXISTS windows_entitlements_expiring
