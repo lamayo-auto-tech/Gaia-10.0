@@ -1,6 +1,18 @@
 name: Windows desktop installer
 on:
   workflow_dispatch:
+  # Candidate-only smoke run for the payment/desktop integration PR.
+  # Does not publish, sign with production credentials or update the site.
+  pull_request:
+    branches: [feature/gaia-0.7-reconstrucao]
+    paths:
+      - ".github/workflows/windows-desktop.yml"
+      - "desktop/**"
+      - "services/licensing/**"
+      - "tests/**"
+      - "client/**"
+      - "server/**"
+      - "package*.json"
   push:
     branches: [master, gaia-windows-installer, feature/gaia-0.7-reconstrucao]
 permissions:
@@ -12,7 +24,7 @@ jobs:
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       # Feature pushes build an isolated candidate; only master builds stable.
-      GAIA_WINDOWS_BUILD_CHANNEL: ${{ github.ref == 'refs/heads/feature/gaia-0.7-reconstrucao' && 'candidate' || '' }}
+      GAIA_WINDOWS_BUILD_CHANNEL: ${{ (github.event_name == 'pull_request' || github.ref == 'refs/heads/feature/gaia-0.7-reconstrucao') && 'candidate' || '' }}
       GAIA_CANDIDATE_COMMERCE_PREVIEW: "false"
       GAIA_GUEST_CHECKOUT_VERIFIED: "false"
     steps:
