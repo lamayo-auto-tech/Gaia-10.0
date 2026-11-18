@@ -1,3 +1,10 @@
+## Homologação financeira 17/11/2026, v16
+
+- Gateway Wallet v16: CPF com dígitos verificadores validado antes de reservar qualquer ordem com PicPay. Frontend valida antes do cadastro anônimo.
+- Compras Premium já existentes são restauradas mesmo se novas vendas estiverem desligadas. Ao reabrir o Windows, uma ordem pendente pode ser reconciliada sem criar outra cobrança, com intervalo mínimo de cinco minutos.
+- Foram executados 9 testes isolados de autorização Premium, 8 de recibos PicPay e 9 de CPF (26/26). Testes automatizados foram adicionados ao repositório, mas o CI completo continua sem runner.
+- **Não homologado com dinheiro real**: zero licenças ativas, três pedidos incertos, um expirado, um callback em fila e nenhuma compra comprovada. [Relatório técnico](docs/comercial/HOMOLOGACAO-PICPAY-PREMIUM-20261117.md).
+
 # GAIA comercial: checkpoint de 17/11/2026 (não é release)
 
 - Fluxo Windows com compra anônima protegida (sem exigir e-mail comercial), abertura segura de checkout no navegador e recuperação do link de pedido existente. Liberação Premium permanece dependente de recibo verificado no servidor.
