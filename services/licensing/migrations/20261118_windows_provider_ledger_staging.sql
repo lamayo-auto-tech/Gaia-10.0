@@ -131,6 +131,31 @@ CREATE TABLE IF NOT EXISTS gaia_licensing.windows_provider_entitlements (
 CREATE INDEX IF NOT EXISTS windows_entitlements_expiring
   ON gaia_licensing.windows_provider_entitlements(active_until)
   WHERE state='active';
+-- Single-use P-256 signed device challenge for separately confirmed TEST receipts.
+-- Reuse the existing GAIA hardware-attested key enrolment; never accept
+-- buyer-uploaded public keys at the moment of license issuance.
+CREATE TABLE IF NOT EXISTS gaia_licensing.windows_provider_device_challenges (
+  challenge_id uuid PRIMARY KEY,
+  order_id uuid NOT NULL,
+  tenant_id uuid NOT NULL,
+  buyer_id uuid NOT NULL,
+  device_id char(64) NOT NULL CHECK(device_id ~ '^[a-f0-9]{64}$'),
+  nonce char(43) NOT NULL CHECK(nonce ~ '^[A-Za-z0-9_-]{43}$'),
+  expires_at timestamptz NOT NULL,
+  consumed_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  FOREIGN KEY(order_id,tenant_id,buyer_id)
+    REFERENCES gaia_licensing.windows_provider_orders(order_id,tenant_id,buyer_id),
+  FOREIGN KEY(tenant_id,device_id)
+    REFERENCES gaia_licensing.wallet_device_keys(tenant_id,device_id),
+  CHECK(expires_at>created_at)
+);
+CREATE INDEX IF NOT EXISTS windows_provider_challenges_due
+ ON gaia_licensing.windows_provider_device_challenges(expires_at)
+ WHERE consumed_at IS NULL;
+ALTER TABLE gaia_licensing.windows_provider_device_challenges ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON gaia_licensing.windows_provider_device_challenges
+ FROM PUBLIC,anon,authenticated;
 ALTER TABLE gaia_licensing.windows_provider_orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE gaia_licensing.windows_provider_webhook_inbox ENABLE ROW LEVEL SECURITY;
 ALTER TABLE gaia_licensing.windows_provider_receipts ENABLE ROW LEVEL SECURITY;
