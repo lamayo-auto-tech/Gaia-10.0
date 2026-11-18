@@ -4,6 +4,10 @@ import {ApplicationError} from "../domain/errors.js";
 export type PremiumTier="starter"|"pro"|"studio";
 const order:Record<PremiumTier,number>={starter:1,pro:2,studio:3};
 const statusUrl="https://mcyazcafcjefpqawepcy.supabase.co/functions/v1/gaia-wallet-live-gateway/v1/wallet/my-subscription";
+// Guest purchases are attached to a real Supabase anonymous user, not to
+// an unauthenticated API key. The provider authenticates the same bearer and
+// validates its own private order ledger on this separate read-only route.
+const guestStatusUrl="https://mcyazcafcjefpqawepcy.supabase.co/functions/v1/gaia-wallet-live-gateway/v1/wallet/guest-subscription";
 
 /** Scope checks to non-Free local features; read-only emergency controls stay free. */
 export function desktopPremiumRequirement(path:string,method:string):PremiumTier|null {
@@ -33,12 +37,19 @@ export async function verifyDesktopPremium(
   if(!/^[A-Za-z0-9._-]{40,8192}$/.test(bearer))
     throw new ApplicationError("BILLING_ACCESS_REQUIRED");
   let response:Response;
+  const init:RequestInit={
+    method:"GET",redirect:"error",cache:"no-store",
+    signal:AbortSignal.timeout(8500),
+    headers:{Authorization:"Bearer "+bearer,Accept:"application/json"}
+  };
   try{
-    response=await fetchImpl(statusUrl,{
-      method:"GET",redirect:"error",cache:"no-store",
-      signal:AbortSignal.timeout(8500),
-      headers:{Authorization:"Bearer "+bearer,Accept:"application/json"}
-    });
+    response=await fetchImpl(statusUrl,init);
+    // Standard membership verification rejects genuinely anonymous buyers
+    // with 401. Only then consult the explicit guest endpoint. Both endpoints
+    // authenticate the caller server-side and read the buyer-owned order.
+    // Do not fall back on 403, 409 or 5xx (privilege/service failures).
+    if(response.status===401)
+      response=await fetchImpl(guestStatusUrl,init);
   }catch{
     throw new ApplicationError("BILLING_PROVIDER_UNAVAILABLE");
   }
