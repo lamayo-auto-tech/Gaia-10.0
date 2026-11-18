@@ -4,7 +4,18 @@ import {
 } from "./store.mjs";
 
 const $=id=>document.getElementById(id);
-const storage=window.localStorage;
+const storage=(()=>{
+  try {
+    const native=window.localStorage;
+    native.getItem("gaia.mobile.projects.v1");
+    return native;
+  } catch {
+    return {
+      getItem(){return null;},
+      setItem(){throw Error("GAIA_STORAGE_UNAVAILABLE");}
+    };
+  }
+})();
 const money=amount=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(amount);
 const form=$("project-form"),list=$("project-list"),empty=$("empty-state");
 const status=$("notice"),filter=$("filter");
