@@ -12,6 +12,7 @@ test("Wallet live backend exposes explicitly approved live charge capability wit
  assert.equal(body.paymentMode,"production_wallet_prepaid");
  assert.equal(body.automaticRecurrence,false);
  assert.equal(body.chargesEnabled,true);
+ assert.equal(typeof body.guestCheckoutEnabled,"boolean");
 });
 test("Wallet anonymous requests are denied before they reach PicPay",async()=>{
  const r=await fetch(HOST+"/v1/wallet/checkout",{
@@ -32,4 +33,18 @@ test("Wallet internal settlement route requires exact privileged authorization",
  assert.equal(r.status,403);
  const data=await r.json();
  assert.equal(data.code,"OPERATOR_REQUIRED");
+});
+
+test("Wallet guest endpoint never accepts an unauthenticated fake checkout",async()=>{
+ const result=await fetch(HOST+"/v1/wallet/guest-checkout",{
+   method:"POST",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(12000),
+   headers:{Authorization:"Bearer invalid-customer",
+     "Content-Type":"application/json"},
+   body:JSON.stringify({plan:"starter"})
+ });
+ // Feature disabled = 503. Enabled with invalid buyer token = 401.
+ assert.ok([401,503].includes(result.status),String(result.status));
+ const payload=await result.json();
+ assert.ok(["GUEST_CHECKOUT_NOT_ENABLED","GUEST_SESSION_REQUIRED"].includes(payload.code));
+ assert.equal("paymentUrl" in payload,false);
 });
