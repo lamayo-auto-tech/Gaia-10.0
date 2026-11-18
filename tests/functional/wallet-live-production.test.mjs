@@ -266,3 +266,20 @@ test("Guest licenses require independent private server verification, never brow
  assert.match(guard,/value\?\.status!=="active"/);
  assert.match(guard,/expires<=Date\.now\(\)/);
 });
+
+test("PicPay 403 and missing 404 references remain locked for human review",()=>{
+ const start=edge.indexOf("async function picpayGet(uri:string)");
+ const end=edge.indexOf("function minor(",start);
+ const reads=edge.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(reads,/res\.status===401\|\|res\.status===403/);
+ assert.match(reads,/res\.status===404/);
+ assert.match(reads,/PIC_PAY_REFERENCE_NOT_FOUND/);
+ const reconcile=edge.slice(edge.indexOf("async function reconcile("));
+ assert.match(reconcile,/PROVIDER_REFERENCE_NOT_FOUND_REVIEW_REQUIRED/);
+ assert.match(reconcile,/PROVIDER_AUTHORIZATION_DENIED/);
+ const payment=guestUI.slice(guestUI.indexOf("async function refresh()"));
+ assert.match(payment,/PROVIDER_REFERENCE_NOT_FOUND_REVIEW_REQUIRED/);
+ assert.match(payment,/PROVIDER_AUTHORIZATION_DENIED/);
+ assert.doesNotMatch(reads,/POST|INSERT INTO|UPDATE gaia_licensing/);
+});
