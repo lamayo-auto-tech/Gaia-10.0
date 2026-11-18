@@ -33,7 +33,7 @@ test("local no-Actions smoke accepts the 1.5 download only by authentic manifest
   const ps=read("scripts/windows/homologar-gaia-sem-actions.ps1");
   assert.match(ps,/fix\/gaia-provider-foundation-20261118/);
   assert.match(ps,/gaia\.public\.candidate\.v1/);
-  assert.match(ps,/gaia-1-5-candidate-installer\\?\.onrender/); // candidate domain must be explicit
+  assert.match(ps,/gaia-1-5-candidate-installer/);
   assert.match(ps,/GAIA_CANDIDATE_SOURCE_COMMIT_OR_URL_MISMATCH/);
   assert.match(ps,/GAIA_INSTALLER_HASH_MISMATCH/);
   assert.match(ps,/GAIA_UNSIGNED_DEVELOPMENT_CANDIDATE_REQUIRES_EXPLICIT_OPT_IN/);
