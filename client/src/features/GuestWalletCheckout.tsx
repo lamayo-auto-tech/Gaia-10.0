@@ -5,6 +5,7 @@ import {
   type GuestWalletSnapshot
 } from "./guestWalletSession";
 import {activeCommerceTier} from "./commerceAccess";
+import {validCpf} from "./validCpf";
 
 // No email, password or commercial account form. An anonymous Supabase identity
 // is silently created only at explicit purchase intent, then stored via Windows
@@ -44,11 +45,12 @@ export default function GuestWalletCheckout(){
     let mounted=true;
     void (async()=>{
       try{
-        const available=await guestWalletAvailable();
+        // A transient /health failure must NOT prevent retrieval of a
+        // previously purchased entitlement. New purchases remain disabled.
+        let available=false;
+        try{available=await guestWalletAvailable();}catch{}
         if(!mounted)return;
         setReady(available);
-        // Even if new purchases are paused, existing customers must be able
-        // to recover their receipt and premium entitlements.
         const status=await guestWalletInit();
         if(!mounted||!status)return;
         setSubscription(status);
@@ -127,7 +129,12 @@ export default function GuestWalletCheckout(){
     if(busy||!ready||!accepted||!validTerms)return;
     setBusy(true);setMessage("");
     try{
-      // Check the existing server ledger BEFORE attempting another charge.
+      if(!validCpf(cpf)){
+        setMessage("CPF inválido. Confira os 11 dígitos antes de abrir o PicPay. Nenhum pedido foi criado.");
+        return;
+      }
+      // Reject invalid payer details before creating anonymous identities or
+      // a financially durable payment intent.
       await guestWalletEnroll();
       const existing=await guestWalletSnapshot();
       setSubscription(existing);
@@ -205,7 +212,7 @@ export default function GuestWalletCheckout(){
             <input required minLength={2} maxLength={80} value={lastName} onChange={e=>setLastName(e.target.value)}/>
           </label>
           <label>CPF para pagamento
-            <input required autoComplete="off" inputMode="numeric" pattern="[0-9]{11}"
+            <input required autoComplete="off" inputMode="numeric" pattern="[0-9]{11}" title="Informe um CPF válido, com 11 dígitos"
               maxLength={11} value={cpf} onChange={e=>setCpf(e.target.value)}/>
           </label>
           <label>
