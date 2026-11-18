@@ -45,13 +45,13 @@ export function windowsProviderOrderStore(pool,{checkoutEnabled=false}={}) {
           [identity.buyerId,identity.tenantId]);
         if(member.rowCount!==1)throw Error("PROVIDER_LEDGER_MEMBERSHIP_REQUIRED");
         const pending=await client.query(
-          `SELECT order_id,provider,plan_code,idempotency_key,status
+          `SELECT order_id,buyer_id,provider,plan_code,idempotency_key,status
            FROM gaia_licensing.windows_provider_orders WHERE tenant_id=$1
            AND status IN ('created','creating','pending','uncertain','needs_review')
            FOR UPDATE`,[identity.tenantId]);
         if(pending.rowCount){
           const p=pending.rows[0];
-          if(pending.rowCount!==1||p.idempotency_key!==idempotencyKey||
+          if(pending.rowCount!==1||p.buyer_id!==identity.buyerId||p.idempotency_key!==idempotencyKey||
              p.provider!==provider||p.plan_code!==planCode)
             throw Error("PROVIDER_LEDGER_EXISTING_ORDER_REQUIRES_REVIEW");
           await client.query("COMMIT");begun=false;
@@ -83,7 +83,6 @@ export function windowsProviderOrderStore(pool,{checkoutEnabled=false}={}) {
       return r.rowCount===1;
     },
     async markCreated({orderId,buyerId,provider,reference,url=null}){
-      enabled();
       if(!validId(orderId)||!validId(buyerId))throw Error("PROVIDER_LEDGER_ORDER_ID_INVALID");
       if(provider==="stripe"){
         if(typeof reference!=="string"||!reference.startsWith("cs_test_")||
@@ -102,7 +101,6 @@ export function windowsProviderOrderStore(pool,{checkoutEnabled=false}={}) {
       if(r.rowCount!==1)throw Error("PROVIDER_LEDGER_CREATE_STATE_CONFLICT");
     },
     async markUncertain(orderId,buyerId){
-      enabled();
       if(!validId(orderId)||!validId(buyerId))throw Error("PROVIDER_LEDGER_ORDER_ID_INVALID");
       await pool.query(
         `UPDATE gaia_licensing.windows_provider_orders SET status='uncertain',updated_at=now()
