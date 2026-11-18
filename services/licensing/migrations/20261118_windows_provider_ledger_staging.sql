@@ -34,6 +34,8 @@ CREATE TABLE IF NOT EXISTS gaia_licensing.windows_provider_orders (
   CONSTRAINT windows_provider_buyer_membership FOREIGN KEY(buyer_id,tenant_id)
     REFERENCES gaia_licensing.account_memberships(user_id,tenant_id),
   CONSTRAINT windows_provider_buyer_order_unique UNIQUE(order_id,tenant_id,buyer_id),
+  CONSTRAINT windows_provider_catalog_order_unique
+    UNIQUE(order_id,tenant_id,buyer_id,provider,environment,plan_code,amount_minor),
   CONSTRAINT windows_provider_attempt_consistency CHECK(
     status NOT IN ('creating','pending','uncertain','paid','refunded','chargeback')
     OR create_attempted_at IS NOT NULL)
@@ -86,6 +88,7 @@ CREATE TABLE IF NOT EXISTS gaia_licensing.windows_provider_receipts (
   provider text NOT NULL CHECK(provider IN ('stripe','pix_cnpj')),
   environment text NOT NULL DEFAULT 'test' CHECK(environment='test'),
   provider_payment_id text NOT NULL CHECK(length(provider_payment_id) BETWEEN 5 AND 255),
+  plan_code text NOT NULL CHECK(plan_code IN ('starter','pro','studio')),
   amount_minor integer NOT NULL CHECK(amount_minor>0),
   refunded_minor integer NOT NULL DEFAULT 0 CHECK(refunded_minor>=0 AND refunded_minor<=amount_minor),
   currency text NOT NULL DEFAULT 'BRL' CHECK(currency='BRL'),
@@ -93,10 +96,12 @@ CREATE TABLE IF NOT EXISTS gaia_licensing.windows_provider_receipts (
   settled_at timestamptz NOT NULL,
   verified_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT windows_provider_receipt_order FOREIGN KEY(order_id,tenant_id,buyer_id)
-    REFERENCES gaia_licensing.windows_provider_orders(order_id,tenant_id,buyer_id),
+  CONSTRAINT windows_provider_receipt_order
+    FOREIGN KEY(order_id,tenant_id,buyer_id,provider,environment,plan_code,amount_minor)
+    REFERENCES gaia_licensing.windows_provider_orders
+      (order_id,tenant_id,buyer_id,provider,environment,plan_code,amount_minor),
   CONSTRAINT windows_provider_unique_payment UNIQUE(provider,environment,provider_payment_id),
-  CONSTRAINT windows_provider_receipt_ownership UNIQUE(receipt_id,order_id,tenant_id,buyer_id),
+  CONSTRAINT windows_provider_receipt_ownership UNIQUE(receipt_id,order_id,tenant_id,buyer_id,plan_code),
   CHECK(state<>'settled' OR refunded_minor=0)
 );
 CREATE INDEX IF NOT EXISTS windows_provider_receipts_recent
@@ -110,7 +115,35 @@ CREATE TABLE IF NOT EXISTS gaia_licensing.windows_provider_entitlements (
   source_order_id uuid NOT NULL UNIQUE,
   receipt_id bigint NOT NULL UNIQUE,
   plan_code text NOT NULL CHECK(plan_code IN ('starter','pro','studio')),
-  device_id char(64) CHECK(device_id ~ '^[a-f0-9]{64}$'),
+  device_id char(64) NOT NULL CHECK(device_id ~ '^[a-f0-9]{64}
+  active_from timestamptz NOT NULL,
+  active_until timestamptz NOT NULL,
+  state text NOT NULL CHECK(state IN ('active','suspended','expired')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT windows_entitlement_source_receipt
+    FOREIGN KEY(receipt_id,source_order_id,tenant_id,buyer_id,plan_code)
+    REFERENCES gaia_licensing.windows_provider_receipts
+      (receipt_id,order_id,tenant_id,buyer_id,plan_code),
+  CHECK(active_until>active_from)
+);
+CREATE INDEX IF NOT EXISTS windows_entitlements_expiring
+  ON gaia_licensing.windows_provider_entitlements(active_until)
+  WHERE state='active';
+ALTER TABLE gaia_licensing.windows_provider_orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE gaia_licensing.windows_provider_webhook_inbox ENABLE ROW LEVEL SECURITY;
+ALTER TABLE gaia_licensing.windows_provider_receipts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE gaia_licensing.windows_provider_entitlements ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON gaia_licensing.windows_provider_orders,
+  gaia_licensing.windows_provider_webhook_inbox,
+  gaia_licensing.windows_provider_receipts,
+  gaia_licensing.windows_provider_entitlements
+  FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON SEQUENCE gaia_licensing.windows_provider_webhook_inbox_inbox_id_seq,
+  gaia_licensing.windows_provider_receipts_receipt_id_seq
+  FROM PUBLIC,anon,authenticated;
+COMMIT;
+),
   active_from timestamptz NOT NULL,
   active_until timestamptz NOT NULL,
   state text NOT NULL CHECK(state IN ('active','suspended','expired')),
