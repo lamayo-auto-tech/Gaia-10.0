@@ -48,3 +48,14 @@ test("Wallet guest endpoint never accepts an unauthenticated fake checkout",asyn
  assert.ok(["GUEST_CHECKOUT_NOT_ENABLED","GUEST_SESSION_REQUIRED"].includes(payload.code));
  assert.equal("paymentUrl" in payload,false);
 });
+
+test("Read-only guest receipt recovery still enforces a real anonymous buyer session",async()=>{
+ const result=await fetch(HOST+"/v1/wallet/guest-subscription",{
+   method:"GET",cache:"no-store",redirect:"error",signal:AbortSignal.timeout(12000),
+   headers:{Authorization:"Bearer invalid-customer"}
+ });
+ assert.equal(result.status,401);
+ const payload=await result.json();
+ assert.equal(payload.code,"GUEST_SESSION_REQUIRED");
+ assert.equal("transactions" in payload,false);
+});
