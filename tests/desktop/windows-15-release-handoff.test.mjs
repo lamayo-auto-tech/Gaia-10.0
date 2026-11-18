@@ -63,13 +63,17 @@ test("published candidate provenance is distinct from the historical stable rele
   assert.equal(stable.commercialReleaseApproved,false);
 });
 
-test("public site exposes the exact verified EXE without activating checkout",()=>{
+test("public site retains a permanent download entrypoint and never links to suspended Render",()=>{
   const html=read("website/index.html");
-  const candidate=json("website/candidate-release.json");
-  assert.ok(html.includes('href="'+candidate.downloadUrl+'"'));
-  assert.match(html,/Pagamentos estão desabilitados nesta versão/);
-  assert.match(html,/sem execução nativa Windows/);
-  assert.match(html,/Baixar GAIA 1\.5\.0 \(\.exe\)/);
+  const download=read("website/baixar.html");
+  const channel=json("website/download-channel.json");
+  assert.match(html,/href="baixar\.html"/);
+  assert.doesNotMatch(html,/gaia-1-5-candidate-installer\.onrender\.com/);
+  assert.match(download,/id="gaia-latest-exe" hidden/);
+  assert.equal(channel.latestVersion,"1.5.0");
+  assert.equal(channel.downloadAvailable,false);
+  assert.equal(channel.downloadUrl,null);
+  assert.equal(channel.publisherApproved,false);
 });
 
 test("customer diagnostic is byte-identical to the audited source and linked from status",()=>{
