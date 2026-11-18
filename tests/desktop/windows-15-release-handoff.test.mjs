@@ -84,3 +84,13 @@ test("customer diagnostic is byte-identical to the audited source and linked fro
   assert.doesNotMatch(diagnostic,/Remove-Item|ExecutionPolicy Bypass|GITHUB_TOKEN/);
   assert.match(status,/Não há cobrança comercial liberada/i);
 });
+
+test("legal text separates PicPay legacy from the noncommercial 1.5 Candidate",()=>{
+  const legal=read("website/termos-contratacao.html");
+  const status=read("website/status.html");
+  assert.match(legal,/1\.5\.0 Candidate/);
+  assert.match(legal,/pagamentos desabilitados/);
+  assert.match(legal,/PicPay se referem ao fluxo legado/);
+  assert.match(legal,/Stripe ou Pix por CNPJ/);
+  assert.match(status,/homologação financeira Stripe\/Pix/);
+});
