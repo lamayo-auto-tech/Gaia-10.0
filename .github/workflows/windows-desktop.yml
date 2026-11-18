@@ -54,6 +54,18 @@ jobs:
               throw "MISSING_BUILT_INSTALLER_COMPONENT: $item"
             }
           }
+          $metadata = Get-Content -LiteralPath (Join-Path $PWD "$name.build.json") -Raw | ConvertFrom-Json
+          if ($metadata.sourceCommit -ne $env:GITHUB_SHA) {
+            throw "WINDOWS_SOURCE_COMMIT_MISMATCH"
+          }
+          $hash = (Get-FileHash -LiteralPath (Join-Path $PWD $name) -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -ne ([string]$metadata.sha256).ToLowerInvariant()) {
+            throw "WINDOWS_BUILD_HASH_MISMATCH"
+          }
+          $checksumLine = (Get-Content -LiteralPath (Join-Path $PWD "$name.sha256") -Raw).Trim()
+          if ($checksumLine -ne "$hash  $name") {
+            throw "WINDOWS_CHECKSUM_MANIFEST_MISMATCH"
+          }
           "GAIA_WINDOWS_INSTALLER_NAME=$name" >> $env:GITHUB_ENV
           "name=$name" >> $env:GITHUB_OUTPUT
       - run: pwsh -File desktop/windows-trust.ps1
