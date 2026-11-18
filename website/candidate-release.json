@@ -22,5 +22,12 @@
   "publicGetVerification": "Render dep-dbuda7gm7kps73c2norg LIVE with NSIS SHA-256 verified; native Windows and external full binary GET unverified. PicPay wallet OAuth/read validated previously by connected client. Payment/entitlement/licensing unverified.",
   "deviceLicenseIssued": false,
   "providerAuthorizationVerified": true,
-  "paymentReconciliationValidated": false
+  "paymentReconciliationValidated": false,
+  "superseded": true,
+  "recommendDownload": false,
+  "paymentUseAllowed": false,
+  "homepageFeatured": false,
+  "lastReviewed": "2026-11-17",
+  "newerBuildPending": true,
+  "reviewNote": "Prévia anterior à correção dos módulos do Electron, PicPay e licenças. Não oferecer comercialmente nem utilizá-la para gerar pagamentos."
 }
