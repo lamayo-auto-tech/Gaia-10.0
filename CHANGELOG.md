@@ -1,3 +1,11 @@
+# GAIA comercial: checkpoint de 17/11/2026 (não é release)
+
+- Fluxo Windows com compra anônima protegida (sem exigir e-mail comercial), abertura segura de checkout no navegador e recuperação do link de pedido existente. Liberação Premium permanece dependente de recibo verificado no servidor.
+- Supabase Wallet v15 publicado: separa falha de permissão de leitura PicPay (403) da referência não encontrada (404), mantendo as solicitações incertas para revisão e consulta de recibos de clientes existentes mesmo se novas vendas estiverem pausadas.
+- Correção do pacote Windows: inclui `guest-wallet-session.mjs` e `checkout-url.mjs`, verifica os arquivos do Electron e impede que o CI confunda Candidate com executável estável ou hash de outro commit.
+- Site Wix atualizado e verificado: [home](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/) e [situação](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/status.html), sem links antigos apresentados como atualização homologada.
+- **Pendente:** novo build Windows nativo, instalação/reabertura/desinstalação verificadas, autorização comercial da modalidade anônima, conciliação de três pedidos incertos e prova de pagamento/ativação Premium. GitHub Actions registrou falha antes de executar passos no [workflow Windows 44213291197](https://github.com/keday49c/Gaia-10.0/actions/runs/44213291197). Nenhum novo instalador comercial publicado.
+
 # 1.4.0 — em validação, pacote ainda não gerado
 
 - Sete formatos nativos integrados: Microsoft Search RSA, Amazon Sponsored Products manual, Pinterest CONSIDERATION, TikTok TRAFFIC vídeo, Spotify áudio, LinkedIn post patrocinado e Snapchat WEB_VIEW. Recursos existentes são selecionados/validados na conta; revisão, recibos duráveis, publicação pausada e controles preservam limites e evitam reenvio automático de resultado incerto.
