@@ -1,10 +1,18 @@
 $ErrorActionPreference = 'Stop'
+# Use the version actually checked out; reject 1.4 filenames in 1.5 builds.
+$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$package = Get-Content -LiteralPath (Join-Path $root 'package.json') -Raw | ConvertFrom-Json
+$version = [string] $package.version
+if ($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$') {
+  throw 'WINDOWS_PACKAGE_VERSION_INVALID'
+}
 $name = if ($env:GAIA_WINDOWS_INSTALLER_NAME) {
   $env:GAIA_WINDOWS_INSTALLER_NAME
 } else {
-  'gaia-1.4.0-windows-x64.exe'
+  "gaia-$version-windows-x64.exe"
 }
-if ($name -notmatch '^gaia-1\.4\.0(?:-candidate-[a-f0-9]{12})?-windows-x64\.exe$') {
+$escapedVersion = [regex]::Escape($version)
+if ($name -notmatch "^gaia-$escapedVersion(?:-candidate-[a-f0-9]{12})?-windows-x64\.exe$") {
   throw 'WINDOWS_PACKAGE_NAME_INVALID'
 }
 $installer = Join-Path $PSScriptRoot ('..\' + $name)
