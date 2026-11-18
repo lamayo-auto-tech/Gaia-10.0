@@ -6,16 +6,18 @@ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]
 
 /** Only structural validation. Cannot verify a Pix key is registered. */
 export function validCnpjPixKey(raw) {
-  if(typeof raw!=="string"||! /^\d{14}$/.test(raw)||
+  // Brazilian CNPJ/Pix keys support the new 12-position alphanumeric prefix
+  // and two numeric check digits. For A-Z, use ASCII decimal minus 48.
+  if(typeof raw!=="string"||! /^[A-Z0-9]{12}[0-9]{2}$/.test(raw)||
      /^(\d)\1{13}$/.test(raw))return false;
-  const digits=[...raw].map(Number);
+  const digits=[...raw.slice(0,12)].map(ch=>ch.charCodeAt(0)-48);
   const check=(slice,weights)=>{
     const sum=slice.reduce((s,n,i)=>s+n*weights[i],0);
     const rem=sum%11;
     return rem<2?0:11-rem;
   };
-  return digits[12]===check(digits.slice(0,12),[5,4,3,2,9,8,7,6,5,4,3,2])&&
-    digits[13]===check(digits.slice(0,13),[6,5,4,3,2,9,8,7,6,5,4,3,2]);
+  return Number(raw[12])===check(digits,[5,4,3,2,9,8,7,6,5,4,3,2])&&
+    Number(raw[13])===check([...digits,Number(raw[12])],[6,5,4,3,2,9,8,7,6,5,4,3,2]);
 }
 
 /** Stable txid from the single durable UUID order; never regenerate on click. */
