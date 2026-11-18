@@ -121,8 +121,19 @@ export default function GuestWalletCheckout(){
       const next=await guestWalletSnapshot();
       setSubscription(next);
       setMessage("Pedido criado. Clique em Abrir pagamento seguro no PicPay. O GAIA não recebe dados do cartão.");
-      // Browser may block a popup after async checkout. Always preserve link.
-      try{window.open(url,"_blank","noopener,noreferrer");}catch{}
+      // On Windows use the trusted main-process bridge after the async
+      // response. A popup opened here may otherwise be blocked by Electron.
+      // Always keep the verified fallback link visible.
+      try {
+        if(window.gaiaGuestWallet?.openCheckout){
+          await window.gaiaGuestWallet.openCheckout(url);
+          setMessage("Pagamento aberto no navegador. Volte ao GAIA para atualizar o status.");
+        } else {
+          window.open(url,"_blank","noopener,noreferrer");
+        }
+      } catch {
+        setMessage("Pedido salvo. O navegador não abriu automaticamente; use o link do PicPay abaixo.");
+      }
     }catch(e){
       const code=e instanceof Error?e.message:"";
       setMessage(
