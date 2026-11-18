@@ -3,27 +3,31 @@ Data: 18/11/2026. Branch: `fix/gaia-provider-foundation-20261118`.
 
 ## Endereços: preservar, não trocar
 
-1. **Render original, já divulgado:** `https://gaia-candidate-installer-preview.onrender.com/`. Serviço `srv-dbtorm15efls73cjp8dg`. O endereço foi criado em 16/11/2026 e não deve ser excluído nem receber versão falsa. Quando o usuário confirma um endereço diferente por imagem, tratar o URL da imagem como referência prioritária.
-2. **Render 1.5.0 separado:** `https://gaia-1-5-candidate-installer.onrender.com/`. Serviço `srv-dbul182jnfac73dj03j0`. Criado em 18/11/2026 apenas para gerar/entregar o Candidate; criar o serviço adicional modificou o link do arquivo, NÃO o link que o usuário havia divulgado.
-3. **Site oficial em Wix, inalterado:** `https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/`, site ID `f53fc134-ba63-4896-abaf-8b407d0b18fc`.
-4. **Novo caminho permanente dentro do Wix:** `https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/baixar.html`. O endereço da central não depende da versão do EXE; `website/download-channel.json` indica versão, disponibilidade e artefato APROVADO.
+1. **SITE ORIGINAL QUE O USUÁRIO DIVULGOU:** `https://gaia-site-staging.onrender.com/`. Serviço Render `srv-dbtajfm1egvs73ftpuu0`, `gaia-site-staging`, branch histórica `feature/gaia-0.7-reconstrucao`. **Este é o endereço a ser recuperado prioritariamente.**
+2. **Hospedagem antiga de instalador, não o site divulgado:** `https://gaia-candidate-installer-preview.onrender.com/`. Serviço `srv-dbtorm15efls73cjp8dg`.
+3. **Hospedagem nova do EXE 1.5, não o site divulgado:** `https://gaia-1-5-candidate-installer.onrender.com/`. Serviço `srv-dbul182jnfac73dj03j0`.
+4. **Site Wix existente:** `https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/`, site ID `f53fc134-ba63-4896-abaf-8b407d0b18fc`. É uma página separada, e não há como torná-la dona do subdomínio reservado `onrender.com`.
+5. **Central de downloads sob o mesmo domínio Wix:** `https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/baixar.html`, independente da versão. `website/download-channel.json` controla disponibilidade e lançamento aprovado.
 
 ## Incidente comprovado
 
-No dia 18/11/2026, o conector Render retornou para os serviços 1 e 2:
+Em 18/11/2026, o conector Render confirmou os três serviços como:
 `suspended: "suspended"`, `suspenders: ["billing"]`.
-Uma verificação independente via Vercel Sandbox obteve **HTTP 503** em ambos os endereços Render; Wix /, /baixar.html, /download-channel.json e /app.js obtiveram **HTTP 200**.
 
-Não é erro de rota ou do código HTML. A suspensão é aplicada pela plataforma Render. O conector instalado **não possui operação de pagamento de fatura ou de retirada desta suspensão**. Não declarar o endereço Render corrigido até receber HTTP 200 após a liberação. O binário Candidate 1.5.0 não foi anexado ao GitHub Releases; portanto, não há fallback verificável atualmente.
+Verificação externa em Vercel Sandbox:
+- **Site publicado pelo usuário:** `https://gaia-site-staging.onrender.com/` => **HTTP 503**;
+- **Render do candidato antigo e novo:** também **HTTP 503** em verificação independente;
+- **Wix (site e `/baixar.html`):** **HTTP 200**. As páginas `/app.js` e `/download-channel.json` também carregam.
 
-## Procedimento para recuperar o MESMO link divulgado
+A causa atual é a suspensão de faturamento no Render, não uma URL digitada incorretamente. O conector não oferece pagamento/regularização de faturas nem retirada manual da suspensão. Não alegar recuperação ou configurar redirect como se funcionasse enquanto o provedor rejeitar a URL. O Candidate 1.5.0 foi compilado e teve SHA-256 validado anteriormente, mas seu host ficou suspenso e **não existe fallback binário em GitHub Releases confirmado**.
 
-1. O proprietário abre o serviço original no dashboard: `https://dashboard.render.com/static/srv-dbtorm15efls73cjp8dg`.
-2. Em Render > Billing, verifica fatura, método de pagamento e motivo de suspensão; regulariza ou solicita revisão à Render. Não criar outro serviço com subdomínio diferente.
-3. Confirmar que o serviço **original** deixou de estar suspenso e responde HTTP 200 no URL divulgado. Verificar por HEAD e GET; não depender só de painel "active".
-4. O serviço original usa a branch `feature/gaia-0.7-reconstrucao` (histórica). **Não supor que ele entrega GAIA 1.5.0!** Depois da recuperação, revisar a configuração de build/publicação, atualizar com um artefato aprovado ou implementar um redirecionamento do mesmo subdomínio para a central oficial em Wix; conferir qual arquivo será servido antes de liberar usuários.
-5. Verificar disponibilidade por download completo e hash SHA-256 do instalador; não usar 301/302 para um destino que esteja com HTTP 503.
-6. Para versões 1.6+, manter os endereços divulgados e atualizar apenas o manifesto do canal de downloads quando o binário for assinado, validado nativamente e aprovado.
+## Procedimento para recuperar exatamente o site divulgado
+
+1. Abrir o serviço **GAIA SITE ORIGINAL**, não o instalador: `https://dashboard.render.com/static/srv-dbtajfm1egvs73ftpuu0`.
+2. Em **Render > Billing**, verificar a pendência da conta/workspace que originou a suspensão; regularizar a fatura/método de pagamento ou pedir revisão ao suporte Render. Isso exige a ação do proprietário, não pode ser contornado pelo código.
+3. Verificar que o serviço original `gaia-site-staging` deixou de estar suspenso. Confirmar HTTP 200 por HEAD/GET do **mesmo** URL, sem divulgar outro.
+4. O serviço ainda aponta para `feature/gaia-0.7-reconstrucao`, com buildCommand `node --test tests/functional/site-download.test.mjs` e autoDeploy desligado. Após liberação, rever branch e build/publicação para servir a vitrine atual (a branch de continuação mantém os arquivos `website/` atuais) ou redirecionar **o próprio URL antigo** para a central de download no Wix. Sem mudança de branch/build, o antigo site pode continuar a servir informações desatualizadas mesmo se voltar a responder.
+5. Não realizar deploy de checkout comercial nem apontar o site a um EXE 503. Validar o arquivo por GET completo e SHA-256 antes de liberar o download. Para 1.6+, atualizar o canal `download-channel.json` e refletir a versão sem criar novo endereço público.
 
 ## Conteúdo do site voltado a clientes
 
