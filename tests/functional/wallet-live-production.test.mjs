@@ -249,10 +249,11 @@ test("Guest Windows can recover a pending payment even when provider reconciliat
  assert.match(recovery,/guest-reconcile/);
  assert.match(recovery,/catch\s*\{/);
  assert.match(recovery,/await recoverLink\(\)/);
- assert.match(recovery,/Recuperar link do pagamento existente/);
+
  assert.doesNotMatch(recovery,/guest-checkout|createPayment|PAYMENTS.*POST/);
  const view=guestUI.slice(submit);
  assert.match(view,/openOrder\?\.status==="pending"/);
+ assert.match(view,/Recuperar link do pagamento existente/);
  assert.match(view,/onClick=\{\(\)=>void recoverPending\(\)\}/);
  assert.match(view,/openCheckout\(url\)/);
 });
