@@ -17,10 +17,13 @@
   "downloadRequiresGitHubRepositoryAccess": true,
   "releasePage": "https://github.com/keday49c/Gaia-10.0/releases/tag/v1.4.0",
   "validationRecord": "https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/installer-gaia-1.4.0-windows-validated.json",
-  "currentVersionNotes": "Formatos iniciais de integração, revisões de campanhas e uso local. Veja o changelog do repositório para detalhes.",
+  "currentVersionNotes": "Versão estável histórica 1.4.0. Correções posteriores do PicPay e do GAIA Windows permanecem em homologação; não disponibilizar como atualização comercial.",
   "publisherApprovalPending": true,
-  "lastReviewed": "2026-11-14",
+  "lastReviewed": "2026-11-17",
   "downloadUrl": null,
   "downloadHostPolicy": "Only HTTPS public object storage or CDN, never the private source repository",
-  "windowsExecutionValidated": false
+  "windowsExecutionValidated": false,
+  "commercialReleaseApproved": false,
+  "nextWindowsBuildStatus": "PENDING_GITHUB_ACTIONS_RUNNER",
+  "nextWindowsDownloadPublished": false
 }
