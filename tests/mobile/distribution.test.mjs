@@ -5,8 +5,8 @@ const read=p=>readFileSync(new URL("../../"+p,import.meta.url),"utf8");
 test("Netlify uses the mobile public directory and never ships a backend",()=>{
   const config=read("netlify.toml");
   assert.match(config,/base = "mobile"/);
-  assert.match(config,/publish = "\\."/);
-  assert.match(config,/node scripts\/check-mobile-release\.mjs/);
+  assert.match(config,/publish = "\."/);
+  assert.match(config,/node \.\.\/scripts\/check-mobile-release\.mjs/);
   const headers=read("mobile/_headers");
   assert.match(headers,/Content-Security-Policy:/);
   assert.match(headers,/script-src 'self'/);
