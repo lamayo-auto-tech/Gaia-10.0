@@ -1,7 +1,7 @@
 > **Checkpoint de comercialização: 17/11/2026, correções no código e site publicado.**
 > O [site GAIA](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/)
 > e a [página de homologação](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/status.html)
-> estão atualizados. O backend financeiro `gaia-wallet-live-gateway` v15 está ativo no
+> estão atualizados. O backend financeiro `gaia-wallet-live-gateway` v16 está ativo no
 > projeto Supabase de licenciamento e diferencia erro de autorização PicPay (403)
 > de referência não encontrada (404), mantendo a trava contra duplicações.
 > Corrigidos o caminho de autorização Premium da compra sem cadastro comercial,
@@ -12,6 +12,9 @@
 > esse bloqueio precisa ser resolvido antes de publicar novo `.exe`.
 > O banco tinha três pedidos incertos, um expirado e zero licenças ativas
 > na última leitura. Não apagar pedidos sem comprovação financeira.
+> **26 verificações isoladas de pagamento/licença passaram (9 autorização, 8 recibo e 9 CPF);**
+> permanecem pendentes a transação real e um ensaio Windows. Veja
+> [**relatório de homologação PicPay + Premium**](docs/comercial/HOMOLOGACAO-PICPAY-PREMIUM-20261117.md).
 > O candidato anterior continua apenas como evidência histórica no
 > `website/candidate-release.json`, marcado como substituído, sem oferta no site.
 >
