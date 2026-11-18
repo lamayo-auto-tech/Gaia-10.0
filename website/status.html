@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <meta name="theme-color" content="#0b1020">
+  <title>GAIA | Situação do instalador e das assinaturas</title>
+  <meta name="description" content="Acompanhe a validação do instalador GAIA para Windows e a integração com pagamentos PicPay.">
+  <style>
+    :root{color-scheme:dark;--bg:#090d1a;--card:#13192b;--line:#2b3654;--ink:#f1f5ff;--muted:#b2bfd9;--mint:#8df2db}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(circle at 85% 4%,#212345 0,transparent 32%),var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+    a{color:var(--mint)}.wrap{width:min(850px,calc(100% - 40px));margin:auto}
+    header{border-bottom:1px solid var(--line);padding:22px 0}
+    header .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{text-decoration:none;font-size:1.55rem;letter-spacing:-.07em;font-weight:850;color:white}
+    main{padding:60px 0 75px}h1{font-size:clamp(2.25rem,6vw,4rem);line-height:1.13;letter-spacing:-.05em;margin:.3rem 0 1rem}h2{font-size:1.3rem}
+    .intro{font-size:1.12rem;max-width:700px;color:var(--muted)}
+    .eyebrow{color:var(--mint);font-weight:800;letter-spacing:.12em;font-size:.73rem;text-transform:uppercase}
+    .card{margin:28px 0;padding:28px;border:1px solid var(--line);background:var(--card);border-radius:18px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .grid .card{margin:0}.card p{color:var(--muted);margin:.5rem 0 0}
+    ul{padding-left:1.3rem;color:var(--muted)}li{margin:10px 0}strong{color:var(--ink)}
+    .cta{display:inline-flex;align-items:center;justify-content:center;margin-top:18px;border-radius:12px;background:var(--mint);padding:12px 18px;color:#071826;text-decoration:none;font-weight:800}
+    footer{border-top:1px solid var(--line);color:var(--muted);padding:23px 0;font-size:.9rem}
+    @media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:22px}header .wrap{flex-direction:column;align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <header><div class="wrap"><a class="brand" href="./">GAIA.</a><a href="./#download">Voltar ao GAIA Windows</a></div></header>
+  <main class="wrap">
+    <p class="eyebrow">Atualizado em 17 de novembro de 2026</p>
+    <h1>Situação da versão para Windows</h1>
+    <p class="intro">O GAIA está em homologação comercial. O aplicativo tem recursos Free e o fluxo de contratação Premium foi implementado no código, mas ainda não há aprovação para publicar a nova versão como pronta para cobrança.</p>
+    <div class="card">
+      <h2>Por que não há um novo link de instalador?</h2>
+      <p>O instalador precisa sair de um build verificável, passar pelo teste de inicialização em Windows 10/11 x64 e conservar os dados locais ao atualizar. As execuções recentes da automação de build não produziram um pacote novo validado. Nenhum link antigo será apresentado como se incluísse as correções mais recentes.</p>
+    </div>
+    <div class="grid">
+      <section class="card"><h2>Recursos gratuitos</h2><p>O plano Free não exige pagamento. Central de campanhas, rascunhos e configurações são a base prevista. A disponibilidade depende de um instalador funcional.</p></section>
+      <section class="card"><h2>Starter, Pro e Studio</h2><p>Planos de 30 dias pré-pagos. A compra é iniciada no aplicativo Windows e processada no ambiente seguro do PicPay, sem criar conta empresarial separada, após homologação.</p></section>
+    </div>
+    <section class="card">
+      <h2>Etapas que ainda dependem de comprovação</h2>
+      <ul>
+        <li>Gerar e executar o instalador Windows atualizado e conferir sua integridade.</li>
+        <li>Validar a criação do pagamento e a reconciliação de referências incertas com o PicPay.</li>
+        <li>Confirmar a ativação e o bloqueio de recursos Premium de ponta a ponta.</li>
+        <li>Publicar um link HTTPS para o arquivo executável aprovado, não para o código-fonte.</li>
+      </ul>
+      <p><strong>Segurança:</strong> não informe CPF, cartão ou dados de pagamento neste site. O atendimento não é uma página de cobrança.</p>
+      <a class="cta" href="https://wa.me/5521975867586?text=Ol%C3%A1%21%20Quero%20ser%20avisado%20sobre%20a%20vers%C3%A3o%20homologada%20do%20GAIA%20Windows." target="_blank" rel="noopener noreferrer">Consultar disponibilidade pelo WhatsApp</a>
+    </section>
+  </main>
+  <footer><div class="wrap">GAIA · Informações de homologação, sem checkout neste site.</div></footer>
+</body>
+</html>
