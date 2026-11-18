@@ -107,8 +107,8 @@ export async function guestWalletAvailable(){
   if(!guestWalletConfigured||!window.gaiaGuestWallet)return false;
   const r=await fetch(endpoint("/health"),{method:"GET",cache:"no-store"});
   if(!r.ok)return false;
-  const p=await r.json() as {guestCheckoutEnabled?:boolean};
-  return p.guestCheckoutEnabled===true;
+  const p=await r.json() as {guestCheckoutEnabled?:boolean;chargesEnabled?:boolean};
+  return p.guestCheckoutEnabled===true&&p.chargesEnabled===true;
 }
 export async function guestWalletInit(){
   // Do not start an anonymous session automatically, only restore one.
