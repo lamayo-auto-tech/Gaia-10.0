@@ -63,6 +63,56 @@ test("Premium backend accepts higher verified plan without trusting renderer cla
   await verifyDesktopPremium(request(),"pro",respond(receipt("studio",until)));
   await verifyDesktopPremium(request(),"studio",respond(receipt("studio",until)));
 });
+test("Paid guest checkout grants premium only through separately authenticated guest receipt",async()=>{
+  const future=new Date(Date.now()+3_600_000).toISOString();
+  const regular="https://mcyazcafcjefpqawepcy.supabase.co/functions/v1/gaia-wallet-live-gateway/v1/wallet/my-subscription";
+  const guest="https://mcyazcafcjefpqawepcy.supabase.co/functions/v1/gaia-wallet-live-gateway/v1/wallet/guest-subscription";
+  const requested:string[]=[];
+  const fetchGuest=(async(url,init)=>{
+    requested.push(String(url));
+    assert.equal((init?.headers as Record<string,string>).Authorization,"Bearer "+validToken);
+    return String(url)===regular
+      ?Response.json({code:"CONFIRMED_USER_REQUIRED"},{status:401})
+      :String(url)===guest
+        ?Response.json(receipt("pro",future))
+        :Response.json({}, {status:404});
+  }) as typeof fetch;
+  await verifyDesktopPremium(request(),"starter",fetchGuest);
+  await verifyDesktopPremium(request(),"pro",fetchGuest);
+  assert.deepEqual(requested,[regular,guest,regular,guest]);
+});
+
+test("Unpaid or inaccessible guest cannot bypass server-side premium verification",async()=>{
+  const regular="https://mcyazcafcjefpqawepcy.supabase.co/functions/v1/gaia-wallet-live-gateway/v1/wallet/my-subscription";
+  const guest="https://mcyazcafcjefpqawepcy.supabase.co/functions/v1/gaia-wallet-live-gateway/v1/wallet/guest-subscription";
+  const until=new Date(Date.now()+3_600_000).toISOString();
+  for(const [body,status] of [
+    [receipt("free",until,"none"),200],
+    [receipt("pro",until,"none"),200],
+    [receipt("pro",new Date(Date.now()-1000).toISOString()),200],
+    [{code:"GUEST_CHECKOUT_NOT_ENABLED"},503]
+  ] as const){
+    const routes:string[]=[];
+    const mock=(async(url)=>{
+      routes.push(String(url));
+      return Response.json(String(url)===regular?{code:"CONFIRMED_USER_REQUIRED"}:body,
+        {status:String(url)===regular?401:status});
+    }) as typeof fetch;
+    await assert.rejects(verifyDesktopPremium(request(),"starter",mock),
+      (e:unknown)=>["BILLING_ACCESS_REQUIRED","BILLING_PROVIDER_UNAVAILABLE"].includes(
+        (e as {code:string}).code));
+    assert.deepEqual(routes,[regular,guest]);
+  }
+});
+
+test("403 from normal subscription never falls back to guest route",async()=>{
+  let calls=0;
+  const deny=(async()=>{calls++;return Response.json({code:"NOT_AUTHORIZED"},{status:403});}) as typeof fetch;
+  await assert.rejects(verifyDesktopPremium(request(),"starter",deny),
+    (e:unknown)=>(e as {code:string}).code==="BILLING_ACCESS_REQUIRED");
+  assert.equal(calls,1);
+});
+
 test("Remote identity or licensing unavailable never grants premium permissions",async()=>{
   await assert.rejects(verifyDesktopPremium(request(),"starter",respond({},401)),
     (e:unknown)=>(e as {code:string}).code==="BILLING_ACCESS_REQUIRED");
