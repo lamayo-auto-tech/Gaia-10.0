@@ -54,7 +54,7 @@ test("unresolved PicPay order prevents new purchase and rolls back",async()=>{
   assert.equal(a.calls.some(x=>x.sql.includes("INSERT INTO")),false);
 });
 test("repeated intent returns existing order without new charge",async()=>{
-  const a=db({existing:{order_id:oid,idempotency_key:idem,provider:"stripe",
+  const a=db({existing:{order_id:oid,buyer_id:buyerId,idempotency_key:idem,provider:"stripe",
     plan_code:"starter",status:"uncertain"}});
   const out=await windowsProviderOrderStore(a.pool,{checkoutEnabled:true}).reserve(req);
   assert.equal(out.reused,true);
@@ -62,13 +62,20 @@ test("repeated intent returns existing order without new charge",async()=>{
   assert.equal(a.calls.some(x=>x.sql.includes("INSERT INTO")),false);
 });
 test("different idempotency or missing membership is rejected",async()=>{
-  for(const options of [{existing:{order_id:oid,idempotency_key:"other",
+  for(const options of [{existing:{order_id:oid,buyer_id:buyerId,idempotency_key:"other",
     provider:"stripe",plan_code:"starter"}},{member:false}]){
     const a=db(options);
     await assert.rejects(windowsProviderOrderStore(a.pool,{checkoutEnabled:true}).reserve(req));
     assert.equal(a.calls.some(x=>x.sql==="ROLLBACK"),true);
     assert.equal(a.calls.some(x=>x.sql.includes("INSERT INTO")),false);
   }
+});
+test("another buyer cannot recover the same tenant's pending reference",async()=>{
+  const a=db({existing:{order_id:oid,buyer_id:"123e4567-e89b-42d3-a456-426614174009",
+    idempotency_key:idem,provider:"stripe",plan_code:"starter",status:"pending"}});
+  await assert.rejects(windowsProviderOrderStore(a.pool,{checkoutEnabled:true}).reserve(req),
+    /EXISTING_ORDER_REQUIRES_REVIEW/);
+  assert.equal(a.calls.some(x=>x.sql==="ROLLBACK"),true);
 });
 test("provider references and creation state transitions are checked",async()=>{
   const a=db(),s=windowsProviderOrderStore(a.pool,{checkoutEnabled:true});
