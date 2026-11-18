@@ -1,0 +1,55 @@
+# GAIA macOS + Mobile | Primeira fase
+
+Data: 18/11/2026  
+Branch: feature/gaia-macos-mobile-netlify-20261118  
+Base: fix/gaia-provider-foundation-20261118 (sem mesclar na master)
+
+## Entrega de código
+
+### GAIA Mobile (Android/iOS, PWA)
+
+- mobile/: planejador responsivo de campanhas com plataformas, orçamentos, estados, resumo e backup JSON
+- mobile/store.mjs: validação dos registros, limite de itens e importação/exportação locais. Nenhuma chave, senha bancária ou credencial de serviço deve ser inserida
+- mobile/manifest.webmanifest e service-worker.js: PWA e cache apenas dos arquivos estáticos públicos, sem respostas de API, cookies ou tokens
+- mobile/_headers: CSP que bloqueia scripts externos, cookies de terceiros, iframe, câmera e pagamentos
+- netlify.toml: Netlify publica o diretório mobile, depois da validação por scripts/check-mobile-release.mjs
+
+Este é um Companion de planejamento local. Não há sincronização com o GAIA Desktop, envio de campanhas, IA remota, pagamentos nem licenças Premium.
+
+## Publicação pela Netlify
+
+1. Entrar em https://app.netlify.com
+2. Escolher Add new project > Import an existing project > GitHub e conceder acesso ao repositório privado keday49c/Gaia-10.0.
+3. Selecionar para avaliação a branch feature/gaia-macos-mobile-netlify-20261118.
+4. Respeitar o netlify.toml na raiz: build com Node 24 usando node scripts/check-mobile-release.mjs e publish directory mobile.
+5. Verificar no endereço GERADO pela própria Netlify a PWA, cache/offline e instalação em um dispositivo Android/iOS.
+6. Conservar o mesmo domínio/Site ID Netlify ao publicar versões posteriores. Não criar novo subdomínio por versão.
+
+Conexão Netlify com o ChatGPT: não encontrada na relação de ferramentas atual. Portanto, estes arquivos estão versionados, porém nenhum deploy Netlify foi comprovado e nenhum endereço inventado deve ser anunciado.
+
+## GAIA macOS Companion Candidate
+
+- desktop/macos/main.cjs: shell Electron com protocolo privado gaia://app, CSP, sandbox, contextIsolation, nodeIntegration falso e perfil local isolado
+- O shell compartilha o planejador mobile local, sem depender do backend Windows, DPAPI, PostgreSQL nem credenciais de anúncio
+- scripts/build-macos.mjs: pacote candidate macOS arm64 Apple Silicon e x64 Intel, com arquivos DMG, hashes SHA-256 e manifestos de procedência
+- .github/workflows/macos-companion.yml: workflow para executar em runner macOS e anexar os DMGs como artefatos de Actions, não como release pública
+- Sem Apple Developer ID, assinatura e notarização. A publicação para usuários finais exige testes nativos e assinatura
+
+## Verificações
+
+- Node.js 24.22.3, sandbox isolado: scripts/check-mobile-release.mjs passou, verificando 9 arquivos estáticos e regras de distribuição
+- node --test tests/mobile/*.test.mjs: 11/11 casos aprovados; 0 falhas
+- Testes incluem criação e edição de campanhas, backup, importação inválida, limites, XSS, headers/CSP e isolamento Electron macOS
+- Ainda faltam: build macOS em runner, smoke macOS nativo, publicação Netlify, teste PWA em Android/iPhone, backend remoto autenticado e sincronização
+
+## Site e versões
+
+- website/plataformas.html: apresenta Windows, Mac e Mobile com estado de disponibilidade real. Mac e Mobile aparecem como Em breve; nenhum instalador inexistente ou URL Netlify não confirmado é divulgado
+- website/index.html: navegação para plataformas e interesse, sem mudar a URL já conhecida pelos clientes
+- O site antigo Render continua dependente da regularização financeira, separada do desenvolvimento do Mac/PWA
+
+## Evolução para GAIA completo
+
+O GAIA Windows usa PostgreSQL local, DPAPI e empacotador NSIS, que não podem ser simplesmente movidos para Mac ou celular. Para paridade completa serão necessários drivers PostgreSQL universais ou serviço remoto HTTPS, criptografia Keychain no Mac, sincronização autenticada entre dispositivos, permissões de anúncios, assinatura/notarização Apple, uma API multi-tenant e testes financeiros. Nunca guardar tokens Stripe ou chaves de IA no PWA.
+
+Estado: primeira fase de código concluída e testada isoladamente. Não anunciar DMG ou aplicativo Netlify como lançados, nem ativar cobrança comercial.
