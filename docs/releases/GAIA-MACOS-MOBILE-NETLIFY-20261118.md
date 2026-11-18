@@ -53,3 +53,10 @@ Conexão Netlify com o ChatGPT: não encontrada na relação de ferramentas atua
 O GAIA Windows usa PostgreSQL local, DPAPI e empacotador NSIS, que não podem ser simplesmente movidos para Mac ou celular. Para paridade completa serão necessários drivers PostgreSQL universais ou serviço remoto HTTPS, criptografia Keychain no Mac, sincronização autenticada entre dispositivos, permissões de anúncios, assinatura/notarização Apple, uma API multi-tenant e testes financeiros. Nunca guardar tokens Stripe ou chaves de IA no PWA.
 
 Estado: primeira fase de código concluída e testada isoladamente. Não anunciar DMG ou aplicativo Netlify como lançados, nem ativar cobrança comercial.
+
+## Resultado final do workflow e dependência externa
+
+- Workflow macOS https://github.com/keday49c/Gaia-10.0/actions/runs/44398593144: **failure** antes de iniciar, **0 steps**, **nenhum runner atribuído**. A causa administrativa do bloqueio do Actions não foi confirmada; GitHub Enterprise por si só não prova que os runners estão liberados.
+- **Nenhum DMG foi criado ou publicado** por esta execução. A rotina scripts/build-macos.mjs permanece preparada para executar em macOS quando houver runner.
+- O modo Netlify sem Electron (base=mobile, publish=.) foi validado com Node.js 24.22.3: verificador de arquivos **PASS** e **11/11 testes PASS**. Ainda não existe deploy Netlify autenticado por esta conversa.
+- O site Wix existente foi atualizado com https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/plataformas.html . Mac e Mobile continuam marcados como Em breve até que URLs reais sejam confirmadas.
