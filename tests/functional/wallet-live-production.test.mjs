@@ -306,6 +306,12 @@ test("Candidate installer includes every direct desktop purchase import",()=>{
  const fileEnd=build.indexOf('const candidateBuild',fileStart);
  assert.ok(fileStart>0 && fileEnd>fileStart);
  const staged=build.slice(fileStart,fileEnd);
+ // A new import in desktop/main.mjs must not silently disappear from NSIS.
+ const imports=[...main.matchAll(/from "\\.\\/([^"]+)"/g)].map(match=>match[1]);
+ assert.ok(imports.length>=5);
+ for(const imported of imports)
+   assert.ok(staged.includes('"'+imported+'"'),
+     "Missing packaged desktop/main.mjs import "+imported);
  for(const name of candidates){
    assert.ok(staged.includes('"'+name+'"'),"Missing staged module "+name);
    assert.ok(build.includes('["resources/app/desktop/'+name+'",'),
