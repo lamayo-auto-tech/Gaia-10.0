@@ -203,7 +203,7 @@ test("GAIA Windows accepts PicPay checkout URL with required query parameters",(
 
 test("Guest checkout cannot issue charges without server feature gate and authenticated guest identity",()=>{
  assert.match(edge,/GAIA_WALLET_GUEST_CHECKOUT_ENABLED/);
- assert.match(edge,/if\(Deno\.env\.get\("GAIA_WALLET_GUEST_CHECKOUT_ENABLED"\)!=="true"\)/);
+ assert.match(edge,/if\(!recoveryOnly &&\s*Deno\.env\.get\("GAIA_WALLET_GUEST_CHECKOUT_ENABLED"\)!=="true"\)/);
  assert.match(edge,/const id=await userId\(req,true\)/);
  assert.match(edge,/const guest=allowAnonymous&&u\.is_anonymous===true/);
  assert.match(edge,/const result=await checkout\(id,data\)/);
@@ -324,4 +324,22 @@ test("Candidate installer includes every direct desktop purchase import",()=>{
    assert.ok(installer.includes(name+'" 0 electron_runtime_missing'),
      "Missing Electron runtime NSIS gate "+name);
  }
+});
+
+test("Guest payment recovery is independent of new charge release flags",()=>{
+ const recovery=guestSession.slice(guestSession.indexOf("export const guestWalletRecoveryConfigured="));
+ assert.match(recovery,/export const guestWalletConfigured=\s*guestWalletRecoveryConfigured/);
+ assert.match(recovery,/if\(create&&!guestWalletConfigured\)/);
+ assert.match(recovery,/if\(!guestWalletRecoveryConfigured\|\|!window\.gaiaGuestWallet\)return null/);
+ assert.match(guestUI,/try\{available=await guestWalletAvailable\(\);\}catch\{\}/);
+ assert.match(guestUI,/const status=await guestWalletInit\(\)/);
+});
+test("Both payer and gateway enforce CPF check digits before reserving charges",()=>{
+ const validator=readFileSync(new URL("../../client/src/features/validCpf.ts",import.meta.url),"utf8");
+ assert.match(validator,/function validCpf\(/);
+ assert.match(validator,/digit===10\?0:digit/);
+ assert.match(edge,/function validCpf\(/);
+ assert.match(edge,/!validCpf\(buyer\.document\)/);
+ const start=guestUI.slice(guestUI.indexOf("async function start("));
+ assert.ok(start.indexOf("if(!validCpf(cpf))") < start.indexOf("await guestWalletEnroll()"));
 });
