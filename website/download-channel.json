@@ -1,0 +1,15 @@
+{
+  "schema": "gaia.public.download-channel.v1",
+  "product": "GAIA Windows",
+  "platform": "windows-x64",
+  "latestVersion": "1.5.0",
+  "downloadAvailable": false,
+  "publisherApproved": false,
+  "windowsExecutionValidated": false,
+  "signed": false,
+  "artifact": null,
+  "sha256": null,
+  "downloadUrl": null,
+  "statusText": "O download está temporariamente indisponível. Fale com o atendimento para receber orientações.",
+  "updatedOn": "2026-11-18"
+}
