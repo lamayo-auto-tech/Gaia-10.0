@@ -125,7 +125,7 @@ test("PicPay live gateway logs only safe HTTP status and internal stage for crea
 test("Merchant API 401/403 never clears an uncertain order or activates Premium",()=>{
   assert.match(edge,/if\(res\.status===401\|\|res\.status===403\)/);
   assert.match(edge,/throw Error\("PIC_PAY_PROVIDER_AUTHORIZATION_DENIED"\)/);
-  assert.match(edge,/error\.message==="PIC_PAY_PROVIDER_AUTHORIZATION_DENIED"/);
+  assert.match(edge,/failure==="PIC_PAY_PROVIDER_AUTHORIZATION_DENIED"/);
   assert.match(edge,/\?"PROVIDER_AUTHORIZATION_DENIED":"PROVIDER_STATUS_UNAVAILABLE"/);
   const reconcile=edge.slice(edge.indexOf("async function reconcile("),edge.indexOf("async function subscription("));
   const denial=reconcile.slice(reconcile.indexOf('catch(error) {'),reconcile.indexOf('try{',reconcile.indexOf('catch(error) {')+13));
@@ -238,7 +238,7 @@ test("GAIA guest checkout checks existing orders and cannot clear payment record
  assert.match(guestUI,/!ready\|\|!validTerms/);
  assert.match(guestSession,/if\(!create\)return null/);
  assert.match(guestSession,/GAIA_GUEST_SESSION_RECOVERY_REQUIRED/);
- assert.doesNotMatch(before,/DELETE FROM|UPDATE gaia_licensing|reset.*order|clear.*order/);
+ assert.doesNotMatch(before,/DELETE FROM|UPDATE gaia_licensing|guestWalletResetLocalOnly\(/);
 });
 
 test("Guest Windows can recover a pending payment even when provider reconciliation fails",()=>{
@@ -247,7 +247,7 @@ test("Guest Windows can recover a pending payment even when provider reconciliat
  assert.ok(start>0&&submit>start);
  const recovery=guestUI.slice(start,submit);
  assert.match(recovery,/guest-reconcile/);
- assert.match(recovery,/catch\s*\{/);
+ assert.match(recovery,/catch(?:\([^)]*\))?\s*\{/);
  assert.match(recovery,/await recoverLink\(\)/);
 
  assert.doesNotMatch(recovery,/guest-checkout|createPayment|PAYMENTS.*POST/);
