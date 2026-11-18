@@ -84,10 +84,10 @@
             channel.publisherApproved !== true ||
             channel.windowsExecutionValidated !== true ||
             channel.signed !== true ||
-            !/^\\d+\\.\\d+\\.\\d+$/.test(channel.latestVersion ?? '') ||
+            !/^\d+\.\d+\.\d+$/.test(channel.latestVersion ?? '') ||
             !/^[a-f0-9]{64}$/i.test(channel.sha256 ?? '') ||
             typeof channel.downloadUrl !== 'string' ||
-            !/^gaia-[a-zA-Z0-9._-]+-windows-x64\\.exe$/.test(channel.artifact ?? ''))
+            !/^gaia-[a-zA-Z0-9._-]+-windows-x64\.exe$/.test(channel.artifact ?? ''))
           return;
         let url;
         try { url = new URL(channel.downloadUrl); } catch { return; }
