@@ -28,3 +28,15 @@ Na árvore de trabalho oficial com Node 24/npm 11: npm ci; npm run contracts:che
 Os testes localmente executados em Node 22 são somente isolados, não homologação de transação real ou release Windows. Stripe WEB mensal por workspace segue preservado.
 
 STATUS: NO-GO comercial. Sem Stripe/PSP real homologado, sem licenças novas comprovadas, sem EXE atualizado e sem novo download autorizado.
+
+## Execução complementar: ledger e reserva conservadora (18/11/2026)
+
+- Migration **somente na branch**: `services/licensing/migrations/20261118_windows_provider_ledger_staging.sql`; quatro tabelas privadas adicionais (`windows_provider_orders`, `windows_provider_webhook_inbox`, `windows_provider_receipts`, `windows_provider_entitlements`), sem alterar ou apagar tabelas PicPay. Os recibos e direitos possuem vínculos compostos com mesmo comprador, tenant, plano, provedor, ambiente e valor; a licença exige identificador de dispositivo.
+- Teste 1 no Supabase `GAIA-Licensing-Sandbox`: executar a migration DDL com `BEGIN` e `ROLLBACK` explícito passou. Teste 2: verificar quatro tabelas com RLS, sem concessões a `anon`/`authenticated`, e índices críticos; passou.
+- Teste 3: esquema temporário `gaia_ddl_validation2`, comprador fictício, pedido Stripe TEST fictício, chave de idempotência repetida rejeitada, segundo recibo rejeitado, direito fictício associado ao recibo existente; passou. Transação revertida. Consulta de controle confirmou esquema temporário ausente e **zero tabelas novas aplicadas no schema financeiro real**.
+- Módulo `services/licensing/windows-provider-orders.mjs`: disabled por padrão; valida identidade Auth fornecida pelo backend, membership, termos, preços e criação do pedido TEST sob o mesmo advisory lock usado no PicPay. Pedidos PicPay unresolved bloqueiam novas compras; referências idempotentes são recuperadas sem nova cobrança. Fluxo de criação é somente reserva no banco, sem Stripe/PSP. Finalização de uma tentativa já iniciada não depende da flag de *novas* vendas.
+- Testes isolados locais: `node --test tests/functional/*.test.mjs`, **21/21 PASS** no Node.js 22.16.0. A nova suíte de pedidos usa pool PostgreSQL falso (não é teste de banco real). A suíte oficial Node 24 permanece sem runner GitHub; não declarar homologação.
+- Verificação pós-teste do projeto: quatro ordens PicPay históricas, zero entitlements e um callback queued preservados. Não há pagamento ou licença Premium novos.
+- Cuidado de integração: não vincular `windowsProviderOrderStore` a rotas, UI ou billing live antes de aplicar migration versionada em staging com backup/rollback, testar transações concorrentes reais, Stripe test API, Pix PSP e callbacks assinados. A versão web Stripe assinatura mensal permanece independente.
+
+**Resultado:** base de persistência preparada, ainda não implantada. NO-GO comercial.
