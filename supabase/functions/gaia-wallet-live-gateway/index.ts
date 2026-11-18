@@ -556,7 +556,16 @@ Deno.serve(async(req:Request)=>{
   // Requires explicitly enabled server feature and Supabase anonymous sign-ins.
   // Never bypass order reconciliation or grant a license from browser state.
   if(path.includes("/v1/wallet/guest-")){
-    if(Deno.env.get("GAIA_WALLET_GUEST_CHECKOUT_ENABLED")!=="true")
+    // Disabling NEW guest purchases must not revoke previously paid access.
+    // Existing identities may still read receipts, resume a pending link,
+    // and safely reconcile their own order. New checkout/enrollment remains off.
+    const recoveryOnly=
+      (req.method==="GET"&&(
+        path.endsWith("/v1/wallet/guest-subscription")||
+        path.endsWith("/v1/wallet/guest-pending-checkout")))||
+      (req.method==="POST"&&path.endsWith("/v1/wallet/guest-reconcile"));
+    if(!recoveryOnly &&
+       Deno.env.get("GAIA_WALLET_GUEST_CHECKOUT_ENABLED")!=="true")
       return response(503,{code:"GUEST_CHECKOUT_NOT_ENABLED"},origin);
     const id=await userId(req,true);
     if(!id)return response(401,{code:"GUEST_SESSION_REQUIRED"},origin);
