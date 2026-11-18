@@ -1,5 +1,6 @@
 import { appearanceStore, trustedAppearanceSender } from "./appearance.mjs";
 import { guestWalletSessionStore } from "./guest-wallet-session.mjs";
+import { trustedPicPayCheckoutUrl } from "./checkout-url.mjs";
 import { externalHelpUrl, openExternalHelp } from "../shared/external-help.mjs";
 import { languageStore } from "./language.mjs";
 import { translate } from "../shared/languages.mjs";
@@ -23,17 +24,6 @@ import { join, isAbsolute } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 const directory = fileURLToPath(new URL(".", import.meta.url));
 const candidate = existsSync(join(directory,"candidate.marker"));
-// Only PicPay-hosted checkout pages may leave the GAIA payment screen.
-function trustedPicPayCheckoutUrl(raw) {
-  if (typeof raw !== "string" || raw.length > 4096) return false;
-  try {
-    const u = new URL(raw);
-    return u.protocol === "https:" &&
-      u.hostname === "app.picpay.com" &&
-      u.port === "" && !u.username && !u.password && !u.hash &&
-      u.pathname.startsWith("/checkout/");
-  } catch { return false; }
-}
 // Both evaluation and commercial Windows builds enforce the same Free/Premium
 // server boundary; a renderer-only toggle never authorizes paid operations.
 process.env.GAIA_DESKTOP_FREEMIUM_ENABLED="true";
