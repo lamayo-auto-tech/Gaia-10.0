@@ -195,7 +195,7 @@ const candidateBuild = process.env.GAIA_WINDOWS_BUILD_CHANNEL === "candidate";
 if (candidateBuild) {
   await writeFile(join(app, "desktop/candidate.marker"), "GAIA development candidate\\n");
   // TPM signing helper ships only in the development candidate. It does not
-  // enroll keys or enable paid licenses; 1.4.0 stable stays untouched.
+  // enroll keys or enable paid licenses; the stable channel remains isolated until release approval.
   await cp(join(root, "desktop/tpm-device.mjs"), join(app, "desktop/tpm-device.mjs"));
   await cp(join(root, "desktop/tpm-signer.ps1"), join(app, "desktop/tpm-signer.ps1"));
 }
@@ -292,7 +292,7 @@ function signWindows(file) {
 signWindows(join(distribution, "GAIA.exe"));
 const outputName = candidateBuild
   ? `gaia-${pkg.version}-candidate-${sourceCommit.slice(0,12)}-windows-x64.exe`
-  : "gaia-1.4.0-windows-x64.exe";
+  : `gaia-${pkg.version}-windows-x64.exe`;
 const output = join(root, outputName);
 const args = [
   `${process.platform === "win32" ? "/" : "-"}INPUTCHARSET`,
