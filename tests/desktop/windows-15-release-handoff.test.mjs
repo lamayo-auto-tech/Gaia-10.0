@@ -86,15 +86,16 @@ test("customer diagnostic is byte-identical to the audited source and linked fro
   assert.match(diagnostic,/originalProfileUntouched = \$true/);
   assert.match(diagnostic,/--user-data-dir=/);
   assert.doesNotMatch(diagnostic,/Remove-Item|ExecutionPolicy Bypass|GITHUB_TOKEN/);
-  assert.match(status,/Não há cobrança comercial liberada/i);
+  assert.match(status,/download está temporariamente indisponível/i);
 });
 
-test("legal text separates PicPay legacy from the noncommercial 1.5 Candidate",()=>{
+test("public legal and status pages are appropriate for customers",()=>{
   const legal=read("website/termos-contratacao.html");
   const status=read("website/status.html");
-  assert.match(legal,/1\.5\.0 Candidate/);
-  assert.match(legal,/pagamentos desabilitados/);
-  assert.match(legal,/PicPay se referem ao fluxo legado/);
-  assert.match(legal,/Stripe ou Pix por CNPJ/);
-  assert.match(status,/homologação financeira Stripe\/Pix/);
+  assert.match(legal,/contratação de planos Premium está temporariamente indisponível/i);
+  assert.match(legal,/Stripe e Pix/i);
+  assert.match(legal,/não realiza pagamentos fora|Não realize pagamentos fora/i);
+  assert.doesNotMatch(legal,/gaia-wallet-2026\.11|Candidate disponível|P-256/i);
+  assert.match(status,/central de downloads/i);
+  assert.doesNotMatch(status,/Node\.js|GitHub Actions|homologação financeira|Candidate/i);
 });
