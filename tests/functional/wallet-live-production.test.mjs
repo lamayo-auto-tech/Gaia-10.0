@@ -240,3 +240,28 @@ test("GAIA guest checkout checks existing orders and cannot clear payment record
  assert.match(guestSession,/GAIA_GUEST_SESSION_RECOVERY_REQUIRED/);
  assert.doesNotMatch(before,/DELETE FROM|UPDATE gaia_licensing|reset.*order|clear.*order/);
 });
+
+test("Guest Windows can recover a pending payment even when provider reconciliation fails",()=>{
+ const start=guestUI.indexOf("async function refresh()");
+ const submit=guestUI.indexOf("async function start(",start);
+ assert.ok(start>0&&submit>start);
+ const recovery=guestUI.slice(start,submit);
+ assert.match(recovery,/guest-reconcile/);
+ assert.match(recovery,/catch\s*\{/);
+ assert.match(recovery,/await recoverLink\(\)/);
+ assert.match(recovery,/Recuperar link do pagamento existente/);
+ assert.doesNotMatch(recovery,/guest-checkout|createPayment|PAYMENTS.*POST/);
+ const view=guestUI.slice(submit);
+ assert.match(view,/openOrder\?\.status==="pending"/);
+ assert.match(view,/onClick=\{\(\)=>void recoverPending\(\)\}/);
+ assert.match(view,/openCheckout\(url\)/);
+});
+test("Guest licenses require independent private server verification, never browser assertions",()=>{
+ const guard=readFileSync(new URL("../../server/src/http/desktop-freemium.ts",import.meta.url),"utf8");
+ assert.match(guard,/\/v1\/wallet\/my-subscription/);
+ assert.match(guard,/\/v1\/wallet\/guest-subscription/);
+ assert.match(guard,/if\(response\.status===401\)/);
+ assert.match(guard,/response=await fetchImpl\(guestStatusUrl,init\)/);
+ assert.match(guard,/value\?\.status!=="active"/);
+ assert.match(guard,/expires<=Date\.now\(\)/);
+});
