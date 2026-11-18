@@ -47,7 +47,8 @@ export default function GuestWalletCheckout(){
         const available=await guestWalletAvailable();
         if(!mounted)return;
         setReady(available);
-        if(!available)return;
+        // Even if new purchases are paused, existing customers must be able
+        // to recover their receipt and premium entitlements.
         const status=await guestWalletInit();
         if(!mounted||!status)return;
         setSubscription(status);
