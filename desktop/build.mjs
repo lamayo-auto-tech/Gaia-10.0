@@ -176,6 +176,8 @@ for (const file of [
 await mkdir(join(app, "desktop"), { recursive: true });
 for (const file of [
   "main.mjs",
+  "guest-wallet-session.mjs",
+  "checkout-url.mjs",
   "appearance.mjs",
   "language.mjs",
   "preload.cjs",
@@ -254,6 +256,9 @@ await cp(
 for (const [relative, minimumSize] of [
   ["resources/component-versions.json", 32],
   ["resources/app/desktop/main.mjs", 1024],
+  ["resources/app/desktop/guest-wallet-session.mjs", 200],
+  ["resources/app/desktop/checkout-url.mjs", 200],
+  ["resources/app/desktop/preload.cjs", 500],
   ["resources/postgres-tools/bin/pg_dump.exe", 16 * 1024],
 ]) {
   const asset = await stat(join(distribution, relative)).catch(() => null);
