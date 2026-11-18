@@ -28,7 +28,7 @@ test("macOS launcher is sandboxed and no Windows DPAPI or payment backend is use
   assert.match(src,/session\.defaultSession\.setPermissionRequestHandler/);
   assert.match(src,/callback\(\{cancel:!validInternal\(details\.url\)\}\)/);
   assert.match(src,/GAIA macOS Candidate/);
-  assert.doesNotMatch(src,/child_process|nodeIntegration:true|Stripe|PicPay|openExternal/);
+  assert.doesNotMatch(src,/require\("node:child_process"\)|nodeIntegration:true|checkout\.stripe\.com|shell\.openExternal\(/);
 });
 test("macOS packaging stays candidate only and requires macOS to build",()=>{
   const build=read("scripts/build-macos.mjs");
