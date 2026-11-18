@@ -156,6 +156,8 @@ async function picpayGet(uri:string){
     console.warn("GAIA_WALLET_RECONCILE_PROVIDER_HTTP",uri.endsWith("/status")?"status":"details",res.status);
     if(res.status===401||res.status===403)
       throw Error("PIC_PAY_PROVIDER_AUTHORIZATION_DENIED");
+    if(res.status===404)
+      throw Error("PIC_PAY_REFERENCE_NOT_FOUND");
     throw Error("PIC_PAY_READ_FAILED");
   }
   if(Number(res.headers.get("content-length")??0)>16384)
@@ -342,11 +344,13 @@ async function reconcile(referenceId:string,id:string|null){
   let receipt;
   try{receipt=await providerPaymentState(referenceId,Number(order.amount_minor));}
   catch(error) {
-    // The provider denied access even though the customer is authenticated
-    // to GAIA. Distinguish merchant API authorization from unpaid status;
-    // no second checkout and no paid entitlement while a receipt is unknown.
-    return {http:503,code:error instanceof Error &&
-      error.message==="PIC_PAY_PROVIDER_AUTHORIZATION_DENIED"
+    // Merchant API 403 and a missing PicPay reference are different failures.
+    // Neither is proof of nonpayment; keep the durable intent locked until
+    // an operator verifies it. No automatic retry and no paid entitlement.
+    const failure=error instanceof Error?error.message:"";
+    if(failure==="PIC_PAY_REFERENCE_NOT_FOUND")
+      return {http:409,code:"PROVIDER_REFERENCE_NOT_FOUND_REVIEW_REQUIRED"};
+    return {http:503,code:failure==="PIC_PAY_PROVIDER_AUTHORIZATION_DENIED"
         ?"PROVIDER_AUTHORIZATION_DENIED":"PROVIDER_STATUS_UNAVAILABLE"};
   }
   try{
