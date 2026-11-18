@@ -32,7 +32,7 @@
   <main class="wrap">
     <p class="eyebrow">Atualizado em 18 de novembro de 2026</p>
     <h1>GAIA 1.5.0: situação do instalador Windows</h1>
-    <p class="intro">A versão 1.5.0 foi preparada no código do GAIA. A publicação do novo executável depende de um build Windows verificável e de testes nativos. Os módulos de pagamentos Stripe/Pix e Premium seguem em homologação, sem cobrança comercial liberada.</p>
+    <p class="intro">O instalador GAIA 1.5.0 Candidate está disponível para avaliação e seu SHA-256 foi confirmado após um download completo. Ainda faltam testes de instalação e inicialização no Windows nativo, assinatura digital e homologação dos pagamentos Stripe/Pix. Não há cobrança comercial liberada.</p>
     <div class="card">
       <h2>Testes financeiros do código</h2>
       <p>Foram executados 42 casos de teste isolados em Node.js 24 para os novos módulos financeiros, reconciliação Stripe e proteção Premium por dispositivo. Os testes usam respostas simuladas de provedores e desafios de assinatura P-256. Não equivalem a um pagamento real confirmado nem a uma licença funcional no Windows.</p>
@@ -42,6 +42,7 @@
       <h2>Baixar o GAIA 1.5.0 Candidate</h2>
       <p>O arquivo GAIA 1.5.0 Candidate foi gerado a partir do código atualizado, com SHA-256 conferido também após um download completo. Foi compilado em Linux para Windows e ainda não passou por execução nativa em Windows 10/11 nem assinatura digital. Use apenas para avaliação, com pagamentos desabilitados.</p>
       <p><a class="cta" href="https://gaia-1-5-candidate-installer.onrender.com/gaia-1.5.0-candidate-82246100864e-windows-x64.exe" target="_blank" rel="noopener noreferrer">Baixar GAIA 1.5.0 (.exe), versão de avaliação</a></p>
+      <p><strong>Já instalou o Candidate?</strong> <a href="diagnosticar-gaia-1.5.ps1" download>Baixe o diagnóstico de inicialização para PowerShell (.ps1)</a>. O script utiliza um perfil temporário, não modifica os dados do GAIA anterior, não exige acesso de administrador e produz um resumo da inicialização. Revise o conteúdo do script antes de executá-lo e não envie arquivos de credenciais.</p>
     </div>
     <div class="grid">
       <section class="card"><h2>Recursos gratuitos</h2><p>O plano Free não exige pagamento. Central de campanhas, rascunhos e configurações são a base prevista. A disponibilidade depende de um instalador funcional.</p></section>
@@ -53,7 +54,7 @@
         <li>Executar o Candidate 1.5.0 em um Windows real, confirmar instalação, inicialização e preservação dos dados locais.</li>
         <li>Homologar uma compra Stripe em modo de teste, uma cobrança Pix no PSP sandbox e a conciliação dos pedidos PicPay anteriores.</li>
         <li>Confirmar a ativação e o bloqueio de recursos Premium de ponta a ponta.</li>
-        <li>Publicar um link HTTPS para o arquivo executável aprovado, não para o código-fonte.</li>
+        <li>Publicar a versão comercial aprovada e assinada digitalmente após teste Windows; o link atual é somente do Candidate de avaliação.</li>
       </ul>
       <p><strong>Segurança:</strong> não informe CPF, cartão ou dados de pagamento neste site. O atendimento não é uma página de cobrança.</p>
       <a class="cta" href="https://wa.me/5521975867586?text=Ol%C3%A1%21%20Quero%20ser%20avisado%20sobre%20a%20vers%C3%A3o%20homologada%20do%20GAIA%20Windows." target="_blank" rel="noopener noreferrer">Consultar disponibilidade pelo WhatsApp</a>
