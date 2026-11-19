@@ -1,5 +1,5 @@
 // Versioned same-origin cache: only public static assets and the app shell.
-const CACHE="gaia-mobile-v1-20261118";
+const CACHE="gaia-mobile-v1-20261119-edit-search";
 const ASSETS=["./","./index.html","./styles.css","./app.js","./store.mjs","./icon.svg","./manifest.webmanifest"];
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
