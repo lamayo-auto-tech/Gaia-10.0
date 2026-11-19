@@ -53,11 +53,15 @@ test("macOS packaging stays candidate only and requires macOS to build",()=>{
   assert.match(build,/MACOS_BUILD_REQUIRES_MACOS_RUNNER/);
   assert.match(build,/["']arm64["'],["']x64["']/);
   assert.match(build,/@electron\/packager@20\.0\.4/);
+  assert.match(build,/electronVersion=pkg\.devDependencies\?\.electron/);
+  assert.match(build,/MACOS_ELECTRON_VERSION_INVALID/);
   assert.match(build,/hdiutil/);
   assert.match(build,/signed:false,notarized:false,macosExecutionValidated:false/);
   const ci=read(".github/workflows/macos-companion.yml");
   assert.match(ci,/runs-on: macos-latest/);
   assert.match(ci,/upload-artifact@v4/);
+  assert.match(ci,/gaia-\$\{version\}-candidate-macos-/);
+  assert.doesNotMatch(ci,/gaia-1\.5\.0-candidate-macos-/);
   assert.doesNotMatch(ci,/create-release|releases\/upload|GAIA_STRIPE_LIVE/);
 });
 test("website describes new platforms without claiming unavailable downloads",()=>{
