@@ -17,7 +17,7 @@ const order = Object.freeze({
   planCode: "starter", amountMinor: 3990, currency: "BRL",
 });
 const price = Object.freeze({
-  id: "price_TEST_MONTHLY_1234", active: true, livemode: false,
+  id: "price_TESTMONTHLY1234", active: true, livemode: false,
   currency: "brl", unit_amount: 3990, type: "recurring",
   recurring: {interval: "month", interval_count: 1},
   billing_scheme: "per_unit",
