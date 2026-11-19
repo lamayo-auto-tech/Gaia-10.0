@@ -99,7 +99,7 @@
             trial.sizeBytes > 50 * 1024 * 1024 &&
             /^[a-f0-9]{64}$/i.test(trial.sha256 ?? '') &&
             /^[a-f0-9]{40}$/i.test(trial.sourceCommit ?? '') &&
-            /^gaia-\\d+\\.\\d+\\.\\d+-candidate-[a-f0-9]{12}-windows-x64\\.exe$/.test(trial.artifact ?? '') &&
+            /^gaia-\d+\.\d+\.\d+-candidate-[a-f0-9]{12}-windows-x64\.exe$/.test(trial.artifact ?? '') &&
             trial.artifact.includes(trial.sourceCommit.slice(0, 12)) &&
             typeof trial.downloadUrl === 'string') {
           let url;
