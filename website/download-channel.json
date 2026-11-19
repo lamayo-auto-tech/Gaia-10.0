@@ -10,6 +10,20 @@
   "artifact": null,
   "sha256": null,
   "downloadUrl": null,
-  "statusText": "O download está temporariamente indisponível. Fale com o atendimento para receber orientações.",
-  "updatedOn": "2026-11-18"
+  "statusText": "O GAIA 1.5.0 para Windows já pode ser baixado para avaliação. A contratação Premium será liberada separadamente.",
+  "updatedOn": "2026-11-19",
+  "candidate": {
+    "available": true,
+    "version": "1.5.0",
+    "channel": "evaluation",
+    "artifact": "gaia-1.5.0-candidate-4acc0c40601c-windows-x64.exe",
+    "downloadUrl": "https://xxd0pxdalras0ymh.public.blob.vercel-storage.com/gaia/windows/1.5.0/49abc33b7603ebbd/gaia-1.5.0-candidate-4acc0c40601c-windows-x64.exe?download=1",
+    "sourceCommit": "4acc0c40601c502d97b6a6a235f4e1301342e95d",
+    "sha256": "49abc33b7603ebbd32c9eb0df15cd5b8020d06f74978a7f4d4962a1e42ab5e8c",
+    "sizeBytes": 156887334,
+    "signed": false,
+    "windowsExecutionValidated": false,
+    "paymentUseAllowed": false,
+    "publicDownloadVerified": true
+  }
 }

@@ -2,8 +2,8 @@
   "schema": "gaia.public.upcoming.v1",
   "channel": "candidate",
   "version": "1.5.0",
-  "buildStatus": "CANDIDATE_PUBLISHED_EXTERNAL_SHA256_VERIFIED",
-  "artifact": "gaia-1.5.0-candidate-82246100864e-windows-x64.exe",
+  "buildStatus": "CANDIDATE_BLOB_PUBLISHED_EXTERNAL_GET_SHA256_VERIFIED",
+  "artifact": "gaia-1.5.0-candidate-4acc0c40601c-windows-x64.exe",
   "executableCreated": true,
   "sourceBranch": "fix/gaia-provider-foundation-20261118",
   "windowsExecutionValidated": false,
@@ -13,11 +13,11 @@
   "publicDownloadAvailable": false,
   "downloadUrl": null,
   "commercialReleaseApproved": false,
-  "note": "Candidate 1.5.0 gerado, verificado por download completo, disponivel apenas para avaliacao; sem teste nativo Windows, assinatura digital ou pagamentos. Link publico comercial continua bloqueado.",
-  "lastReviewed": "2026-11-18",
-  "sourceCommit": "82246100864ec5fb1de3e91916e941a762ec24d0",
-  "sha256": "d7b8525c63579f57bee86ed9a08c72982f8415e170ae0a9082cf2c58fdaeac9a",
-  "sizeBytes": 156886767,
+  "note": "GAIA 1.5.0 Candidate com download real no Wix/Blob, integridade confirmada; uso de avaliacao, sem assinatura, teste nativo ou pagamentos. Release comercial continua bloqueada.",
+  "lastReviewed": "2026-11-19",
+  "sourceCommit": "4acc0c40601c502d97b6a6a235f4e1301342e95d",
+  "sha256": "49abc33b7603ebbd32c9eb0df15cd5b8020d06f74978a7f4d4962a1e42ab5e8c",
+  "sizeBytes": 156887334,
   "candidatePublicDownloadAvailable": true,
-  "candidateDownloadUrl": "https://gaia-1-5-candidate-installer.onrender.com/gaia-1.5.0-candidate-82246100864e-windows-x64.exe"
+  "candidateDownloadUrl": "https://xxd0pxdalras0ymh.public.blob.vercel-storage.com/gaia/windows/1.5.0/49abc33b7603ebbd/gaia-1.5.0-candidate-4acc0c40601c-windows-x64.exe?download=1"
 }
