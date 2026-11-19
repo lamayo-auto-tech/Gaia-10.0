@@ -30,3 +30,17 @@ Data: 19/11/2026. Canal: Candidate de avaliação, sem pagamentos.
 ## Atualizações futuras
 
 Manter a URL Wix /baixar.html. Para 1.6+, alterar o manifesto website/download-channel.json somente após build, upload e verificação integral do novo EXE. O canal comercial estável permanece bloqueado até testes nativos e assinatura digital.
+
+## Verificação de integridade no Windows sem dependências de desenvolvimento
+
+O script [`scripts/windows/verificar-exe-gaia-1.5.ps1`](../../scripts/windows/verificar-exe-gaia-1.5.ps1) foi incluído na branch de distribuição. Ele **não executa, instala nem desinstala** o GAIA e não altera dados existentes. Não exige Node.js, Git ou privilégios de administrador, mas precisa ser executado no Windows com PowerShell 5.1 ou 7.
+
+Se o EXE com o nome original já estiver na pasta Downloads, dentro da raiz de um checkout local da branch:
+
+```powershell
+powershell -NoProfile -File .\\scripts\\windows\\verificar-exe-gaia-1.5.ps1
+```
+
+Para baixar o EXE original pelo link fixo e validá-lo, use o mesmo comando com `-Download`. O script **nunca sobrescreve** um arquivo existente, usa um arquivo temporário até terminar as verificações e interrompe a operação em caso de tamanho ou hash divergente.
+
+A mensagem `GAIA_WINDOWS_1_5_DOWNLOAD_SHA256_PASS` comprova somente a integridade dos bytes recebidos. O resultado mostra também o estado da assinatura digital, mas **não homologa inicialização, PostgreSQL, banco de dados, pagamentos, funcionalidades Premium nem segurança da instalação**. A homologação nativa completa continua dependente do smoke isolado descrito em `scripts/windows/homologar-gaia-sem-actions.ps1`, mantendo a versão de avaliação fora da distribuição comercial.
