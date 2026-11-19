@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { api, type Schemas } from "../api/product";
 import { Field, Feedback, useAction } from "./ui";
 import PlanBenefits from "./PlanBenefits";
-import PicPayPixInfo from "./PicPayPixInfo";
 function exactMoney(minor: string, currency: string) {
   const value = BigInt(minor),
     digits =
@@ -91,7 +90,6 @@ export default function Billing({
         </p>
       </div>
       <PlanBenefits deployment="web" />
-      <PicPayPixInfo />
       <Feedback action={action} />
       {returned && (
         <p className="notice" role="status">

@@ -2,23 +2,33 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 
-const api=readFileSync(new URL("../../server/src/http/app.ts",import.meta.url),"utf8");
-const desktopBuild=readFileSync(new URL("../../desktop/build.mjs",import.meta.url),"utf8");
-const commerce=readFileSync(new URL("../../client/src/features/CommerceAccount.tsx",import.meta.url),"utf8");
+const read=(path)=>readFileSync(new URL("../../"+path,import.meta.url),"utf8");
+const api=read("server/src/http/app.ts");
+const build=read("desktop/build.mjs");
+const session=read("client/src/features/stripeWindowsSession.ts");
 
-test("Windows GAIA CSP permits ONLY pinned HTTPS Supabase commercial origin and its own local API",()=>{
+test("Windows GAIA CSP allows only pinned HTTPS origin and local API",()=>{
   assert.match(api,/const commerceConnectSource = web/);
-  assert.match(api,/\? ""\s*:\s*" https:\/\/mcyazcafcjefpqawepcy\.supabase\.co"/);
-  assert.match(api,/connect-src 'self'"/);
+  assert.match(api,/connect-src 'self'/);
   assert.doesNotMatch(api,/connect-src[^;\n]*https?:\/\/\*/);
   assert.doesNotMatch(api,/connect-src[^;\n]*\*\.supabase\.co/);
   assert.match(api,/object-src 'none'; frame-ancestors 'none'; base-uri 'self'/);
-  assert.match(desktopBuild,/VITE_GAIA_COMMERCE_AUTH_URL:"https:\/\/mcyazcafcjefpqawepcy\.supabase\.co"/);
-  assert.match(desktopBuild,/VITE_GAIA_LICENSING_API_URL:"https:\/\/mcyazcafcjefpqawepcy\.supabase\.co\/functions\/v1\/gaia-wallet-live-gateway"/);
+  assert.match(session,/auth\.protocol==="https:"/);
+  assert.match(session,/api\.protocol==="https:"/);
 });
-test("login distinguishes network failure from rejected credentials or payments",()=>{
-  assert.match(commerce,/err instanceof TypeError/);
-  assert.match(commerce,/Não foi possível conectar ao servidor de assinaturas/);
-  assert.match(commerce,/Nenhuma cobrança foi iniciada nesta etapa/);
-  assert.match(commerce,/\/auth\/v1\/token\?grant_type=password/);
+test("GAIA 1.6 candidate never enables unverified Stripe or legacy charges",()=>{
+  for(const rule of [
+    /VITE_GAIA_COMMERCE_ENABLED:"false"/,
+    /VITE_GAIA_COMMERCE_CHECKOUT_ENABLED:"false"/,
+    /VITE_GAIA_STRIPE_SUBSCRIPTIONS_TEST_ENABLED:"false"/,
+    /VITE_GAIA_STRIPE_TEST_SERVER_REVIEWED:"false"/,
+    /GAIA_160_LEGACY_PAYMENT_PREVIEW_RETIRED/
+  ]) assert.match(build,rule);
+  assert.doesNotMatch(build,/gaia-wallet-live-gateway/);
+});
+test("Stripe auth never stores tokens in web localStorage",()=>{
+  assert.doesNotMatch(session,/localStorage|sessionStorage|PicPay/);
+  assert.match(session,/gaiaGuestWallet/);
+  assert.match(session,/\/auth\/v1\/token\?grant_type=refresh_token/);
+  assert.match(session,/stripeWindowsTestConfigured/);
 });

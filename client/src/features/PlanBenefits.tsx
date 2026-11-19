@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import GuestWalletCheckout from "./GuestWalletCheckout";
 import StripeWindowsCheckout from "./StripeWindowsCheckout";
 import { activeCommerceTier } from "./commerceAccess";
 import { t } from "../i18n";
@@ -64,7 +63,7 @@ export default function PlanBenefits({
       <p className="eyebrow">{t(local?"GAIA WINDOWS":"GAIA ONLINE")}</p>
       <h2 id="plan-benefits-title">GAIA Free e Premium</h2>
       <p>{local
-        ? "Use o GAIA gratuitamente para organizar seus trabalhos. Os planos de 30 dias pré-pagos usam PicPay no navegador; a assinatura mensal Stripe está em homologação separada, também fora do aplicativo."
+        ? "Use o GAIA gratuitamente. A assinatura mensal Starter, Pro ou Studio utilizará exclusivamente o Checkout hospedado no Stripe, após a homologação financeira e a ativação segura das licenças."
         : "Consulte as condições dos planos GAIA Windows. A cobrança da versão web é gerenciada separadamente."
       }</p>
       {local && (
@@ -80,7 +79,7 @@ export default function PlanBenefits({
           <section className="license-plan-card" key={plan.id}>
             <p className="eyebrow">GAIA {plan.name}</p>
             <strong>{plan.amount}</strong>
-            <small>{plan.id==="free"?"Gratuito":"30 dias de acesso pré-pago"}</small>
+            <small>{plan.id==="free"?"Gratuito":"Valor mensal previsto; contratação em homologação"}</small>
             <p className="eyebrow">{plan.audience}</p>
             <p>{plan.description}</p>
             <h3>O que está incluído</h3>
@@ -89,7 +88,7 @@ export default function PlanBenefits({
             </ul>
             <p className="muted"><strong>Limites:</strong> {plan.limitation}</p>
             {local && plan.id!=="free" &&
-              <a className="btn btn-primary" href="#gaia-commerce-account"
+              <a className="btn btn-primary" href="#gaia-stripe-checkout"
                 onClick={()=>window.dispatchEvent(new CustomEvent("gaia-select-plan",{detail:{plan:plan.id}}))}>
                 {tier===plan.id?"Seu plano atual":"Escolher "+plan.name}
               </a>}
@@ -98,20 +97,16 @@ export default function PlanBenefits({
         ))}
       </div>
       <p className="muted">
-        Os valores pré-pagos PicPay correspondem a 30 dias de acesso,
-        sem renovação automática. A modalidade mensal Stripe continua indisponível comercialmente. O plano GAIA não inclui verba de mídia,
-        créditos de IA ou taxas de terceiros. As integrações externas
-        dependem de autorização do provedor; publicar ou sincronizar
-        não é garantido sem uma conexão validada. A cobrança é externa
-        via PicPay e a liberação exige confirmação do servidor.
+        Os valores informados para os planos Premium correspondem a mensalidades planejadas, não a uma oferta de cobrança já habilitada.
+        O Stripe é o único provedor previsto para novas assinaturas Windows. A liberação depende da confirmação financeira no servidor e da licença assinada e validada.
+        O plano GAIA não inclui verba de anúncios, créditos de IA nem taxas de terceiros. As integrações externas dependem de permissão e disponibilidade dos provedores.
       </p>
       {local && (
         <>
           <h3>Contratação e ativação</h3>
-          <p>Escolha o plano e siga para o pagamento seguro no PicPay, sem criar conta comercial nem senha adicional. Uma sessão protegida identifica esta instalação. A liberação Premium depende do pagamento e da licença confirmados pelo servidor. Não há renovação automática.</p>
-          <GuestWalletCheckout />
+          <p>O pagamento será realizado exclusivamente no site seguro do Stripe, fora do aplicativo. A assinatura mensal e a ativação Premium só serão liberadas depois de uma confirmação financeira verificável e da emissão de licença assinada. Enquanto a homologação não terminar, o modo Free permanece disponível.</p>
           <StripeWindowsCheckout />
-          <p className="muted">O checkout PicPay de 30 dias e a assinatura mensal Stripe são modalidades diferentes. Stripe permanece em homologação e não será cobrado neste aplicativo enquanto o backend não validar o canal TEST e publicar autorização. O preço dos planos não inclui verba de anúncios nem créditos de API de terceiros.</p>
+          <p className="muted">O Stripe ainda está em homologação na GAIA 1.6. Nenhuma compra será iniciada sem autorização do backend. Serviços externos, publicidade e consumo de APIs podem ter custos adicionais.</p>
         </>
       )}
     </article>

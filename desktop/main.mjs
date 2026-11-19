@@ -1,6 +1,6 @@
 import { appearanceStore, trustedAppearanceSender } from "./appearance.mjs";
 import { guestWalletSessionStore } from "./guest-wallet-session.mjs";
-import { trustedPicPayCheckoutUrl, trustedStripeWindowsCheckoutUrl } from "./checkout-url.mjs";
+import { trustedStripeWindowsCheckoutUrl } from "./checkout-url.mjs";
 import { externalHelpUrl, openExternalHelp } from "../shared/external-help.mjs";
 import { languageStore } from "./language.mjs";
 import { translate } from "../shared/languages.mjs";
@@ -86,9 +86,8 @@ if (!app.requestSingleInstanceLock()) {
     contents.setWindowOpenHandler(({ url }) => {
       // Never embed payment in Electron. Only verified provider-hosted
       // Checkout URLs may open in the OS browser; all others remain blocked.
-      const approvedPicPayCheckout = trustedPicPayCheckoutUrl(url);
       const approvedStripeCheckout = trustedStripeWindowsCheckoutUrl(url);
-      if (approvedPicPayCheckout || approvedStripeCheckout)
+      if (approvedStripeCheckout)
         void shell.openExternal(url).catch(() => {
           if (window && !window.isDestroyed())
             void dialog.showMessageBox(window, {
@@ -187,7 +186,7 @@ if (!app.requestSingleInstanceLock()) {
     ipcMain.handle("gaia:guest-wallet:open-checkout", async (event, url) => {
       if(!trustedAppearanceSender(event,window,allowedOrigin))
         throw new Error("GAIA_GUEST_SENDER_NOT_ALLOWED");
-      if(!trustedPicPayCheckoutUrl(url)&&!trustedStripeWindowsCheckoutUrl(url))
+      if(!trustedStripeWindowsCheckoutUrl(url))
         throw new Error("GAIA_GUEST_CHECKOUT_URL_INVALID");
       await shell.openExternal(url);
       return true;

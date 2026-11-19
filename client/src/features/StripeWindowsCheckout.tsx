@@ -1,9 +1,9 @@
 import {useEffect,useRef,useState,type FormEvent} from "react";
 import {
   stripeWindowsTestConfigured,
-  guestWalletEnroll,
-  guestWalletRequest
-} from "./guestWalletSession";
+  stripeWindowsEnroll,
+  stripeWindowsRequest
+} from "./stripeWindowsSession";
 
 // Stripe TEST only. The hosted payment page is opened in the OS browser.
 // This component MUST NOT decide license entitlement from a redirect.
@@ -49,13 +49,13 @@ export default function StripeWindowsCheckout(){
     try{
       // TEST server is the source of readiness. No local boolean can enable
       // checkout without authenticated server acceptance.
-      await guestWalletEnroll();
-      const control=await guestWalletRequest("/v1/stripe/test-subscription/status");
+      await stripeWindowsEnroll();
+      const control=await stripeWindowsRequest("/v1/stripe/test-subscription/status");
       if(control.environment!=="test"||control.checkoutEnabled!==true){
         throw Error("GAIA_STRIPE_TEST_SERVER_NOT_READY");
       }
       if(!attempt.current)attempt.current=crypto.randomUUID();
-      const response=await guestWalletRequest("/v1/stripe/test-subscription/checkout","POST",{
+      const response=await stripeWindowsRequest("/v1/stripe/test-subscription/checkout","POST",{
         planCode:plan,idempotencyKey:attempt.current,
         termsVersion,privacyVersion,acceptedPolicies:true
       });
@@ -77,7 +77,7 @@ export default function StripeWindowsCheckout(){
       setMessage("Stripe TEST indisponível ou pedido em conferência. Nenhuma nova cobrança será repetida automaticamente.");
     }finally{setWorking(false);}
   }
-  return <section className="card" aria-label="Integração Stripe mensal em homologação">
+  return <section id="gaia-stripe-checkout" className="card" aria-label="Assinatura mensal Stripe em homologação">
     <h3>Stripe: assinatura mensal</h3>
     <p className="muted">Canal de homologação. O cartão é preenchido apenas na página segura do Stripe. A renovação Premium depende de fatura paga, verificação no servidor e licença assinada.</p>
     {!stripeWindowsTestConfigured
