@@ -136,7 +136,7 @@ export function verifyStripeSubscriptionWebhook({
  * persistent idempotent ledger, device proof and signed token remain mandatory.
  */
 export function assessStripeSubscriptionPayment({
-  order, price, session, subscription, invoice, lineItems, paymentIntent, charge
+  order, price, session, subscription, invoice, lineItems, paymentIntent, charge, invoicePayments
 }) {
   const reject = reason => Object.freeze({verified: false, reason, grantsPremium: false});
   if (!verifiedOrder(order) || !validMonthlyStripePrice(price, order?.planCode)) {
@@ -166,8 +166,11 @@ export function assessStripeSubscriptionPayment({
       lineItems.data[0].quantity !== 1) {
     return reject("CHECKOUT_LINE_ITEMS_MISMATCH");
   }
+  // From Stripe API 2025-03-31.basil onward, Invoice no longer
+  // necessarily exposes paid, subscription or payment_intent directly.
+  // InvoicePayment records are retrieved separately from the Stripe API.
   if (invoice?.livemode !== false || invoice.status !== "paid" ||
-      invoice.paid !== true || invoice.currency !== "brl" ||
+      invoice.paid === false || invoice.currency !== "brl" ||
       invoice.amount_paid !== order.amountMinor ||
       invoice.amount_remaining !== 0 ||
       id(invoice.customer) !== id(subscription.customer) ||
@@ -175,10 +178,25 @@ export function assessStripeSubscriptionPayment({
         subscription.id) {
     return reject("INVOICE_UNPAID_OR_MISMATCH");
   }
+  const legacyPaymentIntentId = id(invoice.payment_intent);
+  const modernPaymentsProvided = invoicePayments !== undefined;
+  const modernPaymentsValid = modernPaymentsProvided &&
+    invoicePayments?.has_more === false &&
+    invoicePayments?.data?.length === 1 &&
+    invoicePayments.data[0]?.livemode === false &&
+    invoicePayments.data[0]?.status === "paid" &&
+    id(invoicePayments.data[0].invoice) === invoice.id &&
+    invoicePayments.data[0]?.payment?.type === "payment_intent" &&
+    id(invoicePayments.data[0].payment.payment_intent) === paymentIntent?.id &&
+    invoicePayments.data[0]?.amount_paid === order.amountMinor;
+  if ((legacyPaymentIntentId && legacyPaymentIntentId !== paymentIntent?.id) ||
+      (modernPaymentsProvided && !modernPaymentsValid) ||
+      (!legacyPaymentIntentId && !modernPaymentsValid)) {
+    return reject("INVOICE_PAYMENT_INTENT_MISSING_OR_MISMATCH");
+  }
   // Fresh Stripe API reads of the PaymentIntent and Charge are mandatory:
   // a paid invoice alone does not prove that the payment was not reversed.
   if (paymentIntent?.livemode !== false ||
-      id(invoice.payment_intent) !== paymentIntent.id ||
       paymentIntent.status !== "succeeded" ||
       paymentIntent.currency !== "brl" ||
       paymentIntent.amount_received !== order.amountMinor ||
