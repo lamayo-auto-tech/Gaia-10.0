@@ -1,18 +1,18 @@
 {
   "schema": "gaia.public.upcoming.v1",
   "channel": "candidate",
-  "version": "1.6.0",
-  "buildStatus": "SOURCE_READY_WINDOWS_BUILD_BLOCKED",
+  "version": "1.7.0",
+  "buildStatus": "STRIPE_LIVE_SECURITY_AUDIT_AWS_DOMAIN_UNCONFIRMED_WINDOWS_BUILD_PENDING",
   "artifact": null,
   "executableCreated": false,
-  "sourceBranch": "feature/gaia-windows-160-stripe-20261119",
+  "sourceBranch": "feature/gaia-1.7-aws-stripe-security-20261119",
   "windowsExecutionValidated": false,
   "stripeTestPaymentValidated": false,
   "premiumLicenseIssuedOnWindows": false,
   "publicDownloadAvailable": false,
   "downloadUrl": null,
   "commercialReleaseApproved": false,
-  "note": "GAIA Windows 1.6 em desenvolvimento com Stripe exclusivo e licenca assinada. A compilacao Windows, homologacao financeira real e publicacao do EXE 1.6 continuam pendentes. O instalador 1.5 para avaliacao permanece disponivel separadamente.",
+  "note": "GAIA Windows 1.7 em desenvolvimento. Stripe LIVE recebe cobranças no nível da conta, mas checkout GAIA, licenças Premium, Pix, impostos, dominio próprio e instalador 1.7 ainda dependem de validação. Download 1.5 avaliacao preservado.",
   "lastReviewed": "2026-11-19",
   "evaluationCandidate": {
     "version": "1.5.0",
@@ -23,5 +23,11 @@
     "available": true,
     "downloadUrl": "https://xxd0pxdalras0ymh.public.blob.vercel-storage.com/gaia/windows/1.5.0/49abc33b7603ebbd/gaia-1.5.0-candidate-4acc0c40601c-windows-x64.exe?download=1",
     "paymentUseAllowed": false
-  }
+  },
+  "stripeLiveMerchantChargesEnabled": true,
+  "stripeGaiaCheckoutValidated": false,
+  "stripeGaiaWebhookValidated": false,
+  "pixAvailable": false,
+  "domainRegisteredInConnectedAwsAccount": false,
+  "releaseStatus": "NOT_FOR_COMMERCIAL_USE"
 }
