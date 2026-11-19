@@ -40,7 +40,7 @@ if(!mac.includes("GAIA macOS Candidate")||
    throw Error("GAIA_MACOS_COMPANION_UNSAFE");
 if(!mac.includes('preload:join(__dirname,"preload.cjs")')||
    !mac.includes('ipcMain.handle("gaia:backup:save"')||
-   !macPreload.includes('contextBridge.exposeInMainWorld("gaiaMac"')))
+   !macPreload.includes('contextBridge.exposeInMainWorld("gaiaMac"'))
    throw Error("GAIA_MACOS_BACKUP_BRIDGE_INVALID");
 for(const asset of ["mobile/app.js","mobile/store.mjs","mobile/service-worker.js",
   "desktop/macos/main.cjs","desktop/macos/preload.cjs","scripts/build-macos.mjs"]){
