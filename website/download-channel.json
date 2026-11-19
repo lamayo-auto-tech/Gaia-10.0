@@ -10,7 +10,7 @@
   "artifact": null,
   "sha256": null,
   "downloadUrl": null,
-  "statusText": "O GAIA 1.5.0 para Windows já pode ser baixado para avaliação. A contratação Premium será liberada separadamente.",
+  "statusText": "GAIA 1.5.0 disponível apenas para avaliação, sem pagamentos. GAIA Windows 1.6 com Stripe exclusivo está em homologação e ainda não possui instalador validado.",
   "updatedOn": "2026-11-19",
   "candidate": {
     "available": true,
