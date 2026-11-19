@@ -136,7 +136,7 @@ export function verifyStripeSubscriptionWebhook({
  * persistent idempotent ledger, device proof and signed token remain mandatory.
  */
 export function assessStripeSubscriptionPayment({
-  order, price, session, subscription, invoice, lineItems
+  order, price, session, subscription, invoice, lineItems, paymentIntent, charge
 }) {
   const reject = reason => Object.freeze({verified: false, reason, grantsPremium: false});
   if (!verifiedOrder(order) || !validMonthlyStripePrice(price, order?.planCode)) {
@@ -151,9 +151,8 @@ export function assessStripeSubscriptionPayment({
       id(session.customer) !== id(subscription?.customer)) {
     return reject("CHECKOUT_NOT_SETTLED_OR_MISMATCH");
   }
-  if (!trustedStripeWindowsCheckoutUrl(session.url)) {
-    return reject("CHECKOUT_URL_INVALID");
-  }
+  // A completed Checkout Session may return url=null. The URL is checked
+  // before showing checkout, not during post-payment reconciliation.
   if (subscription?.livemode !== false ||
       subscription.status !== "active" ||
       !metaMatches(subscription.metadata, tag) ||
@@ -175,6 +174,22 @@ export function assessStripeSubscriptionPayment({
       id(invoice.subscription ?? invoice.parent?.subscription_details?.subscription) !==
         subscription.id) {
     return reject("INVOICE_UNPAID_OR_MISMATCH");
+  }
+  // Fresh Stripe API reads of the PaymentIntent and Charge are mandatory:
+  // a paid invoice alone does not prove that the payment was not reversed.
+  if (paymentIntent?.livemode !== false ||
+      id(invoice.payment_intent) !== paymentIntent.id ||
+      paymentIntent.status !== "succeeded" ||
+      paymentIntent.currency !== "brl" ||
+      paymentIntent.amount_received !== order.amountMinor ||
+      id(paymentIntent.latest_charge) !== charge?.id ||
+      charge?.livemode !== false ||
+      id(charge.payment_intent) !== paymentIntent.id ||
+      charge.currency !== "brl" ||
+      charge.amount_captured !== order.amountMinor ||
+      charge.paid !== true || charge.captured !== true ||
+      charge.amount_refunded !== 0 || charge.disputed !== false) {
+    return reject("PAYMENT_NOT_CAPTURED_OR_REVERSED");
   }
   const amountSettled = invoice.amount_paid;
   const paidAt = invoice.status_transitions?.paid_at;
