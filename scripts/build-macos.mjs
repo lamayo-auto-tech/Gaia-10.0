@@ -1,5 +1,5 @@
 import {execFileSync} from "node:child_process";
-import {cp,mkdir,readFile,writeFile,stat,readdir} from "node:fs/promises";
+import {cp,mkdir,rm,readFile,writeFile,stat,readdir} from "node:fs/promises";
 import {createHash} from "node:crypto";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -11,9 +11,13 @@ if(!/^\d+\.\d+\.\d+$/.test(version))throw Error("MACOS_VERSION_INVALID");
 if(process.platform!=="darwin")throw Error("MACOS_BUILD_REQUIRES_MACOS_RUNNER");
 const stage=join(root,".local/macos-companion-stage");
 const output=join(root,"artifacts/macos");
+// Always start from clean, dedicated build locations. Never touch user data.
+await rm(stage,{recursive:true,force:true});
+await rm(output,{recursive:true,force:true});
 await mkdir(stage,{recursive:true});
 await mkdir(output,{recursive:true});
 await cp(join(root,"desktop/macos/main.cjs"),join(stage,"main.cjs"));
+await cp(join(root,"desktop/macos/preload.cjs"),join(stage,"preload.cjs"));
 await cp(join(root,"mobile"),join(stage,"mobile"),{recursive:true,force:true});
 await writeFile(join(stage,"package.json"),JSON.stringify({
   name:"gaia-macos-companion",productName:"GAIA macOS Companion",
