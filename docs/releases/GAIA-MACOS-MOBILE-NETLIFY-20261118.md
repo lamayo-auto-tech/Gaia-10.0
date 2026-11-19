@@ -60,3 +60,25 @@ Estado: primeira fase de código concluída e testada isoladamente. Não anuncia
 - **Nenhum DMG foi criado ou publicado** por esta execução. A rotina scripts/build-macos.mjs permanece preparada para executar em macOS quando houver runner.
 - O modo Netlify sem Electron (base=mobile, publish=.) foi validado com Node.js 24.22.3: verificador de arquivos **PASS** e **11/11 testes PASS**. Ainda não existe deploy Netlify autenticado por esta conversa.
 - O site Wix existente foi atualizado com https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/plataformas.html . Mac e Mobile continuam marcados como Em breve até que URLs reais sejam confirmadas.
+
+## Continuação de 19/11/2026: edição, pesquisa e backup nativo
+
+- mobile/store.mjs: implementada edição validada de rascunhos existentes, preservando ID, data de criação e estado.
+- mobile/index.html, mobile/app.js e mobile/styles.css: formulário para editar, cancelar edição e pesquisar campanhas offline por nome, objetivo ou plataforma.
+- mobile/service-worker.js: nome do cache atualizado, evitando servir a versão anterior após receber a nova revisão do app.
+- desktop/macos/preload.cjs: bridge mínima de Electron que só permite solicitar exportação de backup.
+- desktop/macos/main.cjs: validação da origem, limite de tamanho e formato antes de abrir diálogo nativo para escolher destino do backup. O navegador mobile mantém a exportação padrão.
+- scripts/build-macos.mjs: preparação limpa e isolada, cópia do preload e versão do Electron lida do package.json. O workflow de macOS deriva a versão do pacote para suportar 1.6+ sem nomes fixos.
+
+### Resultado dos testes
+
+- Node.js 24.22.3 em sandbox Linux isolado: scripts/check-mobile-release.mjs PASS; node --test tests/mobile/*.test.mjs **15/15 PASS**.
+- Testes adicionais cobrem edição preservando dados, entradas inválidas, busca na UI, isolamento da bridge de exportação e versões dinâmicas de pacote.
+- O build e a execução nativa dos DMGs em Mac Intel e Apple Silicon ainda não foram verificados, nem houve assinatura/notarização Apple.
+- A publicação de aplicativo na Netlify ainda depende de vincular a conta e o repositório privado em https://app.netlify.com/. Nenhum domínio Netlify foi criado ou validado.
+
+### Proteção dos usuários
+
+- Backups do planejador mobile são JSON sem criptografia; o usuário deve guardá-los em local privado. Limpar o navegador pode apagar rascunhos sem backup.
+- O companion macOS não tem checkout Stripe/Pix, backend PostgreSQL Windows, sincronização com contas nem operação de anúncios em produção.
+- O site Wix continua divulgando Mac e Mobile como Em breve, sem instaladores ou links Netlify fictícios.
