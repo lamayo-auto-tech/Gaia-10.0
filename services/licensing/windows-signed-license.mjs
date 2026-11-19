@@ -138,8 +138,12 @@ export function verifyGaiaWindowsLicense(token,{
     // No grace period on expiration: fail closed.
     if(now>=Date.parse(claim.activeUntil))
       return reject("EXPIRED");
+    // A valid Ed25519 signature proves origin and integrity ONLY. It cannot
+    // prove a charge wasn't refunded or a subscription wasn't canceled.
+    // Never return an authoritative paid tier from the offline verifier.
     return Object.freeze({
-      valid:true,tier:claim.planCode,expiresAt:claim.activeUntil,
+      valid:true,tier:"free",signedTier:claim.planCode,premium:false,
+      expiresAt:claim.activeUntil,
       licenseId:claim.licenseId,invoiceId:claim.invoiceId,
       requiresOnlineRevocationCheck:true
     });
