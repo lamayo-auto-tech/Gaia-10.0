@@ -2,7 +2,7 @@
   "schema": "gaia.public.upcoming.v1",
   "channel": "candidate",
   "version": "1.8.0",
-  "buildStatus": "AWS_EDGE_PROVISIONING_CARD_ONLY_PAYMENT_E2E_PENDING",
+  "buildStatus": "AWS_PUBLIC_SITE_DEPLOYED_BACKEND_WINDOWS_AND_BILLING_BLOCKED",
   "artifact": null,
   "executableCreated": false,
   "sourceBranch": "feature/gaia-1.8-aws-migration-card-stripe-20261119",
@@ -12,7 +12,7 @@
   "publicDownloadAvailable": false,
   "downloadUrl": null,
   "commercialReleaseApproved": false,
-  "note": "GAIA 1.8 em migracao AWS: Route53 zona DNS de gaiaautomacao.com criada, registro do dominio nao concluido; AWS S3/CloudFront/WAF em implantacao; Stripe LIVE com cartao habilitado na conta e Portal GAIA criado; checkout/servico de licencas Premium e instalador Windows ainda nao homologados. Download de avaliacao 1.5 preservado.",
+  "note": "AWS site publico 1.8 implantado com HTTPS, 31 objetos S3 privados, CloudFront e WAF. Dominio gaiaautomacao.com possui zona Route53 mas ainda nao foi registrado. Stripe LIVE cartao habilitado na conta, Portal GAIA criado, cofre sem chaves; checkout/assinatura Premium e EXE Windows 1.8 nao liberados.",
   "lastReviewed": "2026-11-19",
   "evaluationCandidate": {
     "version": "1.5.0",
@@ -35,5 +35,12 @@
   "domainName": "gaiaautomacao.com",
   "awsHostedZoneId": "Z093543421T1IES1K2SUU",
   "domainPurchased": false,
-  "awsBackendDeployed": false
+  "awsBackendDeployed": false,
+  "awsCloudFrontDeployed": true,
+  "awsPublicWebsiteUrl": "https://d8enwr2wi9twq.cloudfront.net/",
+  "awsPublicWebsiteFiles": 31,
+  "awsCloudFrontDistributionId": "E2A8MOGQPS9YOI",
+  "awsSiteProtection": "CloudFront-OAC-S3-private-WAF-rate-limit",
+  "awsWindowsBuildConnectionStatus": "PENDING_GITHUB_APP_AUTHORIZATION",
+  "awsBillingSecretsPopulated": false
 }
