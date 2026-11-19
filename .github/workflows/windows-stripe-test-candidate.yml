@@ -1,11 +1,11 @@
-name: GAIA Windows Stripe TEST candidate (manual)
+name: GAIA Windows 1.6 Stripe TEST candidate (manual)
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   candidate:
-    if: github.ref == 'refs/heads/feature/gaia-windows-stripe-checkout-test-20261119'
+    if: github.ref == 'refs/heads/feature/gaia-windows-160-stripe-20261119'
     runs-on: windows-latest
     timeout-minutes: 65
     env:
@@ -34,7 +34,7 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Windows security and signature regression tests
         run: |
-          node --test tests/functional/windows-stripe-subscription.test.mjs tests/functional/windows-stripe-order-gates.test.mjs tests/functional/windows-signed-license.test.mjs
+          node --test tests/functional/windows-stripe-subscription.test.mjs tests/functional/windows-stripe-order-gates.test.mjs tests/functional/windows-signed-license.test.mjs tests/functional/windows-stripe-license-gates.test.mjs
       - name: Compile and validate GAIA Windows Candidate
         run: npm run desktop:build
       - name: Validate exact built executable and source SHA
@@ -43,7 +43,9 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           $short=$env:GITHUB_SHA.Substring(0,12).ToLowerInvariant()
-          $name="gaia-1.5.0-candidate-$short-windows-x64.exe"
+          $package=Get-Content -LiteralPath "package.json" -Raw | ConvertFrom-Json
+          if ($package.version -ne "1.6.0") { throw 'GAIA_CANDIDATE_VERSION_MISMATCH' }
+          $name="gaia-$($package.version)-candidate-$short-windows-x64.exe"
           $file=Join-Path $PWD $name
           $manifest="$file.build.json"
           if (!(Test-Path -LiteralPath $file) -or !(Test-Path -LiteralPath $manifest)) {
