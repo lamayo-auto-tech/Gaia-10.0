@@ -64,11 +64,16 @@
   // A permanent public download entrypoint, independent of installer version.
   // Never expose a stale or blocked Render URL to visitors.
   const customerLink = document.getElementById('gaia-latest-exe');
+  const candidateLink = document.getElementById('gaia-candidate-exe');
   const customerMessage = document.getElementById('gaia-download-message');
   if (customerLink && customerMessage) {
     const unavailable = () => {
       customerLink.hidden = true;
       customerLink.removeAttribute('href');
+      if (candidateLink) {
+        candidateLink.hidden = true;
+        candidateLink.removeAttribute('href');
+      }
       customerMessage.textContent =
         'O download está temporariamente indisponível. Nosso atendimento pode orientar você.';
     };
@@ -79,6 +84,39 @@
         return response.json();
       })
       .then(channel => {
+        // An unsigned, no-payments Candidate is a separate download tier.
+        // It NEVER satisfies the commercial release gate below.
+        const trial = channel.candidate;
+        if (channel.schema === 'gaia.public.download-channel.v1' &&
+            candidateLink && trial && trial.available === true &&
+            trial.channel === 'evaluation' &&
+            trial.version === channel.latestVersion &&
+            trial.publicDownloadVerified === true &&
+            trial.signed === false &&
+            trial.windowsExecutionValidated === false &&
+            trial.paymentUseAllowed === false &&
+            Number.isSafeInteger(trial.sizeBytes) &&
+            trial.sizeBytes > 50 * 1024 * 1024 &&
+            /^[a-f0-9]{64}$/i.test(trial.sha256 ?? '') &&
+            /^[a-f0-9]{40}$/i.test(trial.sourceCommit ?? '') &&
+            /^gaia-\\d+\\.\\d+\\.\\d+-candidate-[a-f0-9]{12}-windows-x64\\.exe$/.test(trial.artifact ?? '') &&
+            trial.artifact.includes(trial.sourceCommit.slice(0, 12)) &&
+            typeof trial.downloadUrl === 'string') {
+          let url;
+          try { url = new URL(trial.downloadUrl); } catch {}
+          if (url &&
+              url.protocol === 'https:' &&
+              !url.username && !url.password && !url.hash &&
+              (url.search === '' || url.search === '?download=1') &&
+              url.hostname.endsWith('.public.blob.vercel-storage.com') &&
+              url.pathname.endsWith('/' + trial.artifact)) {
+            candidateLink.href = url.href;
+            candidateLink.hidden = false;
+            candidateLink.textContent = 'Baixar GAIA ' + trial.version + ' (.exe) ↓';
+            customerMessage.textContent =
+              'GAIA ' + trial.version + ' disponível para avaliação. Sem assinatura digital, pagamentos desabilitados e ainda sem teste nativo no Windows.';
+          }
+        }
         if (channel.schema !== 'gaia.public.download-channel.v1' ||
             channel.downloadAvailable !== true ||
             channel.publisherApproved !== true ||
