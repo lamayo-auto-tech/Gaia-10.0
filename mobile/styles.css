@@ -38,8 +38,14 @@ input::placeholder,textarea::placeholder{color:#8e9caf}
 textarea{resize:vertical}
 .primary{min-height:49px;border:none;background:var(--mint);color:#061d20;border-radius:10px;padding:12px 19px;font-weight:800;width:100%;display:flex;align-items:center;justify-content:space-between}
 .primary:hover{background:#bdfff1}
-.toolbar{display:flex;justify-content:flex-end;margin-bottom:16px}
+.toolbar{display:flex;justify-content:flex-end;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:16px}
 .filter-label{width:min(100%,240px);font-size:12px;margin:0}
+.search-label{flex:1;min-width:min(220px,100%);font-size:12px;margin:0}
+.form-actions{display:flex;gap:9px;align-items:stretch;flex-wrap:wrap}
+.form-actions .primary{flex:2;min-width:180px}
+.form-actions .secondary{flex:1;min-width:140px}
+.edit-project{background:#1b3540;color:#c4f9ee;border:1px solid #528a89;border-radius:9px;padding:10px 12px;font-weight:650}
+.edit-project:hover{background:#25535a}
 .project-list{display:grid;gap:13px}
 .project-card{background:#101b2c;border:1px solid #40516a;padding:19px;border-radius:13px;min-width:0}
 .project-top,.project-footer{display:flex;justify-content:space-between;gap:12px;align-items:center}
@@ -63,5 +69,5 @@ textarea{resize:vertical}
 footer{display:flex;justify-content:space-between;gap:15px;color:#90a4b9;font-size:11px;letter-spacing:.08em;margin:36px 0 0}
 [hidden]{display:none!important}
 @media(max-width:800px){.content-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat.wide{grid-column:1/-1}.backup-panel{align-items:start;flex-direction:column}.hero{border-radius:19px}.project-top{align-items:start}}
-@media(max-width:480px){.app-shell{padding:12px 13px 25px}.topbar{padding:10px 4px 21px}.hero{padding:27px 21px}.hero h1{font-size:36px}.stats{gap:9px;margin:14px 0}.stat{padding:16px}.stat strong{font-size:24px}.panel,.backup-panel{padding:19px}.project-top{flex-wrap:wrap}.project-state{max-width:100%}.backup-actions,.secondary{width:100%}footer{flex-direction:column}}
+@media(max-width:480px){.form-actions{flex-direction:column}.form-actions .primary,.form-actions .secondary{width:100%}.app-shell{padding:12px 13px 25px}.topbar{padding:10px 4px 21px}.hero{padding:27px 21px}.hero h1{font-size:36px}.stats{gap:9px;margin:14px 0}.stat{padding:16px}.stat strong{font-size:24px}.panel,.backup-panel{padding:19px}.project-top{flex-wrap:wrap}.project-state{max-width:100%}.backup-actions,.secondary{width:100%}footer{flex-direction:column}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
