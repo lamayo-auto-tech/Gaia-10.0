@@ -152,3 +152,26 @@ logs podem gerar custos recorrentes AGORA. RDS, EC2 Windows, NAT
 Gateway e ALB cobram adicionalmente se criados; evitar recursos
 ociosos. O dominio nao foi registrado e USD 16/ano nao foi cobrado
 por registro. Nenhum pagamento de cliente ou licenca Premium foi emitido.
+
+
+## AWS CodeConnections: ligacao GitHub privada preparada
+Conexao AWS CodeConnections `gaia-1-8-github-private-source`
+criada na conta `140802445167`, em `us-east-1`:
+`arn:aws:codeconnections:us-east-1:140802445167:connection/9f6245e0-5f4b-4192-8001-1ea576f942a9`.
+
+A API `GetConnection` confirmou `ConnectionStatus=PENDING`.
+O responsavel precisa concluir manualmente a autorizacao OAuth/App
+no Console AWS CodeConnections e conceder acesso somente ao repositorio
+privado `keday49c/Gaia-10.0`. Nenhum token GitHub foi lido ou
+colocado no repositório. `CodeBuild ListProjects` e
+`ListSourceCredentials` retornaram 0 na conta AWS. O CodeBuild
+Windows 2022 tem imagens gerenciadas disponiveis na regiao us-east-1,
+mas **nenhuma compilacao foi iniciada na AWS**; ainda faltam
+conexao GitHub autorizada, projeto CodeBuild com IAM minimo,
+ferramentas Node 24/npm 11 e Python, install/smoke e revisao de custo.
+
+O workflow GitHub Windows 2022 da GAIA 1.8 foi criado em
+`.github/workflows/windows-180-aws-migration-candidate.yml`, mas a
+primeira execucao `44639559076` falhou antes de registrar passos.
+Nenhum EXE gerado. Nao assumir que a assinatura GitHub Enterprise
+substitui runner Windows ou libera builds automaticamente.
