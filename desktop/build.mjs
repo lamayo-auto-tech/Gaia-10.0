@@ -49,6 +49,7 @@ execFileSync(process.execPath, [
   "tests/desktop/guest-wallet-session.test.mjs",
   "tests/functional/windows-stripe-subscription.test.mjs",
   "tests/functional/windows-stripe-order-gates.test.mjs",
+  "tests/functional/windows-signed-license.test.mjs",
 ], { stdio: "inherit" });
 // Never emit an installer that has mismatched HTTP contracts or TS errors.
 for(const script of ["contracts:check","type-check","test"]){
