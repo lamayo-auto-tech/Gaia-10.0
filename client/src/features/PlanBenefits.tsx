@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import GuestWalletCheckout from "./GuestWalletCheckout";
+import StripeWindowsCheckout from "./StripeWindowsCheckout";
 import { activeCommerceTier } from "./commerceAccess";
 import { t } from "../i18n";
 
@@ -109,7 +110,8 @@ export default function PlanBenefits({
           <h3>Contratação e ativação</h3>
           <p>Escolha o plano e siga para o pagamento seguro no PicPay, sem criar conta comercial nem senha adicional. Uma sessão protegida identifica esta instalação. A liberação Premium depende do pagamento e da licença confirmados pelo servidor. Não há renovação automática.</p>
           <GuestWalletCheckout />
-          <p className="muted">O preço do plano não inclui verba de anúncios nem créditos de API de terceiros. Não são realizadas campanhas ou cobranças automaticamente.</p>
+          <StripeWindowsCheckout />
+          <p className="muted">O checkout PicPay de 30 dias e a assinatura mensal Stripe são modalidades diferentes. Stripe permanece em homologação e não será cobrado neste aplicativo enquanto o backend não validar o canal TEST e publicar autorização. O preço dos planos não inclui verba de anúncios nem créditos de API de terceiros.</p>
         </>
       )}
     </article>
