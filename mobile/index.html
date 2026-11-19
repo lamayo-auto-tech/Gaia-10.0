@@ -55,7 +55,7 @@
             <label>Orçamento previsto (R$)
               <input name="budget" type="number" min="0" max="100000000" step="0.01" required value="0" inputmode="decimal">
             </label>
-            <button class="primary" type="submit">Salvar rascunho <span aria-hidden="true">↗</span></button>
+            <div class="form-actions"><button id="save-project" class="primary" type="submit">Salvar rascunho <span aria-hidden="true">↗</span></button><button id="cancel-edit" class="secondary" type="button" hidden>Cancelar edição</button></div>
           </form>
         </section>
         <section class="panel" aria-labelledby="projects-heading">
@@ -65,6 +65,7 @@
             <p>Atualize o andamento dos planos quando precisar.</p>
           </div>
           <div class="toolbar">
+            <label class="search-label">Pesquisar campanhas<input id="search" type="search" maxlength="120" placeholder="Nome, objetivo ou plataforma" autocomplete="off"></label>
             <label class="filter-label">Filtrar por estado
               <select id="filter"></select>
             </label>
