@@ -1,0 +1,11 @@
+[build]
+  # Build from the isolated static mobile folder, not the desktop monorepo.
+  # Avoid installing Electron and Windows native dependencies on Netlify.
+  base = "mobile"
+  command = "node ../scripts/check-mobile-release.mjs"
+  publish = "."
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Public static PWA only. No API secrets, server, payments or customer sync.

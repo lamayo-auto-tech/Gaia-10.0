@@ -1,0 +1,58 @@
+name: GAIA macOS Companion Candidate
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [fix/gaia-provider-foundation-20261118]
+    paths:
+      - ".github/workflows/macos-companion.yml"
+      - "mobile/**"
+      - "desktop/macos/**"
+      - "scripts/build-macos.mjs"
+      - "scripts/check-mobile-release.mjs"
+      - "tests/mobile/**"
+  push:
+    branches: [feature/gaia-macos-mobile-netlify-20261118]
+permissions:
+  contents: read
+jobs:
+  macos:
+    name: macOS ARM64 + Intel Candidate (unsigned)
+    runs-on: macos-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Validate mobile source and offline functionality
+        run: |
+          node scripts/check-mobile-release.mjs
+          node --test tests/mobile/*.test.mjs
+      - name: Create unsigned GAIA macOS Companion DMGs
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+        run: node scripts/build-macos.mjs
+      - name: Verify disk images and SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p 'require("./package.json").version')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          for arch in arm64 x64; do
+            file="artifacts/macos/gaia-${version}-candidate-macos-${arch}.dmg"
+            test -s "$file"
+            hdiutil verify "$file"
+            shasum -a 256 -c "$file.sha256"
+          done
+      - name: Upload candidate build and checksums only
+        uses: actions/upload-artifact@v4
+        with:
+          name: gaia-macos-companion-candidate-${{ github.sha }}
+          retention-days: 14
+          path: |
+            artifacts/macos/*.dmg
+            artifacts/macos/*.sha256
+            artifacts/macos/*.build.json
+      # No public publication: Apple Developer ID signing/notarization
+      # and native startup validation are required for commercial use.
