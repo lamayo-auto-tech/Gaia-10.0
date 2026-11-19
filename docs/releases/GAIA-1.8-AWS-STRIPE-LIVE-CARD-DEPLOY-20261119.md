@@ -175,3 +175,46 @@ O workflow GitHub Windows 2022 da GAIA 1.8 foi criado em
 primeira execucao `44639559076` falhou antes de registrar passos.
 Nenhum EXE gerado. Nao assumir que a assinatura GitHub Enterprise
 substitui runner Windows ou libera builds automaticamente.
+
+
+### CodeBuild Windows IaC aplicado e bloqueio confirmado
+
+Arquivos novos:
+- `infra/aws/bootstrap-gaia-node24.ps1`: seleciona Node 24
+  oficial, confere SHASUMS256 e instala de modo portatil.
+- `infra/aws/build-gaia-windows-180.ps1`: prepara toolchain,
+  instala dependencias e executa smoke Windows com todas as
+  flags de cobranca desabilitadas.
+- `infra/aws/buildspec-gaia-1.8-windows.yml`.
+- `infra/aws/gaia-1.8-windows-codebuild.cfn.json`:
+  CodeBuild Windows Server 2022, CloudWatch logs com retencao,
+  role IAM restrita a conexao GitHub e bucket de artefatos privado;
+  build com timeout finito, sem pagamento.
+
+O template passou em `CloudFormation ValidateTemplate`.
+Tentativa real de criar stack `gaia-18-windows-codebuild`
+foi aceita, mas o recurso `BuildProject` falhou:
+`User is not authorized to access connection ...`.
+A AWS confirmou `CodeConnections.ConnectionStatus=PENDING`.
+O stack voltou a `ROLLBACK_COMPLETE` e foi solicitada a
+sua exclusao. Nenhum CodeBuild Windows ficou funcional; nenhum
+job de compilacao ou arquivo executavel foi gerado.
+A vinculacao de conta GitHub no CodeConnections exige consentimento
+do titular, com acesso apenas ao repositorio privado, antes
+de tentar novamente o mesmo template.
+
+**NAO criar instancias EC2 Windows de longa duracao para compensar
+esta falha de autenticacao**, pois gerariam custos sem acesso ao
+codigo privado nem capacidade real de compilacao.
+
+### Verificacao final da camada publica
+`GetDistribution` retornou `Status=Deployed`,
+`ListObjectsV2` contou 31 objetos no bucket do site,
+`GetPublicAccessBlock` confirmou todas as opcoes true e
+a invalidacao `ICKLI3X8W0T8HG84DEJ2I0WFEQ` retornou
+`Completed`. O site Wix foi sincronizado para divulgar
+a hospedagem AWS sem prometer o Windows 1.8 nem cobrar
+clientes. A nova revisao dos quatro arquivos de status
+foi gravada tambem no S3. Verificacao HTTP direta externa
+na URL CloudFront nao foi possivel atraves da ferramenta
+de navegacao, embora a AWS confirme a distribuicao ativa.
