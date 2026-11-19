@@ -33,7 +33,7 @@ test("local no-Actions smoke accepts the 1.5 download only by authentic manifest
   const ps=read("scripts/windows/homologar-gaia-sem-actions.ps1");
   assert.match(ps,/fix\/gaia-provider-foundation-20261118/);
   assert.match(ps,/gaia\.public\.candidate\.v1/);
-  assert.match(ps,/gaia-1-5-candidate-installer/);
+  assert.match(ps,/public\\.blob\\.vercel-storage/);
   assert.match(ps,/GAIA_CANDIDATE_SOURCE_COMMIT_OR_URL_MISMATCH/);
   assert.match(ps,/GAIA_INSTALLER_HASH_MISMATCH/);
   assert.match(ps,/GAIA_UNSIGNED_DEVELOPMENT_CANDIDATE_REQUIRES_EXPLICIT_OPT_IN/);
@@ -50,14 +50,15 @@ test("published candidate provenance is distinct from the historical stable rele
   assert.match(candidate.sourceCommit,/^[a-f0-9]{40}$/);
   assert.equal(candidate.artifact.includes(candidate.sourceCommit.slice(0,12)),true);
   assert.match(candidate.sha256,/^[a-f0-9]{64}$/);
-  assert.equal(candidate.sizeBytes,156886767);
+  assert.equal(candidate.sizeBytes,156887334);
   assert.equal(candidate.signed,false);
   assert.equal(candidate.windowsExecutionValidated,false);
   assert.equal(candidate.commercialBillingEnabled,false);
   assert.equal(candidate.licenseActivationEnabled,false);
   assert.equal(candidate.commercialReleaseApproved,false);
   assert.equal(candidate.paymentUseAllowed,false);
-  assert.equal(candidate.downloadUrl, "https://gaia-1-5-candidate-installer.onrender.com/"+candidate.artifact);
+  assert.equal(candidate.downloadUrl, "https://xxd0pxdalras0ymh.public.blob.vercel-storage.com/gaia/windows/1.5.0/49abc33b7603ebbd/"+candidate.artifact+"?download=1");
+  assert.equal(candidate.sha256,"49abc33b7603ebbd32c9eb0df15cd5b8020d06f74978a7f4d4962a1e42ab5e8c");
   assert.equal(stable.version,"1.4.0");
   assert.equal(stable.publicDownloadAvailable,false);
   assert.equal(stable.commercialReleaseApproved,false);
@@ -86,7 +87,7 @@ test("customer diagnostic is byte-identical to the audited source and linked fro
   assert.match(diagnostic,/originalProfileUntouched = \$true/);
   assert.match(diagnostic,/--user-data-dir=/);
   assert.doesNotMatch(diagnostic,/Remove-Item|ExecutionPolicy Bypass|GITHUB_TOKEN/);
-  assert.match(status,/download está temporariamente indisponível/i);
+  assert.match(status,/já pode ser baixado/i);
 });
 
 test("public legal and status pages are appropriate for customers",()=>{
