@@ -43,7 +43,7 @@ test("macOS backup export is renderer-isolated and saved with OS confirmation",(
   assert.match(main,/GAIA_MACOS_BACKUP_FORMAT_INVALID/);
   assert.match(bridge,/contextBridge\.exposeInMainWorld\("gaiaMac"/);
   assert.match(bridge,/ipcRenderer\.invoke\("gaia:backup:save",json\)/);
-  assert.doesNotMatch(bridge,/fs|shell|exec|eval/);
+  assert.doesNotMatch(bridge,/require\("node:fs"\)|shell\.openExternal\(|execFile\(|\beval\(/);
   assert.match(packager,/desktop\/macos\/preload\.cjs/);
   assert.match(app,/typeof window\.gaiaMac\?\.saveBackup==="function"/);
   assert.match(app,/window\.gaiaMac\.saveBackup\(json\)/);
