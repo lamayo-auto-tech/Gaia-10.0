@@ -78,14 +78,18 @@ export function stripeWindowsSubscriptionLedger({pool,stripe,enabled=false}={}) 
       if(first.rowCount!==1)throw Error("STRIPE_SUBSCRIPTION_ORDER_NOT_FOUND");
       const order=normalize(first.rows[0]);
       if(!validateOrder(order))throw Error("STRIPE_SUBSCRIPTION_NOT_ELIGIBLE");
+      if(!order.subscriptionId)return Object.freeze({
+        recorded:false,state:"subscription_pending",licenseIssued:false
+      });
       // Read independently from Stripe, not from an inbound webhook payload.
       const session=await stripe.checkout.sessions.retrieve(order.checkoutSessionId);
       const subscription=await stripe.subscriptions.retrieve(order.subscriptionId);
-      const invoice=await stripe.invoices.retrieve(
-        typeof subscription.latest_invoice==="string"
-          ? subscription.latest_invoice
-          : subscription.latest_invoice?.id
-      );
+      const invoiceId=typeof subscription.latest_invoice==="string"
+        ? subscription.latest_invoice:subscription.latest_invoice?.id;
+      if(!invoiceId)return Object.freeze({
+        recorded:false,state:"invoice_pending",licenseIssued:false
+      });
+      const invoice=await stripe.invoices.retrieve(invoiceId);
       const [price,lineItems]=await Promise.all([
         stripe.prices.retrieve(order.priceId),
         stripe.checkout.sessions.listLineItems(order.checkoutSessionId,{limit:2})
