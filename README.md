@@ -1,21 +1,19 @@
-> **GAIA Windows | Página permanente para clientes:**
-> [**Site oficial GAIA**](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/)
-> · [**Central de downloads com endereço fixo**](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/baixar.html).
+> **GAIA Windows 1.5.0: executável real disponível para avaliação (19/11/2026).**
+> [**Baixar GAIA 1.5.0 (.exe), 156,9 MB**](https://xxd0pxdalras0ymh.public.blob.vercel-storage.com/gaia/windows/1.5.0/49abc33b7603ebbd/gaia-1.5.0-candidate-4acc0c40601c-windows-x64.exe?download=1)
+> · [**Central permanente de downloads no site GAIA**](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/baixar.html).
 >
-> **Estado em 18/11/2026:** versão 1.5.0 Candidate já foi compilada e verificada por
-> SHA-256, mas **o download está suspenso** porque as hospedagens Render foram
-> marcadas `suspended`, `suspenders: [billing]`. As duas URLs Render respondem HTTP 503.
-> Não publicar links diretos dessas hospedagens para clientes até a recuperação.
-> Não há cobrança comercial nem validação de instalador em Windows nativo.
-> Quando houver um novo binário aprovado, atualizar `website/download-channel.json`
-> no Wix, **sem criar outro URL público** e sem apagar o histórico financeiro.
+> **Arquivo:** `gaia-1.5.0-candidate-4acc0c40601c-windows-x64.exe`.
+> **Commit-fonte EXATO:** `4acc0c40601c502d97b6a6a235f4e1301342e95d`.
+> **Tamanho:** 156887334 bytes.
+> **SHA-256:** `49abc33b7603ebbd32c9eb0df15cd5b8020d06f74978a7f4d4962a1e42ab5e8c`.
+> **Comprovação:** download integral verificado duas vezes com SHA-256, tamanho
+> e identificação do instalador Windows NSIS. Sem depender de Render.
 >
-> **Artefato histórico da compilação 1.5.0:** `gaia-1.5.0-candidate-82246100864e-windows-x64.exe`.
-> **SHA-256 registrado:** `d7b8525c63579f57bee86ed9a08c72982f8415e170ae0a9082cf2c58fdaeac9a`.
-> O binário está na hospedagem atualmente indisponível, não no GitHub Releases.
-> [**Registro técnico da compilação**](docs/releases/GAIA-1.5.0-CANDIDATE.md).
-> Stripe real autorizado (`livemode=true`), porém cobranças Windows e liberação
-> de licenças Premium ainda não são operacionais na versão distribuída.
+> **Escopo:** Candidate de avaliação SEM assinatura Authenticode, SEM teste
+> nativo Windows e COM pagamentos Stripe/Pix/Premium desabilitados. Não
+> utilizar como versão comercial homologada. O binário está no Vercel Blob,
+> NÃO em um asset GitHub Releases. Os históricos 1.4 e de builds antigos
+> registrados abaixo não substituem a versão 1.5 disponível acima.
 
 > **Checkpoint de comercialização: 17/11/2026, correções no código e site publicado.**
 > O [site GAIA](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/)
