@@ -138,6 +138,14 @@ form.addEventListener("submit",e=>{
 });
 $("export-button").addEventListener("click",()=>{
   const json=exportArchive(storage);
+  if(typeof window.gaiaMac?.saveBackup==="function"){
+    void window.gaiaMac.saveBackup(json)
+      .then(saved=>{
+        if(saved)notice("Backup salvo no local escolhido.");
+      })
+      .catch(()=>notice("Não foi possível salvar o backup.",true));
+    return;
+  }
   const url=URL.createObjectURL(new Blob([json],{type:"application/json"}));
   const a=element("a");a.href=url;
   a.download="gaia-mobile-backup-"+new Date().toISOString().slice(0,10)+".json";
