@@ -49,6 +49,23 @@ export function createProject(storage,input,id,now=new Date()){
   if(existing.length>=MAX_ITEMS)throw Error("GAIA_PROJECT_LIMIT");
   return saveProjects(storage,[project,...existing]);
 }
+/** Edit a saved plan without changing its identity, creation date, or review status. */
+export function updateProject(storage,id,changes){
+  if(!changes||typeof changes!=="object"||Array.isArray(changes))
+    throw Error("GAIA_RECORD_INVALID");
+  const existing=readProjects(storage);
+  const previous=existing.find(p=>p.id===id);
+  if(!previous)throw Error("GAIA_NOT_FOUND");
+  const updated=normalizedRecord({
+    ...previous,
+    name:changes.name??previous.name,
+    objective:changes.objective??previous.objective,
+    platform:changes.platform??previous.platform,
+    budget:changes.budget??previous.budget,
+    id:previous.id,state:previous.state,createdAt:previous.createdAt
+  });
+  return saveProjects(storage,existing.map(p=>p.id===id?updated:p));
+}
 export function setProjectState(storage,id,state){
   if(!PLAN_STATES.includes(state))throw Error("GAIA_STATE_INVALID");
   const existing=readProjects(storage);
