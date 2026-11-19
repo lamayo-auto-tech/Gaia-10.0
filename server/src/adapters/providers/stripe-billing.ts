@@ -214,7 +214,14 @@ export class StripeBillingGateway {
           allow_promotion_codes: false,
           customer,
           client_reference_id: workspace,
+          // Card only: never enable Pix/boleto or locally collected card data.
+          // Postal address improves issuer/Radar risk signals and future fiscal
+          // reconciliation; 3DS is risk-based, avoiding indiscriminate friction.
           allowed_payment_method_types: ["card"],
+          billing_address_collection: "required",
+          payment_method_options: {
+            card: { request_three_d_secure: "automatic" },
+          },
           line_items: [{ price: this.config.priceId, quantity: 1 }],
           metadata,
           subscription_data: { metadata },
