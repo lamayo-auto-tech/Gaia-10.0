@@ -287,18 +287,7 @@
           "ViewerCertificate": {
             "CloudFrontDefaultCertificate": true,
             "MinimumProtocolVersion": "TLSv1.2_2021"
-          },
-          "CustomErrorResponses": [
-            {
-              "ErrorCode": 403,
-              "ResponseCode": 404,
-              "ErrorCachingMinTTL": 60
-            },
-            {
-              "ErrorCode": 404,
-              "ErrorCachingMinTTL": 60
-            }
-          ]
+          }
         }
       }
     },
