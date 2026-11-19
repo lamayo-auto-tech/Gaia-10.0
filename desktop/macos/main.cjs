@@ -2,9 +2,9 @@
 // GAIA macOS Companion Candidate. Isolated, local-only planning surface.
 // Existing GAIA Windows native Postgres and DPAPI backend are not portable.
 // No real campaign publishing, AI keys, account sync, Stripe or Pix here.
-const {app,BrowserWindow,protocol,session}=require("electron");
+const {app,BrowserWindow,protocol,session,ipcMain,dialog}=require("electron");
 const {join}=require("node:path");
-const {readFile}=require("node:fs/promises");
+const {readFile,writeFile}=require("node:fs/promises");
 const {URL}=require("node:url");
 
 protocol.registerSchemesAsPrivileged([{
@@ -81,9 +81,32 @@ else {
       width:1180,height:800,minWidth:390,minHeight:600,
       backgroundColor:"#080d17",show:false,
       webPreferences:{
+        preload:join(__dirname,"preload.cjs"),
         nodeIntegration:false,contextIsolation:true,sandbox:true,
         webSecurity:true,devTools:false
       }
+    });
+    // Save only the local planner JSON after a native save dialog. Never accept
+    // destination paths or arbitrary filesystem commands from the renderer.
+    ipcMain.handle("gaia:backup:save",async(event,json)=>{
+      if(event.senderFrame?.url!==HOST+"/index.html")
+        throw Error("GAIA_MACOS_BACKUP_SENDER_INVALID");
+      if(typeof json!=="string"||Buffer.byteLength(json,"utf8")>102400)
+        throw Error("GAIA_MACOS_BACKUP_SIZE_INVALID");
+      let data;
+      try{data=JSON.parse(json);}catch{throw Error("GAIA_MACOS_BACKUP_FORMAT_INVALID");}
+      if(!data||data.schema!=="gaia-mobile-v1"||
+          !Array.isArray(data.projects)||data.projects.length>100)
+        throw Error("GAIA_MACOS_BACKUP_FORMAT_INVALID");
+      const result=await dialog.showSaveDialog(win,{
+        title:"Exportar backup GAIA",
+        defaultPath:"gaia-mobile-backup-"+new Date().toISOString().slice(0,10)+".json",
+        filters:[{name:"Backup GAIA",extensions:["json"]}],
+        properties:["createDirectory","showOverwriteConfirmation"]
+      });
+      if(result.canceled||!result.filePath)return false;
+      await writeFile(result.filePath,json,{mode:0o600});
+      return true;
     });
     win.removeMenu();
     win.once("ready-to-show",()=>win.show());
