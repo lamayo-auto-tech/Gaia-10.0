@@ -30,11 +30,13 @@ test("signed TEST licence verifies against a pinned Ed25519 public key",()=>{
   assert.match(token,/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/);
   assert.deepEqual(
     Object.keys(verifyGaiaWindowsLicense(token,trusted)).sort(),
-    ["expiresAt","invoiceId","licenseId","requiresOnlineRevocationCheck","tier","valid"].sort()
+    ["expiresAt","invoiceId","licenseId","requiresOnlineRevocationCheck","tier","valid","premium","signedTier"].sort()
   );
   const r=verifyGaiaWindowsLicense(token,trusted);
   assert.equal(r.valid,true);
-  assert.equal(r.tier,"pro");
+  assert.equal(r.tier,"free");
+  assert.equal(r.signedTier,"pro");
+  assert.equal(r.premium,false);
   assert.equal(r.requiresOnlineRevocationCheck,true);
 });
 test("stable desktop refuses TEST-issued licenses by default",()=>{
