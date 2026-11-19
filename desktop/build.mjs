@@ -49,6 +49,7 @@ execFileSync(process.execPath, [
   "tests/desktop/guest-wallet-session.test.mjs",
   "tests/functional/windows-stripe-subscription.test.mjs",
   "tests/functional/windows-stripe-order-gates.test.mjs",
+  "tests/functional/windows-stripe-ledger-freshness.test.mjs",
   "tests/functional/windows-signed-license.test.mjs",
   "tests/functional/windows-stripe-license-gates.test.mjs",
 ], { stdio: "inherit" });
