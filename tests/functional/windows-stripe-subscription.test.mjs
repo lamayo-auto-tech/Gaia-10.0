@@ -186,3 +186,60 @@ test("expired subscription, different Price or duplicate lines are rejected", ()
   data.subscription.items.data.push({...data.subscription.items.data[0]});
   expectDenied(data,"duplicate subscription line");
 });
+
+test("Stripe 2026 InvoicePayment object is accepted without removed invoice fields",()=>{
+  const data=receipt();
+  delete data.invoice.paid;
+  delete data.invoice.payment_intent;
+  delete data.invoice.subscription;
+  data.invoice.parent={subscription_details:{subscription:data.subscription.id}};
+  data.invoicePayments={
+    has_more:false,
+    data:[{
+      id:"inpay_TEST12345",invoice:data.invoice.id,livemode:false,
+      status:"paid",amount_paid:data.order.amountMinor,
+      payment:{type:"payment_intent",payment_intent:data.paymentIntent.id}
+    }]
+  };
+  const result=assessStripeSubscriptionPayment(data);
+  assert.equal(result.verified,true);
+  assert.equal(result.grantsPremium,false);
+});
+test("Stripe 2026 InvoicePayment spoofing, partial payments and duplicates fail closed",()=>{
+  const variants=[
+    {status:"open"},{livemode:true},{amount_paid:1},
+    {invoice:"in_OTHER12345"},
+    {payment:{type:"charge",charge:"ch_FAKE12345"}},
+    {payment:{type:"payment_intent",payment_intent:"pi_OTHER12345"}}
+  ];
+  for(const change of variants){
+    const data=receipt();
+    delete data.invoice.paid;
+    delete data.invoice.payment_intent;
+    delete data.invoice.subscription;
+    data.invoice.parent={subscription_details:{subscription:data.subscription.id}};
+    data.invoicePayments={has_more:false,data:[{
+      id:"inpay_TEST12345",invoice:data.invoice.id,livemode:false,
+      status:"paid",amount_paid:data.order.amountMinor,
+      payment:{type:"payment_intent",payment_intent:data.paymentIntent.id},
+      ...change
+    }]};
+    expectDenied(data,"invoice payment "+JSON.stringify(change));
+  }
+  for(const shape of [{has_more:true}, {data:[]}, {data:[{},{}]}]){
+    const data=receipt();
+    delete data.invoice.paid;
+    delete data.invoice.payment_intent;
+    delete data.invoice.subscription;
+    data.invoice.parent={subscription_details:{subscription:data.subscription.id}};
+    data.invoicePayments={
+      has_more:false,data:[{
+        id:"inpay_TEST12345",invoice:data.invoice.id,livemode:false,
+        status:"paid",amount_paid:data.order.amountMinor,
+        payment:{type:"payment_intent",payment_intent:data.paymentIntent.id}
+      }],
+      ...shape
+    };
+    expectDenied(data,"invoice payment list "+JSON.stringify(shape));
+  }
+});
