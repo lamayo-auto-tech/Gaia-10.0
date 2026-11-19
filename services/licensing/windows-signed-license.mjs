@@ -97,6 +97,7 @@ export function signGaiaWindowsLicense(claims,{privateKeyPem}={}){
  * operations. Pin/rotate public keys via a signed application update. */
 export function verifyGaiaWindowsLicense(token,{
   trustedPublicKeyPem,expectedFingerprint,deviceId,tenantId,buyerId,
+  expectedEnvironment="live",
   now=Date.now(),maxClockSkewMs=DEFAULT_SKEW_MS
 }={}){
   try {
@@ -123,6 +124,10 @@ export function verifyGaiaWindowsLicense(token,{
     // Only the exact canonical JSON produced by the trusted issuer is valid.
     if(JSON.stringify(claim)!==payload.toString("utf8"))
       return reject("NONCANONICAL_PAYLOAD");
+    // The stable GAIA desktop must reject TEST receipts by default.
+    // Only an explicitly isolated test harness may validate test licenses.
+    if(claim.environment!==expectedEnvironment)
+      return reject("LICENSE_ENVIRONMENT_MISMATCH");
     if(claim.deviceId!==deviceId||claim.tenantId!==tenantId||
        claim.buyerId!==buyerId)
       return reject("DEVICE_OR_OWNER_MISMATCH");
