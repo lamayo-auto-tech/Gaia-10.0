@@ -1,0 +1,212 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "GAIA 1.8 private-source Windows 2022 CodeBuild candidate. No automatic billing, no production release; requires ACTIVE GitHub CodeConnection.",
+  "Parameters": {
+    "GitHubConnectionArn": {
+      "Type": "String",
+      "Default": "arn:aws:codeconnections:us-east-1:140802445167:connection/9f6245e0-5f4b-4192-8001-1ea576f942a9",
+      "AllowedPattern": "arn:aws:codeconnections:us-east-1:140802445167:connection/[a-f0-9-]{36}"
+    },
+    "InstallerBucket": {
+      "Type": "String",
+      "Default": "gaia-18-installers-140802445167",
+      "AllowedPattern": "gaia-18-installers-140802445167"
+    }
+  },
+  "Resources": {
+    "BuildLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/gaia/1.8/windows-build",
+        "RetentionInDays": 14
+      }
+    },
+    "BuildRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": "gaia-18-codebuild-windows",
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "codebuild.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "GAIA180MinimumWindowsBuild",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "UseGitHubConnection",
+                  "Effect": "Allow",
+                  "Action": [
+                    "codeconnections:UseConnection"
+                  ],
+                  "Resource": {
+                    "Ref": "GitHubConnectionArn"
+                  }
+                },
+                {
+                  "Sid": "WriteOnlyOwnBuildLogs",
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "${BuildLogs.Arn}:*"
+                  }
+                },
+                {
+                  "Sid": "ReadArtifactBucketMetadata",
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:GetBucketLocation",
+                    "s3:ListBucket"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:s3:::${InstallerBucket}"
+                  }
+                },
+                {
+                  "Sid": "WritePrivateBuildArtifacts",
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:PutObject",
+                    "s3:GetObject"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:s3:::${InstallerBucket}/windows-candidates/*"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "BuildProject": {
+      "Type": "AWS::CodeBuild::Project",
+      "Properties": {
+        "Name": "gaia-18-windows-candidate",
+        "Description": "Windows 2022 GAIA 1.8 code + install smoke, never commercial",
+        "ServiceRole": {
+          "Fn::GetAtt": [
+            "BuildRole",
+            "Arn"
+          ]
+        },
+        "Source": {
+          "Type": "GITHUB",
+          "Location": "https://github.com/keday49c/Gaia-10.0",
+          "GitCloneDepth": 1,
+          "Auth": {
+            "Type": "CODECONNECTIONS",
+            "Resource": {
+              "Ref": "GitHubConnectionArn"
+            }
+          },
+          "BuildSpec": "infra/aws/buildspec-gaia-1.8-windows.yml",
+          "ReportBuildStatus": false,
+          "InsecureSsl": false
+        },
+        "SourceVersion": "feature/gaia-1.8-aws-migration-card-stripe-20261119",
+        "Artifacts": {
+          "Type": "S3",
+          "Location": {
+            "Ref": "InstallerBucket"
+          },
+          "Path": "windows-candidates",
+          "Name": "gaia-1.8-windows-candidate",
+          "NamespaceType": "BUILD_ID",
+          "Packaging": "ZIP",
+          "EncryptionDisabled": false
+        },
+        "Environment": {
+          "Type": "WINDOWS_SERVER_2022_CONTAINER",
+          "Image": "aws/codebuild/windows-base:2022-1.0",
+          "ComputeType": "BUILD_GENERAL1_LARGE",
+          "PrivilegedMode": false,
+          "EnvironmentVariables": [
+            {
+              "Name": "GAIA_CANDIDATE_COMMERCE_PREVIEW",
+              "Value": "false",
+              "Type": "PLAINTEXT"
+            },
+            {
+              "Name": "VITE_GAIA_COMMERCE_ENABLED",
+              "Value": "false",
+              "Type": "PLAINTEXT"
+            },
+            {
+              "Name": "VITE_GAIA_COMMERCE_CHECKOUT_ENABLED",
+              "Value": "false",
+              "Type": "PLAINTEXT"
+            },
+            {
+              "Name": "VITE_GAIA_STRIPE_SUBSCRIPTIONS_TEST_ENABLED",
+              "Value": "false",
+              "Type": "PLAINTEXT"
+            }
+          ]
+        },
+        "TimeoutInMinutes": 120,
+        "QueuedTimeoutInMinutes": 60,
+        "LogsConfig": {
+          "CloudWatchLogs": {
+            "Status": "ENABLED",
+            "GroupName": {
+              "Ref": "BuildLogs"
+            }
+          }
+        },
+        "Tags": [
+          {
+            "Key": "Application",
+            "Value": "GAIA"
+          },
+          {
+            "Key": "Version",
+            "Value": "1.8.0"
+          },
+          {
+            "Key": "Environment",
+            "Value": "candidate-no-billing"
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "CodeBuildProjectName": {
+      "Value": {
+        "Ref": "BuildProject"
+      }
+    },
+    "ProjectRoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "BuildRole",
+          "Arn"
+        ]
+      }
+    },
+    "GitHubConnectionArn": {
+      "Value": {
+        "Ref": "GitHubConnectionArn"
+      }
+    },
+    "WindowsArtifactBucket": {
+      "Value": {
+        "Ref": "InstallerBucket"
+      }
+    }
+  }
+}
