@@ -23,7 +23,7 @@ function claims(overrides={}) {
   };
 }
 const trusted={trustedPublicKeyPem:publicKeyPem,expectedFingerprint:pin,
-  deviceId,tenantId,buyerId,now};
+  deviceId,tenantId,buyerId,now,expectedEnvironment:"test"};
 
 test("signed TEST licence verifies against a pinned Ed25519 public key",()=>{
   const token=signGaiaWindowsLicense(claims(),{privateKeyPem});
@@ -36,6 +36,14 @@ test("signed TEST licence verifies against a pinned Ed25519 public key",()=>{
   assert.equal(r.valid,true);
   assert.equal(r.tier,"pro");
   assert.equal(r.requiresOnlineRevocationCheck,true);
+});
+test("stable desktop refuses TEST-issued licenses by default",()=>{
+  const token=signGaiaWindowsLicense(claims(),{privateKeyPem});
+  const {expectedEnvironment, ...stable}=trusted;
+  const result=verifyGaiaWindowsLicense(token,stable);
+  assert.equal(result.valid,false);
+  assert.equal(result.tier,"free");
+  assert.equal(result.reason,"LICENSE_ENVIRONMENT_MISMATCH");
 });
 test("a device/buyer/tenant mismatch never grants Premium",()=>{
   const token=signGaiaWindowsLicense(claims(),{privateKeyPem});
