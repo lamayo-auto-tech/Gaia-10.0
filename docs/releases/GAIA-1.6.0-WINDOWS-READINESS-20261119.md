@@ -69,3 +69,34 @@ metadados de instalador `desktop/installer.nsi`.
    independente; só então atualizar manifesto e site Wix.
 
 **STATUS: 1.6.0 EM DESENVOLVIMENTO. NÃO É UMA RELEASE COMERCIAL.**
+
+
+## Alternativa principal quando `windows-latest` estiver bloqueado
+
+O workflow `.github/workflows/windows-160-self-hosted.yml` está no
+repositório com **execução manual** e o seletor
+`runs-on: [self-hosted, Windows, X64, gaia-build]`. Não faz upload ao Wix,
+não usa Vercel nem tenta efetuar cobranças Stripe. Apenas gera EXE TEST,
+hash, proveniência e artefato de curta duração no Actions.
+
+Um administrador do repositório deve adicionar um runner Windows próprio
+pela interface GitHub **Settings > Actions > Runners > New self-hosted runner**,
+selecionar Windows x64 e registrar a label adicional `gaia-build`.
+Usar os comandos temporários que o GitHub mostrar para aquele repositório,
+nunca salvar o token do runner no código. Depois, abrir Actions e executar
+manualmente `GAIA 1.6 Windows self-hosted Candidate (manual)` na branch 1.6.
+Atenção: o runner deve ser protegido, atualizado, dedicado ao projeto e não
+executar PRs de pessoas não confiáveis; não armazenar chaves privadas de
+licenciamento no host de compilação.
+
+Alternativa sem configurar runner: executar a homologação local, usando
+a branch 1.6 e `scripts/windows/homologar-gaia-sem-actions.ps1`
+com `-BuildFromSource -AllowUnsignedCandidate` (Node 24/npm 11, Python 3.13,
+Git e Windows 10/11). Não equivale a assinatura Authenticode ou release
+comercial.
+
+A execução `44602881165` do GitHub-hosted Windows foi tentada
+e reexecutada uma vez: **duas falhas com zero passos executados**.
+Isto é um bloqueio de runner/conta anterior aos testes; acesso Enterprise
+não remove automaticamente a restrição. Por enquanto, não existe artefato
+1.6.0 extraível do Actions.
