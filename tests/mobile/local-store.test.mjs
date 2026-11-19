@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  STORAGE_KEY,readProjects,createProject,setProjectState,removeProject,
+  STORAGE_KEY,readProjects,createProject,updateProject,setProjectState,removeProject,
   importArchive,exportArchive,validateArchive,projectTotals
 } from "../../mobile/store.mjs";
 function store(){
@@ -70,4 +70,54 @@ test("record name is rendered by textContent, not injected into HTML",async()=>{
   assert.match(app,/item\.textContent=text/);
   assert.doesNotMatch(app,/\.innerHTML\s*=/);
   assert.doesNotMatch(app,/localStorage\.setItem\(["'](?:token|secret|password)/i);
+});
+
+test("edit existing campaign while preserving ID, date, state and other records",()=>{
+  const s=store();
+  createProject(s,project,id,now);
+  const otherId="123e4567-e89b-42d3-a456-426614174002";
+  createProject(s,{...project,name:"Outra campanha"},otherId,now);
+  setProjectState(s,id,"planejado");
+  const before=readProjects(s);
+  const updated=updateProject(s,id,{
+    name:"Nova campanha",objective:"Novo objetivo",
+    platform:"Google Ads",budget:287.75,
+    state:"concluido",id:"xxxxxxxx",createdAt:"2035-01-01"
+  });
+  const changed=updated.find(x=>x.id===id);
+  assert.equal(changed.id,id);
+  assert.equal(changed.state,"planejado");
+  assert.equal(changed.createdAt,now.toISOString());
+  assert.equal(changed.name,"Nova campanha");
+  assert.equal(changed.objective,"Novo objetivo");
+  assert.equal(changed.platform,"Google Ads");
+  assert.equal(changed.budget,287.75);
+  assert.deepEqual(updated.find(x=>x.id===otherId),before.find(x=>x.id===otherId));
+  assert.equal(readProjects(s).length,2);
+});
+test("invalid edits preserve previously saved campaigns",()=>{
+  const s=store();
+  createProject(s,project,id,now);
+  const snapshot=s.getItem(STORAGE_KEY);
+  for(const edits of [
+    {platform:"Stripe Payments"},{budget:-20},{budget:Infinity},
+    {name:""},{state:"paid",budget:1e12}
+  ]){
+    assert.throws(()=>updateProject(s,id,edits));
+    assert.equal(s.getItem(STORAGE_KEY),snapshot);
+  }
+  assert.throws(()=>updateProject(s,"123e4567-e89b-42d3-a456-426614174099",{name:"X"}),/GAIA_NOT_FOUND/);
+  assert.equal(s.getItem(STORAGE_KEY),snapshot);
+});
+test("mobile UI exposes accessible offline search and editing",async()=>{
+  const {readFile}=await import("node:fs/promises");
+  const {fileURLToPath}=await import("node:url");
+  const html=await readFile(fileURLToPath(new URL("../../mobile/index.html",import.meta.url)),"utf8");
+  const app=await readFile(fileURLToPath(new URL("../../mobile/app.js",import.meta.url)),"utf8");
+  assert.match(html,/id="search"/);
+  assert.match(html,/id="cancel-edit"/);
+  assert.match(html,/id="save-project"/);
+  assert.match(app,/search\.addEventListener\("input",render\)/);
+  assert.match(app,/updateProject\(storage,editingId,readForm\(\)\)/);
+  assert.match(app,/form\.scrollIntoView/);
 });
