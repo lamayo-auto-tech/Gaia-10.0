@@ -2,6 +2,24 @@
 
 # GAIA
 
+## GAIA Windows 1.5.0 | Download atualizado (19/11/2026)
+
+**[BAIXAR GAIA 1.5.0 PARA WINDOWS 10/11 x64 (.exe)](https://xxd0pxdalras0ymh.public.blob.vercel-storage.com/gaia/windows/1.5.0/49abc33b7603ebbd/gaia-1.5.0-candidate-4acc0c40601c-windows-x64.exe?download=1)**
+
+**[Site oficial GAIA: central de download permanente](https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/baixar.html)**
+
+O executável **1.5.0 foi realmente compilado e disponibilizado**, independentemente do serviço Render suspenso. Download integral de **156.887.334 bytes** confirmado por acesso HTTPS, com verificação de SHA-256 e reconhecimento como instalador Windows NSIS.
+
+- **Arquivo:** `gaia-1.5.0-candidate-4acc0c40601c-windows-x64.exe`
+- **SHA-256:** `49abc33b7603ebbd32c9eb0df15cd5b8020d06f74978a7f4d4962a1e42ab5e8c`
+- **Commit exato do instalador:** [`4acc0c40601c`](https://github.com/keday49c/Gaia-10.0/commit/4acc0c40601c502d97b6a6a235f4e1301342e95d).
+- **Código e manifesto da distribuição:** [PR #5](https://github.com/keday49c/Gaia-10.0/pull/5), branch `fix/gaia-windows-150-distribution-20261119`.
+- **Atenção:** Candidate de **avaliação**, ainda **sem assinatura digital**, **sem validação de execução num Windows nativo** e **com pagamentos Premium desabilitados**. Não anunciar como lançamento comercial homologado nem substituir dados locais sem backup.
+
+O binário completo está hospedado no **Vercel Blob**, não em um asset de **GitHub Releases**. A tag/release `v1.4.0` e os registros 1.4 abaixo são **históricos**; a `master` ainda não recebeu o merge do desenvolvimento 1.5. O código 1.5 permanece isolado nas branches de revisão para proteger o histórico e a segurança dos pagamentos.
+
+---
+
 Campanhas, conexões e inteligência para marketing digital. Criado por **David Cruner**.
 
 ## 15/11/2026 — Homologação PicPay Contestações com proteção de segredos
@@ -82,7 +100,7 @@ A assinatura web está implementada no código: **R$79,90 por mês**, com ferram
 
 As ferramentas AWS Core/AWS Data Analytics/Stripe não foram disponibilizadas ao executor e não há identidade AWS ou chave Stripe configurada. Nenhuma URL web ou download AWS será apresentada como existente antes da implantação e verificação. O usuário solicitou explicitamente o link1.4.0; o pacote Windows corrigido e validado está disponível no GitHub. As tarefas web AWS/Stripe continuam pendentes.
 
-## Windows1.4.0
+## Histórico: Windows 1.4.0
 
 [Baixar GAIA1.4.0 para Windows x64 (.exe)](https://github.com/keday49c/Gaia-10.0/blob/45afff821f573a7b9b52b2b24a29d6460af78336/gaia-1.4.0-windows-x64.exe)
 
@@ -90,7 +108,7 @@ Repositório privado: entre na sua conta GitHub e clique em **Download** na pág
 
 SHA-256: `38c93bc05512d785ffdce0a4f692cadf28886ed74907818c50da96fbbea32c11`. Upload LFS e download integral em armazenamento vazio conferidos por tamanho/hash. [Origem e validação do pacote](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/installer-gaia-1.4.0-windows-validated.json). Este instalador usa dados locais; deploy web AWS e ensaio Stripe em conta real permanecem pendentes.
 
-## Validação do código1.4.0
+## Histórico: validação do código 1.4.0
 
 - 221 testes funcionais completos passaram com PostgreSQL real, API compilada, Chromium e transportes de provedor controlados. Cobertura95,90% de linhas e84,39% de ramos.
 - 15 testes desktop Linux e18 de unidade/contrato passaram. Check central e formatação aprovados; auditoria de dependências de produção sem vulnerabilidades conhecidas.
@@ -99,7 +117,7 @@ SHA-256: `38c93bc05512d785ffdce0a4f692cadf28886ed74907818c50da96fbbea32c11`. Upl
 
 Os testes Stripe usam SDK/assinatura oficiais com transporte controlado. Ainda não houve pagamento numa conta Stripe test, staging AWS ou homologação em contas Ads reais. [Registro atual de validação1.4.0](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/VALIDACAO-1.4.0.json) · [Configuração e roteiro Stripe](https://github.com/keday49c/Gaia-10.0/blob/feature/gaia-0.7-reconstrucao/docs/billing/OPERACAO-STRIPE.md).
 
-## Sete formatos nativos no código1.4.0
+## Histórico: sete formatos nativos no código 1.4.0
 
 | Rede                  | Formato inicial             | Recursos e limites                                                                                                  |
 | --------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------- |
