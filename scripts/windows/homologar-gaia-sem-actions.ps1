@@ -88,7 +88,12 @@ if ($BuildFromSource) {
     }
   }
   $short = $sourceCommit.Substring(0,12)
-  $candidates = @(Get-ChildItem -LiteralPath $root -File -Filter "gaia-*-candidate-$short-windows-x64.exe")
+  $declaredVersion = [string](Get-Content (Join-Path $root "package.json") -Raw | ConvertFrom-Json).version
+  if ($branchHead -eq "feature/gaia-windows-160-stripe-20261119" -and $declaredVersion -ne "1.6.0") {
+    throw "GAIA_160_SOURCE_PACKAGE_VERSION_MISMATCH"
+  }
+  $filename = "gaia-$declaredVersion-candidate-$short-windows-x64.exe"
+  $candidates = @(Get-ChildItem -LiteralPath $root -File -Filter $filename)
   if ($candidates.Count -ne 1) { throw "GAIA_WINDOWS_CANDIDATE_BUILD_MISSING" }
   $installer = $candidates[0].FullName
   $metadataPath = "$installer.build.json"
@@ -256,4 +261,4 @@ $report = [ordered]@{
 $report | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $ReportPath -Encoding UTF8
 Write-Host "GAIA_WINDOWS_LOCAL_CANDIDATE_SMOKE_PASS"
 Write-Host ("Validation report: " + $ReportPath)
-Write-Host "No commercial approval or PicPay billing approval was made."
+Write-Host "No commercial Stripe charges, license issuance or release approval were enabled by this test."
