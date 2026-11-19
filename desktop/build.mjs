@@ -50,6 +50,7 @@ execFileSync(process.execPath, [
   "tests/functional/windows-stripe-subscription.test.mjs",
   "tests/functional/windows-stripe-order-gates.test.mjs",
   "tests/functional/windows-stripe-ledger-freshness.test.mjs",
+  "tests/functional/windows-stripe-checkout-binding.test.mjs",
   "tests/functional/windows-signed-license.test.mjs",
   "tests/functional/windows-stripe-license-gates.test.mjs",
 ], { stdio: "inherit" });
