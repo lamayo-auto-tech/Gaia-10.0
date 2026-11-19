@@ -188,3 +188,45 @@ conciliação/revogação antes de ativar cobranças.
 
 Nenhum segredo foi adicionado nesta etapa, nenhum worker foi habilitado
 e nenhuma licença foi concedida.
+
+
+## Novo conciliador de faturas Stripe TEST (19/11/2026)
+
+A função `gaia-stripe-160-test-invoice-worker` foi adicionada ao GitHub
+(`supabase/functions/gaia-stripe-160-test-invoice-worker/index.ts`) e
+implantada no Supabase **GAIA-Licensing-Sandbox** em sua versão 1, reportada
+como **ACTIVE**, sem dependência do Vercel.
+
+A rotina processará somente `invoice.paid` armazenado na inbox após
+webhook assinado. Para cada evento, ela retoma a operação com lease
+(`FOR UPDATE SKIP LOCKED`), lê novamente via API Stripe TEST a fatura,
+`invoice_payments`, Subscription, PaymentIntent, Charge, Price e Checkout
+Session e cruza identificadores do pedido, tenant, comprador e plano.
+
+Somente se os campos forem consistentes, fará uma transação PostgreSQL
+que registra a fatura de forma idempotente e atualiza o pagamento
+`last_reconciled_at` e `paid_through`. A resposta retorna
+`licenseIssued:false` e `premiumActivated:false`.
+Ela **não emite licenças, não captura dinheiro, não cria assinaturas**
+e não substitui a etapa P-256/Ed25519 de emissão validada.
+
+**Ativação está fechada por padrão** e exige segredos privados no
+Supabase: `GAIA_STRIPE_160_INVOICE_WORKER_ENABLED=true`,
+`GAIA_STRIPE_160_INVOICE_WORKER_SECRET`,
+`GAIA_STRIPE_TEST_SECRET_KEY` (somente TEST e permissões necessárias)
+e `SUPABASE_DB_URL`. POST exige Bearer de operador confiável e o
+endpoint não deve ser invocado por frontend ou pelo EXE Windows.
+Nenhuma chave foi gravada em arquivos de código, no site ou no cliente.
+
+Validações desta etapa: PostgreSQL aceitou **EXPLAIN sem execução**
+para o claim de `invoice.paid` e para o INSERT idempotente em
+`windows_stripe_paid_invoices`. O conector Supabase confirmou
+`ACTIVE` v1. Não foi possível concluir um GET externo real porque
+a rede de execução não conseguiu resolver o hostname; **não afirmar
+teste de endpoint ou pagamento E2E**.
+
+Ainda pendentes: ativação segura da configuração TEST, worker de
+cancelamento/estorno/contestação e revogação, cron de consumo,
+preços aprovados no Stripe TEST, desafio P-256 contra dispositivo
+atestado e emissão assinada efetiva, testes Windows e EXE 1.6.
+Manter PR DRAFT e o download público 1.5 inalterado.
