@@ -31,6 +31,23 @@ test("macOS launcher is sandboxed and no Windows DPAPI or payment backend is use
   assert.match(src,/GAIA macOS Candidate/);
   assert.doesNotMatch(src,/require\("node:child_process"\)|nodeIntegration:true|checkout\.stripe\.com|shell\.openExternal\(/);
 });
+test("macOS backup export is renderer-isolated and saved with OS confirmation",()=>{
+  const main=read("desktop/macos/main.cjs");
+  const bridge=read("desktop/macos/preload.cjs");
+  const app=read("mobile/app.js");
+  const packager=read("scripts/build-macos.mjs");
+  assert.match(main,/preload:join\(__dirname,"preload\.cjs"\)/);
+  assert.match(main,/ipcMain\.handle\("gaia:backup:save"/);
+  assert.match(main,/event\.senderFrame\?\.url!==HOST\+"\/index\.html"/);
+  assert.match(main,/showSaveDialog\(win/);
+  assert.match(main,/GAIA_MACOS_BACKUP_FORMAT_INVALID/);
+  assert.match(bridge,/contextBridge\.exposeInMainWorld\("gaiaMac"/);
+  assert.match(bridge,/ipcRenderer\.invoke\("gaia:backup:save",json\)/);
+  assert.doesNotMatch(bridge,/fs|shell|exec|eval/);
+  assert.match(packager,/desktop\/macos\/preload\.cjs/);
+  assert.match(app,/typeof window\.gaiaMac\?\.saveBackup==="function"/);
+  assert.match(app,/window\.gaiaMac\.saveBackup\(json\)/);
+});
 test("macOS packaging stays candidate only and requires macOS to build",()=>{
   const build=read("scripts/build-macos.mjs");
   assert.match(build,/MACOS_BUILD_REQUIRES_MACOS_RUNNER/);
