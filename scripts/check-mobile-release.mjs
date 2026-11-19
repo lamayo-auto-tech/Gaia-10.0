@@ -15,6 +15,7 @@ const sw=await readFile(join(root,"mobile/service-worker.js"),"utf8");
 const headers=await readFile(join(root,"mobile/_headers"),"utf8");
 const netlify=await readFile(join(root,"netlify.toml"),"utf8");
 const mac=await readFile(join(root,"desktop/macos/main.cjs"),"utf8");
+const macPreload=await readFile(join(root,"desktop/macos/preload.cjs"),"utf8");
 const manifest=JSON.parse(await readFile(join(root,"mobile/manifest.webmanifest"),"utf8"));
 if(!html.includes('src="./app.js"')||
    !html.includes('href="./styles.css"')||
@@ -37,8 +38,12 @@ if(!mac.includes("GAIA macOS Candidate")||
    !mac.includes('protocol.handle("gaia",serve)')||
    mac.includes("https://checkout.stripe.com"))
    throw Error("GAIA_MACOS_COMPANION_UNSAFE");
+if(!mac.includes('preload:join(__dirname,"preload.cjs")')||
+   !mac.includes('ipcMain.handle("gaia:backup:save"')||
+   !macPreload.includes('contextBridge.exposeInMainWorld("gaiaMac"')))
+   throw Error("GAIA_MACOS_BACKUP_BRIDGE_INVALID");
 for(const asset of ["mobile/app.js","mobile/store.mjs","mobile/service-worker.js",
-  "desktop/macos/main.cjs","scripts/build-macos.mjs"]){
+  "desktop/macos/main.cjs","desktop/macos/preload.cjs","scripts/build-macos.mjs"]){
   execFileSync(process.execPath,["--check",join(root,asset)],{stdio:"pipe"});
 }
 console.log("GAIA_MOBILE_NETLIFY_MACOS_STATIC_CHECK_PASS",files.length,"assets");
