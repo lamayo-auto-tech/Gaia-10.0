@@ -142,3 +142,49 @@ que invoque `associateCompletedCheckout`, depois `reconcile`, gerencie
 falhas, expiração e eventos de revogação e por fim permita o desafio de
 licença TEST. Este componente ainda não está implantado. Nenhuma licença
 Premium comercial pode ser ativada pelo caminho atual.
+
+
+## Consumidor TEST de Checkout (nova etapa)
+
+O componente `gaia-stripe-160-test-worker` foi versionado e implantado
+como Supabase Edge Function (ACTIVE, v1). Processa **somente**
+`checkout.session.completed` previamente recebido e persistido na inbox.
+
+O processamento utiliza lease curta e `FOR UPDATE SKIP LOCKED` para
+evitar que duas instâncias consumam o mesmo evento, revalida Session e
+Subscription diretamente na API Stripe TEST e verifica o vínculo
+entre pedido, cliente, tenant, plano e Price no PostgreSQL.
+O resultado legítimo associa `stripe_subscription_id` e
+`stripe_customer_id` ao pedido já reservado. Não cria uma nova
+sessão, não captura pagamento, não marca fatura liquidada, não emite
+licença e não habilita Premium.
+
+**A função está desligada por padrão.** Condições necessárias para
+um teste controlado em staging, todas definidas em segredo no servidor:
+
+- `SUPABASE_DB_URL` fornecida pelo runtime do projeto.
+- `GAIA_STRIPE_160_WORKER_SECRET` com valor aleatório forte,
+  fornecido somente ao agendador/operador confiável.
+- `GAIA_STRIPE_TEST_SECRET_KEY` como chave Stripe TEST com permissão
+  limitada de leitura de Checkout Sessions e Subscriptions.
+- `GAIA_STRIPE_160_TEST_WORKER_ENABLED=true` apenas quando webhook
+  estiver assinando e gravando eventos de teste reais.
+
+O acesso POST exige `Authorization: Bearer <worker-secret>` por HTTPS.
+A configuração `verify_jwt=false` no gateway só é apropriada porque
+a função exige seu próprio segredo de operador antes de consultar
+eventos e o banco; não deve aceitar JWT anônimo ou origem de frontend.
+Nenhum token é exposto nos arquivos versionados.
+
+O endpoint está disponível em
+`https://mcyazcafcjefpqawepcy.supabase.co/functions/v1/gaia-stripe-160-test-worker`.
+
+**Limitações:** o deploy ACTIVE não comprova chamadas HTTP, pagamento
+Stripe TEST, idempotência sob concorrência real ou execução de job
+agendado. A worker ainda não consome `invoice.paid`,
+`invoice.payment_failed`, estorno, disputa e cancelamento. Esses
+eventos continuam apenas na inbox e exigem outro processador de
+conciliação/revogação antes de ativar cobranças.
+
+Nenhum segredo foi adicionado nesta etapa, nenhum worker foi habilitado
+e nenhuma licença foi concedida.
