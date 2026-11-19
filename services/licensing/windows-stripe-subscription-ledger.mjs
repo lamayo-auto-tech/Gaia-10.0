@@ -147,6 +147,20 @@ export function stripeWindowsSubscriptionLedger({pool,stripe,enabled=false}={}) 
            paid.payment_intent_id!==paymentIntent.id||paid.charge_id!==charge.id||
            paid.stripe_subscription_id!==subscription.id)
           throw Error("STRIPE_SUBSCRIPTION_RECEIPT_CONFLICT");
+        // Renew the proof freshness only AFTER a fresh signed-provider lookup.
+        // Without this, repeated reconciliation leaves last_reconciled_at stale
+        // after 15 minutes, preventing real device-proof licence issuance.
+        const refreshedInvoice=await client.query([
+          "UPDATE gaia_licensing.windows_stripe_paid_invoices",
+          "SET last_reconciled_at=now(),",
+          "paid_through=GREATEST(paid_through,$2)",
+          "WHERE invoice_id=$1 AND order_id=$3 AND state='settled'",
+          "AND environment='test' RETURNING invoice_id"
+        ].join(" "),[
+          verification.providerInvoiceId,new Date(verification.paidThrough),order.orderId
+        ]);
+        if(refreshedInvoice.rowCount!==1)
+          throw Error("STRIPE_SUBSCRIPTION_RECEIPT_REFRESH_FAILED");
         const updated=await client.query([
           "UPDATE gaia_licensing.windows_stripe_subscription_orders",
           "SET state='active',paid_through=GREATEST(COALESCE(paid_through,$2),$2),",
