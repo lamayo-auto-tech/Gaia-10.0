@@ -1,3 +1,4 @@
+import {pathToFileURL} from "node:url";
 /**
  * GAIA 1.7: Stripe LIVE commercial preflight. Read-only; NEVER creates charges,
  * webhooks, customers, prices, licenses, or subscriptions.
@@ -121,7 +122,7 @@ export async function stripeLivePreflight({
   // This preflight is intentionally unable to authorize commercial release.
   return report;
 }
-if(import.meta.url===new URL("file://"+process.argv[1]).href){
+if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   const report=await stripeLivePreflight({
     key:process.env.STRIPE_SECRET_KEY,
     webhookUrl:process.env.GAIA_STRIPE_WEBHOOK_URL,
