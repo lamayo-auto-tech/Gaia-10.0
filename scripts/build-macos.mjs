@@ -7,6 +7,9 @@ import {fileURLToPath} from "node:url";
 const root=fileURLToPath(new URL("../",import.meta.url));
 const pkg=JSON.parse(await readFile(join(root,"package.json"),"utf8"));
 const version=pkg.version;
+const electronVersion=pkg.devDependencies?.electron;
+if(typeof electronVersion!=="string"||!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(electronVersion))
+  throw Error("MACOS_ELECTRON_VERSION_INVALID");
 if(!/^\d+\.\d+\.\d+$/.test(version))throw Error("MACOS_VERSION_INVALID");
 if(process.platform!=="darwin")throw Error("MACOS_BUILD_REQUIRES_MACOS_RUNNER");
 const stage=join(root,".local/macos-companion-stage");
@@ -31,7 +34,7 @@ for(const arch of ["arm64","x64"]){
     "--yes","@electron/packager@20.0.4",
     stage,"GAIA",
     "--platform=darwin","--arch="+arch,
-    "--electron-version=45.2.3",
+    "--electron-version="+electronVersion,
     "--out="+output,"--overwrite",
     "--app-version="+version,
     "--executable-name=GAIA",
