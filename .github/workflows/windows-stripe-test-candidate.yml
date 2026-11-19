@@ -45,7 +45,7 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Windows security and signature regression tests
         run: |
-          node --test tests/functional/windows-stripe-subscription.test.mjs tests/functional/windows-stripe-order-gates.test.mjs tests/functional/windows-signed-license.test.mjs tests/functional/windows-stripe-license-gates.test.mjs
+          node --test tests/functional/windows-stripe-subscription.test.mjs tests/functional/windows-stripe-order-gates.test.mjs tests/functional/windows-stripe-ledger-freshness.test.mjs tests/functional/windows-signed-license.test.mjs tests/functional/windows-stripe-license-gates.test.mjs
       - name: Compile and validate GAIA Windows Candidate
         run: npm run desktop:build
       - name: Validate exact built executable and source SHA
