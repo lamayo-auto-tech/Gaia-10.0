@@ -1,11 +1,22 @@
 name: GAIA Windows 1.6 Stripe TEST candidate (manual)
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [feature/gaia-windows-stripe-checkout-test-20261119]
+    paths:
+      - '.github/workflows/windows-stripe-test-candidate.yml'
+      - 'desktop/**'
+      - 'client/**'
+      - 'services/licensing/**'
+      - 'tests/functional/**'
+      - 'package*.json'
+      - 'server/package.json'
+      - 'client/package.json'
 permissions:
   contents: read
 jobs:
   candidate:
-    if: github.ref == 'refs/heads/feature/gaia-windows-160-stripe-20261119'
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/gaia-windows-160-stripe-20261119') || (github.event_name == 'pull_request' && github.head_ref == 'feature/gaia-windows-160-stripe-20261119')
     runs-on: windows-latest
     timeout-minutes: 65
     env:
