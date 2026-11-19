@@ -32,6 +32,17 @@ nenhuma assinatura Stripe foi criada e nenhuma licença foi emitida nesta etapa.
   inbox durável idempotente de webhooks e reconciliação independente de faturas
   em transação PostgreSQL. Por segurança, `enabled=false` por padrão;
   **não contém rota HTTP de produção nem libera licenças.**
+- `services/licensing/windows-stripe-subscription-orders.mjs`: reserva de pedidos
+  TEST por tenant com `pg_advisory_xact_lock` compartilhado com PicPay,
+  membership `owner/billing_admin`, verificação independente do Price no
+  Stripe TEST, consentimento legal, idempotência, recusa de pedidos legados
+  pendentes e estado `needs_review` após falha incerta. O módulo não está
+  exposto por rota HTTP pública; flag `checkoutEnabled=false` por padrão.
+- `tests/functional/windows-stripe-order-gates.test.mjs`: casos negativos
+  contra criação sem autorização, Price em modo live, consentimento ausente,
+  ausência de configuração e tentativa de chamar Stripe/banco quando a
+  feature está desativada. Adicionado ao portão pré-build Windows,
+  **sem afirmar execução de CI** enquanto a quota permanecer bloqueada.
 - `tests/functional/windows-stripe-subscription.test.mjs`: regressões
   para preço, ambiente TEST, autenticação, URL, webhook e fatura.
   `desktop/build.mjs` passa a exigir essa suíte no pré-build.
