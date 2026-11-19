@@ -1,18 +1,18 @@
 {
   "schema": "gaia.public.upcoming.v1",
   "channel": "candidate",
-  "version": "1.7.0",
-  "buildStatus": "STRIPE_LIVE_SECURITY_AUDIT_AWS_DOMAIN_UNCONFIRMED_WINDOWS_BUILD_PENDING",
+  "version": "1.8.0",
+  "buildStatus": "AWS_EDGE_PROVISIONING_CARD_ONLY_PAYMENT_E2E_PENDING",
   "artifact": null,
   "executableCreated": false,
-  "sourceBranch": "feature/gaia-1.7-aws-stripe-security-20261119",
+  "sourceBranch": "feature/gaia-1.8-aws-migration-card-stripe-20261119",
   "windowsExecutionValidated": false,
   "stripeTestPaymentValidated": false,
   "premiumLicenseIssuedOnWindows": false,
   "publicDownloadAvailable": false,
   "downloadUrl": null,
   "commercialReleaseApproved": false,
-  "note": "GAIA Windows 1.7 em desenvolvimento. Stripe LIVE recebe cobranças no nível da conta, mas checkout GAIA, licenças Premium, Pix, impostos, dominio próprio e instalador 1.7 ainda dependem de validação. Download 1.5 avaliacao preservado.",
+  "note": "GAIA 1.8 em migracao AWS: Route53 zona DNS de gaiaautomacao.com criada, registro do dominio nao concluido; AWS S3/CloudFront/WAF em implantacao; Stripe LIVE com cartao habilitado na conta e Portal GAIA criado; checkout/servico de licencas Premium e instalador Windows ainda nao homologados. Download de avaliacao 1.5 preservado.",
   "lastReviewed": "2026-11-19",
   "evaluationCandidate": {
     "version": "1.5.0",
@@ -29,5 +29,11 @@
   "stripeGaiaWebhookValidated": false,
   "pixAvailable": false,
   "domainRegisteredInConnectedAwsAccount": false,
-  "releaseStatus": "NOT_FOR_COMMERCIAL_USE"
+  "releaseStatus": "NOT_FOR_COMMERCIAL_USE",
+  "cardOnly": true,
+  "stripeGaiaPortalConfigurationId": "bpc_1UdeZCQvWqPHe8qGzJVs7YuJ",
+  "domainName": "gaiaautomacao.com",
+  "awsHostedZoneId": "Z093543421T1IES1K2SUU",
+  "domainPurchased": false,
+  "awsBackendDeployed": false
 }
