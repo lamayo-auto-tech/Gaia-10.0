@@ -64,7 +64,7 @@ export default function PlanBenefits({
       <p className="eyebrow">{t(local?"GAIA WINDOWS":"GAIA ONLINE")}</p>
       <h2 id="plan-benefits-title">GAIA Free e Premium</h2>
       <p>{local
-        ? "Use o GAIA gratuitamente para organizar seus trabalhos. Escolha um plano quando quiser desbloquear recursos premium. O pagamento é processado pelo PicPay, fora do aplicativo."
+        ? "Use o GAIA gratuitamente para organizar seus trabalhos. Os planos de 30 dias pré-pagos usam PicPay no navegador; a assinatura mensal Stripe está em homologação separada, também fora do aplicativo."
         : "Consulte as condições dos planos GAIA Windows. A cobrança da versão web é gerenciada separadamente."
       }</p>
       {local && (
@@ -98,8 +98,8 @@ export default function PlanBenefits({
         ))}
       </div>
       <p className="muted">
-        Os valores Premium correspondem a 30 dias de acesso pré-pago,
-        sem renovação automática. O plano GAIA não inclui verba de mídia,
+        Os valores pré-pagos PicPay correspondem a 30 dias de acesso,
+        sem renovação automática. A modalidade mensal Stripe continua indisponível comercialmente. O plano GAIA não inclui verba de mídia,
         créditos de IA ou taxas de terceiros. As integrações externas
         dependem de autorização do provedor; publicar ou sincronizar
         não é garantido sem uma conexão validada. A cobrança é externa
