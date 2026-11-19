@@ -45,7 +45,8 @@ requireCommittedMigrationBytes(root);
 // contract regresses, including on emergency startup-fix branches.
 execFileSync(process.execPath, [
   "--test", "tests/functional/local-signup-without-invite.test.mjs",
-  "tests/functional/wallet-live-production.test.mjs",
+  "tests/functional/windows-stripe-only-retirement.test.mjs",
+  "tests/desktop/stripe-checkout-url.test.mjs",
   "tests/desktop/guest-wallet-session.test.mjs",
   "tests/functional/windows-stripe-subscription.test.mjs",
   "tests/functional/windows-stripe-order-gates.test.mjs",
