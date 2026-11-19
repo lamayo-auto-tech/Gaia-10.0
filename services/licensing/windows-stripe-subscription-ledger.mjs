@@ -40,6 +40,7 @@ export function stripeWindowsSubscriptionLedger({pool,stripe,enabled=false}={}) 
   if(typeof stripe?.checkout?.sessions?.retrieve!=="function"||
      typeof stripe?.checkout?.sessions?.listLineItems!=="function"||
      typeof stripe?.subscriptions?.retrieve!=="function"||
+     typeof stripe?.invoicePayments?.list!=="function"||
      typeof stripe?.invoices?.retrieve!=="function"||
      typeof stripe?.prices?.retrieve!=="function"||
      typeof stripe?.paymentIntents?.retrieve!=="function"||
@@ -90,23 +91,29 @@ export function stripeWindowsSubscriptionLedger({pool,stripe,enabled=false}={}) 
         recorded:false,state:"invoice_pending",licenseIssued:false
       });
       const invoice=await stripe.invoices.retrieve(invoiceId);
-      const [price,lineItems]=await Promise.all([
+      const [price,lineItems,invoicePayments]=await Promise.all([
         stripe.prices.retrieve(order.priceId),
-        stripe.checkout.sessions.listLineItems(order.checkoutSessionId,{limit:2})
+        stripe.checkout.sessions.listLineItems(order.checkoutSessionId,{limit:2}),
+        stripe.invoicePayments.list({invoice:invoiceId,limit:2})
       ]);
-      if(!invoice?.payment_intent)return Object.freeze({
+      const paymentReference=invoicePayments?.data?.length===1 &&
+        invoicePayments.has_more===false &&
+        invoicePayments.data[0]?.payment?.type==="payment_intent"
+        ? invoicePayments.data[0].payment.payment_intent
+        : null;
+      const paymentId=typeof paymentReference==="string" ? paymentReference
+        : paymentReference?.id;
+      if(!paymentId)return Object.freeze({
         recorded:false,state:"payment_unconfirmed",licenseIssued:false
       });
-      const paymentIntent=await stripe.paymentIntents.retrieve(
-        typeof invoice.payment_intent==="string"
-          ? invoice.payment_intent:invoice.payment_intent.id
-      );
+      const paymentIntent=await stripe.paymentIntents.retrieve(paymentId);
       const charge=await stripe.charges.retrieve(
         typeof paymentIntent.latest_charge==="string"
           ? paymentIntent.latest_charge:paymentIntent.latest_charge?.id
       );
       const verification=assessStripeSubscriptionPayment({
-        order,price,session,subscription,invoice,paymentIntent,charge,lineItems
+        order,price,session,subscription,invoice,paymentIntent,charge,lineItems,
+        invoicePayments
       });
       if(!verification.verified)return Object.freeze({
         recorded:false,state:"not_settled",reason:verification.reason,
