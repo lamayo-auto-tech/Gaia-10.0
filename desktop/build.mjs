@@ -67,30 +67,20 @@ const stage = join(root, ".local/desktop-stage");
 const python = process.platform === "win32" ? "python" : "python3";
 execFileSync(python, ["desktop/download-assets.py"], { stdio: "inherit" });
 execFileSync(python, ["desktop/extract-assets.py"], { stdio: "inherit" });
-// Candidate-only integration preview. The Render build command disables
-// commerce by default; this opt-in controls ONLY the newly packaged preview,
-// never the stable release, signature gate, or server charge permissions.
-// The public key is safe to embed; private PicPay keys must stay in Supabase.
-if (process.env.GAIA_WINDOWS_BUILD_CHANNEL==="candidate" &&
-    process.env.GAIA_CANDIDATE_COMMERCE_PREVIEW==="true") {
-  const key=process.env.GAIA_CANDIDATE_SUPABASE_PUBLISHABLE_KEY??"";
-  if (!/^sb_publishable_[A-Za-z0-9_-]{16,}$/.test(key))
-    throw new Error("CANDIDATE_COMMERCE_PUBLIC_KEY_REQUIRED");
-  Object.assign(process.env,{
-    VITE_GAIA_COMMERCE_ENABLED:"true",
-    VITE_GAIA_COMMERCE_AUTH_URL:"https://mcyazcafcjefpqawepcy.supabase.co",
-    VITE_GAIA_COMMERCE_PUBLIC_KEY:key,
-    VITE_GAIA_LICENSING_API_URL:"https://mcyazcafcjefpqawepcy.supabase.co/functions/v1/gaia-wallet-live-gateway",
-    VITE_GAIA_COMMERCE_CHECKOUT_ENABLED:"true",
-    // Never compile guest purchase permission from the mere existence of
-    // plan UI or a public Supabase key; release review must opt in explicitly.
-    VITE_GAIA_GUEST_CHECKOUT_VERIFIED:
-      process.env.GAIA_GUEST_CHECKOUT_VERIFIED==="true"?"true":"false",
-    VITE_GAIA_APPROVED_TERMS_VERSION:"gaia-wallet-2026.11.17",
-    VITE_GAIA_APPROVED_PRIVACY_VERSION:"gaia-privacy-2026.11.17",
-    VITE_GAIA_APPROVED_LEGAL_URL:"https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/termos-contratacao.html",
-  });
+// GAIA 1.6 retires the old wallet payment gateway and every new purchase
+// path from the Windows EXE. Stripe Checkout can only be enabled AFTER a
+// reviewed, signed financial E2E and license issuance release. A client-side
+// environment flag alone must never activate a new charge or a paid tier.
+if (process.env.GAIA_CANDIDATE_COMMERCE_PREVIEW==="true") {
+  throw new Error("GAIA_160_LEGACY_PAYMENT_PREVIEW_RETIRED");
 }
+Object.assign(process.env,{
+  VITE_GAIA_COMMERCE_ENABLED:"false",
+  VITE_GAIA_COMMERCE_CHECKOUT_ENABLED:"false",
+  VITE_GAIA_GUEST_CHECKOUT_VERIFIED:"false",
+  VITE_GAIA_STRIPE_SUBSCRIPTIONS_TEST_ENABLED:"false",
+  VITE_GAIA_STRIPE_TEST_SERVER_REVIEWED:"false"
+});
 execFileSync(
   process.platform === "win32" ? "npm.cmd" : "npm",
   ["run", "build"],
