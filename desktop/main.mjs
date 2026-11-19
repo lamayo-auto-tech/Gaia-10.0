@@ -1,6 +1,6 @@
 import { appearanceStore, trustedAppearanceSender } from "./appearance.mjs";
 import { guestWalletSessionStore } from "./guest-wallet-session.mjs";
-import { trustedPicPayCheckoutUrl } from "./checkout-url.mjs";
+import { trustedPicPayCheckoutUrl, trustedStripeWindowsCheckoutUrl } from "./checkout-url.mjs";
 import { externalHelpUrl, openExternalHelp } from "../shared/external-help.mjs";
 import { languageStore } from "./language.mjs";
 import { translate } from "../shared/languages.mjs";
@@ -84,10 +84,11 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.on("web-contents-created", (_event, contents) => {
     contents.setWindowOpenHandler(({ url }) => {
-      // Never embed payment in Electron. Only allow the PicPay hosted
-      // checkout to open in the OS browser; all other URLs remain blocked.
+      // Never embed payment in Electron. Only verified provider-hosted
+      // Checkout URLs may open in the OS browser; all others remain blocked.
       const approvedPicPayCheckout = trustedPicPayCheckoutUrl(url);
-      if (approvedPicPayCheckout)
+      const approvedStripeCheckout = trustedStripeWindowsCheckoutUrl(url);
+      if (approvedPicPayCheckout || approvedStripeCheckout)
         void shell.openExternal(url).catch(() => {
           if (window && !window.isDestroyed())
             void dialog.showMessageBox(window, {
@@ -180,13 +181,13 @@ if (!app.requestSingleInstanceLock()) {
         throw new Error("GAIA_GUEST_SENDER_NOT_ALLOWED");
       return guestWalletSession.clear();
     });
-    // Open checkout after the asynchronous PicPay response using the OS
-    // browser directly. Renderer popups can be blocked outside a click event.
+    // Open the provider-hosted checkout after a server response via the OS
+    // browser. Renderer popups can be blocked outside a click event.
     // This narrow IPC refuses arbitrary URLs, local files and untrusted frames.
     ipcMain.handle("gaia:guest-wallet:open-checkout", async (event, url) => {
       if(!trustedAppearanceSender(event,window,allowedOrigin))
         throw new Error("GAIA_GUEST_SENDER_NOT_ALLOWED");
-      if(!trustedPicPayCheckoutUrl(url))
+      if(!trustedPicPayCheckoutUrl(url)&&!trustedStripeWindowsCheckoutUrl(url))
         throw new Error("GAIA_GUEST_CHECKOUT_URL_INVALID");
       await shell.openExternal(url);
       return true;
