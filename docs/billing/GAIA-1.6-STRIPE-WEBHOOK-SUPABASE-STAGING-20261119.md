@@ -99,3 +99,46 @@ dashboard before opening authenticated sales.
 
 No licence has been issued, Stripe subscriptions remain off and there
 is **no released or downloaded Windows 1.6 executable**.
+
+
+## Compatibilidade Stripe Billing 2026 e vínculo do checkout (continuação)
+
+Confirmada uma mudança da API Stripe: a partir do modelo Basil de 2025,
+`Invoice.payment_intent` e `Invoice.paid` deixam de ser garantidos na
+representação moderna da fatura. O modelo de cobrança atual expõe a ligação
+por `invoice_payments` (consulta `GetInvoicePayments`, filtro por invoice).
+A versão anterior de `windows-stripe-subscription-ledger.mjs` retornava
+`payment_unconfirmed` para toda fatura recente sem o campo antigo, mesmo
+quando a cobrança estivesse liquidada.
+
+Correções versionadas na branch 1.6:
+- `services/licensing/windows-stripe-subscription.mjs`: valida a fatura
+  paga pela condição `status=paid`, saldo zero, valor/moeda e identidade
+  consistentes; aceita o caminho legado somente quando os identificadores
+  correspondem; no Stripe 2026 exige InvoicePayment único com estado pago,
+  modo TEST, valor e PaymentIntent coincidentes. Falha fechada em pagamentos
+  parciais, duplicados, divergentes ou não capturados.
+- `services/licensing/windows-stripe-subscription-ledger.mjs`: busca
+  `stripe.invoicePayments.list({invoice,limit:2})` no servidor e confirma
+  Stripe PaymentIntent + Charge; nunca usa o redirect para emitir licença.
+- Método `associateCompletedCheckout(orderId)`: resolve por GET no Stripe
+  a sessão reservada no PostgreSQL, valida metadados tenant/comprador/plano,
+  modo TEST, assinatura ativa e titular do customer. Vincula IDs
+  subscription/customer em transação com lock e pré-condições, sem criar
+  outro checkout nem liberar Premium.
+- `tests/functional/windows-stripe-subscription.test.mjs` cobre o formato
+  moderno e alterações maliciosas. `windows-stripe-checkout-binding.test.mjs`
+  cobre vínculo correto, metadata inválida, modo live, corrida de transação
+  e flag desligada. Mocks da suíte de ledger atualizados.
+- Testes registrados em `desktop/build.mjs` e workflows Windows.
+
+**Validação realizada:** o PostgreSQL aceitou `EXPLAIN (COSTS OFF)` para
+o UPDATE de vínculo `subscription_id` / `customer_id` com filtro por
+ambiente TEST e estado pendente. Nenhum UPDATE foi executado; nenhum
+pagamento foi criado; as suítes Node **ainda dependem de runner Windows**.
+
+**Próximo elo necessário:** consumidor autenticado da inbox de webhook
+que invoque `associateCompletedCheckout`, depois `reconcile`, gerencie
+falhas, expiração e eventos de revogação e por fim permita o desafio de
+licença TEST. Este componente ainda não está implantado. Nenhuma licença
+Premium comercial pode ser ativada pelo caminho atual.
