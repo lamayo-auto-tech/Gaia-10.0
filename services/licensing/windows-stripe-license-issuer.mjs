@@ -19,27 +19,6 @@ const valid=(identity,orderId,invoiceId,deviceId)=>
   UUID.test(identity.userId??"")&&UUID.test(identity.tenantId??"")&&
   UUID.test(orderId??"")&&INVOICE.test(invoiceId??"")&&
   DEVICE.test(deviceId??"");
-const eligibility=[
-  "SELECT o.order_id,o.tenant_id,o.buyer_id,o.plan_code,o.paid_through,",
-  "i.invoice_id,i.paid_through AS invoice_paid_through,",
-  "i.last_reconciled_at,k.public_key_spki,k.device_id",
-  "FROM gaia_licensing.windows_stripe_subscription_orders o",
-  "JOIN gaia_licensing.windows_stripe_paid_invoices i",
-  "ON i.order_id=o.order_id AND i.tenant_id=o.tenant_id",
-  "AND i.buyer_id=o.buyer_id AND i.plan_code=o.plan_code",
-  "AND i.amount_minor=o.amount_minor",
-  "JOIN gaia_licensing.account_memberships m ON m.user_id=o.buyer_id",
-  "AND m.tenant_id=o.tenant_id AND m.state='active'",
-  "JOIN gaia_licensing.wallet_device_keys k ON k.tenant_id=o.tenant_id",
-  "AND k.device_id=$5 AND k.revoked_at IS NULL",
-  "AND k.hardware_attestation_verified_at IS NOT NULL",
-  "WHERE o.order_id=$1 AND i.invoice_id=$2 AND o.tenant_id=$3",
-  "AND o.buyer_id=$4 AND o.environment='test' AND o.state='active'",
-  "AND o.paid_through>now() AND i.environment='test'",
-  "AND i.state='settled' AND i.paid_through>now()",
-  "AND i.last_reconciled_at>now()-interval '15 minutes'",
-  "AND o.plan_code IN ('starter','pro','studio')"
-].join(" ");
 const readChallenge=[
   "SELECT c.nonce,c.expires_at,c.challenge_id,c.consumed_at,",
   "k.public_key_spki,",
@@ -81,23 +60,31 @@ export function stripeWindowsSignedLicensing({pool,privateKeyPem,enabled=false}=
         "INSERT INTO gaia_licensing.windows_stripe_device_challenges",
         "(challenge_id,order_id,invoice_id,tenant_id,buyer_id,device_id,nonce,expires_at)",
         "SELECT $1,o.order_id,i.invoice_id,o.tenant_id,o.buyer_id,k.device_id,",
-        "$6,date_trunc('milliseconds',now()+interval '3 minutes')",
-        "FROM (",eligibility,") o",
-        // eligibility already joins invoice and key and aliases are not
-        // accessible here; use source rows from its projection.
+        "$7,date_trunc('milliseconds',now()+interval '3 minutes')",
+        "FROM gaia_licensing.windows_stripe_subscription_orders o",
         "JOIN gaia_licensing.windows_stripe_paid_invoices i",
-        "ON i.invoice_id=o.invoice_id AND i.order_id=o.order_id",
+        "ON i.order_id=o.order_id AND i.tenant_id=o.tenant_id",
+        "AND i.buyer_id=o.buyer_id AND i.plan_code=o.plan_code",
+        "AND i.amount_minor=o.amount_minor",
+        "JOIN gaia_licensing.account_memberships m",
+        "ON m.user_id=o.buyer_id AND m.tenant_id=o.tenant_id AND m.state='active'",
         "JOIN gaia_licensing.wallet_device_keys k",
-        "ON k.tenant_id=o.tenant_id AND k.device_id=o.device_id",
-        "WHERE NOT EXISTS (",
+        "ON k.tenant_id=o.tenant_id AND k.device_id=$6",
+        "AND k.revoked_at IS NULL AND k.hardware_attestation_verified_at IS NOT NULL",
+        "WHERE o.order_id=$2 AND i.invoice_id=$3 AND o.tenant_id=$4",
+        "AND o.buyer_id=$5 AND o.state='active' AND o.environment='test'",
+        "AND o.paid_through>now() AND i.state='settled'",
+        "AND i.environment='test' AND i.paid_through>now()",
+        "AND i.last_reconciled_at>now()-interval '15 minutes'",
+        "AND NOT EXISTS (",
         "SELECT 1 FROM gaia_licensing.windows_stripe_signed_entitlements e",
         "WHERE e.invoice_id=i.invoice_id AND e.tenant_id=o.tenant_id",
         "AND e.device_id=k.device_id AND e.state='active')",
         "RETURNING expires_at"
       ].join(" ");
       const r=await pool.query(sql,[
-        challengeId,orderId,invoiceId,identity.tenantId,deviceId,nonce,
-        identity.userId
+        challengeId,orderId,invoiceId,identity.tenantId,
+        identity.userId,deviceId,nonce
       ]);
       if(r.rowCount!==1)throw Error("GAIA_LICENSE_NO_SETTLED_INVOICE_OR_ATTESTED_DEVICE");
       const until=new Date(r.rows[0].expires_at);
