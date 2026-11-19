@@ -49,7 +49,7 @@ jobs:
       - name: Test Stripe and signed licensing
         shell: pwsh
         run: |
-          node --test tests/functional/windows-stripe-subscription.test.mjs tests/functional/windows-stripe-order-gates.test.mjs tests/functional/windows-stripe-ledger-freshness.test.mjs tests/functional/windows-signed-license.test.mjs tests/functional/windows-stripe-license-gates.test.mjs
+          node --test tests/functional/windows-stripe-subscription.test.mjs tests/functional/windows-stripe-order-gates.test.mjs tests/functional/windows-stripe-ledger-freshness.test.mjs tests/functional/windows-stripe-checkout-binding.test.mjs tests/functional/windows-signed-license.test.mjs tests/functional/windows-stripe-license-gates.test.mjs
       - name: Build strict candidate (all compile gates)
         shell: pwsh
         run: npm run desktop:build
