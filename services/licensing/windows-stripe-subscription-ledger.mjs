@@ -71,6 +71,80 @@ export function stripeWindowsSubscriptionLedger({pool,stripe,enabled=false}={}) 
         licenseIssued:false
       });
     },
+    /**
+     * Bind a completed TEST Checkout Session to the reserved GAIA order.
+     * No event payload, redirect URL or client-supplied subscription ID is
+     * trusted. The authenticated worker calls this after the signed webhook
+     * has been safely persisted.
+     */
+    async associateCompletedCheckout(orderId){
+      allowed();
+      if(typeof orderId!=="string"||!UUID.test(orderId))
+        throw Error("STRIPE_SUBSCRIPTION_ORDER_ID_INVALID");
+      const prior=await pool.query(ORDER_SQL,[orderId]);
+      if(prior.rowCount!==1)throw Error("STRIPE_SUBSCRIPTION_ORDER_NOT_FOUND");
+      const order=normalize(prior.rows[0]);
+      if(!validateOrder(order))throw Error("STRIPE_SUBSCRIPTION_NOT_ELIGIBLE");
+      if(order.subscriptionId&&order.customerId)
+        return Object.freeze({bound:true,alreadyBound:true,licenseIssued:false});
+      const session=await stripe.checkout.sessions.retrieve(order.checkoutSessionId);
+      const subId=typeof session?.subscription==="string"
+        ?session.subscription:session?.subscription?.id;
+      const customerId=typeof session?.customer==="string"
+        ?session.customer:session?.customer?.id;
+      const meta={
+        gaia_product:"windows_subscription",gaia_order:order.orderId,
+        gaia_tenant:order.tenantId,gaia_buyer:order.buyerId,
+        gaia_plan:order.planCode,gaia_environment:"test"
+      };
+      const tagged=metadata=>Object.entries(meta).every(
+        ([key,value])=>metadata?.[key]===value);
+      if(session?.livemode!==false||session.mode!=="subscription"||
+         session.status!=="complete"||session.payment_status!=="paid"||
+         session.client_reference_id!==order.orderId||!tagged(session.metadata)||
+         !/^sub_[A-Za-z0-9]{6,}$/.test(subId??"")||
+         !/^cus_[A-Za-z0-9]{6,}$/.test(customerId??""))
+        return Object.freeze({bound:false,reason:"CHECKOUT_UNVERIFIED",licenseIssued:false});
+      const subscription=await stripe.subscriptions.retrieve(subId);
+      if(subscription?.livemode!==false||subscription.status!=="active"||
+         subscription.id!==subId||
+         (typeof subscription.customer==="string"
+           ?subscription.customer:subscription.customer?.id)!==customerId||
+         !tagged(subscription.metadata))
+        return Object.freeze({bound:false,reason:"SUBSCRIPTION_UNVERIFIED",licenseIssued:false});
+      const client=await pool.connect();let started=false;
+      try{
+        await client.query("BEGIN");started=true;
+        await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,15))",[orderId]);
+        const latest=await client.query(ORDER_SQL+" FOR UPDATE",[orderId]);
+        if(latest.rowCount!==1)throw Error("STRIPE_SUBSCRIPTION_ORDER_CHANGED");
+        const current=normalize(latest.rows[0]);
+        if(!validateOrder(current)||
+           current.orderId!==order.orderId||current.tenantId!==order.tenantId||
+           current.buyerId!==order.buyerId||current.planCode!==order.planCode||
+           current.priceId!==order.priceId||
+           (current.subscriptionId&&current.subscriptionId!==subId)||
+           (current.customerId&&current.customerId!==customerId))
+          throw Error("STRIPE_SUBSCRIPTION_BINDING_CONFLICT");
+        const saved=await client.query([
+          "UPDATE gaia_licensing.windows_stripe_subscription_orders",
+          "SET stripe_subscription_id=$2,stripe_customer_id=$3,",
+          "state='pending',updated_at=now()",
+          "WHERE order_id=$1 AND environment='test'",
+          "AND state IN ('pending','needs_review')",
+          "AND (stripe_subscription_id IS NULL OR stripe_subscription_id=$2)",
+          "AND (stripe_customer_id IS NULL OR stripe_customer_id=$3)",
+          "RETURNING order_id"
+        ].join(" "),[orderId,subId,customerId]);
+        if(saved.rowCount!==1)
+          throw Error("STRIPE_SUBSCRIPTION_BINDING_CONFLICT");
+        await client.query("COMMIT");started=false;
+        return Object.freeze({bound:true,alreadyBound:false,licenseIssued:false});
+      }catch(e){
+        if(started)await client.query("ROLLBACK").catch(()=>{});
+        throw e;
+      }finally{client.release();}
+    },
     async reconcile(orderId){
       allowed();
       if(typeof orderId!=="string"||!UUID.test(orderId))
