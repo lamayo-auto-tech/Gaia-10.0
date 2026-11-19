@@ -30,11 +30,9 @@ import Settings from "./features/Settings";
 import Diagnostics from "./features/Diagnostics";
 import Billing from "./features/Billing";
 import PlanBenefits from "./features/PlanBenefits";
-import PicPayPixInfo from "./features/PicPayPixInfo";
 import LanguageSelector from "./features/LanguageSelector";
 import {gaiaUpdatePage} from "./features/Updates";
 import {activeCommerceTier,commerceAllowed,pageRequirements,commerceStatus} from "./features/commerceAccess";
-import {guestWalletInit} from "./features/guestWalletSession";
 type Page =
   | "home"
   | "campaign_center"
@@ -67,19 +65,6 @@ const navigation: Record<Page, string> = {
   diagnostics: "Estado do aplicativo",
 };
 export default function App() {
-  // Rehydrate the Windows-protected guest identity at startup and renew
-  // its short-lived access token while the application stays open.
-  useEffect(()=>{
-    const refresh=()=>{void guestWalletInit().catch(()=>{});};
-    refresh();
-    const timer=window.setInterval(refresh,40*60_000);
-    const onVisible=()=>{if(document.visibilityState==="visible")refresh();};
-    document.addEventListener("visibilitychange",onVisible);
-    return ()=>{
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange",onVisible);
-    };
-  },[]);
   useEffect(() => {
     applyAppearance(readAppearance());
     void loadNativeAppearance();
@@ -618,7 +603,7 @@ export default function App() {
                 <section className="card" role="region" aria-label="Recurso premium GAIA">
                   <p className="eyebrow">GAIA PREMIUM</p>
                   <h1>Este recurso requer o plano {minimum?.toUpperCase()} ou superior.</h1>
-                  <p>Você continua com acesso gratuito ao painel, campanhas e rascunhos, conexões e configurações. As funções premium são liberadas após o PicPay confirmar o pagamento e o servidor validar seu período de acesso.</p>
+                  <p>Você continua com acesso gratuito ao painel, campanhas e rascunhos, conexões e configurações. As funções Premium só serão liberadas após a confirmação da assinatura Stripe no servidor e a validação de uma licença digital assinada.</p>
                   <p>Plano atual: <strong>{tier.toUpperCase()}</strong>.
                     {commerceStatus().expiresAt?" Confira a validade do plano em Assinatura e cobrança.":""}
                   </p>
@@ -724,7 +709,6 @@ export default function App() {
                     aria-label={t("Assinatura e cobrança")}
                   >
                     <PlanBenefits deployment="desktop" />
-                    <PicPayPixInfo />
                   </section>
                 ))}
               {page === "assistant" && (
