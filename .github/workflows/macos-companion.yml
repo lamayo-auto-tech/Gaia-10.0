@@ -37,8 +37,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          version="$(node -p 'require("./package.json").version')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           for arch in arm64 x64; do
-            file="artifacts/macos/gaia-1.5.0-candidate-macos-${arch}.dmg"
+            file="artifacts/macos/gaia-${version}-candidate-macos-${arch}.dmg"
             test -s "$file"
             hdiutil verify "$file"
             shasum -a 256 -c "$file.sha256"
