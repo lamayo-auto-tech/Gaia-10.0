@@ -10,3 +10,19 @@ export function trustedPicPayCheckoutUrl(raw) {
       u.pathname.startsWith("/checkout/");
   } catch { return false; }
 }
+
+/** Evaluation channel: allow Stripe-hosted Checkout only.
+ * The link MUST come from an authenticated server order. URL validation
+ * is defense in depth, not proof of financial settlement.
+ */
+export function trustedStripeWindowsCheckoutUrl(raw) {
+  if (typeof raw !== "string" || raw.length > 8192) return false;
+  try {
+    const url = new URL(raw);
+    return url.protocol === "https:" &&
+      url.hostname === "checkout.stripe.com" &&
+      !url.port && !url.username && !url.password &&
+      url.pathname.startsWith("/c/pay/") &&
+      !url.pathname.includes("..") && !url.search;
+  } catch { return false; }
+}
