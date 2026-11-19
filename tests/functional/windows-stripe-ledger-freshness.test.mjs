@@ -46,10 +46,18 @@ function mock({duplicate=false,refreshFails=false}={}){
         current_period_end:now+2592000}]}
     };}},
     invoices:{async retrieve(){return {
-      id:invoiceId,livemode:false,status:"paid",paid:true,
+      id:invoiceId,livemode:false,status:"paid",
       currency:"brl",amount_paid:3990,amount_remaining:0,
-      customer:customerId,subscription:subscriptionId,payment_intent:piId,
+      customer:customerId,
+      parent:{subscription_details:{subscription:subscriptionId}},
       status_transitions:{paid_at:now-120}
+    };}},
+    invoicePayments:{async list(){return {
+      has_more:false,data:[{
+        id:"inpay_TEST123456",livemode:false,invoice:invoiceId,
+        status:"paid",amount_paid:3990,
+        payment:{type:"payment_intent",payment_intent:piId}
+      }]
     };}},
     prices:{async retrieve(){return {
       id:priceId,active:true,livemode:false,currency:"brl",
@@ -138,6 +146,7 @@ test("disabled ledger cannot read account or provider details",async()=>{
     stripe:{
       checkout:{sessions:{retrieve:async()=>{throw Error("MUST_NOT_CALL")},listLineItems:async()=>{throw Error("MUST_NOT_CALL")}}},
       subscriptions:{retrieve:async()=>{}},invoices:{retrieve:async()=>{}},
+      invoicePayments:{list:async()=>{}},
       prices:{retrieve:async()=>{}},paymentIntents:{retrieve:async()=>{}},
       charges:{retrieve:async()=>{}}
     }
