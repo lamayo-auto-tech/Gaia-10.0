@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import GuestWalletCheckout from "./GuestWalletCheckout";
+import StripeWindowsCheckout from "./StripeWindowsCheckout";
 import { activeCommerceTier } from "./commerceAccess";
 import { t } from "../i18n";
 
@@ -63,7 +64,7 @@ export default function PlanBenefits({
       <p className="eyebrow">{t(local?"GAIA WINDOWS":"GAIA ONLINE")}</p>
       <h2 id="plan-benefits-title">GAIA Free e Premium</h2>
       <p>{local
-        ? "Use o GAIA gratuitamente para organizar seus trabalhos. Escolha um plano quando quiser desbloquear recursos premium. O pagamento é processado pelo PicPay, fora do aplicativo."
+        ? "Use o GAIA gratuitamente para organizar seus trabalhos. Os planos de 30 dias pré-pagos usam PicPay no navegador; a assinatura mensal Stripe está em homologação separada, também fora do aplicativo."
         : "Consulte as condições dos planos GAIA Windows. A cobrança da versão web é gerenciada separadamente."
       }</p>
       {local && (
@@ -97,8 +98,8 @@ export default function PlanBenefits({
         ))}
       </div>
       <p className="muted">
-        Os valores Premium correspondem a 30 dias de acesso pré-pago,
-        sem renovação automática. O plano GAIA não inclui verba de mídia,
+        Os valores pré-pagos PicPay correspondem a 30 dias de acesso,
+        sem renovação automática. A modalidade mensal Stripe continua indisponível comercialmente. O plano GAIA não inclui verba de mídia,
         créditos de IA ou taxas de terceiros. As integrações externas
         dependem de autorização do provedor; publicar ou sincronizar
         não é garantido sem uma conexão validada. A cobrança é externa
@@ -109,7 +110,8 @@ export default function PlanBenefits({
           <h3>Contratação e ativação</h3>
           <p>Escolha o plano e siga para o pagamento seguro no PicPay, sem criar conta comercial nem senha adicional. Uma sessão protegida identifica esta instalação. A liberação Premium depende do pagamento e da licença confirmados pelo servidor. Não há renovação automática.</p>
           <GuestWalletCheckout />
-          <p className="muted">O preço do plano não inclui verba de anúncios nem créditos de API de terceiros. Não são realizadas campanhas ou cobranças automaticamente.</p>
+          <StripeWindowsCheckout />
+          <p className="muted">O checkout PicPay de 30 dias e a assinatura mensal Stripe são modalidades diferentes. Stripe permanece em homologação e não será cobrado neste aplicativo enquanto o backend não validar o canal TEST e publicar autorização. O preço dos planos não inclui verba de anúncios nem créditos de API de terceiros.</p>
         </>
       )}
     </article>

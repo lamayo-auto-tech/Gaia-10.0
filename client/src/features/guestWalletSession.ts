@@ -30,6 +30,12 @@ export const guestWalletConfigured=
   // Only reviewed builds may initiate a new guest checkout.
   import.meta.env.VITE_GAIA_GUEST_CHECKOUT_VERIFIED==="true" &&
   import.meta.env.VITE_GAIA_COMMERCE_CHECKOUT_ENABLED==="true";
+// Isolated Stripe TEST integration. Never enables PicPay or LIVE Stripe sales.
+// Backend must independently verify every flag, order and buyer.
+export const stripeWindowsTestConfigured=
+  guestWalletRecoveryConfigured &&
+  import.meta.env.VITE_GAIA_STRIPE_SUBSCRIPTIONS_TEST_ENABLED==="true" &&
+  import.meta.env.VITE_GAIA_STRIPE_TEST_SERVER_REVIEWED==="true";
 let active:{token:string;validUntil:number}|null=null;
 let authInFlight:Promise<string|null>|null=null;
 let lastPendingReconcileAt=0;
@@ -59,7 +65,7 @@ function checkTokens(data:Session){
 async function session(create:boolean):Promise<string|null>{
   if(!guestWalletRecoveryConfigured||typeof window==="undefined"||!window.gaiaGuestWallet)
     return null;
-  if(create&&!guestWalletConfigured)
+  if(create&&!guestWalletConfigured&&!stripeWindowsTestConfigured)
     throw new Error("GAIA_GUEST_NEW_CHECKOUT_DISABLED");
   if(active&&active.validUntil>Date.now()+60_000)return active.token;
   if(authInFlight)return authInFlight;
