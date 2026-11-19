@@ -1,5 +1,5 @@
 import {
-  readProjects,createProject,setProjectState,removeProject,importArchive,exportArchive,
+  readProjects,createProject,updateProject,setProjectState,removeProject,importArchive,exportArchive,
   projectTotals,PLAN_STATES,PLATFORMS
 } from "./store.mjs";
 
@@ -18,7 +18,8 @@ const storage=(()=>{
 })();
 const money=amount=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(amount);
 const form=$("project-form"),list=$("project-list"),empty=$("empty-state");
-const status=$("notice"),filter=$("filter");
+const status=$("notice"),filter=$("filter"),search=$("search");
+let editingId=null;
 function notice(message,isError=false){
   status.textContent=message;
   status.dataset.error=isError?"true":"false";
@@ -36,7 +37,10 @@ function render(){
   $("active-projects").textContent=String(totals.active);
   $("total-budget").textContent=money(totals.budget);
   list.replaceChildren();
-  const filtered=projects.filter(p=>!filter.value||p.state===filter.value);
+  const term=search.value.trim().toLocaleLowerCase("pt-BR");
+  const filtered=projects.filter(p=>(!filter.value||p.state===filter.value)&&
+    (!term||[p.name,p.platform,p.objective].some(v=>
+      v.toLocaleLowerCase("pt-BR").includes(term))));
   empty.hidden=filtered.length>0;
   for(const p of filtered){
     const card=element("article","project-card");
@@ -61,16 +65,46 @@ function render(){
       try{setProjectState(storage,p.id,select.value);render();}
       catch{notice("Não foi possível atualizar esta campanha.",true);}
     });
+    const edit=element("button","edit-project","Editar");
+    edit.type="button";
+    edit.setAttribute("aria-label","Editar campanha "+p.name);
+    edit.addEventListener("click",()=>startEdit(p));
     const del=element("button","delete-project","Excluir");
     del.type="button";
     del.setAttribute("aria-label","Excluir campanha "+p.name);
     del.addEventListener("click",()=>{
       if(!window.confirm("Excluir a campanha "+p.name+" deste dispositivo?"))return;
-      try{removeProject(storage,p.id);render();notice("Campanha excluída deste dispositivo.");}
+      try{
+        removeProject(storage,p.id);
+        if(editingId===p.id)cancelEdit();
+        render();notice("Campanha excluída deste dispositivo.");
+      }
       catch{notice("Não foi possível excluir a campanha.",true);}
     });
-    footer.append(select,del);card.append(footer);list.append(card);
+    footer.append(select,edit,del);card.append(footer);list.append(card);
   }
+}
+function cancelEdit(){
+  editingId=null;
+  form.reset();
+  $("create-heading").textContent="Nova campanha";
+  $("save-project").firstChild.textContent="Salvar rascunho ";
+  $("cancel-edit").hidden=true;
+}
+function startEdit(project){
+  editingId=project.id;
+  for(const [name,value] of Object.entries({
+    name:project.name,objective:project.objective,
+    platform:project.platform,budget:project.budget
+  })){
+    const field=form.elements.namedItem(name);
+    if(field)field.value=String(value);
+  }
+  $("create-heading").textContent="Editar campanha";
+  $("save-project").firstChild.textContent="Salvar alterações ";
+  $("cancel-edit").hidden=false;
+  form.scrollIntoView({behavior:"smooth",block:"start"});
+  form.elements.namedItem("name")?.focus();
 }
 function readForm(){
   const data=new FormData(form);
@@ -89,13 +123,17 @@ for(const state of ["",...PLAN_STATES]){
   option.value=state;filter.append(option);
 }
 filter.addEventListener("change",render);
+search.addEventListener("input",render);
+$("cancel-edit").addEventListener("click",cancelEdit);
 form.addEventListener("submit",e=>{
   e.preventDefault();
   if(!form.reportValidity())return;
   try{
-    createProject(storage,readForm(),crypto.randomUUID());
-    form.reset();render();
-    notice("Rascunho salvo neste dispositivo.");
+    const wasEditing=Boolean(editingId);
+    if(editingId)updateProject(storage,editingId,readForm());
+    else createProject(storage,readForm(),crypto.randomUUID());
+    cancelEdit();render();
+    notice(wasEditing?"Campanha atualizada neste dispositivo.":"Rascunho salvo neste dispositivo.");
   }catch{notice("Confira os dados ou o espaço disponível neste dispositivo.",true);}
 });
 $("export-button").addEventListener("click",()=>{
