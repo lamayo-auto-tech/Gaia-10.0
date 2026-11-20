@@ -1,0 +1,102 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "GAIA 1.8 private GitHub Actions OIDC S3 source zip, restricted to one private repository branch and encrypted candidate bucket.",
+  "Resources": {
+    "GitHubOidcProvider": {
+      "Type": "AWS::IAM::OIDCProvider",
+      "Properties": {
+        "Url": "https://token.actions.githubusercontent.com",
+        "ClientIdList": [
+          "sts.amazonaws.com"
+        ],
+        "Tags": [
+          {
+            "Key": "Application",
+            "Value": "GAIA"
+          },
+          {
+            "Key": "Purpose",
+            "Value": "PrivateSourceExport"
+          }
+        ]
+      }
+    },
+    "TrustedSourceUploadRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": "gaia-18-github-source-upload-ohio",
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "GaiaOnly",
+              "Effect": "Allow",
+              "Principal": {
+                "Federated": {
+                  "Ref": "GitHubOidcProvider"
+                }
+              },
+              "Action": "sts:AssumeRoleWithWebIdentity",
+              "Condition": {
+                "StringEquals": {
+                  "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+                  "token.actions.githubusercontent.com:sub": [
+                    "repo:keday49c/Gaia-10.0:ref:refs/heads/fix/gaia-18-codebuild-github-permissions-20261119",
+                    "repo:keday49c@61693199/Gaia-10.0@1084513658:ref:refs/heads/fix/gaia-18-codebuild-github-permissions-20261119"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "GaiaSourceZipOnly",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "UploadOnlySource",
+                  "Effect": "Allow",
+                  "Action": "s3:PutObject",
+                  "Resource": "arn:aws:s3:::gaia-18-ohio-candidate-artifacts-140802445167/windows-candidates/source-zip/gaia-1.8.0-*.zip"
+                }
+              ]
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Application",
+            "Value": "GAIA"
+          },
+          {
+            "Key": "Environment",
+            "Value": "candidate-no-billing"
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "GitHubSourceUploadRoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "TrustedSourceUploadRole",
+          "Arn"
+        ]
+      }
+    },
+    "GitHubOidcProviderArn": {
+      "Value": {
+        "Ref": "GitHubOidcProvider"
+      }
+    },
+    "SourceZipBucket": {
+      "Value": "gaia-18-ohio-candidate-artifacts-140802445167"
+    },
+    "SourceZipPrefix": {
+      "Value": "windows-candidates/source-zip"
+    }
+  }
+}
