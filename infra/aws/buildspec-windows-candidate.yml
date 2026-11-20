@@ -1,0 +1,25 @@
+version: 0.2
+env:
+  variables:
+    GAIA_WINDOWS_BUILD_CHANNEL: "candidate"
+    GAIA_CANDIDATE_COMMERCE_PREVIEW: "false"
+    GAIA_GUEST_CHECKOUT_VERIFIED: "false"
+    VITE_GAIA_COMMERCE_ENABLED: "false"
+    VITE_GAIA_COMMERCE_CHECKOUT_ENABLED: "false"
+    GAIA_WALLET_CHECKOUT_ENABLED: "false"
+    GAIA_WALLET_LICENSE_ENABLED: "false"
+    ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+phases:
+  install:
+    runtime-versions:
+      nodejs: 24
+    commands:
+      - node --version
+      - npm --version
+      - npm ci --no-audit --no-fund
+  build:
+    commands:
+      - npm run desktop:build
+  post_build:
+    commands:
+      - node scripts/aws/publish-candidate.mjs
