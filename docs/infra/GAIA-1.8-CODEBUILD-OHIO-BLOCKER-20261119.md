@@ -44,3 +44,14 @@ Não modificar a SCP global; não usar credenciais do Stripe no CodeBuild; não 
 - Confirmado que `codebuild:ListSourceCredentials` em Ohio não tinha nenhum registro. Conforme o procedimento AWS CodeBuild GitHub App: https://docs.aws.amazon.com/codebuild/latest/userguide/connections-github-app.html, importada a conexão GitHub como credencial de origem regional via `ImportSourceCredentials(authType=CODECONNECTIONS,serverType=GITHUB,token=<connection ARN>)`.
 - A importação retornou `arn:aws:codebuild:us-east-2:140802445167:token/github`, sem credenciais anteriores da fonte `GITHUB` na região.
 - Nova execução candidata, cobranças desabilitadas: `gaia-18-windows-candidate-ohio:c37b8c1d-48f8-4ac6-89a2-c5e519ffc3c5`. No momento desta atualização: iniciada e em fila; **não há sucesso/EXE confirmado**.
+
+
+## Última auditoria CodeBuild Ohio: download bloqueado pela origem GitHub
+- `gaia-18-github-build-ohio` está `AVAILABLE`. Stack `gaia-18-windows-codebuild-ohio` está `CREATE_COMPLETE`; o bucket privado foi criado.
+- `iam:SimulatePrincipalPolicy` para a role `gaia-18-codebuild-windows-ohio` devolveu `allowed` (SCP AllowedByOrganizations=true) em Ohio para `GetConnection`, `GetConnectionToken` e `UseConnection`.
+- CloudTrail registra chamadas `GetConnectionToken` pela role do CodeBuild sem `errorCode`, evidenciando que a AWS não negou essa operação por IAM.
+- Foi registrado o vínculo CodeConnections como origem GitHub regional via `codebuild:ImportSourceCredentials`, e a lista mostrou 1 credencial. Mesmo assim build `c37b8c1d-48f8-4ac6-89a2-c5e519ffc3c5` falhou em `DOWNLOAD_SOURCE`.
+- O repositório privado foi confirmado pelo GitHub com clone URL canônico `https://github.com/keday49c/Gaia-10.0.git`; alterado no template e publicado em CloudFormation `UPDATE_COMPLETE`. Novo build `d1368707-9da6-4313-9ff7-994b555949c6` também falhou em `DOWNLOAD_SOURCE` com `authorization failed for primary source and source version`.
+- Logo não há evidência de permissão da instalação da GitHub App da AWS para o repositório privado. A hipótese mais provável é escopo/instalação de aplicativo incorreta; isso **não foi confirmado pelo conector AWS**, que não lista quais repositórios o GitHub autorizou.
+- Próxima ação do proprietário GitHub: verificar `https://github.com/settings/installations`, localizar **AWS Connector for GitHub**, entrar em Configure, conferir se está instalada sob `keday49c`, se `Gaia-10.0` está entre os repositórios autorizados, e aprovar quaisquer permissões pendentes. Se necessário, revalidar conexão CodeConnections Ohio.
+- **Não repetir build sem alterar essa condição**, nem mexer em SCP ou expor segredos para contornar autenticação. O site AWS mantém os 31 arquivos de referência idênticos, sem modificação da interface. Não há EXE GAIA 1.8, nem checkout comercial publicado.
