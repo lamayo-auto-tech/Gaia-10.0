@@ -73,3 +73,8 @@ Não modificar a SCP global; não usar credenciais do Stripe no CodeBuild; não 
 - Fonte versionada do diagnóstico: `infra/aws/buildspec-windows-runtime-probe.yml`.
 - **O teste não baixa o código e não gera EXE; não é homologação Windows do GAIA**. Ele prova que o Windows CodeBuild está funcional e isola o bloqueio na autenticação do repositório privado.
 - A AWS registrou `GetConnectionToken` sem erro, mas fonte GitHub continua falhando na autenticação. Falta verificar os repositórios permitidos na instalação AWS Connector for GitHub, acessível em `https://github.com/settings/installations` na conta proprietária `keday49c`.
+
+## Última verificação das métricas AWS
+- CloudWatch: dashboard `GAIA18-Operations` legível e **todos os 4 alarmes RDS estão em `OK`** (não mais `INSUFFICIENT_DATA`). `ActionsEnabled=false` permanece por não existir destino de notificação aprovado.
+- CodeBuild diagnostic `gaia-18-windows-candidate-ohio:7021582c-a78e-4c73-ab56-34de4c5afb4e`: `SUCCEEDED` com `NO_SOURCE` e nenhum artefato; o build real GitHub `d1368707-9da6-4313-9ff7-994b555949c6`: `FAILED` em DOWNLOAD_SOURCE.
+- PR #11 não altera HTML, CSS, JS ou ativos do site GAIA. Preservar o design e release atual durante o corte de infraestrutura.
