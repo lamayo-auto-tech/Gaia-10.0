@@ -103,7 +103,7 @@
         },
         "Source": {
           "Type": "GITHUB",
-          "Location": "https://github.com/keday49c/Gaia-10.0",
+          "Location": "https://github.com/keday49c/Gaia-10.0.git",
           "GitCloneDepth": 1,
           "Auth": {
             "Type": "CODECONNECTIONS",
