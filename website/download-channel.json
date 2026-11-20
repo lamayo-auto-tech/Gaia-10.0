@@ -10,7 +10,7 @@
   "artifact": null,
   "sha256": null,
   "downloadUrl": null,
-  "statusText": "GAIA 1.5.0 disponível apenas para avaliação, sem pagamentos. GAIA Windows 1.6 com Stripe exclusivo está em homologação e ainda não possui instalador validado.",
+  "statusText": "O site publico GAIA 1.8 agora tambem tem distribuicao AWS CloudFront. O EXE mais recente segue sendo somente 1.5 para avaliacao. Cartao LIVE da conta Stripe nao significa que GAIA esteja habilitado a cobrar ou a liberar Premium.",
   "updatedOn": "2026-11-19",
   "candidate": {
     "available": true,

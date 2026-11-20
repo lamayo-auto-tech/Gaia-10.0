@@ -1,0 +1,93 @@
+name: GAIA 1.8 Windows native candidate with installation smoke
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [feature/gaia-1.7-aws-stripe-security-20261119]
+    paths:
+      - '.github/workflows/windows-180-aws-migration-candidate.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'client/**'
+      - 'server/**'
+      - 'desktop/**'
+      - 'scripts/windows/**'
+      - 'tests/**'
+permissions:
+  contents: read
+jobs:
+  gaia-1-8-windows:
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/gaia-1.8-aws-migration-card-stripe-20261119') || (github.event_name == 'pull_request' && github.head_ref == 'feature/gaia-1.8-aws-migration-card-stripe-20261119' && github.event.pull_request.head.repo.full_name == 'keday49c/Gaia-10.0')
+    runs-on: windows-2022
+    timeout-minutes: 105
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      GAIA_WINDOWS_BUILD_CHANNEL: candidate
+      GAIA_CANDIDATE_COMMERCE_PREVIEW: "false"
+      GAIA_GUEST_CHECKOUT_VERIFIED: "false"
+      VITE_GAIA_COMMERCE_ENABLED: "false"
+      VITE_GAIA_COMMERCE_CHECKOUT_ENABLED: "false"
+      VITE_GAIA_STRIPE_SUBSCRIPTIONS_TEST_ENABLED: "false"
+      VITE_GAIA_STRIPE_TEST_SERVER_REVIEWED: "false"
+      GAIA_WALLET_CHECKOUT_ENABLED: "false"
+      GAIA_WALLET_LICENSE_ENABLED: "false"
+    steps:
+      - name: Checkout reviewed 1.8 source without persistent credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Setup Node 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Setup Python 3.13
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.13"
+      - name: Native install, compile and GAIA 1.8 smoke
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $p=Get-Content 'package.json' -Raw | ConvertFrom-Json
+          if ($p.version -ne '1.8.0') { throw 'GAIA_180_VERSION_MISMATCH' }
+          & '.\scripts\windows\compilar-gaia-1.8.ps1'
+          if ($LASTEXITCODE -ne 0) { throw 'GAIA_180_NATIVE_SMOKE_FAILED' }
+      - name: Verify exact source provenance and SHA-256
+        id: candidate
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $short=$env:GITHUB_SHA.Substring(0,12).ToLowerInvariant()
+          $name="gaia-1.8.0-candidate-$short-windows-x64.exe"
+          $path=Join-Path 'artifacts/windows-1.8' $name
+          $manifest="$path.build.json"
+          $validation="$path.validation.json"
+          $hashPath="$path.sha256"
+          foreach ($file in @($path,$manifest,$validation,$hashPath)) {
+            if (!(Test-Path -LiteralPath $file -PathType Leaf)) {
+              throw ('GAIA_180_ARTIFACT_MISSING: ' + $file)
+            }
+          }
+          $meta=Get-Content $manifest -Raw | ConvertFrom-Json
+          $report=Get-Content $validation -Raw | ConvertFrom-Json
+          $sha=(Get-FileHash $path -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($meta.sourceCommit -ne $env:GITHUB_SHA -or
+              $meta.sha256 -ne $sha -or
+              $report.sourceCommit -ne $env:GITHUB_SHA -or
+              $report.nativeSmokePassed -ne $true -or
+              $report.readyForWixCommercialRelease -ne $false) {
+            throw 'GAIA_180_BUILD_NOT_HOMOLOGATED'
+          }
+          "name=$name" >> $env:GITHUB_OUTPUT
+          Write-Host "GAIA_180_WINDOWS_CANDIDATE_HASH_AND_INSTALL_PASS"
+      - name: Upload candidate ONLY, not a commercial GAIA release
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gaia-1.8.0-windows-evaluation-${{ github.sha }}
+          path: |
+            artifacts/windows-1.8/${{ steps.candidate.outputs.name }}
+            artifacts/windows-1.8/${{ steps.candidate.outputs.name }}.sha256
+            artifacts/windows-1.8/${{ steps.candidate.outputs.name }}.build.json
+            artifacts/windows-1.8/${{ steps.candidate.outputs.name }}.validation.json
+          retention-days: 7
+          if-no-files-found: error

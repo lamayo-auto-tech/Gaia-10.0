@@ -1,0 +1,14 @@
+version: 0.2
+env:
+  shell: powershell.exe
+phases:
+  build:
+    commands:
+      - '.\infra\aws\build-gaia-windows-180.ps1'
+artifacts:
+  files:
+    - 'artifacts/windows-1.8/*.exe'
+    - 'artifacts/windows-1.8/*.sha256'
+    - 'artifacts/windows-1.8/*.build.json'
+    - 'artifacts/windows-1.8/*.validation.json'
+  discard-paths: false

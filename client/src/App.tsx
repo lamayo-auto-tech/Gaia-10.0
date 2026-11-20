@@ -749,7 +749,7 @@ export default function App() {
                 <section>
                   <p className="eyebrow">{t("QUANDO PRECISAR")}</p>
                   <h1>{t("Ajuda")}</h1>
-                  <p className="muted">{t("GAIA · Criado por David Cruner")}</p>
+                  <p className="muted"><a href="mailto:zeniqsautoma@gmail.com?subject=Suporte%20GAIA">{t("Suporte GAIA · zeniqsautoma@gmail.com")}</a></p>
                   <article className="card">
                     <h2>{t("Primeiros passos")}</h2>
                     <ol>
