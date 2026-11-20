@@ -1,0 +1,169 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "GAIA 1.8 read-only RDS operations dashboard and conservative alarms. No backend changes, billing changes, or notifications.",
+  "Resources": {
+    "HighCpu": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmName": "gaia-18-db-cpu-high",
+        "AlarmDescription": "CPU >= 80% for at least two five-minute intervals. No SNS alarm action configured; visible in AWS CloudWatch dashboard.",
+        "ActionsEnabled": false,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "EvaluationPeriods": 3,
+        "DatapointsToAlarm": 2,
+        "MetricName": "CPUUtilization",
+        "Namespace": "AWS/RDS",
+        "Dimensions": [
+          {
+            "Name": "DBInstanceIdentifier",
+            "Value": "gaia-18-db"
+          }
+        ],
+        "Period": 300,
+        "Statistic": "Average",
+        "Threshold": 80,
+        "TreatMissingData": "missing",
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "GAIA"
+          },
+          {
+            "Key": "Version",
+            "Value": "1.8"
+          },
+          {
+            "Key": "Scope",
+            "Value": "ReadinessMonitoring"
+          }
+        ]
+      }
+    },
+    "LowStorage": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmName": "gaia-18-db-storage-low",
+        "AlarmDescription": "Free DB storage <= 2 GiB for at least two five-minute intervals. No SNS alarm action configured; visible in AWS CloudWatch dashboard.",
+        "ActionsEnabled": false,
+        "ComparisonOperator": "LessThanOrEqualToThreshold",
+        "EvaluationPeriods": 3,
+        "DatapointsToAlarm": 2,
+        "MetricName": "FreeStorageSpace",
+        "Namespace": "AWS/RDS",
+        "Dimensions": [
+          {
+            "Name": "DBInstanceIdentifier",
+            "Value": "gaia-18-db"
+          }
+        ],
+        "Period": 300,
+        "Statistic": "Minimum",
+        "Threshold": 2147483648,
+        "TreatMissingData": "missing",
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "GAIA"
+          },
+          {
+            "Key": "Version",
+            "Value": "1.8"
+          },
+          {
+            "Key": "Scope",
+            "Value": "ReadinessMonitoring"
+          }
+        ]
+      }
+    },
+    "LowMemory": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmName": "gaia-18-db-memory-low",
+        "AlarmDescription": "Freeable DB memory <= 128 MiB for at least two five-minute intervals. No SNS alarm action configured; visible in AWS CloudWatch dashboard.",
+        "ActionsEnabled": false,
+        "ComparisonOperator": "LessThanOrEqualToThreshold",
+        "EvaluationPeriods": 3,
+        "DatapointsToAlarm": 2,
+        "MetricName": "FreeableMemory",
+        "Namespace": "AWS/RDS",
+        "Dimensions": [
+          {
+            "Name": "DBInstanceIdentifier",
+            "Value": "gaia-18-db"
+          }
+        ],
+        "Period": 300,
+        "Statistic": "Minimum",
+        "Threshold": 134217728,
+        "TreatMissingData": "missing",
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "GAIA"
+          },
+          {
+            "Key": "Version",
+            "Value": "1.8"
+          },
+          {
+            "Key": "Scope",
+            "Value": "ReadinessMonitoring"
+          }
+        ]
+      }
+    },
+    "ConnectionsHigh": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "AlarmName": "gaia-18-db-connections-high",
+        "AlarmDescription": "Postgres connection count >= 80 for at least two five-minute intervals. No SNS alarm action configured; visible in AWS CloudWatch dashboard.",
+        "ActionsEnabled": false,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "EvaluationPeriods": 3,
+        "DatapointsToAlarm": 2,
+        "MetricName": "DatabaseConnections",
+        "Namespace": "AWS/RDS",
+        "Dimensions": [
+          {
+            "Name": "DBInstanceIdentifier",
+            "Value": "gaia-18-db"
+          }
+        ],
+        "Period": 300,
+        "Statistic": "Maximum",
+        "Threshold": 80,
+        "TreatMissingData": "missing",
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "GAIA"
+          },
+          {
+            "Key": "Version",
+            "Value": "1.8"
+          },
+          {
+            "Key": "Scope",
+            "Value": "ReadinessMonitoring"
+          }
+        ]
+      }
+    },
+    "OperationsDashboard": {
+      "Type": "AWS::CloudWatch::Dashboard",
+      "Properties": {
+        "DashboardName": "GAIA18-Operations",
+        "DashboardBody": "{\"widgets\":[{\"type\":\"text\",\"x\":0,\"y\":0,\"width\":24,\"height\":3,\"properties\":{\"markdown\":\"# GAIA 1.8 | Infraestrutura AWS\\nBanco de licenciamento em São Paulo. Monitoramento técnico, **sem notificações automáticas**. Não significa que os pagamentos Stripe estejam liberados.\"}},{\"type\":\"metric\",\"x\":0,\"y\":3,\"width\":12,\"height\":6,\"properties\":{\"metrics\":[[\"AWS/RDS\",\"CPUUtilization\",\"DBInstanceIdentifier\",\"gaia-18-db\",{\"label\":\"Uso CPU (%)\"}]],\"region\":\"sa-east-1\",\"view\":\"timeSeries\",\"title\":\"GAIA 1.8 DB: CPU\",\"period\":300,\"stat\":\"Average\",\"yAxis\":{\"left\":{\"min\":0,\"max\":100}}}},{\"type\":\"metric\",\"x\":12,\"y\":3,\"width\":12,\"height\":6,\"properties\":{\"metrics\":[[\"AWS/RDS\",\"FreeStorageSpace\",\"DBInstanceIdentifier\",\"gaia-18-db\",{\"label\":\"Armazenamento livre (bytes)\"}]],\"region\":\"sa-east-1\",\"view\":\"timeSeries\",\"title\":\"GAIA 1.8 DB: espaço livre\",\"period\":300,\"stat\":\"Minimum\"}},{\"type\":\"metric\",\"x\":0,\"y\":9,\"width\":12,\"height\":6,\"properties\":{\"metrics\":[[\"AWS/RDS\",\"FreeableMemory\",\"DBInstanceIdentifier\",\"gaia-18-db\",{\"label\":\"Memória disponível (bytes)\"}]],\"region\":\"sa-east-1\",\"view\":\"timeSeries\",\"title\":\"GAIA 1.8 DB: memória disponível\",\"period\":300,\"stat\":\"Minimum\"}},{\"type\":\"metric\",\"x\":12,\"y\":9,\"width\":12,\"height\":6,\"properties\":{\"metrics\":[[\"AWS/RDS\",\"DatabaseConnections\",\"DBInstanceIdentifier\",\"gaia-18-db\",{\"label\":\"Conexões de banco\"}]],\"region\":\"sa-east-1\",\"view\":\"timeSeries\",\"title\":\"GAIA 1.8 DB: conexões\",\"period\":300,\"stat\":\"Maximum\"}}]}"
+      }
+    }
+  },
+  "Outputs": {
+    "DashboardName": {
+      "Value": "GAIA18-Operations"
+    },
+    "AlarmCount": {
+      "Value": "4"
+    }
+  }
+}
