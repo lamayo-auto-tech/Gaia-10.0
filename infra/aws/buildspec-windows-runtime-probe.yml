@@ -1,0 +1,14 @@
+# Diagnostic only. Override CodeBuild sourceType to NO_SOURCE.
+# Produces no GAIA executable, contains no credentials, never charges customers.
+version: 0.2
+env:
+  shell: powershell.exe
+phases:
+  build:
+    commands:
+      - 'Write-Host "GAIA_WINDOWS_RUNTIME_PROBE_START"'
+      - 'Write-Host ("OS=" + [System.Environment]::OSVersion.VersionString)'
+      - 'Write-Host ("PS=" + $PSVersionTable.PSVersion.ToString())'
+      - 'git --version'
+      - 'python --version'
+      - 'Write-Host "GAIA_WINDOWS_RUNTIME_PROBE_FINISH"'
