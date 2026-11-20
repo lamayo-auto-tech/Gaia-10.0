@@ -14,7 +14,7 @@ test("GAIA public support contact uses the approved mailbox", () => {
     const source = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
     assert.ok(source.includes(supportEmail), `${file} missing current support email`);
     assert.ok(!source.includes(previousEmail), `${file} still contains previous email`);
-    assert.ok(!/Davi(?:d)?(?:\\s+Ferreira)?\\s+Magalh[aã]es/i.test(source), `${file} must not expose a personal support name`);
+    assert.ok(!/Davi(?:d)?(?:\s+Ferreira)?\s+Magalh[aã]es/i.test(source), `${file} must not expose a personal support name`);
   }
 });
 test("GAIA Windows help displays organizational support contact, not personal attribution", () => {
