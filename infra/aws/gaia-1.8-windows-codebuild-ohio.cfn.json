@@ -1,0 +1,266 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "GAIA 1.8 Windows candidate-only CodeBuild in SCP-approved Ohio us-east-2. Dedicated private artifact bucket. Live billing disabled.",
+  "Parameters": {
+    "GitHubConnectionArn": {
+      "Type": "String",
+      "Default": "arn:aws:codeconnections:us-east-2:140802445167:connection/4858d8d6-38e5-4264-92c1-6c3d0473cb17",
+      "AllowedPattern": "^arn:aws:codeconnections:us-east-2:140802445167:connection/[a-f0-9-]{36}$"
+    }
+  },
+  "Resources": {
+    "BuildLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/gaia/1.8/windows-build-ohio",
+        "RetentionInDays": 14
+      }
+    },
+    "BuildRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "RoleName": "gaia-18-codebuild-windows-ohio",
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "codebuild.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "GAIA180MinimumWindowsBuild",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "UseGitHubConnection",
+                  "Effect": "Allow",
+                  "Action": [
+                    "codeconnections:UseConnection",
+                    "codeconnections:GetConnection",
+                    "codeconnections:GetConnectionToken",
+                    "codestar-connections:UseConnection",
+                    "codestar-connections:GetConnection",
+                    "codestar-connections:GetConnectionToken"
+                  ],
+                  "Resource": {
+                    "Ref": "GitHubConnectionArn"
+                  }
+                },
+                {
+                  "Sid": "WriteOnlyOwnBuildLogs",
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": "arn:aws:logs:us-east-2:140802445167:log-group:/gaia/1.8/windows-build-ohio:*"
+                },
+                {
+                  "Sid": "ReadArtifactBucketMetadata",
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:GetBucketLocation",
+                    "s3:ListBucket"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:s3:::${CandidateArtifactBucket}"
+                  }
+                },
+                {
+                  "Sid": "WritePrivateBuildArtifacts",
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:PutObject",
+                    "s3:GetObject"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:s3:::${CandidateArtifactBucket}/windows-candidates/*"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "BuildProject": {
+      "Type": "AWS::CodeBuild::Project",
+      "Properties": {
+        "Name": "gaia-18-windows-candidate-ohio",
+        "Description": "GAIA 1.8 Windows Server 2022 native tests, source via allowed Ohio CodeConnections, no billing",
+        "ServiceRole": {
+          "Fn::GetAtt": [
+            "BuildRole",
+            "Arn"
+          ]
+        },
+        "Source": {
+          "Type": "GITHUB",
+          "Location": "https://github.com/keday49c/Gaia-10.0",
+          "GitCloneDepth": 1,
+          "Auth": {
+            "Type": "CODECONNECTIONS",
+            "Resource": {
+              "Ref": "GitHubConnectionArn"
+            }
+          },
+          "BuildSpec": "infra/aws/buildspec-gaia-1.8-windows.yml",
+          "ReportBuildStatus": false,
+          "InsecureSsl": false
+        },
+        "SourceVersion": "fix/gaia-18-codebuild-github-permissions-20261119",
+        "Artifacts": {
+          "Type": "S3",
+          "Location": {
+            "Ref": "CandidateArtifactBucket"
+          },
+          "Path": "windows-candidates",
+          "Name": "gaia-1.8-windows-candidate",
+          "NamespaceType": "BUILD_ID",
+          "Packaging": "ZIP",
+          "EncryptionDisabled": false
+        },
+        "Environment": {
+          "Type": "WINDOWS_SERVER_2022_CONTAINER",
+          "Image": "aws/codebuild/windows-base:2022-1.0",
+          "ComputeType": "BUILD_GENERAL1_LARGE",
+          "PrivilegedMode": false,
+          "EnvironmentVariables": [
+            {
+              "Name": "GAIA_CANDIDATE_COMMERCE_PREVIEW",
+              "Value": "false",
+              "Type": "PLAINTEXT"
+            },
+            {
+              "Name": "VITE_GAIA_COMMERCE_ENABLED",
+              "Value": "false",
+              "Type": "PLAINTEXT"
+            },
+            {
+              "Name": "VITE_GAIA_COMMERCE_CHECKOUT_ENABLED",
+              "Value": "false",
+              "Type": "PLAINTEXT"
+            },
+            {
+              "Name": "VITE_GAIA_STRIPE_SUBSCRIPTIONS_TEST_ENABLED",
+              "Value": "false",
+              "Type": "PLAINTEXT"
+            },
+            {
+              "Name": "GAIA_CANDIDATE_RELEASE_APPROVED",
+              "Value": "false",
+              "Type": "PLAINTEXT"
+            }
+          ]
+        },
+        "TimeoutInMinutes": 120,
+        "QueuedTimeoutInMinutes": 60,
+        "LogsConfig": {
+          "CloudWatchLogs": {
+            "Status": "ENABLED",
+            "GroupName": {
+              "Ref": "BuildLogs"
+            }
+          }
+        },
+        "Tags": [
+          {
+            "Key": "Application",
+            "Value": "GAIA"
+          },
+          {
+            "Key": "Version",
+            "Value": "1.8.0"
+          },
+          {
+            "Key": "Environment",
+            "Value": "candidate-no-billing"
+          }
+        ]
+      }
+    },
+    "CandidateArtifactBucket": {
+      "Type": "AWS::S3::Bucket",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "BucketName": "gaia-18-ohio-candidate-artifacts-140802445167",
+        "BucketEncryption": {
+          "ServerSideEncryptionConfiguration": [
+            {
+              "ServerSideEncryptionByDefault": {
+                "SSEAlgorithm": "AES256"
+              }
+            }
+          ]
+        },
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "IgnorePublicAcls": true,
+          "BlockPublicPolicy": true,
+          "RestrictPublicBuckets": true
+        },
+        "OwnershipControls": {
+          "Rules": [
+            {
+              "ObjectOwnership": "BucketOwnerEnforced"
+            }
+          ]
+        },
+        "VersioningConfiguration": {
+          "Status": "Enabled"
+        },
+        "LifecycleConfiguration": {
+          "Rules": [
+            {
+              "Id": "ExpireOldNoncurrentVersions",
+              "Status": "Enabled",
+              "NoncurrentVersionExpiration": {
+                "NoncurrentDays": 30
+              }
+            },
+            {
+              "Id": "AbortMultipart",
+              "Status": "Enabled",
+              "AbortIncompleteMultipartUpload": {
+                "DaysAfterInitiation": 7
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "CodeBuildProjectName": {
+      "Value": {
+        "Ref": "BuildProject"
+      }
+    },
+    "ProjectRoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "BuildRole",
+          "Arn"
+        ]
+      }
+    },
+    "GitHubConnectionArn": {
+      "Value": {
+        "Ref": "GitHubConnectionArn"
+      }
+    },
+    "WindowsArtifactBucket": {
+      "Value": {
+        "Ref": "CandidateArtifactBucket"
+      }
+    }
+  }
+}
