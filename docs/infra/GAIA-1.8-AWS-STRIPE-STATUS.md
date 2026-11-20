@@ -30,3 +30,10 @@ Migração do GAIA Windows e do licenciamento para AWS. Prioridade: cobrança re
 - Vincular o segredo Stripe de **acesso restrito** após configuração segura. Criar somente preços aprovados com política fiscal definida.
 - Executar testes reais com conta/testmode isolada; validação live sem cobrança indevida. Checkout restrito a `card` e assinatura recorrente, 3DS adaptativo via Stripe.
 - Testar compra, renovação, inadimplência, estorno, disputa, replay e entrega Premium. Só então ativar CTA de assinatura no Windows e publicar 1.8.
+
+## Atualização verificada: banco disponível e compilação bloqueada
+- CloudFormation `gaia-18-database`: CREATE_COMPLETE. RDS `gaia-18-db`: available, PostgreSQL 17.11, encrypted=true, publiclyAccessible=false, deletionProtection=true, 7-day backup, segredo gerenciado pelo RDS. Nenhuma migração realizada.
+- AWS CodeBuild: código do build candidate em `infra/aws/gaia18-codebuild.json`, `infra/aws/buildspec-windows-candidate.yml` e `scripts/aws/publish-candidate.mjs`. Template validado pelo CloudFormation, porém a criação da stack `gaia-18-builder` falhou em `CandidateProject`: `User is not authorized to access connection`, porque GitHub CodeConnections `gaia-1-8-github-private-source` permanece PENDING. Stack entrou em ROLLBACK. Sem projeto CodeBuild funcional, build ou EXE 1.8.
+- Supabase GAIA-Licensing-Sandbox continua ACTIVE_HEALTHY, PostgreSQL 17.11, 28 tabelas sob `gaia_licensing` protegidas por RLS; 4 pedidos históricos na `wallet_orders`, 3 associações, 1 callback em inbox, 2 observações de status e registros operacionais. Não modificar dados nem interromper o sistema até backup, comparação de esquema e plano de reconciliação.
+- Conexão GitHub usada pelo CodeBuild deve ser concluída no painel AWS em us-east-1, autorizando a GitHub App para `keday49c/Gaia-10.0`. Recriar stack e só iniciar build após status AVAILABLE. Este processo gera candidato não assinado, Stripe OFF.
+- Existe também PR #9 com evolução independente 1.8. Antes de qualquer merge, consolidar a branch de segurança com essa linha para evitar regressão e perda de versionamento.
