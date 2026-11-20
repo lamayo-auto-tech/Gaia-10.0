@@ -29,3 +29,18 @@ Data da investigação: 2026-11-19 (Brasil) / 2026-11-20 UTC.
 
 ## Segurança operacional
 Não modificar a SCP global; não usar credenciais do Stripe no CodeBuild; não expor keys, links privados ou nomes de arquivos como instaladores públicos. Role e buckets distintos para evitar mudanças involuntárias na infraestrutura GAIA/Supabase existente.
+
+
+## Verificação posterior da migração visual
+- Fonte aprovada para espelhamento: `website/` do repositório GAIA, branch `feature/gaia-1.8-aws-migration-card-stripe-20261119`.
+- Os **31 arquivos** no bucket `gaia-18-web-140802445167` foram comparados individualmente com o conteúdo de `website/`. `styles.css`, `assets/customer-site.css`, `assets/hero-neon.css`, `assets/hero-neon.js`, `app.js`, páginas auxiliares, JSON de distribuição e ícones foram idênticos. `index.html` diferia somente pelo link extra `Status AWS`; `status.html` tinha conteúdo extra sobre migração.
+- **As duas diferenças foram revertidas** na AWS: `index.html` e `status.html` agora têm o conteúdo exato da fonte de referência. Invalidações CloudFront foram concluídas.
+- Script read-only adicional: `scripts/aws/verify-website-parity.mjs` para comparar bytes entre o `website/` local e S3 AWS, com verificação de conta AWS, lista completa de objetos e SHA-256 por objeto; não ativa billing.
+- A comparação é de **arquivos**, não equivale a screenshot em navegador da publicação Wix e CloudFront. A aparência renderizada, cookies, cache, fontes e roteamento ainda precisam de comparação visual independente antes de mudar o endereço oficial.
+- O instalador e a UI do GAIA Windows também devem preservar a experiência da base 1.8. O PR de build apenas altera scripts de compilação e templates, sem alterações nas telas desktop.
+
+## Contorno oficial para CodeBuild obter fonte
+- A primeira execução Ohio `gaia-18-windows-candidate-ohio:7f6b544b-bcf3-4469-baa6-2251058516f1` falhou em `DOWNLOAD_SOURCE` com `authorization failed for primary source`, embora GitHub CodeConnections em Ohio estivesse AVAILABLE e o simulador IAM permitisse o uso.
+- Confirmado que `codebuild:ListSourceCredentials` em Ohio não tinha nenhum registro. Conforme o procedimento AWS CodeBuild GitHub App: https://docs.aws.amazon.com/codebuild/latest/userguide/connections-github-app.html, importada a conexão GitHub como credencial de origem regional via `ImportSourceCredentials(authType=CODECONNECTIONS,serverType=GITHUB,token=<connection ARN>)`.
+- A importação retornou `arn:aws:codebuild:us-east-2:140802445167:token/github`, sem credenciais anteriores da fonte `GITHUB` na região.
+- Nova execução candidata, cobranças desabilitadas: `gaia-18-windows-candidate-ohio:c37b8c1d-48f8-4ac6-89a2-c5e519ffc3c5`. No momento desta atualização: iniciada e em fila; **não há sucesso/EXE confirmado**.
