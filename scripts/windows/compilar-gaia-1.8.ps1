@@ -32,7 +32,7 @@ if (-not $ArtifactDirectory) {
 }
 New-Item -ItemType Directory -Force -Path $ArtifactDirectory | Out-Null
 $ArtifactDirectory = [IO.Path]::GetFullPath($ArtifactDirectory)
-$report = Join-Path $ArtifactDirectory ("GAIA-1.6-local-smoke-" + $commit.Substring(0,12) + ".json")
+$report = Join-Path $ArtifactDirectory ("GAIA-1.8-local-smoke-" + $commit.Substring(0,12) + ".json")
 $smoke = Join-Path $PSScriptRoot "homologar-gaia-sem-actions.ps1"
 if (-not (Test-Path -LiteralPath $smoke -PathType Leaf)) {
   throw "GAIA_180_SMOKE_SCRIPT_MISSING"
