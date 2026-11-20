@@ -47,7 +47,12 @@
                   "Sid": "UseGitHubConnection",
                   "Effect": "Allow",
                   "Action": [
-                    "codeconnections:UseConnection"
+                    "codeconnections:UseConnection",
+                    "codeconnections:GetConnection",
+                    "codeconnections:GetConnectionToken",
+                    "codestar-connections:UseConnection",
+                    "codestar-connections:GetConnection",
+                    "codestar-connections:GetConnectionToken"
                   ],
                   "Resource": {
                     "Ref": "GitHubConnectionArn"
@@ -117,7 +122,7 @@
           "ReportBuildStatus": false,
           "InsecureSsl": false
         },
-        "SourceVersion": "feature/gaia-1.8-aws-migration-card-stripe-20261119",
+        "SourceVersion": "fix/gaia-18-codebuild-github-permissions-20261119",
         "Artifacts": {
           "Type": "S3",
           "Location": {

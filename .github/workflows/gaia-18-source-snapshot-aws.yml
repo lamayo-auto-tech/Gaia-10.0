@@ -1,0 +1,107 @@
+name: GAIA 1.8 private source snapshot to AWS S3
+
+on:
+  push:
+    branches:
+      - fix/gaia-18-codebuild-github-permissions-20261119
+    paths:
+      - '.github/workflows/gaia-18-source-snapshot-aws.yml'
+      - 'infra/aws/**'
+      - 'client/**'
+      - 'server/**'
+      - 'desktop/**'
+      - 'db/**'
+      - 'scripts/**'
+      - 'shared/**'
+      - 'tests/**'
+      - 'package*.json'
+      - '.npmrc'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: gaia-18-source-snapshot-aws-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  export-source-to-aws:
+    if: github.repository == 'keday49c/Gaia-10.0' && github.ref == 'refs/heads/fix/gaia-18-codebuild-github-permissions-20261119'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GAIA_EXPECTED_REPO: keday49c/Gaia-10.0
+      GAIA_EXPECTED_BRANCH: refs/heads/fix/gaia-18-codebuild-github-permissions-20261119
+      GAIA_AWS_ACCOUNT: '140802445167'
+      GAIA_SOURCE_BUCKET: gaia-18-ohio-candidate-artifacts-140802445167
+    steps:
+      - name: Checkout exact private commit, never persist credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+
+      - name: Verify private repository identity and clean SHA checkpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "$GAIA_EXPECTED_REPO"
+          test "$GITHUB_REF" = "$GAIA_EXPECTED_BRANCH"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git status --porcelain --untracked-files=normal)" = ""
+          test "$(git rev-parse --verify HEAD^{tree})" != ""
+          if git config --local --get-regexp '^http\\..*\\.extraheader$' >/dev/null; then
+            echo "::error::Git checkout still contains credential headers; refusing source export"
+            exit 1
+          fi
+
+      - name: Build an exact, private source ZIP (including Git HEAD metadata)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          import os
+          root=Path(os.environ['GITHUB_WORKSPACE'])
+          destination=Path(os.environ['RUNNER_TEMP']) / ('gaia-1.8.0-' + os.environ['GITHUB_SHA'] + '.zip')
+          entries=0
+          with ZipFile(destination, 'w', compression=ZIP_DEFLATED, compresslevel=6) as z:
+              for f in sorted(root.rglob('*')):
+                  if f.is_file():
+                      z.write(f, f.relative_to(root).as_posix())
+                      entries += 1
+          if entries < 400 or destination.stat().st_size < 100_000:
+              raise SystemExit('GAIA_SOURCE_ZIP_INCOMPLETE')
+          print('GAIA_SOURCE_ZIP_CREATED', entries, destination.stat().st_size)
+          PY
+          echo "GAIA_SOURCE_ZIP=$RUNNER_TEMP/gaia-1.8.0-$GITHUB_SHA.zip" >> "$GITHUB_ENV"
+
+      - name: Obtain a temporary scoped AWS credential (OIDC)
+        uses: aws-actions/configure-aws-credentials@v6.3.0
+        with:
+          role-to-assume: arn:aws:iam::140802445167:role/gaia-18-github-source-upload-ohio
+          role-session-name: Gaia18Source
+          aws-region: us-east-2
+          allowed-account-ids: '140802445167'
+          audience: sts.amazonaws.com
+
+      - name: Upload one immutable commit-addressed ZIP to private S3
+        shell: bash
+        run: |
+          set -euo pipefail
+          KEY="windows-candidates/source-zip/gaia-1.8.0-$GITHUB_SHA.zip"
+          TREE_SHA="$(git rev-parse 'HEAD^{tree}')"
+          aws s3api put-object \
+            --bucket "$GAIA_SOURCE_BUCKET" \
+            --key "$KEY" \
+            --body "$GAIA_SOURCE_ZIP" \
+            --server-side-encryption AES256 \
+            --metadata "source-git-sha=$GITHUB_SHA,source-git-tree=$TREE_SHA,github-repository-id=1084513658" \
+            --if-none-match '*'
+          echo "GAIA_SOURCE_EXPORTED_TO_PRIVATE_AWS_S3"
+          echo "SHA=$GITHUB_SHA"
+          echo "No installers or commercial billing have been enabled."

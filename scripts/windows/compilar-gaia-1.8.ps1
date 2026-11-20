@@ -17,10 +17,10 @@ foreach ($name in @("git","node","npm.cmd","python")) {
 }
 $branch = (& git branch --show-current).Trim()
 $commit = (& git rev-parse HEAD).Trim()
-if ($LASTEXITCODE -ne 0 -or
-    $branch -ne "feature/gaia-1.8-aws-migration-card-stripe-20261119" -or
-    $commit -notmatch "^[a-f0-9]{40}$") {
-  throw "GAIA_180_CHECKOUT_SOURCE_BRANCH_REQUIRED"
+. (Join-Path $PSScriptRoot "assert-gaia-1.8-source.ps1")
+Assert-Gaia180Source -Commit $commit -Branch $branch
+if ($LASTEXITCODE -ne 0 -or $commit -notmatch "^[a-f0-9]{40}$") {
+  throw "GAIA_180_CHECKOUT_SOURCE_COMMIT_REQUIRED"
 }
 $version = [string](Get-Content (Join-Path $root "package.json") -Raw | ConvertFrom-Json).version
 if ($version -ne "1.8.0") { throw "GAIA_180_PACKAGE_VERSION_REQUIRED" }
@@ -32,7 +32,7 @@ if (-not $ArtifactDirectory) {
 }
 New-Item -ItemType Directory -Force -Path $ArtifactDirectory | Out-Null
 $ArtifactDirectory = [IO.Path]::GetFullPath($ArtifactDirectory)
-$report = Join-Path $ArtifactDirectory ("GAIA-1.6-local-smoke-" + $commit.Substring(0,12) + ".json")
+$report = Join-Path $ArtifactDirectory ("GAIA-1.8-local-smoke-" + $commit.Substring(0,12) + ".json")
 $smoke = Join-Path $PSScriptRoot "homologar-gaia-sem-actions.ps1"
 if (-not (Test-Path -LiteralPath $smoke -PathType Leaf)) {
   throw "GAIA_180_SMOKE_SCRIPT_MISSING"

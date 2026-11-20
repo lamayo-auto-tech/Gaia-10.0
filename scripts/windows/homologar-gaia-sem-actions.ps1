@@ -51,9 +51,8 @@ if ($BuildFromSource) {
     throw "GAIA_GIT_CHECKPOINT_UNAVAILABLE"
   }
   $branchHead = (& git branch --show-current).Trim()
-  if ($branchHead -notin @("feature/gaia-0.7-reconstrucao", "fix/desktop-db-connect-20261117", "fix/gaia-provider-foundation-20261118", "fix/gaia-windows-150-distribution-20261119", "feature/gaia-windows-stripe-checkout-test-20261119", "feature/gaia-windows-160-stripe-20261119", "feature/gaia-1.8-aws-migration-card-stripe-20261119")) {
-    throw "GAIA_REQUIRES_APPROVED_FEATURE_BRANCH"
-  }
+  . (Join-Path $PSScriptRoot "assert-gaia-1.8-source.ps1")
+  Assert-Gaia180Source -Commit $sourceCommit -Branch $branchHead -AllowHistoricalLocalBranches
   $dirty = & git -c core.filemode=false status --porcelain --untracked-files=normal
   if ($LASTEXITCODE -ne 0 -or $dirty) {
     throw "GAIA_BUILD_REQUIRES_CLEAN_COMMITTED_SOURCE"
