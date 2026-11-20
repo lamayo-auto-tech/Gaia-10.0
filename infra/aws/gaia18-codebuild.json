@@ -1,0 +1,173 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "GAIA 1.8 AWS CodeBuild private GitHub source, candidate-only Windows cross-build; requires CodeConnections AVAILABLE.",
+  "Parameters": {
+    "ConnectionArn": {
+      "Type": "String",
+      "AllowedPattern": "^arn:aws:codeconnections:us-east-1:[0-9]{12}:connection/[0-9a-f-]{36}$"
+    },
+    "RepoUrl": {
+      "Type": "String",
+      "Default": "https://github.com/keday49c/Gaia-10.0.git"
+    },
+    "BucketName": {
+      "Type": "String",
+      "Default": "gaia-18-installers-140802445167"
+    },
+    "BranchName": {
+      "Type": "String",
+      "Default": "refs/heads/infra/gaia-18-aws-secure-billing-20261119"
+    }
+  },
+  "Resources": {
+    "BuilderRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "codebuild.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "Gaia18CandidateOnly",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogGroup",
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": "arn:aws:logs:us-east-1:140802445167:log-group:/aws/codebuild/gaia-18-windows*"
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "codeconnections:UseConnection"
+                  ],
+                  "Resource": {
+                    "Ref": "ConnectionArn"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:PutObject",
+                    "s3:GetObject"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:s3:::${BucketName}/windows/candidate/*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:ListBucket",
+                    "s3:GetBucketLocation"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:aws:s3:::${BucketName}"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "CandidateProject": {
+      "Type": "AWS::CodeBuild::Project",
+      "Properties": {
+        "Name": "gaia-18-windows-candidate",
+        "Description": "Crosscompile GAIA Windows candidate on AWS only; Stripe disabled; source controlled by private GitHub connection",
+        "ServiceRole": {
+          "Fn::GetAtt": [
+            "BuilderRole",
+            "Arn"
+          ]
+        },
+        "Source": {
+          "Type": "GITHUB",
+          "Location": {
+            "Ref": "RepoUrl"
+          },
+          "Auth": {
+            "Type": "CODECONNECTIONS",
+            "Resource": {
+              "Ref": "ConnectionArn"
+            }
+          },
+          "GitCloneDepth": 1,
+          "BuildSpec": "infra/aws/buildspec-windows-candidate.yml"
+        },
+        "SourceVersion": {
+          "Ref": "BranchName"
+        },
+        "Artifacts": {
+          "Type": "NO_ARTIFACTS"
+        },
+        "Environment": {
+          "Type": "LINUX_CONTAINER",
+          "Image": "aws/codebuild/standard:7.0",
+          "ComputeType": "BUILD_GENERAL1_LARGE",
+          "EnvironmentVariables": [
+            {
+              "Name": "GAIA_INSTALLERS_BUCKET",
+              "Value": {
+                "Ref": "BucketName"
+              },
+              "Type": "PLAINTEXT"
+            }
+          ]
+        },
+        "LogsConfig": {
+          "CloudWatchLogs": {
+            "Status": "ENABLED",
+            "GroupName": "/aws/codebuild/gaia-18-windows"
+          }
+        },
+        "TimeoutInMinutes": 60,
+        "QueuedTimeoutInMinutes": 60,
+        "Tags": [
+          {
+            "Key": "Project",
+            "Value": "GAIA"
+          },
+          {
+            "Key": "Version",
+            "Value": "1.8"
+          },
+          {
+            "Key": "Channel",
+            "Value": "candidate"
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "ProjectName": {
+      "Value": {
+        "Ref": "CandidateProject"
+      }
+    },
+    "RoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "BuilderRole",
+          "Arn"
+        ]
+      }
+    }
+  }
+}
