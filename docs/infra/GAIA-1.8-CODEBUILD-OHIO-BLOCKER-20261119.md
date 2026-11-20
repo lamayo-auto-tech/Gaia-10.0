@@ -55,3 +55,21 @@ Não modificar a SCP global; não usar credenciais do Stripe no CodeBuild; não 
 - Logo não há evidência de permissão da instalação da GitHub App da AWS para o repositório privado. A hipótese mais provável é escopo/instalação de aplicativo incorreta; isso **não foi confirmado pelo conector AWS**, que não lista quais repositórios o GitHub autorizou.
 - Próxima ação do proprietário GitHub: verificar `https://github.com/settings/installations`, localizar **AWS Connector for GitHub**, entrar em Configure, conferir se está instalada sob `keday49c`, se `Gaia-10.0` está entre os repositórios autorizados, e aprovar quaisquer permissões pendentes. Se necessário, revalidar conexão CodeConnections Ohio.
 - **Não repetir build sem alterar essa condição**, nem mexer em SCP ou expor segredos para contornar autenticação. O site AWS mantém os 31 arquivos de referência idênticos, sem modificação da interface. Não há EXE GAIA 1.8, nem checkout comercial publicado.
+
+
+## Monitoramento AWS da migração: criado e conferido
+- CloudFormation `gaia-18-monitoring` na conta 140802445167, região São Paulo (`sa-east-1`) resultou em **CREATE_COMPLETE**.
+- Arquivo de infraestrutura como código: `infra/aws/gaia18-monitoring.cfn.json`.
+- Dashboard CloudWatch `GAIA18-Operations`, gráficos CPU, armazenamento livre, memória livre e conexões do banco `gaia-18-db`.
+- Quatro alarmes CloudWatch: `gaia-18-db-cpu-high` (>=80%), `gaia-18-db-storage-low` (<=2GiB), `gaia-18-db-memory-low` (<=128MiB) e `gaia-18-db-connections-high` (>=80 conexões). Após criação todos estavam `INSUFFICIENT_DATA` até completar amostragem.
+- Alarmes com `ActionsEnabled=false` porque não existe destino de notificação aprovado; **não prometer alertas por e-mail**. CloudWatch pode gerar cobrança.
+- Essa configuração não altera dados nem replica o Supabase, e não comprova que o backend GAIA está implantado.
+
+## Diagnóstico controlado: Windows CodeBuild sem GitHub
+- Em vez de repetir execuções que falham em `DOWNLOAD_SOURCE`, o CodeBuild Ohio executou uma **prova isolada sem fonte** (`sourceTypeOverride=NO_SOURCE`, `artifactsOverride=NO_ARTIFACTS`), com pagamentos e publicação desabilitados.
+- Build ID: `gaia-18-windows-candidate-ohio:7021582c-a78e-4c73-ab56-34de4c5afb4e`.
+- Resultado **SUCCEEDED**, todas as fases concluídas.
+- Logs confirmaram `Microsoft Windows NT 10.0.20348.0`, `PowerShell 5.1.20348.4163`, `Git 2.56.0.windows.4`, `Python 3.12.10`; ver marcadores `GAIA_WINDOWS_RUNTIME_PROBE_START` / `GAIA_WINDOWS_RUNTIME_PROBE_FINISH`.
+- Fonte versionada do diagnóstico: `infra/aws/buildspec-windows-runtime-probe.yml`.
+- **O teste não baixa o código e não gera EXE; não é homologação Windows do GAIA**. Ele prova que o Windows CodeBuild está funcional e isola o bloqueio na autenticação do repositório privado.
+- A AWS registrou `GetConnectionToken` sem erro, mas fonte GitHub continua falhando na autenticação. Falta verificar os repositórios permitidos na instalação AWS Connector for GitHub, acessível em `https://github.com/settings/installations` na conta proprietária `keday49c`.
