@@ -176,7 +176,7 @@ foreach ($name in @("icudtl.dat","resources.pak","v8_context_snapshot.bin")) {
     throw ("GAIA_INSTALLED_ELECTRON_RUNTIME_MISSING_" + $name)
   }
 }
-foreach ($relative in @("resources\component-versions.json","resources\app\desktop\main.mjs","resources\postgres-tools\bin\pg_dump.exe","gaia-install.id","Desinstalar GAIA Candidate.exe")) {
+foreach ($relative in @("resources\component-versions.json","resources\app\desktop\main.mjs","resources\postgres\bin\initdb.exe","resources\postgres\bin\pg_ctl.exe","resources\postgres\bin\postgres.exe","resources\postgres-tools\bin\pg_dump.exe","gaia-install.id","Desinstalar GAIA Candidate.exe")) {
   $asset = Join-Path $candidatePath $relative
   if (-not (Test-Path -LiteralPath $asset -PathType Leaf)) {
     throw ("GAIA_INSTALLED_PACKAGE_INCOMPLETE_" + $relative)
