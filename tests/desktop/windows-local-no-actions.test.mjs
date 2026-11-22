@@ -74,6 +74,9 @@ test("installed GAIA cannot claim completion without component manifest, Postgre
   const required = [
     "resources\\component-versions.json",
     "resources\\app\\desktop\\main.mjs",
+    "resources\\postgres\\bin\\initdb.exe",
+    "resources\\postgres\\bin\\pg_ctl.exe",
+    "resources\\postgres\\bin\\postgres.exe",
     "resources\\postgres-tools\\bin\\pg_dump.exe",
   ];
   for (const requiredFile of required) {
@@ -84,6 +87,9 @@ test("installed GAIA cannot claim completion without component manifest, Postgre
   for(const requiredFile of [
     "resources/component-versions.json",
     "resources/app/desktop/main.mjs",
+    "resources/postgres/bin/initdb.exe",
+    "resources/postgres/bin/pg_ctl.exe",
+    "resources/postgres/bin/postgres.exe",
     "resources/postgres-tools/bin/pg_dump.exe"
   ]) assert.ok(build.includes(requiredFile),requiredFile);
   assert.match(ps,/GAIA_INSTALLED_PACKAGE_INCOMPLETE_/);
