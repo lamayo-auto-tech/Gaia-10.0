@@ -11,6 +11,12 @@ Unicode true
   !define GAIA_REG_NAME "GAIA"
   !define GAIA_MARKER "br.gaia.desktop"
 !endif
+!ifndef GAIA_APP_VERSION
+  !error "GAIA_APP_VERSION must be provided by the build"
+!endif
+!ifndef GAIA_APP_FILE_VERSION
+  !error "GAIA_APP_FILE_VERSION must be provided by the build"
+!endif
 Name "${GAIA_INSTALL_NAME}"
 OutFile "${OUTPUT_EXE}"
 InstallDir "$LOCALAPPDATA\Programs\${GAIA_INSTALL_NAME}"
@@ -18,11 +24,11 @@ InstallDirRegKey HKCU "Software\${GAIA_REG_NAME}" "InstallDir"
 RequestExecutionLevel user
 SetCompressor lzma
 SetCompressorDictSize 32
-VIProductVersion "1.6.0.0"
+VIProductVersion "${GAIA_APP_FILE_VERSION}"
 VIAddVersionKey "ProductName" "${GAIA_INSTALL_NAME}"
 VIAddVersionKey "FileDescription" "Instalador GAIA para Windows"
-VIAddVersionKey "FileVersion" "1.6.0"
-VIAddVersionKey "ProductVersion" "1.6.0"
+VIAddVersionKey "FileVersion" "${GAIA_APP_VERSION}"
+VIAddVersionKey "ProductVersion" "${GAIA_APP_VERSION}"
 VIAddVersionKey "LegalCopyright" "Criado por David Cruner. Licencas de terceiros preservadas."
 VIAddVersionKey "CompanyName" "David Cruner"
 ManifestDPIAware true
@@ -203,7 +209,7 @@ Section "GAIA"
   WriteRegStr HKCU "Software\${GAIA_REG_NAME}" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${GAIA_REG_NAME}" "DisplayName" "${GAIA_INSTALL_NAME}"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${GAIA_REG_NAME}" "Publisher" "David Cruner"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${GAIA_REG_NAME}" "DisplayVersion" "1.6.0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${GAIA_REG_NAME}" "DisplayVersion" "${GAIA_APP_VERSION}"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${GAIA_REG_NAME}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${GAIA_REG_NAME}" "DisplayIcon" "$INSTDIR\GAIA.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\${GAIA_REG_NAME}" "UninstallString" '$\"$INSTDIR\Desinstalar ${GAIA_INSTALL_NAME}.exe$\"'
