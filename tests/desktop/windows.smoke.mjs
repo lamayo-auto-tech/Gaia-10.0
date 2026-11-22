@@ -29,6 +29,9 @@ test(
       "resources/app/desktop/preload.cjs",
       "resources/app/desktop/guest-wallet-session.mjs",
       "resources/app/desktop/checkout-url.mjs",
+      "resources/postgres/bin/initdb.exe",
+      "resources/postgres/bin/pg_ctl.exe",
+      "resources/postgres/bin/postgres.exe",
       "resources/postgres-tools/bin/pg_dump.exe",
     ]) await access(join(install, relative));
     await mkdir(profile, { recursive: true });

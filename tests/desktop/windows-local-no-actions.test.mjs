@@ -34,6 +34,8 @@ test("Windows local runner keeps payments disabled and builds only a committed f
   assert.match(ps,/GAIA_WALLET_LICENSE_ENABLED = "false"/);
   assert.match(ps,/GAIA_REQUIRES_APPROVED_FEATURE_BRANCH/);
   assert.match(ps,/GAIA_BUILD_REQUIRES_CLEAN_COMMITTED_SOURCE/);
+  assert.ok(ps.includes("fix/gaia-18-windows-installer-version-20261121"));
+  assert.ok(ps.includes('$declaredVersion -ne "1.8.0"'));
 });
 
 test("Actions-free Windows candidate builder permits the isolated db-connect repair branch",()=>{
@@ -74,6 +76,9 @@ test("installed GAIA cannot claim completion without component manifest, Postgre
   const required = [
     "resources\\component-versions.json",
     "resources\\app\\desktop\\main.mjs",
+    "resources\\postgres\\bin\\initdb.exe",
+    "resources\\postgres\\bin\\pg_ctl.exe",
+    "resources\\postgres\\bin\\postgres.exe",
     "resources\\postgres-tools\\bin\\pg_dump.exe",
   ];
   for (const requiredFile of required) {
@@ -84,6 +89,9 @@ test("installed GAIA cannot claim completion without component manifest, Postgre
   for(const requiredFile of [
     "resources/component-versions.json",
     "resources/app/desktop/main.mjs",
+    "resources/postgres/bin/initdb.exe",
+    "resources/postgres/bin/pg_ctl.exe",
+    "resources/postgres/bin/postgres.exe",
     "resources/postgres-tools/bin/pg_dump.exe"
   ]) assert.ok(build.includes(requiredFile),requiredFile);
   assert.match(ps,/GAIA_INSTALLED_PACKAGE_INCOMPLETE_/);
@@ -130,4 +138,23 @@ test("installer build refuses invite-only registration regressions before packag
   const electronStage=build.indexOf('join(downloads, "electron-win32")');
   assert.ok(registrationGate>0 && electronStage>registrationGate);
   assert.match(build,/execFileSync\(process\.execPath/);
+});
+
+test("installer Windows derives every advertised version from package.json",()=>{
+  const pkg=JSON.parse(readFileSync(new URL("../../package.json",import.meta.url),"utf8"));
+  assert.match(pkg.version,/^\d+\.\d+\.\d+$/);
+  assert.ok(build.includes("DGAIA_APP_VERSION=${pkg.version}"));
+  assert.ok(build.includes("DGAIA_APP_FILE_VERSION=${nsisFileVersion}"));
+  assert.ok(build.includes("const nsisFileVersion = `${pkg.version}.0`;"));
+  assert.match(build,/DESKTOP_INSTALLER_VERSION_INVALID/);
+  for(const directive of [
+    'VIProductVersion "${GAIA_APP_FILE_VERSION}"',
+    'VIAddVersionKey "FileVersion" "${GAIA_APP_VERSION}"',
+    'VIAddVersionKey "ProductVersion" "${GAIA_APP_VERSION}"',
+    '"DisplayVersion" "${GAIA_APP_VERSION}"'
+  ]) assert.ok(installer.includes(directive),directive);
+  assert.match(installer,/!ifndef GAIA_APP_VERSION/);
+  assert.match(installer,/!ifndef GAIA_APP_FILE_VERSION/);
+  assert.doesNotMatch(installer,/VIProductVersion "[0-9]/);
+  assert.doesNotMatch(installer,/"DisplayVersion" "[0-9]/);
 });
