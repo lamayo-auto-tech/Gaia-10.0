@@ -291,9 +291,18 @@ const outputName = candidateBuild
   ? `gaia-${pkg.version}-candidate-${sourceCommit.slice(0,12)}-windows-x64.exe`
   : `gaia-${pkg.version}-windows-x64.exe`;
 const output = join(root, outputName);
+// NSIS metadata must match the signed source version. A stale version in
+// Windows Apps & Features is a release-integrity failure, not cosmetic.
+if (!/^\d+\.\d+\.\d+$/.test(pkg.version) ||
+  pkg.version.split(".").some(part => Number(part) > 65535)) {
+  throw new Error("DESKTOP_INSTALLER_VERSION_INVALID");
+}
+const nsisFileVersion = `${pkg.version}.0`;
 const args = [
   `${process.platform === "win32" ? "/" : "-"}INPUTCHARSET`,
   "UTF8",
+  `${process.platform === "win32" ? "/" : "-"}DGAIA_APP_VERSION=${pkg.version}`,
+  `${process.platform === "win32" ? "/" : "-"}DGAIA_APP_FILE_VERSION=${nsisFileVersion}`,
   `${process.platform === "win32" ? "/" : "-"}DSOURCE_SEPARATOR=${process.platform === "win32" ? "\\" : "/"}`,
   `${process.platform === "win32" ? "/" : "-"}DAPP_DIRECTORY=${distribution}`,
   `${process.platform === "win32" ? "/" : "-"}DOUTPUT_EXE=${output}`,
