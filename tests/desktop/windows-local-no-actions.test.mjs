@@ -137,3 +137,22 @@ test("installer build refuses invite-only registration regressions before packag
   assert.ok(registrationGate>0 && electronStage>registrationGate);
   assert.match(build,/execFileSync\(process\.execPath/);
 });
+
+test("installer Windows derives every advertised version from package.json",()=>{
+  const pkg=JSON.parse(readFileSync(new URL("../../package.json",import.meta.url),"utf8"));
+  assert.match(pkg.version,/^\d+\.\d+\.\d+$/);
+  assert.ok(build.includes("DGAIA_APP_VERSION=${pkg.version}"));
+  assert.ok(build.includes("DGAIA_APP_FILE_VERSION=${nsisFileVersion}"));
+  assert.ok(build.includes("const nsisFileVersion = `${pkg.version}.0`;"));
+  assert.match(build,/DESKTOP_INSTALLER_VERSION_INVALID/);
+  for(const directive of [
+    'VIProductVersion "${GAIA_APP_FILE_VERSION}"',
+    'VIAddVersionKey "FileVersion" "${GAIA_APP_VERSION}"',
+    'VIAddVersionKey "ProductVersion" "${GAIA_APP_VERSION}"',
+    '"DisplayVersion" "${GAIA_APP_VERSION}"'
+  ]) assert.ok(installer.includes(directive),directive);
+  assert.match(installer,/!ifndef GAIA_APP_VERSION/);
+  assert.match(installer,/!ifndef GAIA_APP_FILE_VERSION/);
+  assert.doesNotMatch(installer,/VIProductVersion "[0-9]/);
+  assert.doesNotMatch(installer,/"DisplayVersion" "[0-9]/);
+});
