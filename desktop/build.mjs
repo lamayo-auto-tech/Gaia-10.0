@@ -256,6 +256,9 @@ for (const [relative, minimumSize] of [
   ["resources/app/desktop/guest-wallet-session.mjs", 200],
   ["resources/app/desktop/checkout-url.mjs", 200],
   ["resources/app/desktop/preload.cjs", 500],
+  ["resources/postgres/bin/initdb.exe", 16 * 1024],
+  ["resources/postgres/bin/pg_ctl.exe", 16 * 1024],
+  ["resources/postgres/bin/postgres.exe", 16 * 1024],
   ["resources/postgres-tools/bin/pg_dump.exe", 16 * 1024],
 ]) {
   const asset = await stat(join(distribution, relative)).catch(() => null);
