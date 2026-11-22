@@ -34,6 +34,8 @@ test("Windows local runner keeps payments disabled and builds only a committed f
   assert.match(ps,/GAIA_WALLET_LICENSE_ENABLED = "false"/);
   assert.match(ps,/GAIA_REQUIRES_APPROVED_FEATURE_BRANCH/);
   assert.match(ps,/GAIA_BUILD_REQUIRES_CLEAN_COMMITTED_SOURCE/);
+  assert.ok(ps.includes("fix/gaia-18-windows-installer-version-20261121"));
+  assert.ok(ps.includes('$declaredVersion -ne "1.8.0"'));
 });
 
 test("Actions-free Windows candidate builder permits the isolated db-connect repair branch",()=>{
