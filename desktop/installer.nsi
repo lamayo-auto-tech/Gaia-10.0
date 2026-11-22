@@ -193,10 +193,13 @@ Section "GAIA"
   IfFileExists "$INSTDIR\resources\app\desktop\guest-wallet-session.mjs" 0 electron_runtime_missing
   IfFileExists "$INSTDIR\resources\app\desktop\checkout-url.mjs" 0 electron_runtime_missing
   IfFileExists "$INSTDIR\resources\app\desktop\preload.cjs" 0 electron_runtime_missing
+  IfFileExists "$INSTDIR\resources\postgres\bin\initdb.exe" 0 electron_runtime_missing
+  IfFileExists "$INSTDIR\resources\postgres\bin\pg_ctl.exe" 0 electron_runtime_missing
+  IfFileExists "$INSTDIR\resources\postgres\bin\postgres.exe" 0 electron_runtime_missing
   IfFileExists "$INSTDIR\resources\postgres-tools\bin\pg_dump.exe" 0 electron_runtime_missing
   Goto electron_runtime_ready
   electron_runtime_missing:
-    MessageBox MB_ICONSTOP|MB_OK "A instalacao nao copiou os arquivos essenciais do Electron. O GAIA nao sera marcado como instalado. Reexecute um instalador completo e verificado; seus dados locais foram preservados."
+    MessageBox MB_ICONSTOP|MB_OK "A instalacao nao copiou os componentes essenciais do aplicativo ou do PostgreSQL. O GAIA nao sera marcado como instalado. Reexecute um instalador completo e verificado; seus dados locais foram preservados."
     Abort
   electron_runtime_ready:
   FileOpen $0 "$INSTDIR\gaia-install.id" w
