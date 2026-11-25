@@ -165,6 +165,17 @@ test(
       await expect(
         page.getByRole("heading", { name: blueprint.name, exact: true })
       ).toBeVisible();
+      // Clearing a date must not show metrics for another period or issue
+      // an invalid refresh. Restoring a valid period reloads the same plan.
+      const periodFrom = page.getByLabel("De", { exact: true });
+      const originalFrom = await periodFrom.inputValue();
+      await periodFrom.fill("");
+      await expect(page.getByText("Selecione um período válido de até 90 dias.")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Atualizar painel", exact: true })).toBeDisabled();
+      await expect(page.getByRole("heading", { name: blueprint.name, exact: true })).toHaveCount(0);
+      await periodFrom.fill(originalFrom);
+      await expect(page.getByRole("button", { name: "Atualizar painel", exact: true })).toBeEnabled();
+      await expect(page.getByRole("heading", { name: blueprint.name, exact: true })).toBeVisible();
       await mkdir("artifacts/functional", { recursive: true });
       await page.screenshot({
         path: "artifacts/functional/dashboard-1.2.0.png",
