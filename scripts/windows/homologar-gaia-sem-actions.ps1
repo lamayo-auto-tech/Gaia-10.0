@@ -77,14 +77,14 @@ if ($BuildFromSource) {
       throw ("GAIA_BUILD_PREREQUISITE_MISSING_" + $name)
     }
   }
-  $sourceCommit = [string](& git rev-parse HEAD)
-  if ($LASTEXITCODE -ne 0 -or $sourceCommit.Trim() -notmatch "^[a-f0-9]{40}$") {
+  $sourceCommit = @(& git rev-parse HEAD) -join ""
+  if ($LASTEXITCODE -ne 0 -or ($sourceCommit -replace '^\s+|\s+$','') -notmatch "^[a-f0-9]{40}$") {
     throw "GAIA_GIT_CHECKPOINT_UNAVAILABLE"
   }
-  $sourceCommit = $sourceCommit.Trim()
-  $branchHead = [string](& git branch --show-current)
+  $sourceCommit = $sourceCommit -replace '^\s+|\s+$',''
+  $branchHead = @(& git branch --show-current) -join ""
   if ($LASTEXITCODE -ne 0) { throw "GAIA_GIT_CHECKPOINT_UNAVAILABLE" }
-  $branchHead = $branchHead.Trim()
+  $branchHead = $branchHead -replace '^\s+|\s+$',''
   if (-not $branchHead -and $env:CODEBUILD_BUILD_ID -match "^gaia-18-windows-candidate(?:-ohio)?:[a-f0-9-]{36}$" -and
       $env:CODEBUILD_RESOLVED_SOURCE_VERSION -eq $sourceCommit) {
     $branchHead = "fix/gaia-18-windows-smoke-isolation-20261124"
