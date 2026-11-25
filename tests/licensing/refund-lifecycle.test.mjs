@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { randomUUID, generateKeyPairSync } from "node:crypto";
+import { generateKeyPairSync } from "node:crypto";
 import { createLicensingServer } from "../../services/licensing/service.mjs";
 import { secretHash } from "../../services/licensing/crypto.mjs";
 
