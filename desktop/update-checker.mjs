@@ -71,10 +71,35 @@ export async function checkGaiaRelease({
     headers:{Accept:"application/json"},
     signal:AbortSignal.timeout(12000),
   });
-  if(!response.ok || Number(response.headers.get("content-length")??"0")>8192)
+  const limit = 8192;
+  const length = response.headers.get("content-length");
+  if (!response.ok || (length !== null &&
+      (!/^\d+$/.test(length) || Number(length) > limit)) ||
+      !response.body || typeof response.body.getReader !== "function") {
+    if (response.body) await response.body.cancel().catch(() => {});
     throw new Error("GAIA_UPDATE_CHECK_FAILED");
-  const raw=await response.text();
-  if(raw.length>8192)throw new Error("GAIA_UPDATE_CHECK_FAILED");
+  }
+  // Enforce a byte limit during streaming, even when the server omits
+  // Content-Length or sends compressed/multibyte content.
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let bytes = 0;
+  let raw = "";
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > limit) throw new Error("GAIA_UPDATE_CHECK_FAILED");
+      raw += decoder.decode(value, { stream: true });
+    }
+    raw += decoder.decode();
+  } catch {
+    await reader.cancel().catch(() => {});
+    throw new Error("GAIA_UPDATE_CHECK_FAILED");
+  } finally {
+    reader.releaseLock();
+  }
   let data;
   try{data=JSON.parse(raw);}catch{throw new Error("GAIA_UPDATE_CHECK_FAILED");}
   return evaluateGaiaRelease(data,currentVersion);
