@@ -48,7 +48,7 @@ test(
       });
     let application;
     let original;
-    let recoveryCode = "";
+    let recoveryCode;
     try {
       application = await launch();
       let page = await application.firstWindow();
