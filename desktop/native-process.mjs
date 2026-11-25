@@ -211,10 +211,35 @@ const startupFailureKinds = new Set([
   "DATABASE_ACCESS_DENIED", "DATABASE_MISSING", "DATABASE_INTERNAL_ERROR",
   "UNCLASSIFIED",
 ]);
+// Explicit public error vocabulary: a dependency error that merely starts
+// with DESKTOP_ is not trusted diagnostic content.
+const publicStartupCodes = new Set([
+  "DESKTOP_START_FAILED",
+  "DESKTOP_PROFILE_PATH_INVALID",
+  "DESKTOP_SECURE_STORAGE_UNAVAILABLE",
+  "DESKTOP_CREDENTIALS_REQUIRE_RECOVERY",
+  "DESKTOP_DATABASE_REQUIRES_RECOVERY",
+  "DESKTOP_DATABASE_VERSION_OR_OWNER_MISMATCH",
+  "DESKTOP_SECURITY_CONFIGURATION_REQUIRES_RECOVERY",
+  "DESKTOP_BACKUP_COMMAND_FAILED",
+  "DESKTOP_BACKUP_TOO_LARGE",
+  "DESKTOP_BACKUP_CONFIGURATION_INVALID",
+  "DESKTOP_BACKUP_VERIFY_FAILED",
+  "DESKTOP_PORTABLE_BACKUP_INVALID",
+  "DESKTOP_POSTGRES_INIT_FAILED",
+  "DESKTOP_POSTGRES_STATUS_FAILED",
+  "DESKTOP_POSTGRES_START_FAILED",
+  "DESKTOP_POSTGRES_STOP_FAILED",
+]);
+export function startupErrorCode(error) {
+  return error instanceof Error && publicStartupCodes.has(error.message)
+    ? error.message
+    : "DESKTOP_START_FAILED";
+}
 export function classifyStartupFailure(error) {
   if (!error || typeof error !== "object") return "UNCLASSIFIED";
   const code = typeof error.code === "string" ? error.code : "";
-  return ({
+  const known = {
     ENOENT: "FILE_MISSING",
     EACCES: "ACCESS_DENIED",
     EPERM: "ACCESS_DENIED",
@@ -238,8 +263,10 @@ export function classifyStartupFailure(error) {
     "XX000": "DATABASE_INTERNAL_ERROR",
     "42P01": "DATABASE_SCHEMA_ERROR",
     "42703": "DATABASE_SCHEMA_ERROR",
-  })[code] ?? (code.startsWith("08") && /^[A-Z0-9]{5}$/.test(code)
-    ? "SERVICE_UNREACHABLE" : "UNCLASSIFIED");
+  };
+  if (Object.hasOwn(known, code)) return known[code];
+  return code.startsWith("08") && /^[A-Z0-9]{5}$/.test(code)
+    ? "SERVICE_UNREACHABLE" : "UNCLASSIFIED";
 }
 export function safeStartupDiagnostic(
   error,
@@ -248,10 +275,7 @@ export function safeStartupDiagnostic(
   architecture = process.arch,
   stage = "unknown"
 ) {
-  const code =
-    error instanceof Error && /^DESKTOP_[A-Z_]+$/.test(error.message)
-      ? error.message
-      : "DESKTOP_START_FAILED";
+  const code = startupErrorCode(error);
   const command = error instanceof NativeCommandError ? error.diagnostic : null;
   return {
     format: "gaia-startup-diagnostic-1",
