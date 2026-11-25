@@ -422,7 +422,6 @@ export async function startDesktop({
     sanitized.failureKind = classifyStartupFailure(error);
     sanitized.dbOperation = dbOperation;
     sanitized.sqlState = typeof error?.code === "string" ? error.code : null;
-    // eslint-disable-next-line preserve-caught-error -- raw native errors are intentionally scrubbed.
     throw sanitized;
   }
 }
