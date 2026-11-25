@@ -105,7 +105,7 @@ export function windowsPremiumDeviceProof({pool,enabled=false}={}){
       if(!inputs(identity,orderId,deviceId)||
          !UUID.test(proof?.challengeId??"")||
          !SIGNATURE.test(proof?.signature??""))return false;
-      const client=await pool.connect();let begun=false;
+      const client=await pool.connect();let begun=false,discard=false;
       try{
         await client.query("BEGIN");begun=true;
         await client.query(
@@ -150,9 +150,9 @@ export function windowsPremiumDeviceProof({pool,enabled=false}={}){
         // This is a staging ledger entry, NOT a signed usable Windows license.
         return Object.freeze({ledgerActive:true,licenseTokenIssued:false});
       }catch{
-        if(begun){try{await client.query("ROLLBACK");}catch{}}
+        if(begun){try{await client.query("ROLLBACK");}catch{discard=true;}}else discard=true;
         return false;
-      }finally{client.release();}
+      }finally{client.release(discard);}
     }
   });
 }
