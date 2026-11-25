@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api, ApiError, type Schemas } from "../api/product";
 import { userMessage } from "../api/messages";
 import "./dashboard.css";
+import { dashboardPeriodKey, validDashboardPeriod } from "./dashboard-period";
 const shownDate = (value: string | null) =>
   value ? new Date(value).toLocaleString(getLocale()) : t("Desconhecido");
 const spend = (value: string | null, currency: string) => {
@@ -25,15 +26,20 @@ export default function Dashboard({
   onOpen: (id: string) => void;
   onConnections: () => void;
 }) {
-  const [snapshot, setSnapshot] = useState<Schemas["DashboardSnapshot"]>();
-  const [error, setError] = useState<unknown>();
+  const [loaded, setLoaded] = useState<{ key: string; snapshot: Schemas["DashboardSnapshot"] }>();
+  const [failure, setFailure] = useState<{ key: string; error: unknown }>();
   const [refresh, setRefresh] = useState(0);
   const today = new Date().toISOString().slice(0, 10);
   const [from, setFrom] = useState(
     new Date(Date.parse(today) - 6 * 86400000).toISOString().slice(0, 10)
   );
   const [to, setTo] = useState(today);
+  const validPeriod = validDashboardPeriod(from, to);
+  const periodKey = dashboardPeriodKey(workspace.id, from, to);
+  const snapshot = validPeriod && loaded?.key === periodKey ? loaded.snapshot : undefined;
+  const error = validPeriod && failure?.key === periodKey ? failure.error : undefined;
   useEffect(() => {
+    if (!validPeriod) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     async function load() {
@@ -45,11 +51,11 @@ export default function Dashboard({
             new URLSearchParams({ from, to })
         );
         if (active) {
-          setSnapshot(result);
-          setError(undefined);
+          setLoaded({ key: periodKey, snapshot: result });
+          setFailure(undefined);
         }
       } catch (e) {
-        if (active) setError(e);
+        if (active) setFailure({ key: periodKey, error: e });
       } finally {
         if (active) timer = setTimeout(() => void load(), 15000);
       }
@@ -59,7 +65,7 @@ export default function Dashboard({
       active = false;
       clearTimeout(timer);
     };
-  }, [workspace.id, refresh, from, to]);
+  }, [workspace.id, refresh, from, to, periodKey, validPeriod]);
   return (
     <section className="dashboard">
       <p className="eyebrow">{t("CAMPANHAS VINCULADAS AO GAIA")}</p>
@@ -89,16 +95,19 @@ export default function Dashboard({
           />
         </label>
       </div>
-      <button className="secondary" onClick={() => setRefresh(n => n + 1)}>
+      <button className="secondary" disabled={!validPeriod} onClick={() => setRefresh(n => n + 1)}>
         {t("Atualizar painel")}
       </button>
+      {!validPeriod && (
+        <p role="alert">{t("Selecione um período válido de até 90 dias.")}</p>
+      )}
       {error !== undefined && (
         <p role="alert">
           {userMessage(error instanceof ApiError ? error.code : undefined)}{" "}
           {t(" Os dados anteriores podem estar desatualizados.")}
         </p>
       )}
-      {!snapshot ? (
+      {!validPeriod ? null : !snapshot ? (
         <p role="status">
           {error === undefined
             ? t("Carregando painel…")
