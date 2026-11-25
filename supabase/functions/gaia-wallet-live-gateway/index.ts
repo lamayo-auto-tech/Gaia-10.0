@@ -10,7 +10,6 @@ const CALLBACK=BASE+"/functions/v1/gaia-wallet-live-callback";
 const RETURN="https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/pagamentos.html";
 const PRICES:Record<string,number>={starter:3990,pro:7990,studio:15990};
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const REF=/^[0-9a-f]{8}-[0-9a-f-]{27,50}$/i;
 const SAFE_BEARER=/^Bearer [A-Za-z0-9_.-]{40,8192}$/;
 const NAME=/^[\p{L} .'-]{2,80}$/u;
 // Reject obvious bad payer documents before recording a financial intent.
@@ -27,7 +26,7 @@ function validCpf(value:unknown):value is string {
   }
   return true;
 }
-const THREE_MIN=180000, DAY=86400000;
+const DAY=86400000;
 let pool:ReturnType<typeof postgres>|undefined;
 let cached:{token:string,until:number}|undefined;
 let authentication:Promise<string>|undefined;
@@ -336,7 +335,7 @@ async function checkout(id:string,input:unknown){
     console.warn("GAIA_WALLET_CREATE_UNCERTAIN_STAGE",stage);
     try{await db()`UPDATE gaia_licensing.wallet_orders SET status='uncertain',
       updated_at=now() WHERE reference_id=${referenceId}
-      AND status='creating'`;}catch{}
+      AND status='creating'`;}catch{console.warn("GAIA_WALLET_UNCERTAIN_STATE_NOT_RECORDED");}
     return {http:503,code:"PAYMENT_CREATION_UNCERTAIN_DO_NOT_REPEAT"};
   }
 }
@@ -550,7 +549,7 @@ Deno.serve(async(req:Request)=>{
   const path=new URL(req.url).pathname;
   if(req.method==="GET"&&path.endsWith("/health")){
     let enabled=false;
-    try{enabled=(await policy()).enabled;}catch{}
+    try{enabled=(await policy()).enabled;}catch{enabled=false;}
     return response(200,{service:"gaia-wallet-live-gateway",
       chargesEnabled:enabled,paymentMode:"production_wallet_prepaid",
       guestCheckoutEnabled:Deno.env.get("GAIA_WALLET_GUEST_CHECKOUT_ENABLED")==="true",
