@@ -1,5 +1,12 @@
 # syntax=docker/dockerfile:1
-FROM node:24-bookworm-slim@sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c AS build
+FROM node:24-bookworm-slim@sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c AS patched-node
+# Keep the upstream base digest pinned while applying available Debian updates.
+# Scan the resulting immutable image before promotion.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
+FROM patched-node AS build
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 COPY client/package.json client/package.json
@@ -14,7 +21,7 @@ COPY db db
 COPY scripts scripts
 RUN npm run build
 
-FROM node:24-bookworm-slim@sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c AS api
+FROM patched-node AS api
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --chown=node:node package.json package-lock.json .npmrc ./
@@ -37,7 +44,7 @@ EXPOSE 3001
 CMD ["node", "server/dist/entrypoints/web.js"]
 
 FROM caddy:2-alpine@sha256:70b3180738b46cd88e49b300d790ae448a0aca3f58edef0f000bb57d619a9ab3 AS caddy
-FROM node:24-bookworm-slim@sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c AS frontend
+FROM patched-node AS frontend
 ENV XDG_CONFIG_HOME=/config XDG_DATA_HOME=/data
 RUN mkdir -p /data/caddy /config/caddy && chown -R node:node /data /config
 COPY --from=caddy /usr/bin/caddy /usr/bin/caddy
