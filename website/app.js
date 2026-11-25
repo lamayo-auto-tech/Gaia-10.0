@@ -103,7 +103,7 @@
             trial.artifact.includes(trial.sourceCommit.slice(0, 12)) &&
             typeof trial.downloadUrl === 'string') {
           let url;
-          try { url = new URL(trial.downloadUrl); } catch {}
+          try { url = new URL(trial.downloadUrl); } catch { url = undefined; }
           if (url &&
               url.protocol === 'https:' &&
               !url.username && !url.password && !url.hash &&
