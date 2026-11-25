@@ -42,6 +42,7 @@ test("signed TEST licence verifies against a pinned Ed25519 public key",()=>{
 test("stable desktop refuses TEST-issued licenses by default",()=>{
   const token=signGaiaWindowsLicense(claims(),{privateKeyPem});
   const {expectedEnvironment, ...stable}=trusted;
+  assert.equal(expectedEnvironment,"test");
   const result=verifyGaiaWindowsLicense(token,stable);
   assert.equal(result.valid,false);
   assert.equal(result.tier,"free");
