@@ -40,7 +40,7 @@ async function stripeGet(id:string, path:"checkout/sessions"|"subscriptions",sec
   if(value?.livemode!==false)throw Error("STRIPE_TEST_PROVIDER_LIVEMODE_MISMATCH");
   return value;
 }
-const metadata=(order:any)=>({
+const metadata=(order:Record<string,unknown>)=>({
   gaia_product:"windows_subscription",
   gaia_order:String(order.order_id),
   gaia_tenant:String(order.tenant_id),
@@ -48,8 +48,9 @@ const metadata=(order:any)=>({
   gaia_plan:String(order.plan_code),
   gaia_environment:"test"
 });
-const matches=(data:any, expected:Record<string,string>)=>
-  Object.entries(expected).every(([k,v])=>data?.[k]===v);
+const matches=(data:unknown, expected:Record<string,string>)=>
+  data!==null&&typeof data==="object"&&
+  Object.entries(expected).every(([k,v])=>Object.hasOwn(data,k)&&(data as Record<string,unknown>)[k]===v);
 type Claimed={event_id:string,object_id:string,attempts:number};
 function failCode(error:unknown){
   const code=error instanceof Error?error.message:"STRIPE_WORKER_UNKNOWN";
@@ -184,10 +185,10 @@ Deno.serve(async req=>{
               last_error_code=${failCode(error)}
           WHERE event_id=${claimed.event_id} AND state='processing'
         `;
-      }catch{}
+      }catch{console.error("STRIPE_TEST_WORKER_RETRY_STATE_WRITE_FAILED");}
     }
     return reply(503,{error:"STRIPE_TEST_WORKER_RECONCILIATION_REQUIRED"});
   }finally{
-    try{await sql.end({timeout:5});}catch{}
+    try{await sql.end({timeout:5});}catch{console.error("STRIPE_TEST_WORKER_DB_CLOSE_FAILED");}
   }
 });
