@@ -15,14 +15,14 @@ foreach ($name in @("git","node","npm.cmd","python")) {
     throw ("GAIA_180_BUILD_PREREQUISITE_MISSING_" + $name)
   }
 }
-$branch = [string](& git branch --show-current)
+$branch = @(& git branch --show-current) -join ""
 if ($LASTEXITCODE -ne 0) { throw "GAIA_180_CHECKOUT_SOURCE_BRANCH_REQUIRED" }
-$branch = $branch.Trim()
-$commit = [string](& git rev-parse HEAD)
-if ($LASTEXITCODE -ne 0 -or $commit.Trim() -notmatch "^[a-f0-9]{40}$") {
+$branch = $branch -replace '^\s+|\s+$',''
+$commit = @(& git rev-parse HEAD) -join ""
+if ($LASTEXITCODE -ne 0 -or ($commit -replace '^\s+|\s+$','') -notmatch "^[a-f0-9]{40}$") {
   throw "GAIA_180_CHECKOUT_SOURCE_BRANCH_REQUIRED"
 }
-$commit = $commit.Trim()
+$commit = $commit -replace '^\s+|\s+$',''
 $approvedBranches = @("feature/gaia-1.8-aws-migration-card-stripe-20261119",
   "fix/gaia-18-windows-installer-version-20261121",
   "fix/gaia-18-windows-smoke-isolation-20261124")
