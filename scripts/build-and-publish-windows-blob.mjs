@@ -2,7 +2,7 @@
 // after a SHA-256 verified upload. No live charges or licensing can be enabled.
 import {execFileSync} from "node:child_process";
 import {appendFile,mkdir,stat} from "node:fs/promises";
-import {dirname,join} from "node:path";
+import {join} from "node:path";
 const safeEnv={...process.env,
   GAIA_WINDOWS_BUILD_CHANNEL:"candidate",
   GAIA_CANDIDATE_COMMERCE_PREVIEW:"false",
