@@ -115,7 +115,9 @@ test("a previously enrolled recovery key resets a local password exactly once, p
   const result=await auth.recoverPassword(user.email,enrolled.recoveryCode,
     nextPassword,"127.0.0.1");
   assert.deepEqual(result,{reset:true});
-  assert.ok(Boolean((state.record as {consumed_at:Date|null}).consumed_at));
+  const consumedRecord = readRecoveryRecord();
+  assert.ok(consumedRecord);
+  assert.ok(consumedRecord.consumed_at instanceof Date);
   assert.ok(Boolean((session as {revoked_at:Date|null}).revoked_at));
   assert.equal(await verifyPassword(nextPassword,user.password_hash),true);
   assert.equal(await verifyPassword(originalPassword,user.password_hash),false);
