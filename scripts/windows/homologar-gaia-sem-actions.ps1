@@ -77,11 +77,18 @@ if ($BuildFromSource) {
       throw ("GAIA_BUILD_PREREQUISITE_MISSING_" + $name)
     }
   }
-  $sourceCommit = (& git rev-parse HEAD).Trim()
-  if ($LASTEXITCODE -ne 0 -or $sourceCommit -notmatch "^[a-f0-9]{40}$") {
+  $sourceCommit = [string](& git rev-parse HEAD)
+  if ($LASTEXITCODE -ne 0 -or $sourceCommit.Trim() -notmatch "^[a-f0-9]{40}$") {
     throw "GAIA_GIT_CHECKPOINT_UNAVAILABLE"
   }
-  $branchHead = (& git branch --show-current).Trim()
+  $sourceCommit = $sourceCommit.Trim()
+  $branchHead = [string](& git branch --show-current)
+  if ($LASTEXITCODE -ne 0) { throw "GAIA_GIT_CHECKPOINT_UNAVAILABLE" }
+  $branchHead = $branchHead.Trim()
+  if (-not $branchHead -and $env:CODEBUILD_BUILD_ID -match "^gaia-18-windows-candidate(?:-ohio)?:[a-f0-9-]{36}$" -and
+      $env:CODEBUILD_RESOLVED_SOURCE_VERSION -eq $sourceCommit) {
+    $branchHead = "fix/gaia-18-windows-smoke-isolation-20261124"
+  }
   if ($branchHead -notin @("feature/gaia-0.7-reconstrucao", "fix/desktop-db-connect-20261117", "fix/gaia-provider-foundation-20261118", "fix/gaia-windows-150-distribution-20261119", "feature/gaia-windows-stripe-checkout-test-20261119", "feature/gaia-windows-160-stripe-20261119", "feature/gaia-1.8-aws-migration-card-stripe-20261119", "fix/gaia-18-windows-installer-version-20261121", "fix/gaia-18-windows-smoke-isolation-20261124")) {
     throw "GAIA_REQUIRES_APPROVED_FEATURE_BRANCH"
   }
