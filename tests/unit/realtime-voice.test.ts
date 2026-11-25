@@ -97,3 +97,35 @@ test("Realtime creates and ends calls through authenticated server-side transpor
   await endRealtime(transport, secret, result.callId);
   assert.equal(calls, 2);
 });
+
+
+test("Realtime cancels oversized or interrupted response streams and rejects malformed UTF-8", async () => {
+  const secret = { provider: "openai" as const, apiKey: "fixture_key" };
+  const options = {
+    model: "gpt-realtime-2.1-mini", voice: "marin", language: "pt-BR",
+  } as const;
+  let cancelled = false;
+  const oversized = new Response(new ReadableStream<Uint8Array>({
+    start(controller) { controller.enqueue(new Uint8Array(65537)); },
+    cancel() { cancelled = true; },
+  }), { status: 201, headers: { Location: "/v1/realtime/calls/call_fixture" } });
+  const interrupted = new Response(new ReadableStream<Uint8Array>({
+    pull(controller) { controller.error(new Error("private transport detail")); },
+  }));
+  const malformed = new Response(new Uint8Array([0xc3, 0x28]));
+  for (const response of [oversized, interrupted, malformed]) {
+    await assert.rejects(
+      connectRealtime(async () => response, secret, sdp, options),
+      (error: unknown) => error instanceof Error &&
+        "code" in error && error.code === "PROVIDER_UNAVAILABLE" &&
+        !error.message.includes("private")
+    );
+    assert.equal(response.body?.locked, false);
+  }
+  assert.equal(cancelled, true);
+  const good = new Response(sdp, {
+    status: 201, headers: { Location: "/v1/realtime/calls/call_fixture" },
+  });
+  assert.equal((await connectRealtime(async () => good, secret, sdp, options)).answerSdp, sdp);
+  assert.equal(good.body?.locked, false);
+});
