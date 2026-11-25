@@ -28,6 +28,7 @@ export class Recovery {
     {
       actor: string;
       session: string;
+      workspace: string;
       operation: "export" | "restore";
       expires: number;
     }
@@ -78,13 +79,14 @@ export class Recovery {
     });
     if (!actor.sessionId) throw new ApplicationError("UNAUTHENTICATED");
     for (const [k, g] of this.grants)
-      if (g.expires < Date.now()) this.grants.delete(k);
+      if (g.expires <= Date.now()) this.grants.delete(k);
     if (this.grants.size >= 20) throw new ApplicationError("RATE_LIMITED");
     const grant = randomBytes(32).toString("base64url"),
       expiresAt = new Date(Date.now() + 5 * 60000).toISOString();
     this.grants.set(grant, {
       actor: actor.userId,
       session: actor.sessionId,
+      workspace,
       operation,
       expires: Date.parse(expiresAt),
     });
@@ -102,9 +104,10 @@ export class Recovery {
     const g = this.grants.get(grant);
     if (
       !g ||
-      g.expires < Date.now() ||
+      g.expires <= Date.now() ||
       g.actor !== actor.userId ||
       g.session !== actor.sessionId ||
+      g.workspace !== workspace ||
       g.operation !== operation
     )
       throw new ApplicationError("APPROVAL_EXPIRED");
@@ -118,7 +121,13 @@ export class Recovery {
       )
         throw new ApplicationError("PERMISSION_MISSING");
     });
-    if (this.busy) throw new ApplicationError("QUEUE_FULL");
+    // Authorization above yields to other requests. Recheck the exact grant
+    // after the await, before taking the lock or consuming it. A completed
+    // concurrent operation must not make its already used grant valid again.
+    if (this.grants.get(grant) !== g || g.expires <= Date.now())
+      throw new ApplicationError("APPROVAL_EXPIRED");
+    if (this.needsRestart || this.busy)
+      throw new ApplicationError("QUEUE_FULL");
     this.busy = true;
     this.grants.delete(grant);
     let released = false;
