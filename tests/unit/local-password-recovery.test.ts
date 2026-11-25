@@ -86,6 +86,20 @@ test("a previously enrolled recovery key resets a local password exactly once, p
   const csrf=vault.hash("csrf",{
     tokenHash:vault.hash("token:refresh",token),sessionId
   });
+  // A consumed refresh token still has a valid HMAC, but cannot authorize
+  // any sensitive account mutation, even alongside a live access token.
+  session.consumed_at=new Date();
+  await assert.rejects(auth.revoke(actor,sessionId,token,csrf),
+    {code:"SESSION_EXPIRED"});
+  await assert.rejects(auth.issueRecoveryKey(actor,originalPassword,token,csrf),
+    {code:"SESSION_EXPIRED"});
+  await assert.rejects(auth.changePassword(actor,originalPassword,nextPassword,token,csrf),
+    {code:"SESSION_EXPIRED"});
+  assert.equal(state.record,null);
+  assert.equal(session.revoked_at,null);
+  assert.equal(actions.length,0);
+  assert.equal(await verifyPassword(originalPassword,user.password_hash),true);
+  session.consumed_at=null;
   const enrolled=await auth.issueRecoveryKey(actor,originalPassword,token,csrf);
   assert.match(enrolled.recoveryCode,/^[A-Za-z0-9_-]{43}$/);
   assert.ok(state.record);
