@@ -10,6 +10,8 @@ import {
   nativeEnvironment,
   NativeCommandError,
   safeStartupDiagnostic,
+  startupErrorCode,
+  classifyStartupFailure,
   startupGuidance,
   sameNativeCluster,
 } from "../../desktop/native-process.mjs";
@@ -251,4 +253,27 @@ test("startup log classification returns only known hints, without raw log conte
       retryDelay: 100,
     });
   }
+});
+
+
+test("startup reports use a fixed public vocabulary and reject inherited error code keys", () => {
+  for (const message of ["DESKTOP_PRIVATE_TOKEN", "DESKTOP_UNKNOWN_ERROR", "private path"]) {
+    const error = new Error(message);
+    const report = safeStartupDiagnostic(error, "1.8.0");
+    assert.equal(startupErrorCode(error), "DESKTOP_START_FAILED");
+    assert.equal(report.code, "DESKTOP_START_FAILED");
+    assert.ok(!JSON.stringify(report).includes(message));
+  }
+  for (const code of ["__proto__", "constructor", "toString", "hasOwnProperty"]) {
+    const error = Object.assign(new Error("private"), { code });
+    assert.equal(classifyStartupFailure(error), "UNCLASSIFIED");
+    assert.equal(safeStartupDiagnostic(error, "1.8.0").failureKind, "UNCLASSIFIED");
+  }
+  const known = new Error("DESKTOP_DATABASE_REQUIRES_RECOVERY");
+  assert.equal(startupErrorCode(known), known.message);
+  assert.equal(safeStartupDiagnostic(known, "1.8.0").code, known.message);
+  assert.equal(classifyStartupFailure({ code: "28P01" }), "DATABASE_AUTH_REJECTED");
+  assert.equal(classifyStartupFailure({ code: "08004" }), "SERVICE_UNREACHABLE");
+  assert.equal(classifyStartupFailure({ code: "EACCES" }), "ACCESS_DENIED");
+  assert.equal(startupErrorCode(null), "DESKTOP_START_FAILED");
 });
