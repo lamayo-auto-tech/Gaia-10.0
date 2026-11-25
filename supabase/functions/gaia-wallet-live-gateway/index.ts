@@ -548,7 +548,7 @@ Deno.serve(async(req:Request)=>{
     }});
   const path=new URL(req.url).pathname;
   if(req.method==="GET"&&path.endsWith("/health")){
-    let enabled=false;
+    let enabled:boolean;
     try{enabled=(await policy()).enabled;}catch{enabled=false;}
     return response(200,{service:"gaia-wallet-live-gateway",
       chargesEnabled:enabled,paymentMode:"production_wallet_prepaid",
