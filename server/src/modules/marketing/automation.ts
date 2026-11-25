@@ -11,7 +11,10 @@ export class AutomaticCampaigns {
     private readonly decisions: Decisions
   ) {}
   async enqueue(t: Tenant, id: string, payload: ExecutionPayload) {
-    payload.automatic = true;
+    if (!(await this.execution.auth.actorActive(t.actor, false)))
+      throw new ApplicationError("UNAUTHENTICATED");
+    // Do not mutate the caller's payload or implicitly authorize an action.
+    payload = { ...payload, automatic: true };
     await this.execution.check(t, id, payload);
     if (
       (
@@ -22,6 +25,14 @@ export class AutomaticCampaigns {
       ).rowCount
     )
       throw new ApplicationError("CONFLICT");
+    // Use the same workspace queue limit as the manual approval path.
+    const count = (
+      await t.client.query<{ n: number }>(
+        "SELECT count(*)::int AS n FROM gaia_business.marketing_jobs WHERE workspace_id=$1 AND state IN ('queued','running')",
+        [t.workspaceId]
+      )
+    ).rows[0]!.n;
+    if (count >= 50) throw new ApplicationError("QUEUE_FULL");
     const jobId = randomUUID();
     await t.client.query(
       "INSERT INTO gaia_business.marketing_jobs(workspace_id,id,plan_id,actor_id,session_id,operation,payload) VALUES($1,$2,$3,$4,NULL,$5,$6)",
@@ -81,6 +92,10 @@ export class AutomaticCampaigns {
   async completed(job: JobRow) {
     if (job.operation !== "sync_metrics" || !job.payload.automatic) return;
     const actor = { userId: job.actor_id, sessionId: null };
+    // An owner disabled after metrics synchronization must not trigger a
+    // new AI request or automatic decision.
+    if (!(await this.execution.auth.actorActive(actor, false)))
+      throw new ApplicationError("UNAUTHENTICATED");
     const input = await this.execution.store.run(
       actor,
       job.workspace_id,
