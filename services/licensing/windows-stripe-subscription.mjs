@@ -1,5 +1,4 @@
 import { CATALOG } from "./catalog.mjs";
-import { trustedStripeWindowsCheckoutUrl } from "../../desktop/checkout-url.mjs";
 
 // Stripe subscription integration contract for GAIA Windows. TEST ONLY.
 // No HTTP routes, secret keys, charges, or license issuance are activated here.
