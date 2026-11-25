@@ -196,3 +196,56 @@ test("Gemini uses the API key header, verifies generation models and returns onl
     { code: "PROVIDER_UNAVAILABLE" }
   );
 });
+
+
+test("provider gateway rejects malformed URLs before transport and closes invalid response streams", async () => {
+  const url = "https://api.openai.com/v1/models";
+  let calls = 0;
+  const never = new ProviderGateway(async () => {
+    calls++;
+    throw new Error("must not contact provider");
+  });
+  for (const invalid of ["not a URL", "https://api.openai.com/v1/models#fragment", "https://api.openai.com:444/v1/models"]) {
+    await assert.rejects(never.request(invalid, {}), { code: "INVALID_INPUT" });
+  }
+  assert.equal(calls, 0);
+
+  const bytes = Buffer.concat([Buffer.from('{"text":"'), Buffer.from([0xc3, 0x28]), Buffer.from('"}')]);
+  const invalid = new Response(bytes);
+  await assert.rejects(new ProviderGateway(async () => invalid).request(url, {}), {
+    code: "PROVIDER_UNAVAILABLE",
+  });
+  assert.equal(invalid.body.locked, false);
+
+  let cancelled = false;
+  const oversized = new Response(new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array(2 * 1024 * 1024 + 1)); },
+    cancel() { cancelled = true; },
+  }));
+  await assert.rejects(new ProviderGateway(async () => oversized).request(url, {}), {
+    code: "PROVIDER_UNAVAILABLE",
+  });
+  assert.equal(cancelled, true);
+  assert.equal(oversized.body.locked, false);
+
+  const interrupted = new Response(new ReadableStream({
+    pull(controller) { controller.error(new Error("private transport failure")); },
+  }));
+  await assert.rejects(new ProviderGateway(async () => interrupted).request(url, {}),
+    error => error.code === "PROVIDER_UNAVAILABLE" && !error.message.includes("private"));
+  assert.equal(interrupted.body.locked, false);
+
+  const valid = Response.json({ data: [] });
+  assert.deepEqual(await new ProviderGateway(async () => valid).request(url, {}), { data: [] });
+  assert.equal(valid.body.locked, false);
+
+  let unexpectedBodyCancelled = false;
+  const unexpectedBody = new Response(new ReadableStream({
+    cancel() { unexpectedBodyCancelled = true; },
+  }), { status: 200 });
+  await assert.rejects(new ProviderGateway(async () => unexpectedBody).requestNoContent(url, {}), {
+    code: "PROVIDER_UNAVAILABLE",
+  });
+  assert.equal(unexpectedBodyCancelled, true);
+  await new ProviderGateway(async () => new Response(null, { status: 204 })).requestNoContent(url, {});
+});
