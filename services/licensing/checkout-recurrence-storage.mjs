@@ -25,15 +25,16 @@ export function checkoutRecurrencePostgresStore(pool) {
   if(typeof pool?.connect!=="function")throw new Error("RECURRING_STORAGE_NOT_CONFIGURED");
   async function transaction(op) {
     const c=await pool.connect();
+    let discard=false;
     try{
       await c.query("BEGIN");
       const output=await op(c);
       await c.query("COMMIT");
       return output;
     }catch{
-      try{await c.query("ROLLBACK");}catch{}
+      try{await c.query("ROLLBACK");}catch{discard=true;}
       throw new Error("RECURRING_STORAGE_UNAVAILABLE");
-    }finally{c.release();}
+    }finally{c.release(discard);}
   }
   return Object.freeze({
     async enqueueWebhookHint(event) {
