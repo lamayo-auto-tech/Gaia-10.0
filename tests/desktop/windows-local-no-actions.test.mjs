@@ -158,3 +158,25 @@ test("installer Windows derives every advertised version from package.json",()=>
   assert.doesNotMatch(installer,/VIProductVersion "[0-9]/);
   assert.doesNotMatch(installer,/"DisplayVersion" "[0-9]/);
 });
+
+
+test("native smoke refuses existing Candidate registry and shortcut ownership before installing", () => {
+  for (const entry of [
+    "HKCU:\\Software\\GAIA-Candidate",
+    "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\GAIA-Candidate",
+    "GAIA Candidate.lnk",
+    "GAIA_EXISTING_CANDIDATE_REGISTRATION_REQUIRES_SEPARATE_WINDOWS_TEST_USER",
+    "GAIA_CANDIDATE_REGISTRATION_OWNERSHIP_MISMATCH",
+  ]) assert.ok(ps.includes(entry), entry);
+  assert.match(ps, /Assert-GaiaCandidateRegistrationFree\r?\n\$proc = Start-Process/);
+  assert.match(ps, /GAIA_CANDIDATE_INSTALL_FAILED[^\n]*\nAssert-GaiaCandidateRegistrationOwned/);
+  assert.match(ps, /Assert-GaiaCandidateRegistrationOwned\r?\n\s+\$end = Start-Process/);
+  assert.match(ps, /Assert-GaiaCandidateRegistrationFree\r?\n\s+\$uninstalled = \$true/);
+  assert.ok(ps.includes("fix/gaia-18-windows-smoke-isolation-20261124"));
+  assert.match(ps, /preexistingCandidateRegistrationAbsent = \$true/);
+  assert.match(ps, /candidateRegistrationRemoved = \$uninstalled/);
+  // The preflight itself must not delete or rewrite the operator's entries.
+  const guard = ps.slice(ps.indexOf("function Assert-GaiaCandidateRegistrationFree"), ps.indexOf("function Assert-GaiaCandidateRegistrationOwned"));
+  assert.match(guard, /Test-Path -LiteralPath/);
+  assert.doesNotMatch(guard, /Remove-Item|Set-ItemProperty|New-Item|Delete/);
+});
