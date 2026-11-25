@@ -55,7 +55,7 @@ export function evaluateGaiaRelease(manifest, currentVersion) {
   const newer=compareGaiaVersions(version,currentVersion)>0;
   if (!newer)return Object.freeze({status:"current",currentVersion});
   const notes=typeof manifest.currentVersionNotes==="string"
-    ? manifest.currentVersionNotes.replace(/[\x00-\x1f]/g," ").slice(0,240)
+    ? Array.from(manifest.currentVersionNotes, ch => ch.charCodeAt(0) < 32 ? " " : ch).join("").slice(0,240)
     : "";
   return Object.freeze({status:"available",currentVersion,version,
     notes,releasePage:"https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/"});
