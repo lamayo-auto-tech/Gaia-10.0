@@ -15,11 +15,25 @@ foreach ($name in @("git","node","npm.cmd","python")) {
     throw ("GAIA_180_BUILD_PREREQUISITE_MISSING_" + $name)
   }
 }
-$branch = (& git branch --show-current).Trim()
-$commit = (& git rev-parse HEAD).Trim()
-if ($LASTEXITCODE -ne 0 -or
-    $branch -ne "feature/gaia-1.8-aws-migration-card-stripe-20261119" -or
-    $commit -notmatch "^[a-f0-9]{40}$") {
+$branch = [string](& git branch --show-current)
+if ($LASTEXITCODE -ne 0) { throw "GAIA_180_CHECKOUT_SOURCE_BRANCH_REQUIRED" }
+$branch = $branch.Trim()
+$commit = [string](& git rev-parse HEAD)
+if ($LASTEXITCODE -ne 0 -or $commit.Trim() -notmatch "^[a-f0-9]{40}$") {
+  throw "GAIA_180_CHECKOUT_SOURCE_BRANCH_REQUIRED"
+}
+$commit = $commit.Trim()
+$approvedBranches = @("feature/gaia-1.8-aws-migration-card-stripe-20261119",
+  "fix/gaia-18-windows-installer-version-20261121",
+  "fix/gaia-18-windows-smoke-isolation-20261124")
+# CodeBuild checks out an immutable commit, normally with detached HEAD.
+# Only the dedicated candidate project may use this path, and its resolved
+# commit must exactly equal HEAD. No release/billing approval is implied.
+if (-not $branch -and $env:CODEBUILD_BUILD_ID -match "^gaia-18-windows-candidate(?:-ohio)?:[a-f0-9-]{36}$" -and
+    $env:CODEBUILD_RESOLVED_SOURCE_VERSION -eq $commit) {
+  $branch = "fix/gaia-18-windows-smoke-isolation-20261124"
+}
+if ($branch -notin $approvedBranches) {
   throw "GAIA_180_CHECKOUT_SOURCE_BRANCH_REQUIRED"
 }
 $version = [string](Get-Content (Join-Path $root "package.json") -Raw | ConvertFrom-Json).version
@@ -32,7 +46,7 @@ if (-not $ArtifactDirectory) {
 }
 New-Item -ItemType Directory -Force -Path $ArtifactDirectory | Out-Null
 $ArtifactDirectory = [IO.Path]::GetFullPath($ArtifactDirectory)
-$report = Join-Path $ArtifactDirectory ("GAIA-1.6-local-smoke-" + $commit.Substring(0,12) + ".json")
+$report = Join-Path $ArtifactDirectory ("GAIA-1.8-local-smoke-" + $commit.Substring(0,12) + ".json")
 $smoke = Join-Path $PSScriptRoot "homologar-gaia-sem-actions.ps1"
 if (-not (Test-Path -LiteralPath $smoke -PathType Leaf)) {
   throw "GAIA_180_SMOKE_SCRIPT_MISSING"
