@@ -30,7 +30,7 @@ Deno.serve(async (request: Request) => {
   if(!id || !secret || !/^[A-Za-z0-9_-]{43,128}$/.test(operator)) return result(503,"SECRETS_NOT_CONFIGURED");
   if(!(await equal(request.headers.get("x-gaia-probe-key")??"",operator))) return result(403,"ACCESS_DENIED");
   if(request.body) {
-    let input="";
+    let input:string;
     try {
       const body=await request.text();
       if(body.length>16) return result(400,"BODY_NOT_ALLOWED");
