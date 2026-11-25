@@ -102,8 +102,11 @@ test("a previously enrolled recovery key resets a local password exactly once, p
   session.consumed_at=null;
   const enrolled=await auth.issueRecoveryKey(actor,originalPassword,token,csrf);
   assert.match(enrolled.recoveryCode,/^[A-Za-z0-9_-]{43}$/);
-  assert.ok(state.record);
-  assert.equal(state.record.code_hash,vault.hash("recovery-key",enrolled.recoveryCode));
+  // Query callbacks mutate state asynchronously; do not retain the earlier null narrowing.
+  const readRecoveryRecord = () => state.record;
+  const record = readRecoveryRecord();
+  assert.ok(record);
+  assert.equal(record.code_hash,vault.hash("recovery-key",enrolled.recoveryCode));
   assert.equal(queries.some(x=>x.includes(enrolled.recoveryCode)),false);
   assert.ok(Date.parse(enrolled.expiresAt)>Date.now()+179*24*3600*1000);
   await assert.rejects(auth.recoverPassword(user.email,"z".repeat(43),
