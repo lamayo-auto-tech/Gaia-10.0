@@ -9,6 +9,7 @@ const example={
   product:"GAIA Windows",publicDownloadAvailable:true,
   signed:true,signedPublisher:"GAIA Publisher",
   windowsExecutionValidated:true,publisherApprovalPending:false,
+  sourceVerified:true,commercialReleaseApproved:true,
   downloadRequiresGitHubRepositoryAccess:false,
   artifact:"gaia-1.5.0-windows-x64.exe",sha256:"a".repeat(64),
   sizeBytes:150000000,
@@ -32,7 +33,10 @@ test("Update checker announces only genuinely newer approved signed releases",()
 test("GAIA never announces unsigned, untested or unpublished candidate packages",()=>{
   for(const values of [{signed:false},{windowsExecutionValidated:false},
     {publisherApprovalPending:true},{publicDownloadAvailable:false},
-    {channel:"candidate"},{downloadRequiresGitHubRepositoryAccess:true}]){
+    {channel:"candidate"},{downloadRequiresGitHubRepositoryAccess:true},
+    {downloadRequiresGitHubRepositoryAccess:undefined},{sourceVerified:false},
+    {sourceVerified:undefined},{commercialReleaseApproved:false},
+    {commercialReleaseApproved:undefined}]){
     assert.equal(evaluateGaiaRelease({...example,...values},"1.4.0").status,
       "no_approved_release");
   }
@@ -61,6 +65,18 @@ test("Update check calls pinned GAIA Wix manifest read-only and without redirect
   const result=await checkGaiaRelease({currentVersion:"1.4.0",fetchImpl});
   assert.equal(result.status,"available");
   assert.equal(requests,1);
+});
+test("Update check rejects oversized and malformed manifest bodies",async()=>{
+  for(const response of [
+    ()=>new Response("x".repeat(8193)),
+    ()=>new Response("{}",{headers:{"content-length":"8193"}}),
+    ()=>new Response(Uint8Array.of(0xff)),
+    ()=>new Response("not json")
+  ]){
+    await assert.rejects(checkGaiaRelease({
+      currentVersion:"1.4.0",fetchImpl:async()=>response()
+    }),/GAIA_UPDATE_CHECK_FAILED/);
+  }
 });
 test("Real GAIA public stable manifest currently prevents premature update notifications",()=>{
   const current=JSON.parse(readFileSync(new URL("../../website/release.json",import.meta.url),"utf8"));
