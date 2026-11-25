@@ -65,17 +65,22 @@ async function body(response: Response) {
   if (!reader) throw new ApplicationError("PROVIDER_UNAVAILABLE");
   const chunks: Uint8Array[] = [];
   let size = 0;
-  for (;;) {
-    const part = await reader.read();
-    if (part.done) break;
-    size += part.value.length;
-    if (size > 65536) {
-      await reader.cancel();
-      throw new ApplicationError("PROVIDER_UNAVAILABLE");
+  try {
+    for (;;) {
+      const part = await reader.read();
+      if (part.done) break;
+      size += part.value.byteLength;
+      if (size > 65536)
+        throw new ApplicationError("PROVIDER_UNAVAILABLE");
+      chunks.push(part.value);
     }
-    chunks.push(part.value);
+    return new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks));
+  } catch {
+    await reader.cancel().catch(() => {});
+    throw new ApplicationError("PROVIDER_UNAVAILABLE");
+  } finally {
+    reader.releaseLock();
   }
-  return Buffer.concat(chunks).toString("utf8");
 }
 function failure(status: number, text: string) {
   let quota = false;
