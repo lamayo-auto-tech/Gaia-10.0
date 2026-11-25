@@ -78,7 +78,12 @@ export class ProviderGateway {
     expectNoContent = false,
     exactNumbers = false
   ) {
-    const parsed = new URL(url);
+    let parsed: URL;
+    try {
+      parsed = new URL(url);
+    } catch {
+      throw new ApplicationError("INVALID_INPUT");
+    }
     if (
       parsed.protocol !== "https:" ||
       ![
@@ -102,7 +107,8 @@ export class ProviderGateway {
       ].includes(parsed.hostname) ||
       (parsed.port && parsed.port !== "443") ||
       parsed.username ||
-      parsed.password
+      parsed.password ||
+      parsed.hash
     )
       throw new ApplicationError("INVALID_INPUT");
     try {
@@ -112,29 +118,37 @@ export class ProviderGateway {
         signal: AbortSignal.timeout(timeoutMs),
       });
       if (expectNoContent && response.ok) {
-        if (response.status !== 204)
+        if (response.status !== 204) {
+          await response.body?.cancel().catch(() => {});
           throw new ProviderFailure("PROVIDER_UNAVAILABLE", "unknown");
+        }
         return null;
       }
       const reader = response.body?.getReader();
       const chunks: Uint8Array[] = [];
       let length = 0;
-      if (reader)
-        for (;;) {
-          const part = await reader.read();
-          if (part.done) break;
-          length += part.value.length;
-          if (length > 2 * 1024 * 1024) {
-            await reader.cancel();
-            throw new ProviderFailure("PROVIDER_UNAVAILABLE", "unknown");
+      if (reader) {
+        try {
+          for (;;) {
+            const part = await reader.read();
+            if (part.done) break;
+            length += part.value.byteLength;
+            if (length > 2 * 1024 * 1024)
+              throw new ProviderFailure("PROVIDER_UNAVAILABLE", "unknown");
+            chunks.push(part.value);
           }
-          chunks.push(part.value);
+        } catch (error) {
+          await reader.cancel().catch(() => {});
+          throw error;
+        } finally {
+          reader.releaseLock();
         }
+      }
       let decoded: unknown;
       let payload: Record<string, unknown> = {};
       try {
         decoded = JSON.parse(
-          Buffer.concat(chunks).toString("utf8"),
+          new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks)),
           (_key: string, value: unknown, context?: { source?: string }) =>
             typeof value === "number" && exactNumbers
               ? (context?.source ??
