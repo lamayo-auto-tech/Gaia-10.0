@@ -9,14 +9,20 @@ export async function nativeSecurity(
   businessSchemaExists
 ) {
   const file = join(dataRoot, "security.dpapi");
+  const recovery = () =>
+    new Error("DESKTOP_SECURITY_CONFIGURATION_REQUIRES_RECOVERY");
   let config;
+  let encrypted;
+  let missing = false;
   try {
-    config = JSON.parse(await secretStore.decrypt(await readFile(file)));
+    encrypted = await readFile(file);
   } catch (error) {
-    if (error?.code !== "ENOENT" || businessSchemaExists) {
-      // eslint-disable-next-line preserve-caught-error -- Native errors may contain private key material; return only the recovery code.
-      throw new Error("DESKTOP_SECURITY_CONFIGURATION_REQUIRES_RECOVERY");
-    }
+    // Only the file read may authorize creation. A decrypt/parse failure
+    // must never be interpreted as a missing vault.
+    if (error?.code !== "ENOENT" || businessSchemaExists) throw recovery();
+    missing = true;
+  }
+  if (missing) {
     config = {
       format: 1,
       activeKeyId: "k1",
@@ -25,17 +31,29 @@ export async function nativeSecurity(
       authPassword: randomBytes(32).toString("hex"),
       bootstrapToken: randomBytes(32).toString("base64url"),
     };
-    await writeFile(file, await secretStore.encrypt(JSON.stringify(config)), {
-      mode: 0o600,
-      flag: "wx",
-    });
+    try {
+      await writeFile(file, await secretStore.encrypt(JSON.stringify(config)), {
+        mode: 0o600,
+        flag: "wx",
+      });
+    } catch {
+      // Never leak encryption or filesystem errors; never overwrite a vault
+      // that appeared between the read and the exclusive write.
+      throw recovery();
+    }
+  } else {
+    try {
+      config = JSON.parse(await secretStore.decrypt(encrypted));
+    } catch {
+      throw recovery();
+    }
   }
-  if (config.format !== 1)
-    throw new Error("DESKTOP_SECURITY_CONFIGURATION_REQUIRES_RECOVERY");
+  if (!config || typeof config !== "object" || Array.isArray(config) ||
+      config.format !== 1) throw recovery();
   try {
     new Vault(config);
   } catch {
-    throw new Error("DESKTOP_SECURITY_CONFIGURATION_REQUIRES_RECOVERY");
+    throw recovery();
   }
   return config;
 }
