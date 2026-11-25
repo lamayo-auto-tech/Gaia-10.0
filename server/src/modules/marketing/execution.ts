@@ -1634,12 +1634,16 @@ export class MarketingWorker {
     private readonly messaging?: { tick: () => Promise<void> }
   ) {}
   start() {
+    // Starting twice must not create two polling loops or bypass a stop
+    // that is still draining an active operation.
+    if (this.timer || this.active) return;
     this.stopping = false;
     this.schedule(100);
   }
   private schedule(delay: number) {
     if (this.stopping) return;
     this.timer = setTimeout(() => {
+      this.timer = undefined;
       this.active = this.tick().finally(() => {
         this.active = undefined;
         this.schedule(500);
@@ -1690,6 +1694,7 @@ export class MarketingWorker {
   async stop() {
     this.stopping = true;
     if (this.timer) clearTimeout(this.timer);
+    this.timer = undefined;
     await this.active;
   }
 }
