@@ -712,12 +712,22 @@ export class Messaging {
     token: string,
     challenge: string
   ) {
-    const secret = await this.webhookSecret(workspace, integrationId);
     if (
       mode !== "subscribe" ||
       !/^\d{1,100}$/.test(challenge) ||
-      this.vault.hash("webhook-token", token) !==
+      typeof token !== "string" ||
+      !token ||
+      token.length > 4096
+    )
+      throw new ApplicationError("PERMISSION_MISSING");
+    const secret = await this.webhookSecret(workspace, integrationId);
+    if (
+      typeof secret.webhookVerifyToken !== "string" ||
+      !secret.webhookVerifyToken ||
+      !this.vault.equal(
+        this.vault.hash("webhook-token", token),
         this.vault.hash("webhook-token", secret.webhookVerifyToken)
+      )
     )
       throw new ApplicationError("PERMISSION_MISSING");
     return challenge;
@@ -728,21 +738,23 @@ export class Messaging {
     bytes: Buffer,
     signature: string
   ) {
-    const secret = await this.webhookSecret(workspace, integrationId);
     if (
       !Buffer.isBuffer(bytes) ||
       bytes.length > 65536 ||
       !/^sha256=[a-f0-9]{64}$/.test(signature)
     )
       throw new ApplicationError("PERMISSION_MISSING");
-    const expected = createHmac("sha256", secret.appSecret!)
+    const secret = await this.webhookSecret(workspace, integrationId);
+    if (typeof secret.appSecret !== "string" || !secret.appSecret)
+      throw new ApplicationError("PERMISSION_MISSING");
+    const expected = createHmac("sha256", secret.appSecret)
       .update(bytes)
       .digest();
     if (!timingSafeEqual(expected, Buffer.from(signature.slice(7), "hex")))
       throw new ApplicationError("PERMISSION_MISSING");
     let payload: Record<string, unknown>;
     try {
-      payload = record(JSON.parse(bytes.toString("utf8")));
+      payload = record(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)));
     } catch {
       throw new ApplicationError("INVALID_INPUT");
     }
