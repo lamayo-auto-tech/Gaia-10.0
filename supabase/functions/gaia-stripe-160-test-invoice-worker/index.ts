@@ -10,9 +10,10 @@ const enabled=()=>Deno.env.get("GAIA_STRIPE_160_INVOICE_WORKER_ENABLED")==="true
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const invoicePattern=/^in_[A-Za-z0-9_]{6,180}$/;
 const safeId=(s:string,prefix:string)=>typeof s==="string"&&s.startsWith(prefix)&&s.length<=255&&/^[A-Za-z0-9_]+$/.test(s);
-const id=(v:any)=>typeof v==="string"?v:v?.id;
+const id=(v:unknown):string=>typeof v==="string"?v:
+  v!==null&&typeof v==="object"&&"id" in v&&typeof v.id==="string"?v.id:"";
 const catalog:Record<string,number>={starter:3990,pro:7990,studio:15990};
-const asTime=(value:any)=>Number.isSafeInteger(value)&&value>0?new Date(value*1000):null;
+const asTime=(value:unknown)=>typeof value==="number"&&Number.isSafeInteger(value)&&value>0?new Date(value*1000):null;
 function respond(code:number,value:Record<string,unknown>){
   return new Response(JSON.stringify(value),{status:code,headers:{
     "content-type":"application/json; charset=utf-8","cache-control":"no-store"
@@ -54,12 +55,14 @@ async function stripePayments(invoiceId:string,secret:string){
     throw Error("STRIPE_INVOICE_PAYMENT_NOT_UNIQUE");
   return list.data[0];
 }
-const tag=(order:any)=>({
+const tag=(order:Record<string,unknown>)=>({
   gaia_product:"windows_subscription",gaia_order:order.order_id,
   gaia_tenant:order.tenant_id,gaia_buyer:order.buyer_id,
   gaia_plan:order.plan_code,gaia_environment:"test"
 });
-const equalTag=(metadata:any,m:any)=>Object.entries(m).every(([k,v])=>metadata?.[k]===v);
+const equalTag=(metadata:unknown,m:Record<string,unknown>)=>
+  metadata!==null&&typeof metadata==="object"&&
+  Object.entries(m).every(([k,v])=>Object.hasOwn(metadata,k)&&(metadata as Record<string,unknown>)[k]===v);
 type EventClaim={event_id:string,object_id:string,attempts:number};
 function failCode(error:unknown){
   const s=error instanceof Error?error.message:"STRIPE_INVOICE_UNKNOWN";
@@ -256,10 +259,10 @@ Deno.serve(async(req:Request)=>{
             last_error_code=${failCode(e)}
           WHERE event_id=${claim.event_id} AND state='processing'
         `;
-      }catch{}
+      }catch{console.error("STRIPE_INVOICE_RETRY_STATE_WRITE_FAILED");}
     }
     return respond(503,{error:"STRIPE_INVOICE_RECONCILIATION_REQUIRED"});
   }finally{
-    try{await sql.end({timeout:5});}catch{}
+    try{await sql.end({timeout:5});}catch{console.error("STRIPE_INVOICE_DB_CLOSE_FAILED");}
   }
 });
