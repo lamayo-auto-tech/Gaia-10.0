@@ -29,7 +29,9 @@ export function evaluateGaiaRelease(manifest, currentVersion) {
     manifest.signed === true &&
     manifest.windowsExecutionValidated === true &&
     manifest.publisherApprovalPending === false &&
-    manifest.downloadRequiresGitHubRepositoryAccess !== true;
+    manifest.sourceVerified === true &&
+    manifest.commercialReleaseApproved === true &&
+    manifest.downloadRequiresGitHubRepositoryAccess === false;
   if (!approved) return Object.freeze({status:"no_approved_release",currentVersion});
   const version = manifest.version;
   if (typeof version !== "string" || !versionPattern.test(version))
