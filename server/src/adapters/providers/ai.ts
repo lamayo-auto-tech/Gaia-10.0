@@ -181,7 +181,8 @@ export async function externalAi(
       .trim();
     if (!content) throw new ApplicationError("AI_OUTPUT_INVALID");
   }
-  if (Buffer.byteLength(JSON.stringify(content) ?? "") > 60000)
+  const serialized = JSON.stringify(content);
+  if (serialized === undefined || Buffer.byteLength(serialized) > 60000)
     throw new ApplicationError("AI_OUTPUT_INVALID");
   const usage = object(r.usage);
   return {
