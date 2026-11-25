@@ -88,7 +88,7 @@ export class PicPayChargebackSandbox {
       const auth = await responseJson(result, 16_384);
       if (auth.token_type !== 'Bearer' ||
           typeof auth.access_token !== 'string' ||
-          !/^[A-Za-z0-9._+\/-]{20,8192}$/.test(auth.access_token) ||
+          !/^[A-Za-z0-9._+/-]{20,8192}$/.test(auth.access_token) ||
           !Number.isSafeInteger(auth.expires_in) ||
           auth.expires_in < 1 || auth.expires_in > 3600) {
         throw new Error('CHARGEBACK_SANDBOX_AUTH_RESPONSE_INVALID');
