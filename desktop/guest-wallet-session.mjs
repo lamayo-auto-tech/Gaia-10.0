@@ -17,6 +17,7 @@ export function guestWalletSessionStore(root,{encrypt,decrypt}) {
       try{info=await stat(file);}
       catch(e){
         if(e?.code==="ENOENT")return null;
+        // eslint-disable-next-line preserve-caught-error -- do not expose private storage paths or raw filesystem errors.
         throw new Error("GAIA_GUEST_SESSION_READ_UNAVAILABLE");
       }
       if(!info.isFile()||info.size<16||info.size>16384)
