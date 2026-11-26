@@ -4,10 +4,10 @@ import {readFileSync} from "node:fs";
 const read=(p)=>readFileSync(new URL("../../"+p,import.meta.url),"utf8");
 const json=(p)=>JSON.parse(read(p));
 
-test("1.5 source, NSIS metadata and workspace lockfile match",()=>{
+test("1.8 source, generated NSIS metadata and workspace lockfile match",()=>{
   const p=json("package.json"),lock=json("package-lock.json");
   const nsis=read("desktop/installer.nsi");
-  assert.equal(p.version,"1.5.0");
+  assert.equal(p.version,"1.8.0");
   assert.equal(lock.version,p.version);
   for(const name of ["","client","server"]){
     assert.equal(lock.packages[name].version,p.version,name);
@@ -15,8 +15,13 @@ test("1.5 source, NSIS metadata and workspace lockfile match",()=>{
   for(const path of ["client/package.json","server/package.json"]){
     assert.equal(json(path).version,p.version,path);
   }
-  assert.match(nsis,/VIProductVersion "1\.5\.0\.0"/);
-  assert.match(nsis,/VIAddVersionKey "ProductVersion" "1\.5\.0"/);
+  const build=read("desktop/build.mjs");
+  assert.ok(nsis.includes('VIProductVersion "${GAIA_APP_FILE_VERSION}"'));
+  assert.ok(nsis.includes('VIAddVersionKey "ProductVersion" "${GAIA_APP_VERSION}"'));
+  assert.ok(build.includes('DGAIA_APP_VERSION=${pkg.version}'));
+  assert.ok(build.includes('DGAIA_APP_FILE_VERSION=${nsisFileVersion}'));
+  assert.ok(build.includes('const nsisFileVersion = `${pkg.version}.0`;'));
+  assert.doesNotMatch(nsis,/VIProductVersion "[0-9]/);
 });
 
 test("Windows signature check validates current version, never pinned 1.4",()=>{
@@ -94,7 +99,8 @@ test("public legal and status pages are appropriate for customers",()=>{
   const legal=read("website/termos-contratacao.html");
   const status=read("website/status.html");
   assert.match(legal,/contratação de planos Premium está temporariamente indisponível/i);
-  assert.match(legal,/Stripe e Pix/i);
+  assert.match(legal,/exclusivamente cartão via Stripe Checkout/i);
+  assert.match(legal,/Pix e outros meios permanecem desativados/i);
   assert.match(legal,/não realiza pagamentos fora|Não realize pagamentos fora/i);
   assert.doesNotMatch(legal,/gaia-wallet-2026\.11|Candidate disponível|P-256/i);
   assert.match(status,/central de downloads/i);
