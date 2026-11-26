@@ -243,6 +243,7 @@ export function portableRecovery({
         // Recovery credentials are deliberately excluded from portable backups.
         ["0017", "0018"].includes(expected.at(-1)?.version) &&
         Array.isArray(packageData?.ledger) &&
+        packageData.ledger.length < expected.length &&
         [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].includes(
           packageData.ledger.length
         ) &&
