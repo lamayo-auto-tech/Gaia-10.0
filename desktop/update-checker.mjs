@@ -2,7 +2,7 @@
 // The public manifest can announce only a separately signed, Windows-tested,
 // publisher-approved stable release. Never execute a downloaded EXE.
 export const GAIA_RELEASE_MANIFEST =
-  "https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/release.json";
+  "https://d8enwr2wi9twq.cloudfront.net/release.json";
 const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const hashPattern = /^[a-f0-9]{64}$/i;
 
@@ -50,9 +50,8 @@ export function evaluateGaiaRelease(manifest, currentVersion) {
     throw new Error("GAIA_UPDATE_MANIFEST_INVALID");
   }
   if(url.protocol!=="https:" || url.username || url.password ||
-     url.search || url.hash || url.port || url.hostname==="github.com" ||
-     url.hostname.endsWith(".github.com") ||
-     !url.pathname.endsWith("/"+name))
+     url.search || url.hash || url.port || url.hostname!=="d8enwr2wi9twq.cloudfront.net" ||
+     !["/downloads/"+name, `/downloads/gaia-${version}-${manifest.sha256.slice(0,16).toLowerCase()}-windows-x64.exe`].includes(url.pathname))
     throw new Error("GAIA_UPDATE_MANIFEST_INVALID");
   const newer=compareGaiaVersions(version,currentVersion)>0;
   if (!newer)return Object.freeze({status:"current",currentVersion});
@@ -60,14 +59,14 @@ export function evaluateGaiaRelease(manifest, currentVersion) {
     ? Array.from(manifest.currentVersionNotes, ch => ch.charCodeAt(0) < 32 ? " " : ch).join("").slice(0,240)
     : "";
   return Object.freeze({status:"available",currentVersion,version,
-    notes,releasePage:"https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/"});
+    notes,releasePage:"https://d8enwr2wi9twq.cloudfront.net/"});
 }
 
 export async function checkGaiaRelease({
   currentVersion,fetchImpl=fetch,releaseManifestUrl=GAIA_RELEASE_MANIFEST
 }) {
   // Tests may inject their own transport, but production callers must always
-  // use the fixed first-party Wix manifest. Never follow a redirect.
+  // use the fixed first-party AWS CloudFront manifest. Never follow a redirect.
   const response=await fetchImpl(releaseManifestUrl,{
     method:"GET",redirect:"error",cache:"no-store",
     headers:{Accept:"application/json"},
