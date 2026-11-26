@@ -2,7 +2,7 @@
   "schema": "gaia.public.download-channel.v1",
   "product": "GAIA Windows",
   "platform": "windows-x64",
-  "latestVersion": "1.5.0",
+  "latestVersion": "1.8.0",
   "downloadAvailable": false,
   "publisherApproved": false,
   "windowsExecutionValidated": false,
@@ -10,20 +10,17 @@
   "artifact": null,
   "sha256": null,
   "downloadUrl": null,
-  "statusText": "O site publico GAIA 1.8 agora tambem tem distribuicao AWS CloudFront. O EXE mais recente segue sendo somente 1.5 para avaliacao. Cartao LIVE da conta Stripe nao significa que GAIA esteja habilitado a cobrar ou a liberar Premium.",
-  "updatedOn": "2026-11-19",
+  "statusText": "Instalador GAIA 1.8 em homologacao na AWS. Downloads e contratacao Premium indisponiveis ate validacao.",
+  "updatedOn": "2026-11-25",
   "candidate": {
-    "available": true,
-    "version": "1.5.0",
+    "available": false,
+    "version": "1.8.0",
     "channel": "evaluation",
-    "artifact": "gaia-1.5.0-candidate-4acc0c40601c-windows-x64.exe",
-    "downloadUrl": "https://xxd0pxdalras0ymh.public.blob.vercel-storage.com/gaia/windows/1.5.0/49abc33b7603ebbd/gaia-1.5.0-candidate-4acc0c40601c-windows-x64.exe?download=1",
-    "sourceCommit": "4acc0c40601c502d97b6a6a235f4e1301342e95d",
-    "sha256": "49abc33b7603ebbd32c9eb0df15cd5b8020d06f74978a7f4d4962a1e42ab5e8c",
-    "sizeBytes": 156887334,
+    "artifact": null,
+    "downloadUrl": null,
     "signed": false,
     "windowsExecutionValidated": false,
     "paymentUseAllowed": false,
-    "publicDownloadVerified": true
+    "publicDownloadVerified": false
   }
 }
