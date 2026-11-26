@@ -508,6 +508,8 @@ export class Authentication {
     return transaction(this.pool, async client => {
       const row = await this.findRefresh(client, token, true);
       this.verifySessionCsrf(token, row, proof);
+      // A rotated refresh token cannot authorize a sensitive account mutation.
+      if (row.consumed_at) throw new ApplicationError("SESSION_EXPIRED");
       if (row.id !== actor.sessionId || row.user_id !== actor.userId)
         throw new ApplicationError("CSRF_INVALID");
       const result = await client.query(
@@ -537,6 +539,8 @@ export class Authentication {
     await transaction(this.pool, async client => {
       const session = await this.findRefresh(client, refreshToken, true);
       this.verifySessionCsrf(refreshToken, session, proof);
+      // A rotated refresh token cannot authorize a sensitive account mutation.
+      if (session.consumed_at) throw new ApplicationError("SESSION_EXPIRED");
       if (session.id !== actor.sessionId || session.user_id !== actor.userId)
         throw new ApplicationError("CSRF_INVALID");
       await client.query(
@@ -622,6 +626,8 @@ export class Authentication {
     return transaction(this.pool, async client => {
       const row = await this.findRefresh(client, token, true);
       this.verifySessionCsrf(token, row, proof);
+      // A rotated refresh token cannot authorize a sensitive account mutation.
+      if (row.consumed_at) throw new ApplicationError("SESSION_EXPIRED");
       if (row.id !== actor.sessionId || row.user_id !== actor.userId)
         throw new ApplicationError("CSRF_INVALID");
       const updated = await client.query(

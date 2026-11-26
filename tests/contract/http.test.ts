@@ -96,6 +96,17 @@ test("legacy business routes and unsupported methods cannot return fake success"
     assert.equal(method.status, 405);
     assert.equal(method.headers.get("allow"), "GET, HEAD");
   }));
+test("readiness accepts the current password recovery migration without weakening validation", async () => {
+  const current: Readiness = { ...ready, schema_version: "0018" };
+  assert(conforms("Ready", current));
+  assert(!conforms("Ready", { ...current, schema_version: "0019" }));
+  await withServer(async url => {
+    const response = await fetch(`${url}/api/v1/health/ready`);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), current);
+  }, async () => current);
+});
+
 test("outgoing payload validation prevents invalid runtime responses", async () => {
   assert(!conforms("Ready", { ...ready, schema_version: "legacy" }));
   assert(!conforms("Ready", { ...ready, extra: "not-in-contract" }));

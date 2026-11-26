@@ -57,16 +57,14 @@ export function windowsStripeSettlementStore({pool,stripe,enabled=false}={}){
         recorded:false,licenseIssued:false,state:proof.state,reason:proof.reason
       });
       const client=await pool.connect();
-      let begun=false;
+      let begun=false,discard=false;
       try {
         await client.query("BEGIN");begun=true;
         await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 12))",[orderId]);
         const locked=await client.query(SELECT_ORDER+" FOR UPDATE",[orderId]);
         if(locked.rowCount!==1)throw Error("WINDOWS_SETTLEMENT_ORDER_CHANGED");
         const current=normalize(locked.rows[0]);
-        const {status:ignore1,...was}=snapshot;
-        const {status:ignore2,...now}=current;
-        if(Object.keys(was).some(k=>was[k]!==now[k])||
+        if(Object.keys(snapshot).some(k=>k!=="status" && snapshot[k]!==current[k])||
            !["pending","uncertain","paid"].includes(current.status))
           throw Error("WINDOWS_SETTLEMENT_ORDER_CHANGED");
         const inserted=await client.query(INSERT_RECEIPT,[
@@ -88,9 +86,9 @@ export function windowsStripeSettlementStore({pool,stripe,enabled=false}={}){
         return Object.freeze({recorded:true,duplicate:inserted.rowCount===0,
           state:"settled",licenseIssued:false});
       }catch(error){
-        if(begun){try{await client.query("ROLLBACK");}catch{}}
+        if(begun){try{await client.query("ROLLBACK");}catch{discard=true;}}else discard=true;
         throw error;
-      }finally{client.release();}
+      }finally{client.release(discard);}
     }
   });
 }

@@ -20,6 +20,16 @@ $env:GAIA_WALLET_LICENSE_ENABLED="false"
 $env:ELECTRON_SKIP_BINARY_DOWNLOAD="1"
 & npm.cmd ci --no-audit --no-fund
 if ($LASTEXITCODE -ne 0) { throw "GAIA_CODEBUILD_NPM_CI_FAILED" }
-& (Join-Path $PSScriptRoot "..\..\scripts\windows\compilar-gaia-1.8.ps1")
-if ($LASTEXITCODE -ne 0) { throw "GAIA_CODEBUILD_WINDOWS_SMOKE_FAILED" }
+try {
+  & (Join-Path $PSScriptRoot "..\..\scripts\windows\compilar-gaia-1.8.ps1")
+  if ($LASTEXITCODE -ne 0) { throw "GAIA_CODEBUILD_WINDOWS_SMOKE_FAILED" }
+} catch {
+  # Only report the source filename, line and error classification, never
+  # argument values, environment variables or arbitrary exception text.
+  $info = $_.InvocationInfo
+  $file = if ($info -and $info.ScriptName) { [IO.Path]::GetFileName($info.ScriptName) } else { "unknown" }
+  $line = if ($info) { $info.ScriptLineNumber } else { 0 }
+  Write-Host ("GAIA_CODEBUILD_FAILURE location={0}:{1} category={2}" -f $file,$line,$_.CategoryInfo.Category)
+  throw
+}
 Write-Host "GAIA_AWS_WINDOWS_CANDIDATE_BUILT_NOT_COMMERCIALLY_APPROVED"

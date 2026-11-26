@@ -2,8 +2,8 @@
 // Keep arbitrary renderer URLs, tokens and URL query strings out of the OS browser.
 export const HELP_URLS = Object.freeze({
   gaia_account_support: "https://wa.me/5521975867586",
-  gaia_release_page: "https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/",
-  gaia_commercial_terms: "https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/termos-contratacao.html",
+  gaia_release_page: "https://d8enwr2wi9twq.cloudfront.net/",
+  gaia_commercial_terms: "https://d8enwr2wi9twq.cloudfront.net/termos-contratacao.html",
   tiktok_ads: "https://business-api.tiktok.com/portal/docs",
   spotify_ads: "https://developer.spotify.com/documentation/ads-api",
   pinterest_ads: "https://developers.pinterest.com/docs/api/v5/",

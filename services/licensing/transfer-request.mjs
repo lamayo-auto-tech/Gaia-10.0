@@ -24,15 +24,16 @@ export function createDeviceTransferRequests({pool,now=()=>Date.now()}) {
   }
   async function transaction(action) {
     const client=await pool.connect();
+    let discard=false;
     try {
       await client.query("BEGIN");
       const result=await action(client);
       await client.query("COMMIT");
       return result;
     } catch(error) {
-      try {await client.query("ROLLBACK");}catch{}
+      try {await client.query("ROLLBACK");}catch{discard=true;}
       throw error;
-    } finally {client.release();}
+    } finally {client.release(discard);}
   }
   return Object.freeze({
     async request({identity,fromDeviceId,toDeviceId,reasonCode}) {

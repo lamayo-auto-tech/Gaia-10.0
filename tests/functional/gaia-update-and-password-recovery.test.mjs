@@ -9,10 +9,11 @@ const example={
   product:"GAIA Windows",publicDownloadAvailable:true,
   signed:true,signedPublisher:"GAIA Publisher",
   windowsExecutionValidated:true,publisherApprovalPending:false,
+  sourceVerified:true,commercialReleaseApproved:true,
   downloadRequiresGitHubRepositoryAccess:false,
   artifact:"gaia-1.5.0-windows-x64.exe",sha256:"a".repeat(64),
   sizeBytes:150000000,
-  downloadUrl:"https://updates.example.org/gaia-1.5.0-windows-x64.exe",
+  downloadUrl:"https://d8enwr2wi9twq.cloudfront.net/downloads/gaia-1.5.0-windows-x64.exe",
   currentVersionNotes:"Melhorias na segurança e experiência"
 };
 test("GAIA updates compare numeric semantic versions, not lexical strings",()=>{
@@ -25,14 +26,18 @@ test("Update checker announces only genuinely newer approved signed releases",()
   const r=evaluateGaiaRelease(example,"1.4.0");
   assert.equal(r.status,"available");
   assert.equal(r.version,"1.5.0");
-  assert.equal(r.releasePage,"https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/");
+  assert.equal(evaluateGaiaRelease({...example,downloadUrl:"https://d8enwr2wi9twq.cloudfront.net/downloads/gaia-1.5.0-aaaaaaaaaaaaaaaa-windows-x64.exe"},"1.4.0").status,"available");
+  assert.equal(r.releasePage,"https://d8enwr2wi9twq.cloudfront.net/");
   assert.equal(evaluateGaiaRelease(example,"1.5.0").status,"current");
   assert.equal(evaluateGaiaRelease(example,"1.6.0").status,"current");
 });
 test("GAIA never announces unsigned, untested or unpublished candidate packages",()=>{
   for(const values of [{signed:false},{windowsExecutionValidated:false},
     {publisherApprovalPending:true},{publicDownloadAvailable:false},
-    {channel:"candidate"},{downloadRequiresGitHubRepositoryAccess:true}]){
+    {channel:"candidate"},{downloadRequiresGitHubRepositoryAccess:true},
+    {downloadRequiresGitHubRepositoryAccess:undefined},{sourceVerified:false},
+    {sourceVerified:undefined},{commercialReleaseApproved:false},
+    {commercialReleaseApproved:undefined}]){
     assert.equal(evaluateGaiaRelease({...example,...values},"1.4.0").status,
       "no_approved_release");
   }
@@ -41,13 +46,15 @@ test("GAIA refuses suspicious approved-release metadata and private repository d
   for(const values of [{sha256:"bad"},{signedPublisher:""},
     {artifact:"different.exe"},{downloadUrl:"http://updates.example.org/gaia-1.5.0-windows-x64.exe"},
     {downloadUrl:"https://github.com/gaia/gaia-1.5.0-windows-x64.exe"},
-    {downloadUrl:"https://updates.example.org/gaia-1.5.0-windows-x64.exe?token=secret"},
+    {downloadUrl:"https://unapproved.cloudfront.net/downloads/gaia-1.5.0-windows-x64.exe"},
+    {downloadUrl:"https://d8enwr2wi9twq.cloudfront.net/downloads/gaia-1.5.0-bbbbbbbbbbbbbbbb-windows-x64.exe"},
+    {downloadUrl:"https://d8enwr2wi9twq.cloudfront.net/downloads/gaia-1.5.0-windows-x64.exe?token=secret"},
     {sizeBytes:0},{version:"1.5.0-preview"}]){
     assert.throws(()=>evaluateGaiaRelease({...example,...values},"1.4.0"),
       /MANIFEST_INVALID/);
   }
 });
-test("Update check calls pinned GAIA Wix manifest read-only and without redirects",async()=>{
+test("Update check calls pinned GAIA AWS manifest read-only and without redirects",async()=>{
   let requests=0;
   const fetchImpl=async(url,options)=>{
     requests++;
@@ -61,6 +68,18 @@ test("Update check calls pinned GAIA Wix manifest read-only and without redirect
   const result=await checkGaiaRelease({currentVersion:"1.4.0",fetchImpl});
   assert.equal(result.status,"available");
   assert.equal(requests,1);
+});
+test("Update check rejects oversized and malformed manifest bodies",async()=>{
+  for(const response of [
+    ()=>new Response("x".repeat(8193)),
+    ()=>new Response("{}",{headers:{"content-length":"8193"}}),
+    ()=>new Response(Uint8Array.of(0xff)),
+    ()=>new Response("not json")
+  ]){
+    await assert.rejects(checkGaiaRelease({
+      currentVersion:"1.4.0",fetchImpl:async()=>response()
+    }),/GAIA_UPDATE_CHECK_FAILED/);
+  }
 });
 test("Real GAIA public stable manifest currently prevents premature update notifications",()=>{
   const current=JSON.parse(readFileSync(new URL("../../website/release.json",import.meta.url),"utf8"));

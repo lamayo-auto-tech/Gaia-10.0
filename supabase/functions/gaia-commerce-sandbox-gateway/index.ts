@@ -36,7 +36,7 @@ function acceptedOrigin(value: string | null): boolean {
 }
 async function confirmedUser(req: Request): Promise<string|null> {
   const auth = req.headers.get("authorization") ?? "";
-  if (!/^Bearer [A-Za-z0-9_\-\.]{40,8192}$/.test(auth) ||
+  if (!/^Bearer [A-Za-z0-9_\-.]{40,8192}$/.test(auth) ||
       !supabaseUrl.startsWith("https://") || !anonKey)
     return null;
   try {

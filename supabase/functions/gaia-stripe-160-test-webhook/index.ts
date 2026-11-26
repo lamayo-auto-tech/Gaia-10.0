@@ -82,14 +82,14 @@ Deno.serve(async (req: Request)=>{
   catch{return json(400,{error:"INVALID_BODY"});}
   if(bytes.length<2 || bytes.length>262144)
     return json(413,{error:"INVALID_BODY_SIZE"});
-  let verified=false;
+  let verified:boolean;
   try{verified=await signedPayload(bytes,req.headers.get("stripe-signature")??"",secret);}
   catch{return json(400,{error:"WEBHOOK_SIGNATURE_INVALID"});}
   if(!verified)return json(400,{error:"WEBHOOK_SIGNATURE_INVALID"});
-  let event:any;
+  let event:{id?:unknown;livemode?:unknown;account?:unknown;type?:unknown;data?:{object?:{id?:unknown}}};
   try{event=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));}
   catch{return json(400,{error:"WEBHOOK_JSON_INVALID"});}
-  if(!idPattern.test(event?.id??"")||event.livemode!==false||
+  if(typeof event?.id!=="string"||!idPattern.test(event.id)||event.livemode!==false||
       event.account ||typeof event.type!=="string"||
       typeof event.data?.object?.id!=="string"||
       event.data.object.id.length>255)
@@ -123,6 +123,6 @@ Deno.serve(async (req: Request)=>{
     return json(503,{error:"WEBHOOK_INBOX_UNAVAILABLE"},
       {"retry-after":"120"});
   }finally{
-    try{await sql.end({timeout:5});}catch{}
+    try{await sql.end({timeout:5});}catch{console.error("STRIPE_TEST_WEBHOOK_DB_CLOSE_FAILED");}
   }
 });

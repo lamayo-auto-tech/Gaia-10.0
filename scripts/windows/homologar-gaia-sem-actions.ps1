@@ -35,6 +35,37 @@ foreach ($name in @("gaia-install.id","stable-sentinel.txt","GAIA.exe")) {
     $stableMarkers[$name] = (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash
   }
 }
+# A separate installation directory is not enough: the Candidate installer
+# still uses shared HKCU registration and shortcuts. Never run it over an
+# existing registered Candidate, including the historical 1.5 installer.
+$candidateRegistryPaths = @(
+  "HKCU:\Software\GAIA-Candidate",
+  "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GAIA-Candidate"
+)
+$desktopFolder = [Environment]::GetFolderPath([Environment+SpecialFolder]::DesktopDirectory)
+$programsFolder = [Environment]::GetFolderPath([Environment+SpecialFolder]::Programs)
+if (-not $desktopFolder -or -not $programsFolder) {
+  throw "GAIA_CANDIDATE_SPECIAL_FOLDERS_UNAVAILABLE"
+}
+$candidateShortcutPaths = @(
+  (Join-Path $desktopFolder "GAIA Candidate.lnk"),
+  (Join-Path $programsFolder "GAIA Candidate")
+)
+function Assert-GaiaCandidateRegistrationFree {
+  foreach ($path in ($candidateRegistryPaths + $candidateShortcutPaths)) {
+    if (Test-Path -LiteralPath $path) {
+      throw "GAIA_EXISTING_CANDIDATE_REGISTRATION_REQUIRES_SEPARATE_WINDOWS_TEST_USER"
+    }
+  }
+}
+function Assert-GaiaCandidateRegistrationOwned {
+  $registered = Get-ItemPropertyValue -LiteralPath $candidateRegistryPaths[0] -Name "InstallDir"
+  $uninstallLocation = Get-ItemPropertyValue -LiteralPath $candidateRegistryPaths[1] -Name "InstallLocation"
+  if ($registered -ne $candidatePath -or $uninstallLocation -ne $candidatePath) {
+    throw "GAIA_CANDIDATE_REGISTRATION_OWNERSHIP_MISMATCH"
+  }
+}
+Assert-GaiaCandidateRegistrationFree
 $branchHead = $null
 $sourceCommit = $null
 $installer = $null
@@ -46,12 +77,19 @@ if ($BuildFromSource) {
       throw ("GAIA_BUILD_PREREQUISITE_MISSING_" + $name)
     }
   }
-  $sourceCommit = (& git rev-parse HEAD).Trim()
-  if ($LASTEXITCODE -ne 0 -or $sourceCommit -notmatch "^[a-f0-9]{40}$") {
+  $sourceCommit = @(& git rev-parse HEAD) -join ""
+  if ($LASTEXITCODE -ne 0 -or ($sourceCommit -replace '^\s+|\s+$','') -notmatch "^[a-f0-9]{40}$") {
     throw "GAIA_GIT_CHECKPOINT_UNAVAILABLE"
   }
-  $branchHead = (& git branch --show-current).Trim()
-  if ($branchHead -notin @("feature/gaia-0.7-reconstrucao", "fix/desktop-db-connect-20261117", "fix/gaia-provider-foundation-20261118", "fix/gaia-windows-150-distribution-20261119", "feature/gaia-windows-stripe-checkout-test-20261119", "feature/gaia-windows-160-stripe-20261119", "feature/gaia-1.8-aws-migration-card-stripe-20261119", "fix/gaia-18-windows-installer-version-20261121")) {
+  $sourceCommit = $sourceCommit -replace '^\s+|\s+$',''
+  $branchHead = @(& git branch --show-current) -join ""
+  if ($LASTEXITCODE -ne 0) { throw "GAIA_GIT_CHECKPOINT_UNAVAILABLE" }
+  $branchHead = $branchHead -replace '^\s+|\s+$',''
+  if (-not $branchHead -and $env:CODEBUILD_BUILD_ID -match "^gaia-18-windows-candidate(?:-ohio)?:[a-f0-9-]{36}$" -and
+      $env:CODEBUILD_RESOLVED_SOURCE_VERSION -eq $sourceCommit) {
+    $branchHead = "fix/gaia-18-windows-smoke-isolation-20261124"
+  }
+  if ($branchHead -notin @("feature/gaia-0.7-reconstrucao", "fix/desktop-db-connect-20261117", "fix/gaia-provider-foundation-20261118", "fix/gaia-windows-150-distribution-20261119", "feature/gaia-windows-stripe-checkout-test-20261119", "feature/gaia-windows-160-stripe-20261119", "feature/gaia-1.8-aws-migration-card-stripe-20261119", "fix/gaia-18-windows-installer-version-20261121", "fix/gaia-18-windows-smoke-isolation-20261124")) {
     throw "GAIA_REQUIRES_APPROVED_FEATURE_BRANCH"
   }
   $dirty = & git -c core.filemode=false status --porcelain --untracked-files=normal
@@ -77,8 +115,9 @@ if ($BuildFromSource) {
     @("run","type-check"),
     @("run","lint"),
     @("test"),
-    @("run","desktop:test"),
     @("run","functional:prepare"),
+    @("run","desktop:test"),
+    @("exec","--offline","--","playwright","install","chromium"),
     @("run","test:functional"),
     @("run","desktop:build")
   )) {
@@ -90,7 +129,7 @@ if ($BuildFromSource) {
   $short = $sourceCommit.Substring(0,12)
   $declaredVersion = [string](Get-Content (Join-Path $root "package.json") -Raw | ConvertFrom-Json).version
   if (($branchHead -eq "feature/gaia-windows-160-stripe-20261119" -and $declaredVersion -ne "1.6.0") -or
-      ($branchHead -in @("feature/gaia-1.8-aws-migration-card-stripe-20261119", "fix/gaia-18-windows-installer-version-20261121") -and $declaredVersion -ne "1.8.0")) {
+      ($branchHead -in @("feature/gaia-1.8-aws-migration-card-stripe-20261119", "fix/gaia-18-windows-installer-version-20261121", "fix/gaia-18-windows-smoke-isolation-20261124") -and $declaredVersion -ne "1.8.0")) {
     throw "GAIA_160_SOURCE_PACKAGE_VERSION_MISMATCH"
   }
   $filename = "gaia-$declaredVersion-candidate-$short-windows-x64.exe"
@@ -107,35 +146,8 @@ if ($BuildFromSource) {
   }
   $expectedHash = ([string]$metadata.sha256).ToLowerInvariant()
 } else {
-  $manifest = Get-Content -LiteralPath (Join-Path $root "website\candidate-release.json") -Raw | ConvertFrom-Json
-  if ($manifest.schema -ne "gaia.public.candidate.v1" -or
-      $manifest.channel -ne $expectedChannel -or
-      $manifest.version -ne "1.5.0" -or
-      $manifest.artifact -notmatch "^gaia-1\.5\.0-candidate-[a-f0-9]{12}-windows-x64\.exe$" -or
-      $manifest.sourceCommit -notmatch "^[a-f0-9]{40}$" -or
-      $manifest.commercialReleaseApproved -ne $false -or
-      $manifest.windowsExecutionValidated -ne $false -or
-      $manifest.paymentUseAllowed -eq $true -or
-      $manifest.commercialBillingEnabled -ne $false -or
-      $manifest.downloadUrl -notmatch "^https://[a-z0-9-]+\.public\.blob\.vercel-storage\.com/gaia/windows/1\.5\.0/[a-f0-9]{16}/gaia-1\.5\.0-candidate-[a-f0-9]{12}-windows-x64\.exe\?download=1$") {
-    throw "GAIA_CANDIDATE_MANIFEST_UNTRUSTED"
-  }
-  $sourceCommit = [string]$manifest.sourceCommit
-  if (-not ([string]$manifest.artifact).Contains($sourceCommit.Substring(0,12)) -or
-      -not ([string]$manifest.downloadUrl).EndsWith("/" + [string]$manifest.artifact + "?download=1")) {
-    throw "GAIA_CANDIDATE_SOURCE_COMMIT_OR_URL_MISMATCH"
-  }
-  $expectedHash = ([string]$manifest.sha256).ToLowerInvariant()
-  if ($manifest.sizeBytes -ne 156887334 -or $manifest.sha256 -ne "49abc33b7603ebbd32c9eb0df15cd5b8020d06f74978a7f4d4962a1e42ab5e8c") {
-    throw "GAIA_CANDIDATE_VERIFIED_BUILD_CHANGED"
-  }
-  if ($InstallerPath) {
-    $installer = [IO.Path]::GetFullPath($InstallerPath)
-  } else {
-    $destination = Join-Path ([IO.Path]::GetTempPath()) ("gaia-" + [guid]::NewGuid().ToString("N") + "-candidate.exe")
-    Invoke-WebRequest -Uri ([string]$manifest.downloadUrl) -OutFile $destination -MaximumRedirection 2
-    $installer = $destination
-  }
+  # Retired evaluation download must never be fetched or executed.
+  throw "GAIA_LEGACY_CANDIDATE_RETIRED_BUILD_FROM_SOURCE_REQUIRED"
 }
 if ($expectedHash -notmatch "^[a-f0-9]{64}$" -or
     -not (Test-Path -LiteralPath $installer -PathType Leaf)) {
@@ -164,8 +176,10 @@ if (-not (Test-Path -LiteralPath (Join-Path $root "node_modules\\@playwright\\te
 }
 # Installer uses RequestExecutionLevel user and a separate Candidate directory.
 # It must not upgrade or overwrite the stable GAIA installation.
+Assert-GaiaCandidateRegistrationFree
 $proc = Start-Process -FilePath $installer -ArgumentList "/S /D=$candidatePath" -Wait -PassThru
 if ($proc.ExitCode -ne 0) { throw "GAIA_CANDIDATE_INSTALL_FAILED" }
+Assert-GaiaCandidateRegistrationOwned
 $installedApp = Join-Path $candidatePath "GAIA.exe"
 if (-not (Test-Path -LiteralPath $installedApp -PathType Leaf)) {
   throw "GAIA_CANDIDATE_INSTALLED_APP_MISSING"
@@ -208,6 +222,8 @@ if ($UninstallAfterSmoke) {
   if (-not (Test-Path -LiteralPath $uninstaller -PathType Leaf)) {
     throw "GAIA_CANDIDATE_UNINSTALLER_MISSING"
   }
+  # Do not remove another Candidate registered while the smoke was running.
+  Assert-GaiaCandidateRegistrationOwned
   $end = Start-Process -FilePath $uninstaller -ArgumentList "/S" -Wait -PassThru
   if ($end.ExitCode -ne 0) { throw "GAIA_CANDIDATE_UNINSTALL_FAILED" }
   if (Test-Path -LiteralPath $installedApp) {
@@ -218,6 +234,7 @@ if ($UninstallAfterSmoke) {
       -not (Test-Path -LiteralPath (Join-Path $smokeProfile "postgres\PG_VERSION"))) {
     throw "GAIA_TEST_PROFILE_NOT_PRESERVED_AFTER_UNINSTALL"
   }
+  Assert-GaiaCandidateRegistrationFree
   $uninstalled = $true
 }
 foreach ($name in $stableMarkers.Keys) {
@@ -251,6 +268,8 @@ $report = [ordered]@{
   smokePassed = $true
   stableInstallPreserved = $true
   existingCandidatePreserved = $true
+  preexistingCandidateRegistrationAbsent = $true
+  candidateRegistrationRemoved = $uninstalled
   electronRuntimeVerified = $true
   uninstalled = $uninstalled
   commercialReleaseApproved = $false

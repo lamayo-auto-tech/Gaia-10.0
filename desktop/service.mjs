@@ -14,6 +14,7 @@ import {
   readStartupHints,
   sameNativeCluster,
   classifyStartupFailure,
+  startupErrorCode,
 } from "./native-process.mjs";
 import { createServer } from "node:net";
 import { once } from "node:events";
@@ -414,17 +415,13 @@ export async function startDesktop({
       error.startupHints = await readStartupHints(startupLog);
       throw error;
     }
-    const safe =
-      error instanceof Error && /^DESKTOP_[A-Z_]+$/.test(error.message)
-        ? error.message
-        : "DESKTOP_START_FAILED";
+    const safe = startupErrorCode(error);
     // Native database errors may contain credentials, SQL or filesystem
     // paths. Preserve only the allowlisted category for troubleshooting.
     const sanitized = new Error(safe);
     sanitized.failureKind = classifyStartupFailure(error);
     sanitized.dbOperation = dbOperation;
     sanitized.sqlState = typeof error?.code === "string" ? error.code : null;
-    // eslint-disable-next-line preserve-caught-error -- raw native errors are intentionally scrubbed.
     throw sanitized;
   }
 }

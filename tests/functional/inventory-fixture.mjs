@@ -5,7 +5,9 @@ export const billingTables = [
   "billing_events",
   "billing_audit",
 ];
+// Only for disposable legacy-upgrade fixtures, never a customer database.
 export const dropBillingSql =
+  "DROP TABLE IF EXISTS gaia_identity.password_recovery; ALTER TABLE gaia_identity.security_events DROP CONSTRAINT security_events_action_check; ALTER TABLE gaia_identity.security_events ADD CONSTRAINT security_events_action_check CHECK (action IN ('registered','login','login_failed','logout','refresh_replay','session_revoked','password_changed')); " +
   "DROP FUNCTION IF EXISTS gaia_business.billing_projection(uuid); DROP FUNCTION IF EXISTS gaia_business.billing_audit_immutable() CASCADE; DROP TABLE IF EXISTS gaia_business.billing_audit,gaia_business.billing_events,gaia_business.billing_operations,gaia_business.billing_accounts,gaia_business.billing_installation CASCADE; ";
 export function stripBilling(data) {
   for (const name of billingTables) delete data["gaia_business." + name];

@@ -18,6 +18,12 @@
     }
   }
 
+  // The only approved artifact origin until an AWS custom domain is validated.
+  const awsDownload = (url, artifact) =>
+    url.protocol === 'https:' && url.hostname === 'd8enwr2wi9twq.cloudfront.net' &&
+    !url.port && !url.username && !url.password && !url.hash && !url.search &&
+    url.pathname === '/downloads/' + artifact;
+
   // Only publish a genuine Windows installer from a versioned public HTTPS
   // artifact URL after the release manifest and checksum are verified.
   const directDownload = document.getElementById('gaia-direct-download');
@@ -43,11 +49,7 @@
           return;
         let url;
         try { url = new URL(release.downloadUrl); } catch { return; }
-        if (url.protocol !== 'https:' || url.username || url.password ||
-            url.hash || url.search ||
-            url.hostname === 'github.com' ||
-            url.hostname.endsWith('.github.com') ||
-            !url.pathname.endsWith('/' + release.artifact))
+        if (!awsDownload(url, release.artifact))
           return;
         directDownload.href = url.href;
         directDownload.hidden = false;
@@ -62,7 +64,7 @@
   }
 
   // A permanent public download entrypoint, independent of installer version.
-  // Never expose a stale or blocked Render URL to visitors.
+  // Never expose a stale or non-AWS artifact URL to visitors.
   const customerLink = document.getElementById('gaia-latest-exe');
   const candidateLink = document.getElementById('gaia-candidate-exe');
   const customerMessage = document.getElementById('gaia-download-message');
@@ -84,39 +86,7 @@
         return response.json();
       })
       .then(channel => {
-        // An unsigned, no-payments Candidate is a separate download tier.
-        // It NEVER satisfies the commercial release gate below.
-        const trial = channel.candidate;
-        if (channel.schema === 'gaia.public.download-channel.v1' &&
-            candidateLink && trial && trial.available === true &&
-            trial.channel === 'evaluation' &&
-            trial.version === channel.latestVersion &&
-            trial.publicDownloadVerified === true &&
-            trial.signed === false &&
-            trial.windowsExecutionValidated === false &&
-            trial.paymentUseAllowed === false &&
-            Number.isSafeInteger(trial.sizeBytes) &&
-            trial.sizeBytes > 50 * 1024 * 1024 &&
-            /^[a-f0-9]{64}$/i.test(trial.sha256 ?? '') &&
-            /^[a-f0-9]{40}$/i.test(trial.sourceCommit ?? '') &&
-            /^gaia-\d+\.\d+\.\d+-candidate-[a-f0-9]{12}-windows-x64\.exe$/.test(trial.artifact ?? '') &&
-            trial.artifact.includes(trial.sourceCommit.slice(0, 12)) &&
-            typeof trial.downloadUrl === 'string') {
-          let url;
-          try { url = new URL(trial.downloadUrl); } catch {}
-          if (url &&
-              url.protocol === 'https:' &&
-              !url.username && !url.password && !url.hash &&
-              (url.search === '' || url.search === '?download=1') &&
-              url.hostname.endsWith('.public.blob.vercel-storage.com') &&
-              url.pathname.endsWith('/' + trial.artifact)) {
-            candidateLink.href = url.href;
-            candidateLink.hidden = false;
-            candidateLink.textContent = 'Baixar GAIA ' + trial.version + ' (.exe) ↓';
-            customerMessage.textContent =
-              'GAIA ' + trial.version + ' disponível para avaliação. Sem assinatura digital, pagamentos desabilitados e ainda sem teste nativo no Windows.';
-          }
-        }
+        // Evaluation downloads remain unavailable until AWS-hosted native proof exists.
         if (channel.schema !== 'gaia.public.download-channel.v1' ||
             channel.downloadAvailable !== true ||
             channel.publisherApproved !== true ||
@@ -129,10 +99,7 @@
           return;
         let url;
         try { url = new URL(channel.downloadUrl); } catch { return; }
-        if (url.protocol !== 'https:' || url.username || url.password ||
-            url.search || url.hash || url.hostname === 'github.com' ||
-            url.hostname.endsWith('.github.com') ||
-            !url.pathname.endsWith('/' + channel.artifact)) return;
+        if (!awsDownload(url, channel.artifact)) return;
         customerLink.href = url.href;
         customerLink.hidden = false;
         customerLink.rel = 'noopener noreferrer';

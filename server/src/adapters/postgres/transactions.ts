@@ -42,16 +42,24 @@ export async function transaction<T>(
 ): Promise<T> {
   if (pool.waitingCount >= 128) throw new ApplicationError("QUEUE_FULL");
   const client = await pool.connect();
+  let discard: Error | undefined;
   try {
     await client.query("BEGIN");
     const result = await operation(client);
     await client.query("COMMIT");
     return result;
   } catch (error) {
-    await client.query("ROLLBACK").catch(() => {});
+    try {
+      await client.query("ROLLBACK");
+    } catch {
+      // A connection with an unconfirmed rollback may still contain a
+      // transaction-local tenant identity. Do not return it to the pool.
+      discard = new Error("TRANSACTION_ROLLBACK_FAILED");
+    }
     throw databaseError(error);
   } finally {
-    client.release();
+    if (discard) client.release(discard);
+    else client.release();
   }
 }
 export async function setIdentity(

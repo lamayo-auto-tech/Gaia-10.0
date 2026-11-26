@@ -2,7 +2,7 @@
 // The public manifest can announce only a separately signed, Windows-tested,
 // publisher-approved stable release. Never execute a downloaded EXE.
 export const GAIA_RELEASE_MANIFEST =
-  "https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/release.json";
+  "https://d8enwr2wi9twq.cloudfront.net/release.json";
 const versionPattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const hashPattern = /^[a-f0-9]{64}$/i;
 
@@ -29,7 +29,9 @@ export function evaluateGaiaRelease(manifest, currentVersion) {
     manifest.signed === true &&
     manifest.windowsExecutionValidated === true &&
     manifest.publisherApprovalPending === false &&
-    manifest.downloadRequiresGitHubRepositoryAccess !== true;
+    manifest.sourceVerified === true &&
+    manifest.commercialReleaseApproved === true &&
+    manifest.downloadRequiresGitHubRepositoryAccess === false;
   if (!approved) return Object.freeze({status:"no_approved_release",currentVersion});
   const version = manifest.version;
   if (typeof version !== "string" || !versionPattern.test(version))
@@ -48,33 +50,57 @@ export function evaluateGaiaRelease(manifest, currentVersion) {
     throw new Error("GAIA_UPDATE_MANIFEST_INVALID");
   }
   if(url.protocol!=="https:" || url.username || url.password ||
-     url.search || url.hash || url.port || url.hostname==="github.com" ||
-     url.hostname.endsWith(".github.com") ||
-     !url.pathname.endsWith("/"+name))
+     url.search || url.hash || url.port || url.hostname!=="d8enwr2wi9twq.cloudfront.net" ||
+     !["/downloads/"+name, `/downloads/gaia-${version}-${manifest.sha256.slice(0,16).toLowerCase()}-windows-x64.exe`].includes(url.pathname))
     throw new Error("GAIA_UPDATE_MANIFEST_INVALID");
   const newer=compareGaiaVersions(version,currentVersion)>0;
   if (!newer)return Object.freeze({status:"current",currentVersion});
   const notes=typeof manifest.currentVersionNotes==="string"
-    ? manifest.currentVersionNotes.replace(/[\x00-\x1f]/g," ").slice(0,240)
+    ? Array.from(manifest.currentVersionNotes, ch => ch.charCodeAt(0) < 32 ? " " : ch).join("").slice(0,240)
     : "";
   return Object.freeze({status:"available",currentVersion,version,
-    notes,releasePage:"https://headless-tddgesyfvra-davidcruner-140b.wix-site-host.com/"});
+    notes,releasePage:"https://d8enwr2wi9twq.cloudfront.net/"});
 }
 
 export async function checkGaiaRelease({
   currentVersion,fetchImpl=fetch,releaseManifestUrl=GAIA_RELEASE_MANIFEST
 }) {
   // Tests may inject their own transport, but production callers must always
-  // use the fixed first-party Wix manifest. Never follow a redirect.
+  // use the fixed first-party AWS CloudFront manifest. Never follow a redirect.
   const response=await fetchImpl(releaseManifestUrl,{
     method:"GET",redirect:"error",cache:"no-store",
     headers:{Accept:"application/json"},
     signal:AbortSignal.timeout(12000),
   });
-  if(!response.ok || Number(response.headers.get("content-length")??"0")>8192)
+  const limit = 8192;
+  const length = response.headers.get("content-length");
+  if (!response.ok || (length !== null &&
+      (!/^\d+$/.test(length) || Number(length) > limit)) ||
+      !response.body || typeof response.body.getReader !== "function") {
+    if (response.body) await response.body.cancel().catch(() => {});
     throw new Error("GAIA_UPDATE_CHECK_FAILED");
-  const raw=await response.text();
-  if(raw.length>8192)throw new Error("GAIA_UPDATE_CHECK_FAILED");
+  }
+  // Enforce a byte limit during streaming, even when the server omits
+  // Content-Length or sends compressed/multibyte content.
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let bytes = 0;
+  let raw = "";
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > limit) throw new Error("GAIA_UPDATE_CHECK_FAILED");
+      raw += decoder.decode(value, { stream: true });
+    }
+    raw += decoder.decode();
+  } catch {
+    await reader.cancel().catch(() => {});
+    throw new Error("GAIA_UPDATE_CHECK_FAILED");
+  } finally {
+    reader.releaseLock();
+  }
   let data;
   try{data=JSON.parse(raw);}catch{throw new Error("GAIA_UPDATE_CHECK_FAILED");}
   return evaluateGaiaRelease(data,currentVersion);

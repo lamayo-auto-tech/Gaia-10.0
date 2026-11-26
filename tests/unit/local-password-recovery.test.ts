@@ -86,10 +86,27 @@ test("a previously enrolled recovery key resets a local password exactly once, p
   const csrf=vault.hash("csrf",{
     tokenHash:vault.hash("token:refresh",token),sessionId
   });
+  // A consumed refresh token still has a valid HMAC, but cannot authorize
+  // any sensitive account mutation, even alongside a live access token.
+  session.consumed_at=new Date();
+  await assert.rejects(auth.revoke(actor,sessionId,token,csrf),
+    {code:"SESSION_EXPIRED"});
+  await assert.rejects(auth.issueRecoveryKey(actor,originalPassword,token,csrf),
+    {code:"SESSION_EXPIRED"});
+  await assert.rejects(auth.changePassword(actor,originalPassword,nextPassword,token,csrf),
+    {code:"SESSION_EXPIRED"});
+  assert.equal(state.record,null);
+  assert.equal(session.revoked_at,null);
+  assert.equal(actions.length,0);
+  assert.equal(await verifyPassword(originalPassword,user.password_hash),true);
+  session.consumed_at=null;
   const enrolled=await auth.issueRecoveryKey(actor,originalPassword,token,csrf);
   assert.match(enrolled.recoveryCode,/^[A-Za-z0-9_-]{43}$/);
-  assert.ok(state.record);
-  assert.equal(state.record.code_hash,vault.hash("recovery-key",enrolled.recoveryCode));
+  // Query callbacks mutate state asynchronously; do not retain the earlier null narrowing.
+  const readRecoveryRecord = () => state.record;
+  const record = readRecoveryRecord();
+  assert.ok(record);
+  assert.equal(record.code_hash,vault.hash("recovery-key",enrolled.recoveryCode));
   assert.equal(queries.some(x=>x.includes(enrolled.recoveryCode)),false);
   assert.ok(Date.parse(enrolled.expiresAt)>Date.now()+179*24*3600*1000);
   await assert.rejects(auth.recoverPassword(user.email,"z".repeat(43),
@@ -98,7 +115,9 @@ test("a previously enrolled recovery key resets a local password exactly once, p
   const result=await auth.recoverPassword(user.email,enrolled.recoveryCode,
     nextPassword,"127.0.0.1");
   assert.deepEqual(result,{reset:true});
-  assert.ok(Boolean((state.record as {consumed_at:Date|null}).consumed_at));
+  const consumedRecord = readRecoveryRecord();
+  assert.ok(consumedRecord);
+  assert.ok(consumedRecord.consumed_at instanceof Date);
   assert.ok(Boolean((session as {revoked_at:Date|null}).revoked_at));
   assert.equal(await verifyPassword(nextPassword,user.password_hash),true);
   assert.equal(await verifyPassword(originalPassword,user.password_hash),false);

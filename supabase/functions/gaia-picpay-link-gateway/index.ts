@@ -129,7 +129,7 @@ async function performOneShotOAuthAudit(){
   await db()`UPDATE gaia_licensing.picpay_link_live_oauth_probe
     SET available_picpay_secret_names=${names},updated_at=now()
     WHERE id=1 AND state='running'`;
-  let outcome="failed";
+  let outcome:string;
   const id=Deno.env.get("GAIA_PICPAY_LINK_PRODUCTION_CLIENT_ID")??"";
   const secret=Deno.env.get("GAIA_PICPAY_LINK_PRODUCTION_CLIENT_SECRET")??"";
   if(id.length<8||secret.length<8)outcome="missing_credentials";
@@ -139,7 +139,7 @@ async function performOneShotOAuthAudit(){
   }
   // Separate provider, separate credentials: Wallet OAuth on api.picpay.com
   // can be confirmed without ever treating it as a Payment Link token.
-  let walletState="failed";
+  let walletState:string;
   const walletId=Deno.env.get("GAIA_PICPAY_WALLET_CLIENT_ID")??"";
   const walletSecret=Deno.env.get("GAIA_PICPAY_WALLET_CLIENT_SECRET")??"";
   if(walletId.length<8||walletSecret.length<8)walletState="missing_credentials";
@@ -381,7 +381,7 @@ async function checkout(userId:string,input:unknown){
       licenseActivated:false};
   }catch{
     try{await db()`UPDATE gaia_licensing.picpay_link_orders SET state='uncertain',
-      updated_at=now() WHERE id=${id} AND state='creating'`;}catch{}
+      updated_at=now() WHERE id=${id} AND state='creating'`;}catch{console.warn("GAIA_PICPAY_LINK_UNCERTAIN_STATE_NOT_RECORDED");}
     return {status:503,code:"PAYMENT_CREATION_RECONCILIATION_REQUIRED"};
   }
 }
@@ -401,7 +401,7 @@ Deno.serve(async req=>{
   if(req.method==="GET"&&path.endsWith("/health")){
     // A health probe can verify OAuth only if a database operator first
     // requested a one-shot audit. Never create a charge from health.
-    try{await performOneShotOAuthAudit();}catch{}
+    try{await performOneShotOAuthAudit();}catch{console.warn("GAIA_PICPAY_LINK_AUDIT_UNAVAILABLE");}
     return json(200,{service:"gaia-picpay-link-gateway",mode:"one_time",
       paymentsEnabled:ready(),automaticRecurrence:false,
       licenseActivated:false},origin);

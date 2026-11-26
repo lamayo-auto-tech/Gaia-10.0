@@ -133,7 +133,7 @@ test("PicPay provider ambiguity never triggers a second POST", async () => {
 });
 
 test("PicPay mismatched charge response never releases an entitlement", async () => {
-  const mock: typeof fetch = async (url, init) =>
+  const mock: typeof fetch = async (url) =>
     String(url).endsWith("/oauth2/token")
       ? new Response(
           JSON.stringify({

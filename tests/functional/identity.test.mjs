@@ -173,6 +173,23 @@ test("session tokens are hashed and refresh replay revokes all access in the fam
     (await auth.authenticate(next.body.accessToken)).userId ===
       registration.user.id
   );
+  // The previous refresh token is consumed, even though its matching
+  // access token and CSRF proof remain valid until replay revokes the family.
+  const previousActor = await auth.authenticate(login.body.accessToken);
+  await assert.rejects(
+    auth.revoke(previousActor, login.body.sessionId, login.refreshToken, login.body.csrfToken),
+    { code: "SESSION_EXPIRED" }
+  );
+  await assert.rejects(
+    auth.issueRecoveryKey(previousActor, password, login.refreshToken, login.body.csrfToken),
+    { code: "SESSION_EXPIRED" }
+  );
+  await assert.rejects(
+    auth.changePassword(previousActor, password, "A-rejected-password-2026!", login.refreshToken, login.body.csrfToken),
+    { code: "SESSION_EXPIRED" }
+  );
+  assert.equal((await auth.authenticate(next.body.accessToken)).userId, previousActor.userId);
+  assert.equal((await auth.session(next.refreshToken)).sessionId, next.body.sessionId);
   await assert.rejects(auth.refresh(login.refreshToken, login.body.csrfToken), {
     code: "SESSION_EXPIRED",
   });

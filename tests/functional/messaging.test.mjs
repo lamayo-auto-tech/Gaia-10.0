@@ -355,6 +355,34 @@ test("delivery updates require a valid HMAC and never regress from read to sent"
     ),
     { code: "PERMISSION_MISSING" }
   );
+  // Invalid request shapes are rejected even before integration lookup.
+  for (const [mode, token, challenge] of [
+    ["invalid", "fixture-verify-token-2026", "123456"],
+    ["subscribe", "", "123456"],
+    ["subscribe", "x".repeat(4097), "123456"],
+    ["subscribe", "fixture-verify-token-2026", "invalid"],
+  ]) {
+    await assert.rejects(
+      f.product.messaging.verifyWebhook(f.workspace, randomUUID(), mode, token, challenge),
+      { code: "PERMISSION_MISSING" }
+    );
+  }
+  await assert.rejects(
+    f.product.messaging.webhook(f.workspace, randomUUID(), Buffer.alloc(65537), "sha256=" + "0".repeat(64)),
+    { code: "PERMISSION_MISSING" }
+  );
+  const malformed = Buffer.concat([
+    Buffer.from('{"object":"whatsapp_business_account","entry":[],"text":"'),
+    Buffer.from([0xc3, 0x28]),
+    Buffer.from('"}'),
+  ]);
+  await assert.rejects(
+    f.product.messaging.webhook(
+      f.workspace, connection.id, malformed,
+      "sha256=" + createHmac("sha256", appSecret).update(malformed).digest("hex")
+    ),
+    { code: "INVALID_INPUT" }
+  );
   const forged = webhook({
     statuses: [{ id: "wamid.fixture_1", status: "read", timestamp: "1234" }],
   });

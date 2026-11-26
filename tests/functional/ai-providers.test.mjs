@@ -123,6 +123,10 @@ for (const provider of ["openai", "anthropic"]) {
               stop_reason: "tool_use",
               content: [{ type: "tool_use", name: "untrusted", input: {} }],
             },
+            {
+              stop_reason: "tool_use",
+              content: [{ type: "tool_use", name: "gaia_response" }],
+            },
           ]) {
         response = invalid;
         await assert.rejects(

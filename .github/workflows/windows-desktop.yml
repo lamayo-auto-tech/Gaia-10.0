@@ -14,7 +14,7 @@ on:
       - "server/**"
       - "package*.json"
   push:
-    branches: [master, gaia-windows-installer, feature/gaia-0.7-reconstrucao]
+    branches: [master, gaia-windows-installer, feature/gaia-0.7-reconstrucao, fix/gaia-18-windows-smoke-isolation-20261124]
 permissions:
   contents: read
 jobs:
@@ -24,7 +24,7 @@ jobs:
     env:
       ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       # Feature pushes build an isolated candidate; only master builds stable.
-      GAIA_WINDOWS_BUILD_CHANNEL: ${{ (github.event_name == 'pull_request' || github.ref == 'refs/heads/feature/gaia-0.7-reconstrucao' || github.ref == 'refs/heads/feature/gaia-windows-stripe-checkout-test-20261119' || github.ref == 'refs/heads/feature/gaia-windows-160-stripe-20261119') && 'candidate' || '' }}
+      GAIA_WINDOWS_BUILD_CHANNEL: ${{ (github.event_name == 'pull_request' || github.ref == 'refs/heads/feature/gaia-0.7-reconstrucao' || github.ref == 'refs/heads/feature/gaia-windows-stripe-checkout-test-20261119' || github.ref == 'refs/heads/feature/gaia-windows-160-stripe-20261119' || github.ref == 'refs/heads/fix/gaia-18-windows-smoke-isolation-20261124') && 'candidate' || '' }}
       GAIA_CANDIDATE_COMMERCE_PREVIEW: "false"
       GAIA_GUEST_CHECKOUT_VERIFIED: "false"
       VITE_GAIA_STRIPE_SUBSCRIPTIONS_TEST_ENABLED: "false"
@@ -59,61 +59,7 @@ jobs:
         run: |
           $pkg = Get-Content -LiteralPath "package.json" -Raw | ConvertFrom-Json
           $version = [string]$pkg.version
-          if ($version -notmatch '^\d+\.\d+\.\d+
-          foreach ($item in @($name, "$name.sha256", "$name.build.json")) {
-            if (-not (Test-Path -LiteralPath (Join-Path $PWD $item) -PathType Leaf)) {
-              throw "MISSING_BUILT_INSTALLER_COMPONENT: $item"
-            }
-          }
-          $metadata = Get-Content -LiteralPath (Join-Path $PWD "$name.build.json") -Raw | ConvertFrom-Json
-          if ($metadata.sourceCommit -ne $env:GITHUB_SHA) {
-            throw "WINDOWS_SOURCE_COMMIT_MISMATCH"
-          }
-          $hash = (Get-FileHash -LiteralPath (Join-Path $PWD $name) -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($hash -ne ([string]$metadata.sha256).ToLowerInvariant()) {
-            throw "WINDOWS_BUILD_HASH_MISMATCH"
-          }
-          $checksumLine = (Get-Content -LiteralPath (Join-Path $PWD "$name.sha256") -Raw).Trim()
-          if ($checksumLine -ne "$hash  $name") {
-            throw "WINDOWS_CHECKSUM_MANIFEST_MISMATCH"
-          }
-          "GAIA_WINDOWS_INSTALLER_NAME=$name" >> $env:GITHUB_ENV
-          "name=$name" >> $env:GITHUB_OUTPUT
-      - run: pwsh -File desktop/windows-trust.ps1
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: windows-package-trust
-          path: artifacts/windows-trust/
-      - name: Install the actual package silently
-        shell: pwsh
-        run: |
-          $installer = Join-Path $PWD $env:GAIA_WINDOWS_INSTALLER_NAME
-          $process = Start-Process -FilePath $installer -ArgumentList "/S /D=$env:GAIA_WINDOWS_INSTALL_DIR" -Wait -PassThru
-          if ($process.ExitCode -ne 0) { throw 'Installer failed' }
-          if (-not (Test-Path "$env:GAIA_WINDOWS_INSTALL_DIR\GAIA.exe")) { throw 'Installed application missing' }
-      - run: node --test tests/desktop/windows.smoke.mjs
-      - name: Uninstall preserves the database and protected credentials
-        shell: pwsh
-        run: |
-          $uninstallName = if ($env:GAIA_WINDOWS_BUILD_CHANNEL -eq 'candidate') { 'Desinstalar GAIA Candidate.exe' } else { 'Desinstalar GAIA.exe' }
-          $uninstaller = Join-Path $env:GAIA_WINDOWS_INSTALL_DIR $uninstallName
-          Start-Process -FilePath $uninstaller -ArgumentList '/S' -Wait
-          if (-not (Test-Path "$env:GAIA_WINDOWS_PROFILE\credentials.dpapi")) { throw 'Credentials were removed' }
-          if (-not (Test-Path "$env:GAIA_WINDOWS_PROFILE\postgres\PG_VERSION")) { throw 'Database was removed' }
-      - uses: actions/upload-artifact@v4
-        with:
-          name: gaia-windows-${{ github.sha }}
-          path: |
-            ${{ steps.installer.outputs.name }}
-            ${{ steps.installer.outputs.name }}.sha256
-            ${{ steps.installer.outputs.name }}.build.json
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: windows-desktop-failure
-          path: artifacts/windows-smoke/
-) {
+          if ($version -notmatch '^\d+\.\d+\.\d+$') {
             throw "GAIA_WINDOWS_INVALID_PACKAGE_VERSION"
           }
           if ($env:GAIA_WINDOWS_BUILD_CHANNEL -eq 'candidate') {

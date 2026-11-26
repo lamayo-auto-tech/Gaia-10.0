@@ -58,7 +58,7 @@ test(
         });
       const bytes = await recovery(f.native.dataRoot).export(password);
       const payload = await decryptPortable(bytes, password);
-      assert.equal(payload.ledger.at(-1).version, "0017");
+      assert.equal(payload.ledger.at(-1).version, "0018");
       const inspect = async (bytes, label, expected) => {
         const root = join(f.native.root, label);
         await recovery(root).restore(bytes, password);
@@ -130,7 +130,18 @@ test(
           await db.end();
         }
       };
+      assert.equal(Object.hasOwn(payload.data, "gaia_identity.password_recovery"), false);
       await inspect(bytes, "native-current-restore", 3);
+      const prefix17 = structuredClone(payload);
+      prefix17.ledger = prefix17.ledger.slice(0, 17);
+      await inspect(await encryptPortable(prefix17, password), "native-prefix17-restore", 3);
+      const drifted = structuredClone(prefix17);
+      drifted.ledger[16].checksum = "0".repeat(64);
+      await assert.rejects(
+        recovery(join(f.native.root, "native-prefix17-drift")).restore(
+          await encryptPortable(drifted, password), password
+        ), /DESKTOP_PORTABLE_BACKUP_INVALID/
+      );
       const prefix16 = structuredClone(payload);
       prefix16.ledger = prefix16.ledger.slice(0, 16);
       stripBilling(prefix16.data);
@@ -178,7 +189,7 @@ test(
       );
       await f.admin.query(
         dropNativeSql +
-          "DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0015','0016','0017')"
+          "DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0015','0016','0017','0018')"
       );
       await migrateAll(
         f.native.adminUrl,

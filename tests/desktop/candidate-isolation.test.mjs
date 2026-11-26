@@ -14,15 +14,20 @@ test("candidate cannot share stable install directory and uninstall identity",()
   assert.match(installer,/Uninstall\\\$\{GAIA_REG_NAME\}/);
   assert.match(installer,/\$DESKTOP\\\$\{GAIA_INSTALL_NAME\}\.lnk/);
   assert.ok(installer.includes('FileRead $0 $1'));
-  assert.ok(installer.includes('StrCmp $1 "${GAIA_MARKER}" allowed'));
+  assert.ok(installer.includes('StrCmp $1 "${GAIA_MARKER}" directory_allowed directory_rejected'));
+  assert.ok(installer.includes('StrCmp $1 "${GAIA_MARKER}" candidate_dir_ready candidate_choose_new'));
 
 });
 
 test("silent install validates owner marker before copying application files",()=>{
-  const section=installer.split('Section "GAIA"')[1]?.split("SectionEnd")[0]??"";
+  const section=installer.match(/^Section "GAIA"\r?\n([\s\S]*?)^SectionEnd\b/m)?.[1]??"";
   assert.ok(section.includes('StrCmp $1 "${GAIA_MARKER}" install_checked'));
   assert.ok(section.includes('IfFileExists "$INSTDIR\\*.*" 0 install_checked'));
-  assert.ok(section.indexOf('install_checked:') < section.indexOf('File /r'));
+  assert.match(section,/IfErrors 0 install_read_marker\s+Abort\s+install_read_marker:/);
+  assert.match(section,/StrCmp \$1 "\$\{GAIA_MARKER\}" install_checked\s+Abort\s+install_unmarked:/);
+  assert.match(section,/IfFileExists "\$INSTDIR\\\*\.\*" 0 install_checked\s+Abort\s+install_checked:/);
+  const checked=section.indexOf('install_checked:'), copy=section.indexOf('File /r');
+  assert.ok(checked>=0 && copy>checked);
 });
 test("uninstaller validates channel before deleting registry, shortcuts or directory",()=>{
   const section=installer.split('Section "Uninstall"')[1]?.split("SectionEnd")[0]??"";
