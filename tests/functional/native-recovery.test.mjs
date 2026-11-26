@@ -58,7 +58,7 @@ test(
         });
       const bytes = await recovery(f.native.dataRoot).export(password);
       const payload = await decryptPortable(bytes, password);
-      assert.equal(payload.ledger.at(-1).version, "0017");
+      assert.equal(payload.ledger.at(-1).version, "0018");
       const inspect = async (bytes, label, expected) => {
         const root = join(f.native.root, label);
         await recovery(root).restore(bytes, password);
@@ -178,7 +178,7 @@ test(
       );
       await f.admin.query(
         dropNativeSql +
-          "DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0015','0016','0017')"
+          "DELETE FROM gaia_m0.schema_migrations WHERE version IN ('0015','0016','0017','0018')"
       );
       await migrateAll(
         f.native.adminUrl,
