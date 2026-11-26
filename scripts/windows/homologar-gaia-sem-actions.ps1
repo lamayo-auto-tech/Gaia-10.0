@@ -115,8 +115,8 @@ if ($BuildFromSource) {
     @("run","type-check"),
     @("run","lint"),
     @("test"),
-    @("run","desktop:test"),
     @("run","functional:prepare"),
+    @("run","desktop:test"),
     @("run","test:functional"),
     @("run","desktop:build")
   )) {
