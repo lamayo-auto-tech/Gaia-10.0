@@ -20,8 +20,8 @@
     "sourceCommit": "4acc0c40601c502d97b6a6a235f4e1301342e95d",
     "sha256": "49abc33b7603ebbd32c9eb0df15cd5b8020d06f74978a7f4d4962a1e42ab5e8c",
     "sizeBytes": 156887334,
-    "available": true,
-    "downloadUrl": "https://xxd0pxdalras0ymh.public.blob.vercel-storage.com/gaia/windows/1.5.0/49abc33b7603ebbd/gaia-1.5.0-candidate-4acc0c40601c-windows-x64.exe?download=1",
+    "available": false,
+    "downloadUrl": null,
     "paymentUseAllowed": false
   },
   "stripeLiveMerchantChargesEnabled": true,
