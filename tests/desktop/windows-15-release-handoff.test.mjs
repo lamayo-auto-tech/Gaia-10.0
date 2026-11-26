@@ -34,12 +34,11 @@ test("Windows signature check validates current version, never pinned 1.4",()=>{
   assert.doesNotMatch(trust,/gaia-1\.4\.0-windows-x64\.exe/);
 });
 
-test("local no-Actions smoke accepts the 1.5 download only by authentic manifest",()=>{
+test("local no-Actions smoke refuses retired download and requires source build",()=>{
   const ps=read("scripts/windows/homologar-gaia-sem-actions.ps1");
   assert.match(ps,/fix\/gaia-provider-foundation-20261118/);
-  assert.match(ps,/gaia\.public\.candidate\.v1/);
-  assert.match(ps,/public\\.blob\\.vercel-storage/);
-  assert.match(ps,/GAIA_CANDIDATE_SOURCE_COMMIT_OR_URL_MISMATCH/);
+  assert.match(ps,/GAIA_LEGACY_CANDIDATE_RETIRED_BUILD_FROM_SOURCE_REQUIRED/);
+  assert.doesNotMatch(ps,/vercel-storage|Invoke-WebRequest/);
   assert.match(ps,/GAIA_INSTALLER_HASH_MISMATCH/);
   assert.match(ps,/GAIA_UNSIGNED_DEVELOPMENT_CANDIDATE_REQUIRES_EXPLICIT_OPT_IN/);
   assert.match(ps,/GAIA_STABLE_INSTALLATION_CHANGED/);
@@ -62,7 +61,9 @@ test("published candidate provenance is distinct from the historical stable rele
   assert.equal(candidate.licenseActivationEnabled,false);
   assert.equal(candidate.commercialReleaseApproved,false);
   assert.equal(candidate.paymentUseAllowed,false);
-  assert.equal(candidate.downloadUrl, "https://xxd0pxdalras0ymh.public.blob.vercel-storage.com/gaia/windows/1.5.0/49abc33b7603ebbd/"+candidate.artifact+"?download=1");
+  assert.equal(candidate.downloadUrl, null);
+  assert.equal(candidate.withdrawn, true);
+  assert.equal(candidate.recommendDownload, false);
   assert.equal(candidate.sha256,"49abc33b7603ebbd32c9eb0df15cd5b8020d06f74978a7f4d4962a1e42ab5e8c");
   assert.equal(stable.version,"1.4.0");
   assert.equal(stable.publicDownloadAvailable,false);
@@ -76,7 +77,7 @@ test("public site retains a permanent download entrypoint and never links to sus
   assert.match(html,/href="baixar\.html"/);
   assert.doesNotMatch(html,/gaia-1-5-candidate-installer\.onrender\.com/);
   assert.match(download,/id="gaia-latest-exe" hidden/);
-  assert.equal(channel.latestVersion,"1.5.0");
+  assert.equal(channel.latestVersion,"1.8.0");
   assert.equal(channel.downloadAvailable,false);
   assert.equal(channel.downloadUrl,null);
   assert.equal(channel.publisherApproved,false);
@@ -92,7 +93,7 @@ test("customer diagnostic is byte-identical to the audited source and linked fro
   assert.match(diagnostic,/originalProfileUntouched = \$true/);
   assert.match(diagnostic,/--user-data-dir=/);
   assert.doesNotMatch(diagnostic,/Remove-Item|ExecutionPolicy Bypass|GITHUB_TOKEN/);
-  assert.match(status,/já pode ser baixado/i);
+  assert.match(status,/download e a contratação Premium permanecem indisponíveis/i);
 });
 
 test("public legal and status pages are appropriate for customers",()=>{
