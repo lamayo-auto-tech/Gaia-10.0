@@ -7,7 +7,7 @@ const init=nsis.split("Function .onInit")[1]?.split("FunctionEnd")[0]??"";
 const choose=nsis.split("Function GaiaChooseSafeCandidateDirectory")[1]?.split("FunctionEnd")[0]??"";
 const dirLeave=nsis.split("Function GaiaDirectoryPageLeave")[1]?.split("FunctionEnd")[0]??"";
 const guard=nsis.split("Function GaiaValidateDestinationOnLeave")[1]?.split("FunctionEnd")[0]??"";
-const section=nsis.split('Section "GAIA"')[1]?.split("SectionEnd")[0]??"";
+const section=nsis.match(/^Section "GAIA"\r?\n([\s\S]*?)^SectionEnd\b/m)?.[1]??"";
 
 test("installer directory page allows clicking Install and reports why a destination is blocked",()=>{
   const showAt=nsis.indexOf("!define MUI_DIRECTORYPAGE_VERIFYONLEAVE");
