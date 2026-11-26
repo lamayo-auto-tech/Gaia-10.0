@@ -117,6 +117,7 @@ if ($BuildFromSource) {
     @("test"),
     @("run","functional:prepare"),
     @("run","desktop:test"),
+    @("exec","--offline","--","playwright","install","chromium"),
     @("run","test:functional"),
     @("run","desktop:build")
   )) {
