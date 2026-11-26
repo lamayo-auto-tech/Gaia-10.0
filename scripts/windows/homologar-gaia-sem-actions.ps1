@@ -146,35 +146,8 @@ if ($BuildFromSource) {
   }
   $expectedHash = ([string]$metadata.sha256).ToLowerInvariant()
 } else {
-  $manifest = Get-Content -LiteralPath (Join-Path $root "website\candidate-release.json") -Raw | ConvertFrom-Json
-  if ($manifest.schema -ne "gaia.public.candidate.v1" -or
-      $manifest.channel -ne $expectedChannel -or
-      $manifest.version -ne "1.5.0" -or
-      $manifest.artifact -notmatch "^gaia-1\.5\.0-candidate-[a-f0-9]{12}-windows-x64\.exe$" -or
-      $manifest.sourceCommit -notmatch "^[a-f0-9]{40}$" -or
-      $manifest.commercialReleaseApproved -ne $false -or
-      $manifest.windowsExecutionValidated -ne $false -or
-      $manifest.paymentUseAllowed -eq $true -or
-      $manifest.commercialBillingEnabled -ne $false -or
-      $manifest.downloadUrl -notmatch "^https://[a-z0-9-]+\.public\.blob\.vercel-storage\.com/gaia/windows/1\.5\.0/[a-f0-9]{16}/gaia-1\.5\.0-candidate-[a-f0-9]{12}-windows-x64\.exe\?download=1$") {
-    throw "GAIA_CANDIDATE_MANIFEST_UNTRUSTED"
-  }
-  $sourceCommit = [string]$manifest.sourceCommit
-  if (-not ([string]$manifest.artifact).Contains($sourceCommit.Substring(0,12)) -or
-      -not ([string]$manifest.downloadUrl).EndsWith("/" + [string]$manifest.artifact + "?download=1")) {
-    throw "GAIA_CANDIDATE_SOURCE_COMMIT_OR_URL_MISMATCH"
-  }
-  $expectedHash = ([string]$manifest.sha256).ToLowerInvariant()
-  if ($manifest.sizeBytes -ne 156887334 -or $manifest.sha256 -ne "49abc33b7603ebbd32c9eb0df15cd5b8020d06f74978a7f4d4962a1e42ab5e8c") {
-    throw "GAIA_CANDIDATE_VERIFIED_BUILD_CHANGED"
-  }
-  if ($InstallerPath) {
-    $installer = [IO.Path]::GetFullPath($InstallerPath)
-  } else {
-    $destination = Join-Path ([IO.Path]::GetTempPath()) ("gaia-" + [guid]::NewGuid().ToString("N") + "-candidate.exe")
-    Invoke-WebRequest -Uri ([string]$manifest.downloadUrl) -OutFile $destination -MaximumRedirection 2
-    $installer = $destination
-  }
+  # Retired evaluation download must never be fetched or executed.
+  throw "GAIA_LEGACY_CANDIDATE_RETIRED_BUILD_FROM_SOURCE_REQUIRED"
 }
 if ($expectedHash -notmatch "^[a-f0-9]{64}$" -or
     -not (Test-Path -LiteralPath $installer -PathType Leaf)) {
