@@ -26,7 +26,8 @@ export interface Readiness {
     | "0014"
     | "0015"
     | "0016"
-    | "0017";
+    | "0017"
+    | "0018";
   database: "connected";
   queue_schema_version: number;
 }
