@@ -38,7 +38,7 @@ const release={
   publisherApproved:true,windowsExecutionValidated:true,signed:true,
   artifact:"gaia-1.6.0-windows-x64.exe",
   sha256:"c".repeat(64),
-  downloadUrl:"https://releases.example.com/windows/gaia-1.6.0-windows-x64.exe"
+  downloadUrl:"https://d8enwr2wi9twq.cloudfront.net/downloads/gaia-1.6.0-windows-x64.exe"
 };
 test("GAIA customer route is stable across 1.5, 1.6 and future versions",()=>{
   assert.match(homepage,/href="baixar\.html"/);
@@ -50,6 +50,8 @@ test("GAIA customer route is stable across 1.5, 1.6 and future versions",()=>{
 test("suspended host or unavailable manifest never exposes a broken installer",async()=>{
   assert.equal(manifest.downloadAvailable,false);
   assert.equal(manifest.downloadUrl,null);
+  assert.equal(manifest.candidate.available,false);
+  assert.equal(manifest.candidate.downloadUrl,null);
   for(const offline of [false,true]){
     const result=await simulate(manifest,offline);
     assert.equal(result.link.hidden,true);
@@ -66,6 +68,9 @@ test("only explicitly approved, signed, Windows-validated HTTPS releases can be 
     {downloadUrl:"https://github.com/owner/private/gaia-1.6.0-windows-x64.exe"},
     {downloadUrl:"https://releases.example.com/windows/other.exe"},
     {downloadUrl:"https://releases.example.com/windows/gaia-1.6.0-windows-x64.exe?redirect=evil"},
+    {downloadUrl:"https://unapproved.cloudfront.net/downloads/gaia-1.6.0-windows-x64.exe"},
+    {downloadUrl:"https://legacy.invalid/downloads/gaia-1.6.0-windows-x64.exe"},
+    {downloadUrl:"https://d8enwr2wi9twq.cloudfront.net:8443/downloads/gaia-1.6.0-windows-x64.exe"},
     {schema:"not-a-gaia-release"}
   ]){
     const {link}=await simulate({...release,...diff});
