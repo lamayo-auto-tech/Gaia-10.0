@@ -16,7 +16,7 @@ import { hashPassword } from "../../server/dist/adapters/security/passwords.js";
 import { createProduct } from "../../server/dist/bootstrap/product.js";
 
 test(
-  "the released1.3.1 LF ledger upgrades15→17 with encrypted backup and preserves owner login and campaign data",
+  "the released1.3.1 LF ledger upgrades15→18 with encrypted backup and preserves owner login and campaign data",
   { timeout: 120000 },
   async () => {
     const native = await legacyInstallation(),
@@ -122,11 +122,11 @@ test(
         security.authPassword,
         async ({ from, to }) => {
           assert.equal(from, "0015");
-          assert.equal(to, "0017");
+          assert.equal(to, "0018");
           backup = await recovery.export(passphrase);
         }
       );
-      assert.equal(upgraded.version, "0017");
+      assert.equal(upgraded.version, "0018");
       assert(backup);
       const decoded = await decryptPortable(backup, passphrase);
       assert.equal(decoded.ledger.at(-1).version, "0015");
