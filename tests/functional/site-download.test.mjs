@@ -1,6 +1,5 @@
-// Portable verification subset: runs on Render's Linux static-site build
-// when GitHub Actions runners are unavailable. All provider/network calls in
-// these tests are mocked; no payments or outbound financial operations occur.
+// AWS migration: local verification subset. Do not call retired remote providers.
+// Historical integration sources are retained for audit, not active execution.
 import "./wallet-storage.test.mjs";
 import "./wallet-checkout.test.mjs";
 import "./wallet-license.test.mjs";
@@ -12,9 +11,6 @@ import "./checkout-recurrence-workflow.test.mjs";
 import "./checkout-recurrence-storage.test.mjs";
 import "./checkout-webhook-reconciliation.test.mjs";
 import "./picpay-payment-link-production.test.mjs";
-import "./wallet-live-production.test.mjs";
-import "../integration/wallet-live-gateway.test.mjs";
-import "../integration/gaia-wallet-browser-cors.test.mjs";
 import "./checkout-oauth-sandbox-probe.test.mjs";
 import "./wallet-schema.test.mjs";
 import "./device-proof.test.mjs";
@@ -36,10 +32,9 @@ import "../desktop/startup-phase-diagnostics.test.mjs";
 import "../desktop/picpay-local-oauth.test.mjs";
 import "./gaia-update-and-password-recovery.test.mjs";
 import "./local-signup-without-invite.test.mjs";
-// Real staging HTTPS integration: no credentials, no money movements.
-import "../integration/gaia-supabase-live.test.mjs";
-import "../integration/picpay-link-production-health.test.mjs";
-import "../integration/candidate-download-live.test.mjs";
+// Replacement release gate checks the approved AWS download origin locally.
+import "./customer-download-channel.test.mjs";
+import "./windows-candidate-download.test.mjs";
 
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -94,7 +89,7 @@ test("GAIA site rejects fake links, insecure scheme, missing hash and wrong file
 test("GAIA site rejects unsigned, untested and unapproved Windows installers",async()=>{
   const base={publicDownloadAvailable:true,sha256:sha,artifact:"gaia-1.4.0-windows-x64.exe",
     signed:true,windowsExecutionValidated:true,publisherApprovalPending:false,
-    downloadUrl:"https://cdn.example.com/gaia-1.4.0-windows-x64.exe"};
+    downloadUrl:"https://d8enwr2wi9twq.cloudfront.net/downloads/gaia-1.4.0-windows-x64.exe"};
   for(const changed of [{signed:false},{windowsExecutionValidated:false},{publisherApprovalPending:true}]) {
     const r=await simulate({...base,...changed});
     assert.equal(r.enabled,false,JSON.stringify(changed));
@@ -105,10 +100,10 @@ test("GAIA site unlocks actual EXE URL only on explicit public release manifest"
     publicDownloadAvailable:true,sha256:sha,
     signed:true,windowsExecutionValidated:true,publisherApprovalPending:false,
     artifact:"gaia-1.4.0-windows-x64.exe",
-    downloadUrl:"https://cdn.example.com/releases/gaia-1.4.0-windows-x64.exe"
+    downloadUrl:"https://d8enwr2wi9twq.cloudfront.net/downloads/gaia-1.4.0-windows-x64.exe"
   });
   assert.equal(r.enabled,true);
-  assert.equal(r.link.href,"https://cdn.example.com/releases/gaia-1.4.0-windows-x64.exe");
+  assert.equal(r.link.href,"https://d8enwr2wi9twq.cloudfront.net/downloads/gaia-1.4.0-windows-x64.exe");
 });
 
 // The user explicitly requested a direct evaluation EXE on Wix; do not
