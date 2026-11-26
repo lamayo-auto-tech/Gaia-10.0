@@ -7,8 +7,10 @@ import { createHash } from "node:crypto";
 import { publishInstaller } from "../../infra/aws/publish-installer.mjs";
 
 test("installer publication rejects missing Windows proof, withdrawn candidates and the actual CRLF migration checksum before any provider call", async () => {
+  const { version } = JSON.parse(await readFile("package.json", "utf8"));
+  assert.match(version, /^\d+\.\d+\.\d+$/);
   const root = await mkdtemp(join(tmpdir(), "gaia-publication-proof-")),
-    file = join(root, "gaia-1.4.0-windows-x64.exe"),
+    file = join(root, `gaia-${version}-windows-x64.exe`),
     manifestFile = file + ".json",
     payload = Buffer.from("MZ-fixture-only");
   try {
@@ -25,7 +27,7 @@ test("installer publication rejects missing Windows proof, withdrawn candidates 
           .digest("hex"),
       });
     const base = {
-      version: "1.4.0",
+      version,
       sourceCommit: "be2ebf0188c15b38a8fef0ea845d021079f1994d",
       sha256: createHash("sha256").update(payload).digest("hex"),
       windowsExecutionValidated: true,
@@ -38,6 +40,11 @@ test("installer publication rejects missing Windows proof, withdrawn candidates 
         ),
       download = async () =>
         assert.fail("No remote download is authorized in this fixture");
+    await writeFile(manifestFile, JSON.stringify({ ...base, version: "0.0.0" }));
+    await assert.rejects(
+      publishInstaller({ region: "us-east-1", stack: "gaia-fixture", file, manifestFile }, run, download),
+      /INSTALLER_MANIFEST_INVALID/
+    );
     for (const patch of [
       { windowsExecutionValidated: false },
       { migrationBytesVerified: false },
