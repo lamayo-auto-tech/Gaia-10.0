@@ -1,0 +1,9 @@
+[Unit]
+Description=GAIA Intelligent Review Scheduler
+
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=10min
+
+[Install]
+WantedBy=timers.target

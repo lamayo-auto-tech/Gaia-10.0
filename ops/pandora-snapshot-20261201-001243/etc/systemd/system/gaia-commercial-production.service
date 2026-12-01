@@ -1,0 +1,13 @@
+[Unit]
+Description=GAIA Commercial Production Orchestrator
+After=postgresql.service
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/local/sbin/gaia-orquestrar-pedidos
+TimeoutStartSec=420
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=yes

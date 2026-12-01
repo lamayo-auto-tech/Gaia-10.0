@@ -1,0 +1,118 @@
+#!/usr/bin/python3
+
+import hashlib
+import json
+import os
+import uuid
+import zipfile
+from pathlib import Path
+
+os.umask(0o077)
+
+jobs=Path("/var/lib/gaia-producao/jobs")
+dest=Path("/var/lib/gaia-entregas/revisao")
+
+count=0
+
+for job in sorted(jobs.iterdir()):
+
+    if not job.is_dir() or job.is_symlink():
+        continue
+
+    try:
+        if str(uuid.UUID(job.name))!=job.name:
+            continue
+    except ValueError:
+        continue
+
+    manifest_path=job/"manifest.json"
+
+    if not manifest_path.is_file():
+        continue
+
+    if manifest_path.is_symlink():
+        raise SystemExit("MANIFESTO INVALIDO")
+
+    manifest=json.loads(
+        manifest_path.read_text()
+    )
+
+    if manifest.get("service")!="legendas20":
+        continue
+
+    assert manifest["job_id"]==job.name
+
+    expected=manifest["files"]
+
+    assert set(expected)=={
+        "legendas.json","legendas.md"
+    }
+
+    for name,digest in expected.items():
+
+        path=job/name
+
+        assert path.is_file()
+        assert not path.is_symlink()
+        assert path.stat().st_size<=1048576
+
+        assert hashlib.sha256(
+            path.read_bytes()
+        ).hexdigest()==digest
+
+    target=dest/(job.name+".zip")
+    metadata=dest/(job.name+".json")
+
+    if target.exists() or metadata.exists():
+
+        if not target.is_file() or not metadata.is_file():
+            raise SystemExit(
+                "PACOTE INCOMPLETO: "+job.name
+            )
+
+        print("PACOTE EXISTENTE PRESERVADO:",job.name)
+        continue
+
+    temp=dest/(job.name+".tmp")
+
+    with zipfile.ZipFile(
+        temp,"w",zipfile.ZIP_DEFLATED
+    ) as package:
+
+        for name in expected:
+            package.write(job/name,arcname=name)
+
+    with zipfile.ZipFile(temp) as package:
+
+        assert package.testzip() is None
+        assert set(package.namelist())==set(expected)
+
+        for name,digest in expected.items():
+
+            assert hashlib.sha256(
+                package.read(name)
+            ).hexdigest()==digest
+
+    os.replace(temp,target)
+
+    data={
+        "job_id":job.name,
+        "service":manifest["service"],
+        "package":target.name,
+        "sha256":hashlib.sha256(
+            target.read_bytes()
+        ).hexdigest(),
+        "status":"awaiting_editorial_review",
+        "customer_delivery_authorized":False
+    }
+
+    metadata.write_text(
+        json.dumps(data,indent=2)
+    )
+
+    count+=1
+
+    print("NOVO PACOTE:",target.name)
+
+print("NOVOS PACOTES:",count)
+print("ENTREGA EXTERNA BLOQUEADA")

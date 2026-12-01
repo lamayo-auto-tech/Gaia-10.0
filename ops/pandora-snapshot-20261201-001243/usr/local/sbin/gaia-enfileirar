@@ -1,0 +1,65 @@
+#!/usr/bin/python3
+
+import sys
+import json
+import hashlib
+import os
+from pathlib import Path
+
+os.umask(0o077)
+
+base=Path("/var/lib/gaia-producao")
+briefings=base/"briefings"
+
+if len(sys.argv)!=2:
+    raise SystemExit(
+        "Uso: gaia-enfileirar ARQUIVO_JSON"
+    )
+
+path=Path(sys.argv[1]).resolve()
+
+if not path.is_relative_to(briefings.resolve()):
+    raise SystemExit("Briefing fora da pasta permitida")
+
+if path.stat().st_size>20000:
+    raise SystemExit("Briefing muito grande")
+
+data=json.loads(path.read_text())
+
+fields={}
+
+for key in (
+    "marca","publico","objetivo",
+    "tom","restricoes"
+):
+    value=data.get(key,"")
+
+    if not isinstance(value,str) or len(value)>3000:
+        raise SystemExit("Campo invalido: "+key)
+
+    fields[key]=value
+
+for key in ("marca","publico","objetivo"):
+    if not fields[key].strip():
+        raise SystemExit("Campo obrigatorio: "+key)
+
+fields["scope"]="internal_authorized"
+
+encoded=json.dumps(
+    fields,
+    ensure_ascii=False,
+    sort_keys=True
+).encode("utf-8")
+
+request_id=hashlib.sha256(encoded).hexdigest()
+
+target=briefings/"queue"/(request_id+".json")
+
+try:
+    with target.open("xb") as file:
+        file.write(encoded)
+    print("PRODUCAO ENFILEIRADA:",request_id)
+except FileExistsError:
+    print("SOLICITACAO JA REGISTRADA:",request_id)
+
+print("ESCOPO: PRODUCAO INTERNA AUTORIZADA")

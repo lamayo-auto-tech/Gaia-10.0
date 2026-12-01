@@ -1,0 +1,210 @@
+#!/usr/bin/python3
+
+import argparse
+import subprocess
+import json
+import uuid
+
+ISSUER="gaia-nemisis-auth"
+
+def sql(database,query,variables=None):
+
+    args=[
+        "runuser","-u","postgres","--",
+        "psql","-X","-qAt",
+        "-v","ON_ERROR_STOP=1",
+        "-d",database
+    ]
+
+    for key,value in (variables or {}).items():
+        args.extend(["-v",key+"="+value])
+
+    result=subprocess.run(
+        args,input=query,
+        capture_output=True,text=True,
+        timeout=30,check=True
+    )
+
+    return result.stdout.strip()
+
+parser=argparse.ArgumentParser()
+
+commands=parser.add_subparsers(
+    dest="command",required=True
+)
+
+commands.add_parser("listar")
+
+link=commands.add_parser("vincular")
+
+link.add_argument("--conta",required=True)
+link.add_argument("--cliente",required=True)
+link.add_argument("--referencia",required=True)
+
+args=parser.parse_args()
+
+if args.command=="listar":
+
+    print("===== CONTAS =====")
+
+    print(sql("gaia_nemisis_auth","""
+        SELECT id,
+               email_verified_at IS NOT NULL
+               AS verified
+        FROM public.users
+        ORDER BY id;
+    """) or "Nenhuma conta cadastrada")
+
+    print("===== CLIENTES =====")
+
+    print(sql("gaia_nemisis","""
+        SELECT c.id,
+               l.account_subject IS NOT NULL AS linked
+        FROM nemisis_lab.customers c
+        LEFT JOIN gaia_portal_v1.account_customer_links l
+            ON l.customer_id=c.id
+        ORDER BY c.id;
+    """) or "Nenhum cliente cadastrado")
+
+    raise SystemExit(0)
+
+subject=str(uuid.UUID(args.conta))
+customer=str(uuid.UUID(args.cliente))
+reference=args.referencia.strip()
+
+if not 10<=len(reference)<=300:
+    raise SystemExit(
+        "Referencia de autorizacao invalida"
+    )
+
+account=json.loads(sql(
+    "gaia_nemisis_auth",
+    """
+    SELECT coalesce(json_agg(q),'[]'::json)
+    FROM (
+        SELECT lower(trim(email)) AS email
+        FROM public.users
+        WHERE id=:'subject'::uuid
+        AND email_verified_at IS NOT NULL
+    ) q;
+    """,
+    {"subject":subject}
+))
+
+if len(account)!=1 or not account[0]["email"]:
+    raise SystemExit(
+        "Conta inexistente ou nao verificada"
+    )
+
+email=account[0]["email"]
+
+# O email e enviado ao psql por stdin,
+# nao pelos argumentos do processo.
+import base64
+
+encoded=base64.b64encode(
+    email.encode()
+).decode()
+
+assert all(
+    x.isalnum() or x in "+/="
+    for x in encoded
+)
+
+query="""
+BEGIN;
+
+SET LOCAL lock_timeout='5s';
+
+SELECT set_config(
+    'gaia.link_email',
+    convert_from(decode('EMAIL_B64','base64'),'UTF8'),
+    true
+);
+
+SELECT set_config(
+    'gaia.link_subject',
+    :'subject',
+    true
+);
+
+SELECT set_config(
+    'gaia.link_customer',
+    :'customer',
+    true
+);
+
+SELECT set_config(
+    'gaia.link_reference',
+    :'reference',
+    true
+);
+
+DO $verify$
+BEGIN
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM nemisis_lab.customers
+        WHERE id=current_setting(
+            'gaia.link_customer'
+        )::uuid
+        AND lower(trim(email))=current_setting(
+            'gaia.link_email'
+        )
+        FOR UPDATE
+    ) THEN
+
+        RAISE EXCEPTION
+            'Identidade do cliente nao confirmada';
+
+    END IF;
+
+    INSERT INTO gaia_portal_v1.account_customer_links
+    (
+        issuer,
+        account_subject,
+        customer_id,
+        verification_reference
+    )
+    VALUES (
+        'gaia-nemisis-auth',
+        current_setting('gaia.link_subject'),
+        current_setting('gaia.link_customer')::uuid,
+        current_setting('gaia.link_reference')
+    )
+    ON CONFLICT DO NOTHING;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM gaia_portal_v1.account_customer_links
+        WHERE issuer='gaia-nemisis-auth'
+        AND account_subject=current_setting(
+            'gaia.link_subject'
+        )
+        AND customer_id=current_setting(
+            'gaia.link_customer'
+        )::uuid
+    ) THEN
+
+        RAISE EXCEPTION
+            'Vinculo conflitante';
+
+    END IF;
+
+END
+$verify$;
+
+COMMIT;
+"""
+
+query=query.replace("EMAIL_B64",encoded)
+
+sql("gaia_nemisis",query,{
+    "subject":subject,
+    "customer":customer,
+    "reference":reference
+})
+
+print("VINCULO DE IDENTIDADE REGISTRADO")
+print("NENHUMA AUTORIZACAO DE MARKETING ALTERADA")

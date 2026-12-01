@@ -1,0 +1,159 @@
+#!/usr/bin/python3
+
+import sys
+import os
+import json
+import uuid
+import hashlib
+import subprocess
+from pathlib import Path
+
+os.umask(0o077)
+
+creative=Path(
+    "/usr/local/lib/gaia-nemisis-creative/v2"
+)
+
+modules={
+    "SITE":Path(
+        "/usr/local/lib/gaia-nemisis-developer/"
+        "v02/build_site.py"
+    ),
+    "PDF":creative/"documents.py",
+    "SHEET":creative/"spreadsheets.py",
+    "EBOOK":creative/"ebooks.py",
+    "DESIGN":creative/"design.py",
+    "PRESENTATION":creative/"presentations.py"
+}
+
+if len(sys.argv)!=3:
+
+    raise SystemExit(
+        "Uso: gaia-renderizar SERVICO SPEC.json"
+    )
+
+service=sys.argv[1].upper()
+
+if service not in modules:
+
+    raise SystemExit("SERVICO INVALIDO")
+
+module=modules[service]
+
+assert module.is_file()
+
+spec=Path(sys.argv[2]).resolve()
+
+assert spec.is_relative_to(
+    Path("/var/lib/gaia-render-input")
+)
+
+assert spec.stat().st_size<=200000
+
+data=json.loads(spec.read_text())
+
+assert isinstance(data,dict)
+
+job=uuid.uuid4().hex
+
+state="gaia-render/"+job
+
+folder=Path("/var/lib")/state
+
+args=[
+    "systemd-run",
+    "--wait",
+    "--pipe",
+    "--collect",
+    "--unit=gaia-render-"+job,
+    "-p","DynamicUser=yes",
+    "-p","PrivateNetwork=yes",
+    "-p","ProtectSystem=strict",
+    "-p","ProtectHome=yes",
+    "-p","PrivateTmp=yes",
+    "-p","NoNewPrivileges=yes",
+    "-p","UMask=0077",
+    "-p","RuntimeMaxSec=300",
+    "-p","MemoryMax=4G",
+    "-p","StateDirectory="+state,
+    "-p","StateDirectoryMode=0700",
+    "-p","WorkingDirectory="+str(folder),
+    "-p","LoadCredential=spec.json:"+str(spec)
+]
+
+args.extend([
+    "/bin/sh","-c",
+    (
+        'exec /usr/bin/python3 "$1" '
+        '"$CREDENTIALS_DIRECTORY/spec.json" "$2"'
+        if service=="SITE" else
+        'exec /usr/bin/python3 "$1" '
+        '--spec "$CREDENTIALS_DIRECTORY/spec.json"'
+    ),
+    "gaia-render",
+    str(module),
+    str(folder/"site")
+])
+
+result=subprocess.run(
+    args,
+    capture_output=True,
+    text=True,
+    timeout=330
+)
+
+report_dir=Path(
+    "/var/lib/gaia-render-reports"
+)
+
+log=report_dir/(job+".log")
+
+log.write_text(
+    result.stdout+"\n"+result.stderr
+)
+
+files={}
+
+if folder.exists():
+
+    for path in folder.rglob("*"):
+
+        if path.is_symlink():
+            raise SystemExit(
+                "SYMLINK INESPERADO NO RESULTADO"
+            )
+
+        if path.is_file():
+
+            files[
+                str(path.relative_to(folder))
+            ]=hashlib.sha256(
+                path.read_bytes()
+            ).hexdigest()
+
+report={
+    "job_id":job,
+    "service":service,
+    "exit_code":result.returncode,
+    "files":files,
+    "editorial_review":"pending",
+    "delivery_authorized":False,
+    "status":(
+        "produced"
+        if result.returncode==0 and files
+        else "blocked"
+    )
+}
+
+(report_dir/(job+".json")).write_text(
+    json.dumps(report,indent=2)
+)
+
+print(json.dumps(report,indent=2))
+
+print("LOG PRIVADO:",log)
+
+if report["status"]!="produced":
+    raise SystemExit(1)
+
+print("GAIA_MOTOR_ORIGINAL_EXECUTADO")
