@@ -1,0 +1,179 @@
+#!/usr/bin/python3
+
+import json
+import os
+import fcntl
+import hashlib
+import subprocess
+import time
+from pathlib import Path
+
+os.umask(0o077)
+
+base=Path("/var/lib/gaia-producao")
+queue=base/"briefings"/"queue"
+states=base/"queue-state"
+jobs=base/"jobs"
+
+def write_state(path,data):
+    temp=path.with_suffix(".tmp")
+    temp.write_text(json.dumps(data,indent=2))
+    os.replace(temp,path)
+
+def find_completed(source_hash):
+
+    for path in jobs.glob("*/manifest.json"):
+
+        try:
+            data=json.loads(path.read_text())
+
+            if data.get("source")!=source_hash:
+                continue
+
+            files=data.get("files",{})
+
+            if set(files)!={
+                "legendas.json","legendas.md"
+            }:
+                continue
+
+            if all(
+                hashlib.sha256(
+                    (path.parent/name).read_bytes()
+                ).hexdigest()==digest
+                for name,digest in files.items()
+            ):
+                return data["job_id"]
+
+        except (ValueError,KeyError,OSError):
+            continue
+
+    return None
+
+with (base/"queue-worker.lock").open("a") as lock:
+
+    try:
+        fcntl.flock(
+            lock,
+            fcntl.LOCK_EX|fcntl.LOCK_NB
+        )
+    except BlockingIOError:
+        raise SystemExit(0)
+
+    for path in sorted(queue.glob("*.json")):
+
+        raw=path.read_bytes()
+        source_hash=hashlib.sha256(raw).hexdigest()
+
+        if path.stem!=source_hash:
+            print("SOLICITACAO INTEGRA: FALHA")
+            continue
+
+        data=json.loads(raw)
+
+        if data.get("scope")!="internal_authorized":
+            continue
+
+        state_file=states/(source_hash+".json")
+
+        state=(
+            json.loads(state_file.read_text())
+            if state_file.exists()
+            else {"attempts":0,"status":"queued"}
+        )
+
+        existing=find_completed(source_hash)
+
+        if existing:
+            write_state(state_file,{
+                "status":"needs_editorial_review",
+                "job_id":existing,
+                "attempts":state["attempts"]
+            })
+            continue
+
+        if state["attempts"]>=3:
+            continue
+
+        if state.get("retry_after",0)>time.time():
+            continue
+
+        state["attempts"]+=1
+        state["status"]="working"
+
+        write_state(state_file,state)
+
+        try:
+            result=subprocess.run(
+                [
+                    "/usr/local/sbin/gaia-produzir",
+                    "--briefing",
+                    str(path)
+                ],
+                capture_output=True,
+                text=True,
+                timeout=650
+            )
+
+            existing=find_completed(source_hash)
+
+            # GAIA_WORKER_DIAGNOSTIC_V2
+            if result.returncode!=0 or not existing:
+
+                diagnostic=Path(
+                    "/var/log/gaia-production"
+                )/(source_hash+"-attempt-"+str(
+                    state["attempts"]
+                )+".log")
+
+                diagnostic.write_text(
+                    "EXIT_CODE: "+str(result.returncode)
+                    +"\nSTDERR:\n"+result.stderr[-16000:]
+                    +"\nSTDOUT:\n"+result.stdout[-16000:]
+                )
+
+                diagnostic.chmod(0o600)
+
+                print(
+                    "MOTOR_EXIT_CODE:",
+                    result.returncode
+                )
+
+                print(
+                    "MANIFESTO_ENCONTRADO:",
+                    bool(existing)
+                )
+
+                print("DIAGNOSTICO:",diagnostic)
+
+                raise RuntimeError(
+                    "PRODUCAO_NAO_CONFIRMADA"
+                )
+
+            write_state(state_file,{
+                "status":"needs_editorial_review",
+                "job_id":existing,
+                "attempts":state["attempts"]
+            })
+
+            print("PRODUCAO CONCLUIDA:",existing)
+
+        except Exception as e:
+
+            state["status"]=(
+                "needs_review"
+                if state["attempts"]>=3
+                else "queued"
+            )
+
+            state["last_error"]=type(e).__name__
+            state["retry_after"]=time.time()+300
+
+            write_state(state_file,state)
+
+            print(
+                "PRODUCAO REQUER ATENCAO:",
+                type(e).__name__
+            )
+
+        break

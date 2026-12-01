@@ -1,0 +1,102 @@
+[
+  {
+    "path": "/usr/local/sbin/gaia-produzir",
+    "sha256": "a5ae0d1df971662fcebd90908101d7044f6e5946d08ff0f8d61f5fd7c9b910ac"
+  },
+  {
+    "path": "/usr/local/sbin/gaia-enfileirar",
+    "sha256": "616f997292616a8207e3108b3282a953416162ebcb64991f91d09ef4716863d4"
+  },
+  {
+    "path": "/usr/local/sbin/gaia-production-worker",
+    "sha256": "cb1262ebdd7422546f7feed27e17aa007854f51f4a580ff6c393004520139c0e"
+  },
+  {
+    "path": "/usr/local/sbin/gaia-empacotar-novos",
+    "sha256": "8b5215d8898a70c41dc45ad357aa11ca7daf84c13558f2e0556e4e10eff3dfda"
+  },
+  {
+    "path": "/usr/local/sbin/gaia-renderizar",
+    "sha256": "5b83c44afd71c03d405e99279c555af78448938c14a43256471490bc7616cfaf"
+  },
+  {
+    "path": "/usr/local/sbin/gaia-native",
+    "sha256": "01254830a98ce43be79247b9bc6bea720bf71c2d63fc16cb8e72673441f38b4c"
+  },
+  {
+    "path": "/usr/local/sbin/gaia-orquestrar-pedidos",
+    "sha256": "b7eb4fac7f70dd0978b0ca201ff61834800742b4d138f13117a06e352898b5de"
+  },
+  {
+    "path": "/usr/local/sbin/gaia-revisar-entrega",
+    "sha256": "87c28d9dbd4b0a525b18214ed92c6e0b636c7bbcbba5ae47313713c034aba238"
+  },
+  {
+    "path": "/usr/local/sbin/gaia-revisao-inteligente",
+    "sha256": "50d5ad1bcac1f2fbb357f2d6df9d6860e6068a15f51eaf25f39fe1c6b2d9e04a"
+  },
+  {
+    "path": "/usr/local/sbin/gaia-redacao",
+    "sha256": "9a0ec923ab897ff4fa1bd1d87ce0e7ef1e2d09c552388132afa785031bc2f3fe"
+  },
+  {
+    "path": "/usr/local/sbin/gaia-construir-solucao",
+    "sha256": "6f628dc5df84530a193392378e031823f92c0b0002d46a947a5e821f1c7ff40a"
+  },
+  {
+    "path": "/usr/local/sbin/gaia-construir-sob-medida",
+    "sha256": "cfc3c2801b110293ffb33389bab55e15b481f902d19705fa78434e073fbaf353"
+  },
+  {
+    "path": "/usr/local/sbin/gaia-vincular-cliente",
+    "sha256": "0729845d96f7d70974c7b2fdb40af7e99a1d5a7be1f65e02f843a34643fcba1b"
+  },
+  {
+    "path": "/opt/gaia-native-adapter/runner.py",
+    "sha256": "446cd6b363d441be45ad0c11e1e8854047790b9448a1ff7d4cfa969415796c81"
+  },
+  {
+    "path": "/opt/gaia-auth-recovery/recovery.mjs",
+    "sha256": "3d861c11eff9758ec22a2cbf195ef9fd45cf94e77159d5d0f742c764599d9c5d"
+  },
+  {
+    "path": "/opt/gaia-auth-recovery/routes.mjs",
+    "sha256": "2f429760eb22fd7bbfe4b83452b4e162e6d0756cb159a6b52bb1c1a5e509d03d"
+  },
+  {
+    "path": "/opt/gaia-portal-api/server.py",
+    "sha256": "700571d9c84d8d5e7f591cbcfcc3f7132395ce5bd7889e1d91aff6a5748ebe26"
+  },
+  {
+    "path": "/opt/gaia-recovery-transport/mailer.py",
+    "sha256": "1f4bc125c33903bb3f0b9f96b6595d82dd6bdc3c7f3a44a5c6cb042f1eb9289b"
+  },
+  {
+    "path": "/opt/gaia-solutions/webapp.py",
+    "sha256": "9e256142ca4ef94ce41db4a5d26082d454a93f41ba3090e1c520d033980e2995"
+  },
+  {
+    "path": "/opt/gaia-solutions/automation.py",
+    "sha256": "e00c14250f6fc41c09d57dd6f91bd5be0cdeaaf3a81ceea17e7eaa3c73267fa5"
+  },
+  {
+    "path": "/etc/systemd/system/gaia-portal-api.service",
+    "sha256": "9b41c3304a88b274a7b61b6409a9b6892ecc85f6d41596de427d0232ed6939b4"
+  },
+  {
+    "path": "/etc/systemd/system/gaia-commercial-production.service",
+    "sha256": "2ac53e2713cd83f2486e0ba46f7e0b3736db9738ddb064211f815785fb7be9c0"
+  },
+  {
+    "path": "/etc/systemd/system/gaia-commercial-production.timer",
+    "sha256": "e59783530148cc2f9f3877978d7847b40ca8ea7c0c81e659104488b2815c9522"
+  },
+  {
+    "path": "/etc/systemd/system/gaia-intelligent-review.service",
+    "sha256": "6065c93cc34177a65e0f5dd9cd8e444e4130b1554a6fc01db736267261ddc4b8"
+  },
+  {
+    "path": "/etc/systemd/system/gaia-intelligent-review.timer",
+    "sha256": "6aa7cf8d900f8fb6e66d8b9045d709bd297fdd4e2720f85ce6ccfa3b2cc87dff"
+  }
+]

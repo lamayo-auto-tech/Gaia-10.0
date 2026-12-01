@@ -1,0 +1,23 @@
+[Unit]
+Description=GAIA Restricted Customer Portal API
+After=postgresql.service gaia-nemisis-auth.service
+
+[Service]
+Type=simple
+User=gaia_portal_reader
+Group=gaia_portal_reader
+ExecStart=/usr/bin/python3 -B /opt/gaia-portal-api/server.py
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+MemoryMax=256M
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,862 @@
+#!/usr/bin/python3
+
+import os
+import re
+import json
+import time
+import fcntl
+import sqlite3
+import zipfile
+import hashlib
+import tempfile
+import subprocess
+from pathlib import Path
+
+os.umask(0o077)
+
+BASE=Path("/var/lib/gaia-operacao-comercial")
+BRIEFS=Path("/var/lib/gaia-pedidos/briefings")
+OUTPUT=Path("/var/lib/gaia-entregas/comercial-privado")
+
+DB=(
+    "file:/var/lib/gaia-nemisis-payments/"
+    "orders.sqlite3?mode=ro"
+)
+
+SERVICES={
+    "redacao_comercial":"COPY",
+    "site_profissional":"SITE",
+    "landing_page":"SITE",
+    "documentos_pdf":"PDF",
+    "planilhas_inteligentes":"SHEET",
+    "ebook_profissional":"EBOOK",
+    "identidade_visual":"DESIGN"
+}
+
+EXTENSIONS={
+    "COPY":{".md",".json"},
+    "SITE":{".html",".css"},
+    "PDF":{".pdf",".docx"},
+    "SHEET":{".xlsx"},
+    "EBOOK":{".epub",".pdf",".png"},
+    "DESIGN":{".svg",".png"}
+}
+
+REQUIRED={
+    "COPY":{".md",".json"},
+    "SITE":{".html",".css"},
+    "PDF":{".pdf",".docx"},
+    "SHEET":{".xlsx"},
+    "EBOOK":{".epub",".pdf"},
+    "DESIGN":{".svg",".png"}
+}
+
+def sha(content):
+    return hashlib.sha256(content).hexdigest()
+
+def require(condition,message):
+    if not condition:
+        raise RuntimeError(message)
+
+def atomic(path,data):
+
+    fd,name=tempfile.mkstemp(dir=path.parent)
+
+    try:
+
+        with os.fdopen(fd,"wb") as f:
+
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+
+        os.replace(name,path)
+
+    finally:
+
+        if os.path.exists(name):
+            os.unlink(name)
+
+def save(path,data):
+
+    atomic(
+        path,
+        json.dumps(
+            data,
+            ensure_ascii=False,
+            indent=2
+        ).encode()
+    )
+
+def eligible(ref,record):
+
+    with sqlite3.connect(
+        DB,uri=True,timeout=15
+    ) as db:
+
+        db.row_factory=sqlite3.Row
+
+        db.execute("PRAGMA query_only=ON")
+
+        row=db.execute("""
+            SELECT
+                o.customer,
+                o.sku,
+                o.kind,
+                d.eligible,
+                d.fulfilled
+            FROM billing_orders o
+            JOIN billing_deliveries d
+                ON d.ref=o.ref
+            WHERE o.ref=?
+        """,(ref,)).fetchone()
+
+    require(
+        row is not None,
+        "PEDIDO_SEM_CONFIRMACAO_FINANCEIRA"
+    )
+
+    require(
+        row["kind"]=="item"
+        and row["eligible"]==1
+        and row["fulfilled"]==0,
+        "PEDIDO_NAO_ELEGIVEL"
+    )
+
+    require(
+        row["customer"]==record["account_subject"],
+        "IDENTIDADE_FINANCEIRA_NAO_VINCULADA"
+    )
+
+    sql="""
+BEGIN READ ONLY;
+
+SELECT count(*)
+FROM gaia_portal_v1.account_customer_links
+WHERE issuer=:'issuer'
+AND account_subject=:'subject'
+AND customer_id::text=:'customer'
+AND length(trim(verification_reference))>0;
+
+COMMIT;
+"""
+
+    result=subprocess.run([
+        "runuser","-u","postgres","--",
+        "psql","-X","-qAt",
+        "-v","ON_ERROR_STOP=1",
+        "-d","gaia_nemisis",
+        "-v","issuer="+record["issuer"],
+        "-v","subject="+record["account_subject"],
+        "-v","customer="+record["customer_id"]
+    ],
+    input=sql,
+    capture_output=True,
+    text=True,
+    check=True,
+    timeout=20)
+
+    require(
+        result.stdout.strip()=="1",
+        "CLIENTE_NAO_VERIFICADO"
+    )
+
+    return row["sku"]
+
+def execute_native(service,spec_path,key):
+
+    executable=(
+        "/usr/local/sbin/gaia-renderizar"
+        if service=="SITE"
+        else "/usr/local/sbin/gaia-native"
+    )
+
+    # GAIA_COPY_INTEGRATION_V1
+
+    command=(
+        ["/usr/local/sbin/gaia-redacao",str(spec_path)]
+        if service=="COPY"
+        else [executable,service,str(spec_path)]
+    )
+
+    result=subprocess.run(
+        command,
+        capture_output=True,
+        text=True,
+        timeout=345
+    )
+
+    log=BASE/"logs"/(key+".log")
+
+    atomic(
+        log,
+        (
+            result.stdout+"\n"+result.stderr
+        ).encode()
+    )
+
+    require(
+        result.returncode==0,
+        "MOTOR_FALHOU"
+    )
+
+    begin=result.stdout.find("{")
+
+    require(begin>=0,"RELATORIO_AUSENTE")
+
+    report,_=json.JSONDecoder().raw_decode(
+        result.stdout[begin:]
+    )
+
+    require(
+        report.get("status")=="produced",
+        "PRODUCAO_NAO_CONFIRMADA"
+    )
+
+    require(
+        report.get("service")==service,
+        "SERVICO_INCOMPATIVEL"
+    )
+
+    return report
+
+def prepare_package(report,service,key):
+
+    job=report["job_id"]
+
+    if service=="SITE":
+
+        require(
+            re.fullmatch(r"[a-f0-9]{32}",job),
+            "JOB_INVALIDO"
+        )
+
+        root=Path("/var/lib/gaia-render")/job
+
+    else:
+
+        require(
+            re.fullmatch(
+                r"gaia-native-[a-f0-9]{32}",job
+            ),
+            "JOB_INVALIDO"
+        )
+
+        root=Path("/var/lib")/job/"output"
+
+    require(root.is_dir(),"ARQUIVOS_AUSENTES")
+
+    files=report["files"]
+
+    require(
+        isinstance(files,dict) and files,
+        "MANIFESTO_VAZIO"
+    )
+
+    selected={}
+    extensions=set()
+    total=0
+
+    for name,info in files.items():
+
+        relative=Path(name)
+
+        require(
+            not relative.is_absolute()
+            and ".." not in relative.parts,
+            "CAMINHO_INVALIDO"
+        )
+
+        source=root/relative
+
+        require(
+            source.is_file()
+            and not source.is_symlink()
+            and source.resolve().is_relative_to(
+                root.resolve()
+            ),
+            "ARQUIVO_INVALIDO"
+        )
+
+        require(
+            source.stat().st_size<=100000000,
+            "ARQUIVO_EXCESSIVO"
+        )
+
+        content=source.read_bytes()
+
+        expected=(
+            info["sha256"]
+            if isinstance(info,dict)
+            else info
+        )
+
+        require(
+            sha(content)==expected,
+            "INTEGRIDADE_REPROVADA"
+        )
+
+        if "qa" in relative.parts:
+            continue
+
+        suffix=relative.suffix.lower()
+
+        if suffix not in EXTENSIONS[service]:
+            continue
+
+        require(content,"ARQUIVO_VAZIO")
+
+        if suffix==".pdf":
+
+            require(
+                content.startswith(b"%PDF-")
+                and b"%%EOF" in content[-2048:],
+                "PDF_INVALIDO"
+            )
+
+        elif suffix in (".docx",".xlsx",".epub"):
+
+            with zipfile.ZipFile(source) as z:
+
+                require(
+                    z.testzip() is None,
+                    "ARQUIVO_COMPACTADO_INVALIDO"
+                )
+
+        total+=len(content)
+
+        require(
+            total<=100000000,
+            "PACOTE_EXCESSIVO"
+        )
+
+        selected[name]=content
+
+        extensions.add(suffix)
+
+    require(
+        REQUIRED[service].issubset(extensions),
+        "FORMATOS_OBRIGATORIOS_AUSENTES"
+    )
+
+    package=OUTPUT/(key+".zip")
+
+    require(
+        not package.exists(),
+        "PACOTE_JA_EXISTENTE_REQUER_REVISAO"
+    )
+
+    fd,temp=tempfile.mkstemp(
+        dir=OUTPUT,
+        suffix=".tmp"
+    )
+
+    os.close(fd)
+
+    try:
+
+        with zipfile.ZipFile(
+            temp,"w",zipfile.ZIP_DEFLATED
+        ) as z:
+
+            for name,content in selected.items():
+
+                z.writestr(name,content)
+
+        with zipfile.ZipFile(temp) as z:
+
+            require(
+                z.testzip() is None,
+                "ZIP_INVALIDO"
+            )
+
+            require(
+                set(z.namelist())==set(selected),
+                "ZIP_INCOMPLETO"
+            )
+
+            for name,content in selected.items():
+
+                require(
+                    sha(z.read(name))==sha(content),
+                    "ZIP_INTEGRIDADE_REPROVADA"
+                )
+
+        os.replace(temp,package)
+
+    finally:
+
+        if os.path.exists(temp):
+            os.unlink(temp)
+
+    return {
+        "job_id":job,
+        "service":service,
+        "package":package.name,
+        "package_sha256":sha(package.read_bytes()),
+        "files":{
+            name:sha(content)
+            for name,content in selected.items()
+        },
+        "technical_validation":"passed",
+        "editorial_review":"pending",
+        "external_delivery_authorized":False
+    }
+
+
+# GAIA_CAPTION_INTEGRATION_V1
+
+def process_caption(path,record,key,state_path):
+
+    production=Path("/var/lib/gaia-producao")
+
+    mapping=(
+        Path("/var/lib/gaia-pedidos/vinculos")
+        /(key+".json")
+    )
+
+    if state_path.exists():
+
+        state=json.loads(
+            state_path.read_text()
+        )
+
+        require(
+            state["status"]=="caption_queued",
+            "ESTADO_INCOMPATIVEL"
+        )
+
+        require(
+            state["briefing_sha256"]==sha(
+                path.read_bytes()
+            ),
+            "BRIEFING_ALTERADO"
+        )
+
+    else:
+
+        result=subprocess.run([
+            "/usr/local/sbin/gaia-pedidos",
+            "--arquivo",
+            str(path)
+        ],
+        capture_output=True,
+        text=True,
+        timeout=45)
+
+        atomic(
+            BASE/"logs"/(key+"-caption.log"),
+            (
+                result.stdout+"\n"+result.stderr
+            ).encode()
+        )
+
+        require(
+            result.returncode==0,
+            "FILA_LEGENDAS_REJEITADA"
+        )
+
+        require(
+            mapping.is_file(),
+            "VINCULO_PRODUCAO_AUSENTE"
+        )
+
+        link=json.loads(mapping.read_text())
+
+        require(
+            link["order_sha256"]==key
+            and link["customer_id"]==record["customer_id"]
+            and link["approval_reference"]==record["approval_reference"],
+            "VINCULO_INCONSISTENTE"
+        )
+
+        rid=link["request_id"]
+
+        require(
+            re.fullmatch(r"[a-f0-9]{64}",rid),
+            "SOLICITACAO_INVALIDA"
+        )
+
+        state={
+            "order_sha256":key,
+            "sku":"legendas20",
+            "service":"CAPTIONS",
+            "customer_id":record["customer_id"],
+            "account_subject":record["account_subject"],
+            "issuer":record["issuer"],
+            "approval_reference":record["approval_reference"],
+            "briefing_sha256":sha(path.read_bytes()),
+            "request_id":rid,
+            "status":"caption_queued",
+            "started_at":int(time.time()),
+            "external_delivery_authorized":False
+        }
+
+        save(state_path,state)
+
+    rid=state["request_id"]
+
+    queue=(
+        production/"queue-state"/(rid+".json")
+    )
+
+    if not queue.exists():
+
+        return "caption_queued"
+
+    job_state=json.loads(queue.read_text())
+
+    if job_state["status"]=="needs_review":
+
+        state["status"]="needs_operator_review"
+
+        state["error"]="CAPTION_GENERATION_FAILED"
+
+        save(state_path,state)
+
+        return state["status"]
+
+    if job_state["status"]!="needs_editorial_review":
+
+        return "caption_queued"
+
+    job_id=job_state["job_id"]
+
+    require(
+        re.fullmatch(
+            r"[a-f0-9]{8}-[a-f0-9]{4}-"
+            r"[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}",
+            job_id
+        ),
+        "JOB_INVALIDO"
+    )
+
+    folder=production/"jobs"/job_id
+
+    manifest=json.loads(
+        (folder/"manifest.json").read_text()
+    )
+
+    require(
+        manifest["source"]==rid
+        and manifest["job_id"]==job_id
+        and manifest["service"]=="legendas20"
+        and manifest["quantity"]==20,
+        "MANIFESTO_INCOMPATIVEL"
+    )
+
+    files=manifest["files"]
+
+    require(
+        set(files)=={"legendas.json","legendas.md"},
+        "ARQUIVOS_INCOMPATIVEIS"
+    )
+
+    for name,digest in files.items():
+
+        p=folder/name
+
+        require(
+            p.is_file()
+            and not p.is_symlink()
+            and sha(p.read_bytes())==digest,
+            "INTEGRIDADE_REPROVADA"
+        )
+
+    items=json.loads(
+        (folder/"legendas.json").read_text()
+    )["legendas"]
+
+    require(
+        len(items)==20,
+        "QUANTIDADE_INVALIDA"
+    )
+
+    normalized=set()
+
+    for item in items:
+
+        require(
+            isinstance(item["titulo"],str)
+            and isinstance(item["texto"],str),
+            "CONTEUDO_INVALIDO"
+        )
+
+        normalized.add(
+            " ".join(
+                item["texto"].casefold().split()
+            )
+        )
+
+    require(
+        len(normalized)==20,
+        "LEGENDAS_DUPLICADAS"
+    )
+
+    original=(
+        Path("/var/lib/gaia-entregas/revisao")
+        /(job_id+".zip")
+    )
+
+    sidecar=original.with_suffix(".json")
+
+    if not original.is_file() or not sidecar.is_file():
+
+        return "caption_queued"
+
+    metadata=json.loads(sidecar.read_text())
+
+    content=original.read_bytes()
+
+    digest=sha(content)
+
+    require(
+        metadata["job_id"]==job_id
+        and metadata["sha256"]==digest,
+        "PACOTE_INCOMPATIVEL"
+    )
+
+    with zipfile.ZipFile(original) as archive:
+
+        require(
+            archive.testzip() is None
+            and sorted(archive.namelist())==sorted(files),
+            "ZIP_INVALIDO"
+        )
+
+        for name,expected in files.items():
+
+            require(
+                sha(archive.read(name))==expected,
+                "ZIP_INTEGRIDADE_REPROVADA"
+            )
+
+    eligible(record["order_ref"],record)
+
+    package=OUTPUT/(key+".zip")
+
+    if package.exists():
+
+        require(
+            sha(package.read_bytes())==digest,
+            "PACOTE_JA_EXISTENTE_INCOMPATIVEL"
+        )
+
+    else:
+
+        atomic(package,content)
+
+    state.update({
+        "job_id":job_id,
+        "package":package.name,
+        "package_sha256":digest,
+        "files":files,
+        "technical_validation":"passed",
+        "editorial_review":"pending",
+        "external_delivery_authorized":False,
+        "status":"needs_editorial_review",
+        "finished_at":int(time.time())
+    })
+
+    save(state_path,state)
+
+    print("LEGENDAS COMERCIAIS PREPARADAS:",key)
+
+    return state["status"]
+
+
+def process(path):
+
+    require(
+        path.is_file()
+        and not path.is_symlink(),
+        "BRIEFING_INVALIDO"
+    )
+
+    require(
+        path.stat().st_size<=200000,
+        "BRIEFING_EXCESSIVO"
+    )
+
+    require(
+        path.stat().st_uid==0
+        and path.stat().st_mode & 0o077==0,
+        "BRIEFING_NAO_PRIVADO"
+    )
+
+    record=json.loads(path.read_text())
+
+    if record.get("production_authorized") is not True:
+        return "awaiting_authorization"
+
+    for field in (
+        "order_ref",
+        "issuer",
+        "account_subject",
+        "customer_id",
+        "approval_reference"
+    ):
+
+        value=record.get(field)
+
+        require(
+            isinstance(value,str)
+            and 0<len(value.strip())<=300,
+            "CAMPO_OBRIGATORIO_INVALIDO"
+        )
+
+    ref=record["order_ref"]
+
+    key=sha(ref.encode())
+
+    state_path=BASE/"state"/(key+".json")
+
+    if state_path.exists():
+
+        previous=json.loads(
+            state_path.read_text()
+        )
+
+        if previous["status"]!="caption_queued":
+            return "already_"+previous["status"]
+
+    sku=eligible(ref,record)
+
+    if sku=="legendas20":
+
+        return process_caption(
+            path,record,key,state_path
+        )
+
+    if sku not in SERVICES:
+
+        return "service_not_supported"
+
+    service=SERVICES[sku]
+
+    spec=record.get("spec")
+
+    require(
+        isinstance(spec,dict),
+        "ESPECIFICACAO_AUSENTE"
+    )
+
+    require(
+        spec.get("demo") is not True,
+        "DEMONSTRACAO_NAO_COMERCIAL"
+    )
+
+    spec_path=Path(
+        "/var/lib/gaia-render-input"
+    )/("order-"+key+".json")
+
+    save(spec_path,spec)
+
+    state={
+        "order_sha256":key,
+        "sku":sku,
+        "customer_id":record["customer_id"],
+        "account_subject":record["account_subject"],
+        "issuer":record["issuer"],
+        "approval_reference":record["approval_reference"],
+        "briefing_sha256":sha(path.read_bytes()),
+        "status":"processing",
+        "started_at":int(time.time())
+    }
+
+    save(state_path,state)
+
+    try:
+
+        report=execute_native(
+            service,spec_path,key
+        )
+
+        eligible(ref,record)
+
+        package=prepare_package(
+            report,service,key
+        )
+
+        state.update(package)
+
+        state["status"]="needs_editorial_review"
+
+        state["finished_at"]=int(time.time())
+
+        save(state_path,state)
+
+        print(
+            "PRODUCAO COMERCIAL PREPARADA:",
+            sku,key
+        )
+
+        return state["status"]
+
+    except Exception as error:
+
+        state["status"]="needs_operator_review"
+
+        state["error"]=type(error).__name__
+
+        save(state_path,state)
+
+        print(
+            "PRODUCAO BLOQUEADA:",
+            key,type(error).__name__
+        )
+
+        return state["status"]
+
+with (BASE/"worker.lock").open("a") as lock:
+
+    try:
+
+        fcntl.flock(
+            lock,
+            fcntl.LOCK_EX|fcntl.LOCK_NB
+        )
+
+    except BlockingIOError:
+
+        print("WORKER JA ATIVO")
+        raise SystemExit(0)
+
+    totals={}
+
+    processed=0
+
+    for path in sorted(BRIEFS.glob("*.json")):
+
+        try:
+
+            status=process(path)
+
+        except Exception as error:
+
+            status="blocked"
+
+            print(
+                "BRIEFING BLOQUEADO:",
+                path.name,
+                type(error).__name__
+            )
+
+        totals[status]=totals.get(status,0)+1
+
+        if status=="needs_editorial_review":
+
+            processed+=1
+
+        if processed>=1:
+            break
+
+    print(
+        "RESULTADO:",
+        json.dumps(totals)
+    )
+
+    print("BANCO FINANCEIRO: SOMENTE LEITURA")
+    print("ENTREGA EXTERNA: NAO REALIZADA")
+    print("GAIA_ORQUESTRADOR_EXECUTADO")
+

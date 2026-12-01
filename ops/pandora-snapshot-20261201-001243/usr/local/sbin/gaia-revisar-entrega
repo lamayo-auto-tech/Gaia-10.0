@@ -1,0 +1,341 @@
+#!/usr/bin/python3
+
+import argparse
+import json
+import hashlib
+import os
+import re
+import fcntl
+import sqlite3
+import zipfile
+import tempfile
+import subprocess
+import datetime
+
+from pathlib import Path
+
+os.umask(0o077)
+
+BASE=Path("/var/lib/gaia-operacao-comercial")
+BRIEFS=Path("/var/lib/gaia-pedidos/briefings")
+PACKAGES=Path("/var/lib/gaia-entregas/comercial-privado")
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+def require(condition,message):
+    if not condition:
+        raise SystemExit(message)
+
+def save(path,data):
+
+    fd,name=tempfile.mkstemp(dir=path.parent)
+
+    try:
+
+        with os.fdopen(fd,"w") as f:
+
+            json.dump(
+                data,f,
+                ensure_ascii=False,
+                indent=2
+            )
+
+            f.flush()
+
+            os.fsync(f.fileno())
+
+        os.replace(name,path)
+
+    finally:
+
+        if os.path.exists(name):
+
+            os.unlink(name)
+
+parser=argparse.ArgumentParser()
+
+commands=parser.add_subparsers(
+    dest="action",
+    required=True
+)
+
+commands.add_parser("listar")
+
+for command in ("aprovar","reprovar"):
+
+    sub=commands.add_parser(command)
+
+    sub.add_argument("pedido_sha256")
+    sub.add_argument("pacote_sha256")
+    sub.add_argument("--referencia",required=True)
+
+args=parser.parse_args()
+
+with (BASE/"worker.lock").open("a") as lock:
+
+    fcntl.flock(lock,fcntl.LOCK_EX)
+
+    if args.action=="listar":
+
+        count=0
+
+        for path in sorted(
+            (BASE/"state").glob("*.json")
+        ):
+
+            data=json.loads(path.read_text())
+
+            print(
+                data.get("sku"),
+                data.get("status"),
+                data.get("order_sha256"),
+                data.get("package_sha256","SEM_PACOTE")
+            )
+
+            count+=1
+
+        print("PEDIDOS PROCESSADOS:",count)
+
+        raise SystemExit(0)
+
+    key=args.pedido_sha256
+
+    require(
+        re.fullmatch(r"[a-f0-9]{64}",key),
+        "REFERENCIA_INVALIDA"
+    )
+
+    require(
+        re.fullmatch(
+            r"[a-f0-9]{64}",
+            args.pacote_sha256
+        ),
+        "HASH_INVALIDO"
+    )
+
+    require(
+        10<=len(args.referencia.strip())<=500,
+        "JUSTIFICATIVA_OBRIGATORIA"
+    )
+
+    state_path=BASE/"state"/(key+".json")
+
+    state=json.loads(state_path.read_text())
+
+    require(
+        state["order_sha256"]==key,
+        "PEDIDO_INCOMPATIVEL"
+    )
+
+    require(
+        state["status"]=="needs_editorial_review",
+        "PEDIDO_NAO_AGUARDA_REVISAO"
+    )
+
+    require(
+        state["technical_validation"]=="passed",
+        "VALIDACAO_TECNICA_AUSENTE"
+    )
+
+    package=PACKAGES/(key+".zip")
+
+    require(
+        package.is_file()
+        and not package.is_symlink(),
+        "PACOTE_INVALIDO"
+    )
+
+    digest=sha(package.read_bytes())
+
+    require(
+        digest==state["package_sha256"]
+        and digest==args.pacote_sha256,
+        "HASH_DO_PACOTE_INCOMPATIVEL"
+    )
+
+    with zipfile.ZipFile(package) as z:
+
+        require(
+            z.testzip() is None,
+            "ZIP_INVALIDO"
+        )
+
+        require(
+            sorted(z.namelist())==sorted(state["files"]),
+            "ZIP_INCOMPATIVEL"
+        )
+
+        for name,expected in state["files"].items():
+
+            require(
+                sha(z.read(name))==expected,
+                "INTEGRIDADE_REPROVADA"
+            )
+
+    matching=[]
+
+    for path in BRIEFS.glob("*.json"):
+
+        if (
+            path.is_symlink()
+            or not path.is_file()
+            or path.stat().st_uid!=0
+            or path.stat().st_mode & 0o077
+        ):
+
+            continue
+
+        raw=path.read_bytes()
+
+        if sha(raw)!=state["briefing_sha256"]:
+
+            continue
+
+        record=json.loads(raw)
+
+        if sha(
+            record["order_ref"].encode()
+        )==key:
+
+            matching.append(record)
+
+    require(
+        len(matching)==1,
+        "BRIEFING_ORIGINAL_NAO_CONFIRMADO"
+    )
+
+    record=matching[0]
+
+    if args.action=="aprovar":
+
+        require(
+            record.get("production_authorized") is True,
+            "PRODUCAO_NAO_AUTORIZADA"
+        )
+
+        for field in (
+            "issuer",
+            "account_subject",
+            "customer_id",
+            "approval_reference"
+        ):
+
+            require(
+                record[field]==state[field],
+                "IDENTIDADE_INCOMPATIVEL"
+            )
+
+        db=sqlite3.connect(
+            "file:/var/lib/gaia-nemisis-payments/"
+            "orders.sqlite3?mode=ro",
+            uri=True,
+            timeout=10
+        )
+
+        db.execute("PRAGMA query_only=ON")
+
+        row=db.execute("""
+            SELECT
+                o.customer,
+                o.sku,
+                o.kind,
+                d.eligible,
+                d.fulfilled
+            FROM billing_orders o
+            JOIN billing_deliveries d ON d.ref=o.ref
+            WHERE o.ref=?
+        """,(record["order_ref"],)).fetchone()
+
+        db.close()
+
+        require(
+            row is not None
+            and row[0]==state["account_subject"]
+            and row[1]==state["sku"]
+            and row[2]=="item"
+            and row[3]==1
+            and row[4]==0,
+            "PEDIDO_NAO_ELEGIVEL"
+        )
+
+        result=subprocess.run([
+            "runuser","-u","postgres","--",
+            "psql","-X","-qAt",
+            "-v","ON_ERROR_STOP=1",
+            "-d","gaia_nemisis",
+            "-v","issuer="+state["issuer"],
+            "-v","subject="+state["account_subject"],
+            "-v","customer="+state["customer_id"]
+        ],
+        input="""
+BEGIN READ ONLY;
+SELECT count(*)
+FROM gaia_portal_v1.account_customer_links
+WHERE issuer=:'issuer'
+AND account_subject=:'subject'
+AND customer_id::text=:'customer'
+AND length(trim(verification_reference))>0;
+COMMIT;
+""",
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=20)
+
+        require(
+            result.stdout.strip()=="1",
+            "CONTA_NAO_VERIFICADA"
+        )
+
+    decision={
+        "order_sha256":key,
+        "package_sha256":digest,
+        "briefing_sha256":state["briefing_sha256"],
+        "decision":args.action,
+        "reference":args.referencia,
+        "decided_at":datetime.datetime.now(
+            datetime.timezone.utc
+        ).isoformat(),
+        "decided_by":"local_administrator"
+    }
+
+    decision_path=(
+        BASE/"decisoes"/(key+".json")
+    )
+
+    require(
+        not decision_path.exists(),
+        "DECISAO_JA_EXISTENTE"
+    )
+
+    save(decision_path,decision)
+
+    if args.action=="aprovar":
+
+        state["editorial_review"]="approved"
+
+        state["status"]="ready_for_authenticated_delivery"
+
+    else:
+
+        state["editorial_review"]="rejected"
+
+        state["status"]="needs_operator_review"
+
+    state["editorial_decision_sha256"]=sha(
+        decision_path.read_bytes()
+    )
+
+    state["external_delivery_authorized"]=False
+
+    save(state_path,state)
+
+    print("DECISAO REGISTRADA")
+
+    print("ESTADO:",state["status"])
+
+    print("PAGAMENTO: INALTERADO")
+
+    print("ENTREGA EXTERNA: NAO REALIZADA")
+

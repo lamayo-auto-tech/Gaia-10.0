@@ -1,9 +1,19 @@
+import { initializeAuthActions } from './auth-action-store.js';
 import { Pool } from 'pg';
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) throw new Error('DATABASE_URL obrigatoria');
+const endpoint = new URL(databaseUrl);
+const localDatabase = ['127.0.0.1','localhost','[::1]'].includes(endpoint.hostname);
+if (endpoint.searchParams.has('sslmode') || endpoint.searchParams.has('sslcert') ||
+    endpoint.searchParams.has('sslkey') || endpoint.searchParams.has('sslrootcert')) {
+  throw new Error('Configure TLS via cliente, sem sobrescrever opcoes na URL');
+}
+
 
 // Configurar conexão com PostgreSQL
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL || 'postgresql://gaia_user:gaia_password@postgres:5432/gaia_db',
-  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
+  connectionString: databaseUrl,
+  ssl: localDatabase ? false : { rejectUnauthorized: true },
 });
 
 // Event handlers para pool
@@ -37,6 +47,7 @@ export const initializeDatabase = async () => {
       )
     `);
     console.log('✅ Tabela "users" pronta');
+    await initializeAuthActions(pool);
 
     // Tabela de campanhas
     await pool.query(`
@@ -92,21 +103,7 @@ export const initializeDatabase = async () => {
     `);
     console.log('✅ Tabela "logs" pronta');
 
-    // Seed usuário padrão se não existir
-    const existingUser = await pool.query(
-      'SELECT id FROM users WHERE email = $1',
-      ['admin@gaia.local']
-    );
-
-    if (existingUser.rows.length === 0) {
-      await pool.query(
-        `INSERT INTO users (email, senha, nome) VALUES ($1, $2, $3)`,
-        ['admin@gaia.local', 'senha123', 'Administrador']
-      );
-      console.log('✅ Usuário padrão criado: admin@gaia.local / senha123');
-    } else {
-      console.log('✅ Usuário padrão já existe no banco de dados');
-    }
+    // Nenhuma conta padrao e criada automaticamente.
 
     console.log('\n✅ Banco de dados inicializado com sucesso\n');
   } catch (error) {

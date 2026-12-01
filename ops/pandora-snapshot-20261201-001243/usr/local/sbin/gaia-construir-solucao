@@ -1,0 +1,276 @@
+#!/usr/bin/python3
+
+import os
+import sys
+import json
+import uuid
+import shutil
+import hashlib
+import tempfile
+import zipfile
+import subprocess
+
+from pathlib import Path
+
+os.umask(0o077)
+
+mode=sys.argv[1]
+
+assert mode in (
+    "ECOMMERCE","SYSTEM","AUTOMATION"
+)
+
+base=Path("/var/lib/gaia-solutions")
+
+job=uuid.uuid4().hex
+
+folder=base/job
+
+folder.mkdir(mode=0o700)
+
+templates=Path("/opt/gaia-solutions")
+
+spec={"mode":mode}
+
+if mode=="ECOMMERCE":
+
+    query="""
+SELECT json_agg(
+    json_build_object(
+        'code',code,
+        'name',name,
+        'cents',price_cents
+    ) ORDER BY code
+)
+FROM nemisis_lab.services
+WHERE currency='BRL';
+"""
+
+    catalog=subprocess.check_output(
+        [
+            "runuser","-u","postgres","--",
+            "psql","-X","-qAt",
+            "-v","ON_ERROR_STOP=1",
+            "-d","gaia_nemisis",
+            "-c",query
+        ],
+        text=True
+    )
+
+    spec["catalog"]=json.loads(catalog)
+
+    assert spec["catalog"]
+
+    assert all(
+        type(x["cents"]) is int
+        and x["cents"]>=0
+        for x in spec["catalog"]
+    )
+
+entry=(
+    "automation.py"
+    if mode=="AUTOMATION"
+    else "app.py"
+)
+
+source=(
+    "automation.py"
+    if mode=="AUTOMATION"
+    else "webapp.py"
+)
+
+shutil.copy2(
+    templates/source,
+    folder/entry
+)
+
+(folder/"spec.json").write_text(
+    json.dumps(
+        spec,
+        ensure_ascii=False,
+        indent=2
+    )
+)
+
+if mode!="AUTOMATION":
+
+    title=(
+        "Catálogo de serviços GAIA"
+        if mode=="ECOMMERCE"
+        else "GAIA | Ordens de serviço"
+    )
+
+    html="""<!DOCTYPE html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAIA | Aplicação interna</title>
+<style>
+body{font:16px system-ui;background:#0f172a;color:#e2e8f0;padding:24px;max-width:850px;margin:auto}
+main{background:#1e293b;padding:24px;border-radius:16px}
+button,input{font:inherit;padding:10px;margin:5px;border-radius:8px}
+button{background:#2563eb;color:white;border:0}
+article{padding:12px;border-bottom:1px solid #475569}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<main>
+<h1>TITLE</h1>
+<p>Aplicação local de referência. Não realiza cobranças.</p>
+<div id="fields"></div>
+<button id="submit">Registrar</button>
+<pre id="result"></pre>
+</main>
+<script>
+const mode="MODE";
+const fields=document.getElementById("fields");
+const result=document.getElementById("result");
+const quantities=new Map();
+let title;
+async function init(){
+ if(mode==="ECOMMERCE"){
+  const response=await fetch("/catalog");
+  for(const item of await response.json()){
+   const row=document.createElement("article");
+   const label=document.createElement("label");
+   label.textContent=item.name+" | "+(item.cents/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+   const input=document.createElement("input");
+   input.type="number";input.min=0;input.max=100;input.value=0;
+   input.setAttribute("aria-label",item.name);
+   row.append(label,input);fields.append(row);
+   quantities.set(item.code,input);
+  }
+ }else{
+  title=document.createElement("input");
+  title.placeholder="Título da ordem de serviço";
+  title.maxLength=160;
+  fields.append(title);
+ }
+}
+async function showRecords(){
+ const response=await fetch("/records");
+ const rows=await response.json();
+ result.textContent=JSON.stringify(rows,null,2);
+}
+document.getElementById("submit").onclick=async()=>{
+ const body=mode==="ECOMMERCE"
+  ?{items:[...quantities].map(([code,input])=>({code,quantity:Number(input.value)})).filter(x=>x.quantity>0)}
+  :{title:title.value};
+ const response=await fetch(mode==="ECOMMERCE"?"/quote":"/tickets",{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify(body)
+ });
+ if(response.ok) await showRecords();
+ else result.textContent="Dados inválidos.";
+};
+init().then(showRecords);
+</script>
+</html>"""
+
+    html=html.replace(
+        "TITLE",title
+    ).replace(
+        '"MODE"',json.dumps(mode)
+    )
+
+    (folder/"index.html").write_text(html)
+
+(folder/"README.txt").write_text(
+    "GAIA NEMISIS - "+mode+"\n"
+    "Aplicacao de referencia para uso interno.\n"
+    "Nao publicar sem autenticacao e revisao de seguranca.\n"
+    "Nenhuma cobranca ou cliente real criado.\n"
+    "Teste: python3 "+entry+" --selftest\n"
+    "Execucao web: PORT=8088 python3 app.py\n"
+    "Automacao: python3 automation.py entrada.csv saida.json\n"
+)
+
+# Executa o código gerado como usuário sem privilégios.
+with tempfile.TemporaryDirectory(
+    prefix="gaia-solution-qa-"
+) as work:
+
+    temp=Path(work)
+
+    for file in folder.iterdir():
+
+        shutil.copy2(file,temp/file.name)
+
+        (temp/file.name).chmod(0o644)
+
+    temp.chmod(0o755)
+
+    test=subprocess.run(
+        [
+            "runuser","-u","nobody","--",
+            "python3","-B",
+            str(temp/entry),
+            "--selftest"
+        ],
+        capture_output=True,
+        text=True,
+        timeout=90
+    )
+
+    if test.returncode!=0:
+
+        print("TESTE REPROVADO:",mode)
+
+        print(test.stderr[-2000:])
+
+        raise SystemExit(1)
+
+    print(test.stdout.strip())
+
+files={}
+
+for file in folder.iterdir():
+
+    files[file.name]=hashlib.sha256(
+        file.read_bytes()
+    ).hexdigest()
+
+package=base/"packages"/(job+".zip")
+
+with zipfile.ZipFile(
+    package,"x",zipfile.ZIP_DEFLATED
+) as archive:
+
+    for name in files:
+
+        archive.write(
+            folder/name,name
+        )
+
+with zipfile.ZipFile(package) as archive:
+
+    assert archive.testzip() is None
+
+    assert set(archive.namelist())==set(files)
+
+    for name,digest in files.items():
+
+        assert hashlib.sha256(
+            archive.read(name)
+        ).hexdigest()==digest
+
+report={
+    "job_id":job,
+    "service":mode,
+    "scope":"functional_reference",
+    "status":"produced",
+    "technical_tests":"passed",
+    "files":files,
+    "package_sha256":hashlib.sha256(
+        package.read_bytes()
+    ).hexdigest(),
+    "commercial_release":False
+}
+
+(base/"reports"/(job+".json")).write_text(
+    json.dumps(report,indent=2)
+)
+
+print(json.dumps(report,indent=2))
+
+print("PACOTE:",package)

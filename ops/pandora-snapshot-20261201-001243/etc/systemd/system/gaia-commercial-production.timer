@@ -1,0 +1,10 @@
+[Unit]
+Description=GAIA Commercial Production Scheduler
+
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=2min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

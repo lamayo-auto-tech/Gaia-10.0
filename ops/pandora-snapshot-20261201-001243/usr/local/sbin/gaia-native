@@ -1,0 +1,141 @@
+#!/usr/bin/python3
+
+import sys
+import os
+import json
+import uuid
+import hashlib
+import subprocess
+
+from pathlib import Path
+
+os.umask(0o077)
+
+assert len(sys.argv)==3
+
+service=sys.argv[1].upper()
+
+assert service in (
+    "PDF","SHEET","EBOOK","DESIGN"
+)
+
+source=Path(sys.argv[2]).resolve()
+
+assert source.is_relative_to(
+    Path("/var/lib/gaia-render-input")
+)
+
+assert source.is_file()
+assert source.stat().st_size<=200000
+
+json.loads(source.read_text())
+
+job="gaia-native-"+uuid.uuid4().hex
+
+folder=Path("/var/lib")/job
+
+reports=Path("/var/lib/gaia-native-reports")
+
+cmd=[
+    "systemd-run",
+    "--wait",
+    "--pipe",
+    "--collect",
+    "--unit="+job,
+    "-p","DynamicUser=yes",
+    "-p","PrivateNetwork=yes",
+    "-p","PrivateTmp=yes",
+    "-p","ProtectSystem=strict",
+    "-p","ProtectHome=yes",
+    "-p","NoNewPrivileges=yes",
+    "-p","UMask=0077",
+    "-p","MemoryMax=4G",
+    "-p","RuntimeMaxSec=300",
+    "-p","StateDirectory="+job,
+    "-p","StateDirectoryMode=0700",
+    "-p","WorkingDirectory="+str(folder),
+    "-p","LoadCredential=spec.json:"+str(source),
+    "/usr/bin/python3",
+    "/opt/gaia-native-adapter/runner.py",
+    service
+]
+
+result=subprocess.run(
+    cmd,
+    capture_output=True,
+    text=True,
+    timeout=330
+)
+
+log=reports/(job+".log")
+
+log.write_text(
+    result.stdout+"\n"+result.stderr
+)
+
+files={}
+
+output=folder/"output"
+
+if output.is_dir():
+
+    for path in output.rglob("*"):
+
+        if path.is_symlink():
+            raise RuntimeError("SYMLINK INESPERADO")
+
+        if path.is_file():
+
+            assert path.stat().st_size<=100000000
+
+            files[str(path.relative_to(output))]={
+                "bytes":path.stat().st_size,
+                "sha256":hashlib.sha256(
+                    path.read_bytes()
+                ).hexdigest()
+            }
+
+extensions={
+    "PDF":".pdf",
+    "SHEET":".xlsx",
+    "EBOOK":".epub",
+    "DESIGN":".svg"
+}
+
+valid=(
+    result.returncode==0
+    and any(
+        name.lower().endswith(extensions[service])
+        and info["bytes"]>0
+        for name,info in files.items()
+    )
+)
+
+report={
+    "job_id":job,
+    "service":service,
+    "status":"produced" if valid else "blocked",
+    "exit_code":result.returncode,
+    "source_sha256":hashlib.sha256(
+        source.read_bytes()
+    ).hexdigest(),
+    "files":files,
+    "editorial_review":"pending",
+    "external_delivery_authorized":False
+}
+
+(reports/(job+".json")).write_text(
+    json.dumps(report,indent=2)
+)
+
+print(json.dumps(report,indent=2))
+
+if not valid:
+
+    print("DIAGNOSTICO:")
+
+    print(result.stderr[-4000:])
+
+    raise SystemExit(1)
+
+print("GAIA_PRODUCAO_NATIVA_CONCLUIDA")
