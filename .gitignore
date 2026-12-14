@@ -111,3 +111,12 @@ postgres_data/
 # Docker
 .docker/
 docker-compose.override.yml
+
+# segredos e dados locais (sync Pandora 3)
+.env.*
+!.env.example
+LOGIN_CREDENTIALS.md
+*.pem
+*.key
+*.sqlite*
+__pycache__/

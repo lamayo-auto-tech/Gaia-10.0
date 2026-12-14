@@ -1,0 +1,841 @@
+/* GAIA NEXUS UI 1.0 */
+:root{--nx-font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--nx-accent:#5eead4;--nx-radius:18px}
+html.gaia-ui{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html.gaia-ui :focus-visible{outline:2px solid #14b8a6;outline-offset:3px}
+html.gaia-ui #root{font-family:var(--nx-font);min-width:0;text-rendering:optimizeLegibility}
+html.gaia-ui #root :where([data-slot="card"]){border-radius:18px;box-shadow:0 18px 42px -26px #172b4d55}
+html.gaia-ui #root :where([data-slot="dialog-content"],[data-slot="popover-content"]){border-radius:18px;box-shadow:0 24px 65px -24px #0006}
+html.gaia-ui #root :where(button,input,select,textarea,a){transition:background-color .16s,border-color .16s,box-shadow .16s}
+html.gaia-ui #root :where(img,video,canvas){max-width:100%}
+html.gaia-ui #root :where([data-slot="table-container"]){max-width:100%;overflow-x:auto}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery){
+--nx-bg:#080e1b;--nx-panel:#101b2c;--nx-surface:#152337;--nx-text:#f1f5f9;--nx-muted:#a4b5cb;--nx-border:#30445a;--nx-input:#0a1322;--nx-action:#5eead4;--nx-ink:#052d2b;--nx-link:#99f6e4;
+color-scheme:dark;margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:clamp(14px,3vw,48px);color:var(--nx-text);font:16px/1.6 var(--nx-font);background:radial-gradient(ellipse at 10% 0%,#14b8a622,transparent 45%),radial-gradient(ellipse at 95% 15%,#7c3aed22,transparent 40%),var(--nx-bg);overflow-wrap:anywhere
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"]{--nx-bg:#edf3f8;--nx-panel:#fff;--nx-surface:#f1f6fb;--nx-text:#132337;--nx-muted:#475b73;--nx-border:#c6d4e3;--nx-input:#fff;--nx-action:#0f766e;--nx-ink:#fff;--nx-link:#075e59;color-scheme:light}
+.gaia-portal *, .gaia-recovery *{box-sizing:border-box}
+.gaia-portal [hidden],.gaia-recovery [hidden]{display:none!important}
+.nx-topbar{width:min(100%,1100px);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 auto clamp(24px,5vh,58px);padding:10px 0;border-bottom:1px solid var(--nx-border)}
+.nx-brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:.9rem;letter-spacing:.13em}
+.nx-mark{width:42px;height:42px;flex:0 0 42px;border:1px solid #2dd4bf;border-radius:12px;background:radial-gradient(circle,#5eead4 0 12%,transparent 13%),repeating-radial-gradient(ellipse at center,transparent 0 8px,#2dd4bf 9px 10px,transparent 11px 15px),#102c35;box-shadow:0 0 24px #2dd4bf33}
+.nx-nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-nav a{font-size:.85rem;text-decoration:none;padding:8px;min-height:44px;display:inline-flex;align-items:center}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) main{width:min(100%,540px);max-width:none;min-width:0;margin:0 auto;padding:clamp(22px,4vw,42px);border:1px solid var(--nx-border);border-radius:26px;background:linear-gradient(145deg,#5eead40b,transparent 55%),var(--nx-panel);box-shadow:0 24px 75px -28px #0008;position:relative}
+html.gaia-ui .gaia-portal main:has(#dashboard:not([hidden])){width:min(100%,1100px)}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) main::before{content:"";position:absolute;inset:0 15% auto;height:1px;background:linear-gradient(90deg,transparent,#5eead4,transparent);pointer-events:none}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) h1{font-size:clamp(1.8rem,4.5vw,2.7rem);letter-spacing:-.055em;line-height:1.13;margin:10px 0 12px;color:var(--nx-text);font-weight:750}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) h2{font-size:clamp(1.15rem,2.6vw,1.5rem);line-height:1.3;letter-spacing:-.02em;margin:26px 0 12px}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) :is(p,small){color:var(--nx-muted)}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) label{display:block;margin:18px 0 7px;font-size:.88rem;font-weight:650;color:var(--nx-text)}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) :is(input,textarea,select){width:100%;min-width:0;min-height:48px;padding:13px 14px;font:inherit;font-size:16px;color:var(--nx-text);background:var(--nx-input);border:1px solid var(--nx-border);border-radius:12px;transition:box-shadow .16s,border-color .16s}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) textarea{min-height:124px;resize:vertical}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) :is(input,textarea,select):focus{border-color:#14b8a6;box-shadow:0 0 0 3px #14b8a62d}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;width:100%;border:1px solid transparent;border-radius:12px;padding:12px 16px;margin:14px 0 0;background:var(--nx-action);color:var(--nx-ink);font:650 .95rem/1.4 var(--nx-font);cursor:pointer;transition:transform .16s,box-shadow .16s,opacity .16s}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) button:active:not(:disabled){transform:translateY(1px)}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) button:disabled{opacity:.65;cursor:progress}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) :is(.secondary,.nx-toggle,#refresh,#consultar-projetos,#listar-entregas){background:var(--nx-surface);color:var(--nx-text);border-color:var(--nx-border)}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-toggle{width:auto;min-height:44px;margin:0;padding:8px 12px;font-size:.82rem}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) a{color:var(--nx-link);text-underline-offset:4px}
+html.gaia-ui .gaia-portal .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vw,20px);margin:16px 0 22px}
+html.gaia-ui .gaia-portal .grid article{min-width:0;border:1px solid var(--nx-border);border-radius:18px;padding:clamp(16px,3vw,24px);background:linear-gradient(140deg,#5eead40f,transparent 65%),var(--nx-surface)}
+html.gaia-ui .gaia-portal .grid article strong{display:block;font-size:clamp(2rem,5vw,3rem);line-height:1.2;color:var(--nx-text);font-variant-numeric:tabular-nums;letter-spacing:-.06em;margin-top:10px}
+html.gaia-ui .gaia-portal :is(#projetos-lista,#chamados-lista,#entregas){display:grid;gap:8px;margin:10px 0;min-width:0}
+html.gaia-ui .gaia-portal :is(#projetos-lista,#chamados-lista) p{margin:0;padding:14px 16px;border:1px solid var(--nx-border);border-radius:12px;background:var(--nx-surface)}
+html.gaia-ui .gaia-portal #support-form{padding:clamp(15px,3vw,24px);margin-top:18px;border:1px solid var(--nx-border);border-radius:18px;background:var(--nx-surface)}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) #status:not(:empty){padding:12px 15px;margin:18px 0 0;border:1px solid var(--nx-border);border-inline-start:3px solid #14b8a6;border-radius:10px;background:var(--nx-surface);color:var(--nx-text);font-size:.9rem}
+.nx-footer{color:var(--nx-muted);font-size:.75rem;text-align:center;margin:26px 0 6px}
+@media(hover:hover) and (pointer:fine){html.gaia-ui :is(.gaia-portal,.gaia-recovery) button:hover:not(:disabled){box-shadow:0 8px 26px -10px #14b8a680;filter:brightness(1.06)}}
+@media(max-width:480px){.nx-topbar{margin-bottom:22px}.nx-nav{gap:4px}html.gaia-ui .gaia-portal .grid{grid-template-columns:1fr}html.gaia-ui :is(.gaia-portal,.gaia-recovery) main{border-radius:18px;padding:20px}}
+@media(prefers-reduced-motion:reduce){html.gaia-ui{scroll-behavior:auto}html.gaia-ui *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+html.gaia-ui:not(.dark){--background:#f3f7fb;--foreground:#132337;--card:#ffffff;--card-foreground:#132337;--primary:#0f766e;--primary-foreground:#ffffff;--muted:#e9f0f5;--muted-foreground:#475b73;--border:#cad8e4;--input:#cad8e4;--ring:#0f766e;}
+
+html.gaia-ui.dark,html.gaia-ui .dark{--background:#080e1b;--foreground:#f1f5f9;--card:#101b2c;--card-foreground:#f1f5f9;--primary:#5eead4;--primary-foreground:#052d2b;--muted:#152337;--muted-foreground:#a4b5cb;--border:#30445a;--input:#30445a;--ring:#5eead4;}
+
+/* GAIA NEXUS UI 2.0 */
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery){
+ --nx-bg:#08111f;--nx-panel:#111e30;--nx-surface:#18283b;--nx-border:#354b62;--nx-input:#0c1828;--nx-text:#f1f6fc;--nx-muted:#b0c2d6;--nx-action:#5eead4;--nx-ink:#092e2b;--nx-link:#99f6e4;
+ padding:clamp(16px,3vw,40px);background:radial-gradient(ellipse at 0 0,#123c45 0,transparent 48%),radial-gradient(ellipse at 100% 20%,#24234c 0,transparent 44%),var(--nx-bg);
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"]{--nx-bg:#edf3f8;--nx-panel:#fff;--nx-surface:#f1f6fb;--nx-border:#b7c9da;--nx-input:#fff;--nx-text:#14273c;--nx-muted:#475e75;--nx-action:#0f766e;--nx-ink:#fff;--nx-link:#075e59;background:radial-gradient(ellipse at 0 0,#d6eeeb,transparent 48%),var(--nx-bg)}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-topbar{width:min(100%,1200px);margin-bottom:clamp(24px,5vh,68px);padding:0 0 20px}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-nav a{border-radius:9px;padding:8px 12px;color:var(--nx-muted);font-weight:650}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-nav a[aria-current=page]{background:var(--nx-surface);color:var(--nx-text)}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) main{width:min(100%,1100px);padding:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);overflow:hidden;box-shadow:0 30px 80px -36px #0009;border-radius:24px;align-items:stretch}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-intro{padding:clamp(26px,5vw,62px);background:linear-gradient(145deg,#14b8a618,transparent 80%),var(--nx-surface);border-inline-end:1px solid var(--nx-border);min-width:0}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-intro h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.1;max-width:18ch}
+.nx-eyebrow{display:inline-flex;align-items:center;gap:8px;text-transform:uppercase;font-size:.73rem;font-weight:800;letter-spacing:.12em;color:var(--nx-link)}
+.nx-eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--nx-action)}
+.nx-intro p{max-width:42ch;line-height:1.7}
+.nx-features{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:14px}
+.nx-features li{display:flex;gap:12px;align-items:center;font-weight:600;color:var(--nx-text);font-size:.9rem}
+.nx-features li::before{content:"";width:10px;height:10px;border:2px solid var(--nx-link);border-radius:3px;transform:rotate(45deg);flex-shrink:0}
+html.gaia-ui .gaia-portal #login,html.gaia-ui .gaia-recovery .nx-formpanel{padding:clamp(26px,5vw,56px);align-self:center;min-width:0}
+html.gaia-ui .gaia-portal #login h2,html.gaia-ui .gaia-recovery .nx-formpanel h2{margin-top:0;font-size:1.45rem}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) :is(input,textarea,select){min-height:52px;border-radius:10px}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) button{min-height:50px;border-radius:10px}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) #status{grid-column:1/-1;margin:0 24px 24px}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) #status:empty{display:none}
+html.gaia-ui .gaia-portal main:has(#dashboard:not([hidden])){display:block;width:min(100%,1200px)}
+html.gaia-ui .gaia-portal main:has(#dashboard:not([hidden])) .nx-intro{padding:28px 34px;border-inline-end:0;border-bottom:1px solid var(--nx-border)}
+html.gaia-ui .gaia-portal main:has(#dashboard:not([hidden])) .nx-intro h1{font-size:clamp(1.7rem,3vw,2.3rem)}
+html.gaia-ui .gaia-portal main:has(#dashboard:not([hidden])) .nx-features{display:none}
+html.gaia-ui .gaia-portal #dashboard{padding:clamp(16px,3vw,32px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+html.gaia-ui .gaia-portal #dashboard .nx-panel{padding:clamp(17px,3vw,26px);border:1px solid var(--nx-border);border-radius:16px;background:var(--nx-panel);min-width:0}
+html.gaia-ui .gaia-portal #dashboard .nx-summary{grid-column:1/-1}
+html.gaia-ui .gaia-portal #dashboard .nx-panel h2{margin:0 0 8px}
+html.gaia-ui .gaia-portal #dashboard #logout{grid-column:1/-1;width:fit-content;min-width:130px;justify-self:end}
+html.gaia-ui .gaia-portal #dashboard .grid{margin:10px 0 0}
+html.gaia-ui .gaia-portal #dashboard :is(#refresh,#consultar-projetos,#listar-entregas){width:auto;max-width:100%;min-width:0}
+.nx-footer{margin-top:32px;letter-spacing:.015em}
+@media(max-width:760px){
+ html.gaia-ui :is(.gaia-portal,.gaia-recovery) main{grid-template-columns:1fr}
+ html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-intro{border-inline-end:0;border-bottom:1px solid var(--nx-border)}
+ html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-features{display:none}
+ html.gaia-ui .gaia-portal #dashboard{grid-template-columns:1fr}
+ html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-topbar{margin-bottom:20px}
+}
+
+/* === GAIA FLAGSHIP DESIGN SYSTEM V2.1 (PORTAL — 100% LIGHT/DARK SYNC) === */
+html.gaia-ui{
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery),
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"]{
+  color-scheme:light !important;
+  --nx-bg:#f5f7fa !important;
+  --nx-panel:#ffffff !important;
+  --nx-surface:#f4f6fa !important;
+  --nx-border:#e2e8f0 !important;
+  --nx-border-strong:#cbd5e1 !important;
+  --nx-input:#ffffff !important;
+  --nx-text:#0b0f17 !important;
+  --nx-text-2:#273244 !important;
+  --nx-muted:#556377 !important;
+  --nx-action:#0b0f17 !important;
+  --nx-action-hover:#0066ff !important;
+  --nx-ink:#ffffff !important;
+  --nx-accent:#0066ff !important;
+  --nx-accent-soft:#edf4ff !important;
+  --nx-link:#0052cc !important;
+  --nx-font:-apple-system,BlinkMacSystemFont,'SF Pro Display','Plus Jakarta Sans','Inter','Segoe UI',Roboto,sans-serif;
+  --nx-shadow:0 22px 60px -28px rgba(11,15,23,.14),0 2px 10px -2px rgba(11,15,23,.05);
+  background:var(--nx-bg) !important;
+  color:var(--nx-text) !important;
+  font-family:var(--nx-font) !important;
+  padding:clamp(16px,3vw,36px) !important;
+  line-height:1.6 !important;
+  letter-spacing:-0.011em;
+  transition:background-color .18s ease,color .18s ease;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="dark"]{
+  color-scheme:dark !important;
+  --nx-bg:#05070c !important;
+  --nx-panel:#0d131f !important;
+  --nx-surface:#121b2b !important;
+  --nx-border:#1e293b !important;
+  --nx-border-strong:#334155 !important;
+  --nx-input:#0a0f18 !important;
+  --nx-text:#f8fafc !important;
+  --nx-text-2:#e2e8f0 !important;
+  --nx-muted:#94a3b8 !important;
+  --nx-action:#ffffff !important;
+  --nx-action-hover:#3b82f6 !important;
+  --nx-ink:#05070c !important;
+  --nx-accent:#3b82f6 !important;
+  --nx-accent-soft:rgba(59,130,246,.16) !important;
+  --nx-link:#93c5fd !important;
+  --nx-shadow:0 28px 72px -30px rgba(0,0,0,.85);
+  background:var(--nx-bg) !important;
+  color:var(--nx-text) !important;
+}
+
+/* Remove legacy cyan top hairline */
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) main::before{
+  display:none !important;
+  background:none !important;
+  content:none !important;
+}
+
+/* Header & Flagship Brand Mark */
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-topbar{
+  width:min(100%,1180px) !important;
+  margin:0 auto clamp(24px,4vh,44px) !important;
+  padding:14px 20px !important;
+  background:var(--nx-panel) !important;
+  border:1px solid var(--nx-border) !important;
+  border-radius:18px !important;
+  box-shadow:0 8px 24px -16px rgba(11,15,23,.12) !important;
+  display:flex !important;align-items:center !important;justify-content:space-between !important;
+  flex-wrap:wrap !important;gap:14px !important;
+}
+html.gaia-ui .nx-brand{
+  display:inline-flex !important;align-items:center !important;gap:11px !important;
+  text-decoration:none !important;color:var(--nx-text) !important;
+}
+.gx-logo-svg{width:34px;height:34px;flex-shrink:0;display:block;border-radius:10px}
+.gx-brand-text{display:inline-flex;align-items:baseline;gap:8px;line-height:1}
+.gx-brand-gaia{font-size:1.08rem;font-weight:800;letter-spacing:-.035em;color:var(--nx-text)}
+.gx-brand-sep{width:1px;height:13px;background:var(--nx-border-strong);align-self:center;display:inline-block}
+.gx-brand-nemisis{font-size:.72rem;font-weight:700;letter-spacing:.18em;color:var(--nx-muted);text-transform:uppercase}
+
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-nav{
+  display:flex !important;align-items:center !important;flex-wrap:wrap !important;gap:6px !important;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-nav a{
+  border-radius:999px !important;padding:8px 14px !important;
+  color:var(--nx-text-2) !important;font-weight:600 !important;font-size:.88rem !important;
+  text-decoration:none !important;transition:background .16s,color .16s !important;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-nav a:hover,
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-nav a[aria-current="page"]{
+  background:var(--nx-surface) !important;color:var(--nx-text) !important;
+}
+
+.nx-lang-wrap{
+  display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;
+  background:var(--nx-surface);border:1px solid var(--nx-border);margin-left:6px;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-lang-btn{
+  width:auto !important;min-height:30px !important;margin:0 !important;padding:6px 11px !important;
+  border-radius:999px !important;background:transparent !important;color:var(--nx-muted) !important;
+  font-size:.76rem !important;font-weight:750 !important;border:0 !important;box-shadow:none !important;
+  cursor:pointer;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-lang-btn[aria-pressed="true"]{
+  background:var(--nx-action) !important;color:var(--nx-ink) !important;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-toggle{
+  width:auto !important;min-height:36px !important;margin:0 !important;padding:7px 14px !important;
+  border-radius:999px !important;background:var(--nx-surface) !important;color:var(--nx-text) !important;
+  border:1px solid var(--nx-border) !important;font-size:.78rem !important;font-weight:700 !important;
+  box-shadow:none !important;cursor:pointer;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-toggle:hover{
+  border-color:var(--nx-border-strong) !important;filter:none !important;box-shadow:none !important;
+}
+
+/* Main Split Card & Executive Panels */
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) main{
+  width:min(100%,1120px) !important;
+  background:var(--nx-panel) !important;
+  border:1px solid var(--nx-border) !important;
+  border-radius:24px !important;
+  box-shadow:var(--nx-shadow) !important;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-intro{
+  background:linear-gradient(160deg,var(--nx-accent-soft) 0%,var(--nx-surface) 58%) !important;
+  border-inline-end:1px solid var(--nx-border) !important;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-intro h1{
+  font-weight:800 !important;letter-spacing:-.04em !important;color:var(--nx-text) !important;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-intro p{color:var(--nx-muted) !important}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-eyebrow{
+  background:var(--nx-accent-soft) !important;color:var(--nx-link) !important;
+  padding:6px 12px;border-radius:999px;font-size:.72rem !important;letter-spacing:.12em !important;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-eyebrow::before{background:var(--nx-accent) !important}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-features li{color:var(--nx-text-2) !important}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-features li::before{
+  border-color:var(--nx-accent) !important;border-radius:50% !important;transform:none !important;
+  width:8px !important;height:8px !important;background:var(--nx-accent) !important;
+}
+
+/* Inputs, Checkboxes (Fixed 18x18), Buttons & Links */
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) label{color:var(--nx-text-2) !important;font-weight:600 !important}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) :is(input:not([type="checkbox"]):not([type="radio"]),textarea,select){
+  background:var(--nx-input) !important;color:var(--nx-text) !important;
+  border:1px solid var(--nx-border-strong) !important;border-radius:12px !important;
+  font-family:var(--nx-font) !important;font-size:.95rem !important;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) :is(input:not([type="checkbox"]):not([type="radio"]),textarea,select):focus{
+  border-color:var(--nx-accent) !important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--nx-accent) 20%,transparent) !important;
+  outline:none !important;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) input[type="checkbox"]{
+  width:18px !important;height:18px !important;min-width:18px !important;min-height:18px !important;
+  padding:0 !important;margin:2px 8px 0 0 !important;flex-shrink:0 !important;
+  border-radius:5px !important;accent-color:var(--nx-accent) !important;
+  background:transparent !important;vertical-align:middle;cursor:pointer;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) button:not(.nx-lang-btn):not(.nx-toggle){
+  background:var(--nx-action) !important;color:var(--nx-ink) !important;
+  border:1px solid transparent !important;border-radius:999px !important;
+  font-family:var(--nx-font) !important;font-weight:700 !important;font-size:.94rem !important;
+  letter-spacing:-.01em !important;cursor:pointer;
+  transition:background .18s,color .18s,transform .15s,box-shadow .18s !important;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) button:not(.nx-lang-btn):not(.nx-toggle):hover:not(:disabled){
+  background:var(--nx-action-hover) !important;color:#ffffff !important;
+  transform:translateY(-1px) !important;filter:none !important;
+  box-shadow:0 12px 28px -10px rgba(0,102,255,.45) !important;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) a{color:var(--nx-link) !important}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) #status:not(:empty){
+  border-inline-start:3px solid var(--nx-accent) !important;
+  background:var(--nx-accent-soft) !important;color:var(--nx-text) !important;
+}
+
+/* Dashboard Panels */
+html.gaia-ui .gaia-portal #dashboard .nx-panel{
+  background:var(--nx-panel) !important;border:1px solid var(--nx-border) !important;
+  border-radius:18px !important;box-shadow:0 8px 24px -18px rgba(11,15,23,.15) !important;
+}
+html.gaia-ui .gaia-portal #dashboard .nx-panel h2{
+  font-weight:800 !important;letter-spacing:-.025em !important;color:var(--nx-text) !important;
+}
+
+/* Floating WhatsApp */
+.gx-wa-float{
+  position:fixed;right:22px;bottom:22px;z-index:9999;
+  display:inline-flex;align-items:center;gap:10px;padding:13px 20px;border-radius:999px;
+  background:#16a34a !important;color:#ffffff !important;text-decoration:none !important;
+  font:700 .92rem/1 var(--nx-font,system-ui,sans-serif);
+  box-shadow:0 14px 32px -10px rgba(22,163,74,.65),0 2px 10px rgba(0,0,0,.22);
+  border:1px solid rgba(255,255,255,.22);transition:transform .18s,filter .18s;
+}
+.gx-wa-float:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.gx-wa-float svg{width:20px;height:20px;fill:currentColor;flex-shrink:0}
+.nx-footer{margin:34px 0 84px !important;color:var(--nx-muted) !important;font-size:.84rem !important}
+@media(max-width:760px){
+  html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-intro{border-inline-end:0 !important;border-bottom:1px solid var(--nx-border) !important}
+  .gx-wa-float{right:14px;bottom:14px;padding:11px 16px;font-size:.86rem}
+}
+
+
+/* === GAIA NEMESIS / PANDORA ONE SHARED VISUAL SYSTEM === */
+/* Visual-only layer: preserves existing DOM, routes, forms and application logic. */
+:root{
+  color-scheme:dark;
+  --background:#212121;--foreground:#ececec;
+  --card:#171717;--card-foreground:#ececec;
+  --popover:#171717;--popover-foreground:#ececec;
+  --primary:#e5bc77;--primary-foreground:#212121;
+  --secondary:#262626;--secondary-foreground:#ececec;
+  --muted:#262626;--muted-foreground:#a1a1aa;
+  --accent:#30291e;--accent-foreground:#f0cb8c;
+  --destructive:#a94d4d;--border:#343434;--input:#414141;--ring:#e5bc77;
+  --nx-bg:#212121;--nx-panel:#171717;--nx-surface:#262626;
+  --nx-border:#343434;--nx-border-strong:#484848;--nx-input:#202020;
+  --nx-text:#ececec;--nx-text-2:#dedede;--nx-muted:#a1a1aa;
+  --nx-action:#e5bc77;--nx-ink:#212121;--nx-accent:#e5bc77;
+  --nx-accent-soft:#30291e;--nx-link:#e5bc77;
+  --nx-shadow:0 22px 58px -28px rgba(0,0,0,.62);
+}
+html.gaia-ui{
+  color-scheme:dark!important;
+  background:#212121!important;
+  color:#ececec;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+html.gaia-ui body{
+  background:#212121!important;
+  color:#ececec!important;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery){
+  color-scheme:dark!important;
+  --nx-bg:#212121!important;--nx-panel:#171717!important;--nx-surface:#262626!important;
+  --nx-border:#343434!important;--nx-border-strong:#484848!important;--nx-input:#202020!important;
+  --nx-text:#ececec!important;--nx-text-2:#dedede!important;--nx-muted:#a1a1aa!important;
+  --nx-action:#e5bc77!important;--nx-ink:#212121!important;--nx-accent:#e5bc77!important;
+  --nx-accent-soft:#30291e!important;--nx-link:#e5bc77!important;
+  background:#212121!important;color:#ececec!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery) .nx-topbar{
+  background:#171717!important;border-color:#343434!important;box-shadow:0 8px 24px #0004!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery) main{
+  background:#171717!important;border-color:#343434!important;box-shadow:0 22px 58px -28px #000b!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery) .nx-intro{
+  background:#222!important;border-color:#343434!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery) :is(h1,h2,h3,strong,label){
+  color:#ececec!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery) :is(p,small,.hint,.muted){
+  color:#a1a1aa!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery) :is(input:not([type=checkbox]),textarea,select){
+  background:#202020!important;color:#ececec!important;border-color:#414141!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery) :is(input,textarea,select):focus{
+  border-color:#e5bc77!important;box-shadow:0 0 0 3px #e5bc7728!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery) button{
+  background:#e5bc77!important;color:#212121!important;border-color:#e5bc77!important;
+  box-shadow:none!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery) :is(.secondary,.nx-toggle,#refresh,#consultar-projetos,#listar-entregas){
+  background:#262626!important;color:#ececec!important;border-color:#414141!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery) a{
+  color:#e5bc77!important;text-underline-offset:4px;
+}
+html.gaia-ui .gaia-portal .nx-panel,
+html.gaia-ui .gaia-portal .grid article,
+html.gaia-ui .gaia-portal #support-form,
+html.gaia-ui .gaia-portal .ai-chat-thread{
+  background:#202020!important;border-color:#343434!important;color:#ececec!important;
+}
+html.gaia-ui .gaia-portal .ai-chat-pill{
+  background:#30291e!important;border-color:#6a5737!important;color:#e5bc77!important;
+}
+html.gaia-ui .gaia-portal .ai-msg-user{
+  background:#332b20!important;border-color:#6a5737!important;color:#f1e5d0!important;
+}
+html.gaia-ui .gaia-portal .ai-msg-bot{
+  background:#262626!important;border-color:#343434!important;color:#ececec!important;
+}
+html.gaia-ui .gaia-portal .ai-msg-meta{color:#e5bc77!important}
+
+/* Admin console: same palette, existing dashboard geometry and controls retained. */
+html.gaia-ui body.gaia-admin{
+  --bg:#212121;--surface:#171717;--surface-2:#262626;
+  --border:#343434;--border-hi:#e5bc7755;--text:#ececec;--muted:#a1a1aa;
+  --accent:#e5bc77;--accent-ink:#212121;--purple:#b99ae8;--amber:#e5bc77;--danger:#e37b7b;
+  background:#212121!important;
+  background-image:radial-gradient(ellipse at 12% -10%,#e5bc7710,transparent 44%),radial-gradient(ellipse at 92% -5%,#e5bc7708,transparent 40%)!important;
+  color:#ececec!important;
+}
+html.gaia-ui body.gaia-admin :is(.auth-card,.panel,.kpi,.panel-card,.tab-panel){
+  background-color:#171717;border-color:#343434;color:#ececec;
+}
+html.gaia-ui body.gaia-admin .auth-card{
+  background:#171717!important;border-color:#343434!important;box-shadow:0 24px 64px #0008!important;
+}
+html.gaia-ui body.gaia-admin .topbar{
+  background:#171717ed!important;border-color:#343434!important;
+}
+html.gaia-ui body.gaia-admin .btn-primary{
+  background:#e5bc77!important;color:#212121!important;border-color:#e5bc77!important;
+}
+html.gaia-ui body.gaia-admin .btn-ghost{
+  background:#262626!important;color:#ececec!important;border-color:#414141!important;
+}
+html.gaia-ui body.gaia-admin :is(input,select,textarea){
+  background:#202020!important;color:#ececec!important;border-color:#414141!important;
+}
+html.gaia-ui body.gaia-admin :is(input,select,textarea):focus{
+  border-color:#e5bc77!important;box-shadow:0 0 0 2px #e5bc7730!important;
+}
+html.gaia-ui body.gaia-admin a{color:#e5bc77}
+html.gaia-ui body.gaia-admin .pill,
+html.gaia-ui body.gaia-admin .tab{border-color:#414141}
+html.gaia-ui body.gaia-admin .tab.active{
+  color:#e5bc77!important;border-color:#6a5737!important;background:#30291e!important;
+}
+
+/* Main GAIA SPA: token alignment only, no component sizing or behavior overrides. */
+html.gaia-ui body:not(.gaia-portal):not(.gaia-recovery):not(.gaia-admin){
+  background:#212121!important;color:#ececec!important;
+}
+@media(prefers-reduced-motion:reduce){
+  html.gaia-ui,html.gaia-ui *{scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
+
+
+/* Final token bridge for the GAIA React SPA and admin console. */
+html.gaia-ui:not(.dark),html.gaia-ui.dark{
+ --background:#212121!important;--foreground:#ececec!important;
+ --card:#171717!important;--card-foreground:#ececec!important;
+ --popover:#171717!important;--popover-foreground:#ececec!important;
+ --primary:#e5bc77!important;--primary-foreground:#212121!important;
+ --secondary:#262626!important;--secondary-foreground:#ececec!important;
+ --muted:#262626!important;--muted-foreground:#a1a1aa!important;
+ --accent:#30291e!important;--accent-foreground:#e5bc77!important;
+ --border:#343434!important;--input:#414141!important;--ring:#e5bc77!important;
+}
+
+
+/* GAIA NEMESIS / PANDORA ONE DESIGN SYSTEM
+   Shared visual layer only. No component logic or API behavior is changed. */
+:root{
+  --nx-gold:#e5bc77;--nx-gold-soft:#f0c982;--nx-bg:#171717;
+  --nx-panel:#202020;--nx-surface:#262626;--nx-border:#3a3a3a;
+  --nx-text:#f3f3f3;--nx-muted:#a6a6a6;--nx-input:#252525;
+  --nx-action:#e5bc77;--nx-ink:#241b0e;--nx-link:#f0c982;
+  --background:#171717;--foreground:#f3f3f3;--card:#202020;
+  --card-foreground:#f3f3f3;--primary:#e5bc77;--primary-foreground:#241b0e;
+  --muted:#292929;--muted-foreground:#a6a6a6;--border:#3a3a3a;
+  --input:#3a3a3a;--ring:#e5bc77;
+}
+html.gaia-ui{color-scheme:dark;background:#171717}
+html.gaia-ui body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+html.gaia-ui :focus-visible{outline:2px solid #e5bc77!important;outline-offset:3px}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery){
+ --nx-bg:#171717;--nx-panel:#202020;--nx-surface:#262626;--nx-border:#3a3a3a;
+ --nx-input:#252525;--nx-text:#f3f3f3;--nx-muted:#a6a6a6;
+ --nx-action:#e5bc77;--nx-ink:#241b0e;--nx-link:#f0c982;
+ background:radial-gradient(ellipse at 48% -15%,#26364c 0,transparent 48%),#171717;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) main{
+ border-color:#3a3a3a;background:#202020;
+ box-shadow:0 24px 70px -34px #000c;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-intro{
+ background:linear-gradient(145deg,#e5bc7710,transparent 75%),#222;
+ border-color:#3a3a3a;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) :is(input,textarea,select){
+ background:#252525;border-color:#414141;color:#f3f3f3;border-radius:11px;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) :is(input,textarea,select):focus{
+ border-color:#e5bc77;box-shadow:0 0 0 3px #e5bc7725;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) button{
+ background:#e5bc77;color:#241b0e;border-color:#e5bc77;border-radius:10px;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) :is(.secondary,.nx-toggle,#refresh,#consultar-projetos,#listar-entregas){
+ background:#262626;color:#f3f3f3;border-color:#454545;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) a{color:#f0c982}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-eyebrow{color:#e5bc77}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-eyebrow::before{background:#e5bc77}
+html.gaia-ui .gaia-portal .grid article,
+html.gaia-ui .gaia-portal #dashboard .nx-panel{
+ background:linear-gradient(145deg,#e5bc7708,transparent 65%),#222;
+ border-color:#3a3a3a;border-radius:14px;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) #status:not(:empty){
+ background:#262626;border-color:#414141;border-inline-start-color:#e5bc77;
+}
+html.gaia-ui #root{color:#f3f3f3}
+html.gaia-ui #root :where([data-slot="card"]){
+ background:#202020;border:1px solid #3a3a3a;border-radius:14px;color:#f3f3f3;
+ box-shadow:0 14px 38px -28px #000b;
+}
+html.gaia-ui #root :where(button){border-radius:10px}
+html.gaia-ui #root :where(input,textarea,select){
+ background:#252525;border-color:#414141;color:#f3f3f3;border-radius:10px;
+}
+html.gaia-ui #root :where(button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible){
+ outline:2px solid #e5bc77;outline-offset:2px;
+}
+html.gaia-ui body.gaia-admin{
+ --bg:#171717;--surface:#202020;--surface-2:#262626;--border:#3a3a3a;
+ --border-hi:#e5bc7755;--text:#f3f3f3;--muted:#a6a6a6;
+ --accent:#e5bc77;--accent-ink:#241b0e;--purple:#c4a5f5;--amber:#e5bc77;
+ background-color:#171717;color:#f3f3f3;
+ background-image:radial-gradient(ellipse at 10% -10%,#e5bc7710,transparent 42%),radial-gradient(ellipse at 92% -5%,#24344a55,transparent 38%);
+}
+html.gaia-ui body.gaia-admin :is(.auth-card,.panel,.card,.widget,.modal,.admin-card){
+ background:#202020;border-color:#3a3a3a;color:#f3f3f3;border-radius:14px;
+}
+html.gaia-ui body.gaia-admin :is(input,select,textarea){
+ background:#252525;border-color:#414141;color:#f3f3f3;border-radius:10px;
+}
+html.gaia-ui body.gaia-admin :is(.btn-primary,.primary,.button-primary){
+ background:#e5bc77;color:#241b0e;border-color:#e5bc77;
+}
+html.gaia-ui body.gaia-admin :is(.btn-ghost,.secondary){
+ background:#262626;color:#f3f3f3;border-color:#454545;
+}
+html.gaia-ui body.gaia-admin a{color:#f0c982}
+@media(max-width:760px){
+ html.gaia-ui :is(body.gaia-portal,body.gaia-recovery){padding:14px}
+ html.gaia-ui :is(body.gaia-portal,body.gaia-recovery) main{border-radius:16px}
+}
+
+
+
+/* Ensure the SPA token cascade also stays on the Pandora One dark/gold palette. */
+html.gaia-ui:not(.dark){
+ --background:#171717;--foreground:#f3f3f3;--card:#202020;--card-foreground:#f3f3f3;
+ --primary:#e5bc77;--primary-foreground:#241b0e;--muted:#292929;
+ --muted-foreground:#a6a6a6;--border:#3a3a3a;--input:#3a3a3a;--ring:#e5bc77;
+ --nx-accent:#e5bc77;
+}
+html.gaia-ui:not(.dark) #root{color:#f3f3f3;background:#171717}
+
+/* === WAVE3 LIGHT MODE COMPLETE SYNC === */
+html.gaia-ui[data-gaia-theme="light"],
+html.gaia-ui[data-gaia-theme="light"] body,
+html.gaia-ui body.gaia-portal[data-nx-theme="light"],
+html.gaia-ui body.gaia-recovery[data-nx-theme="light"]{
+  color-scheme:light!important;
+  --nx-bg:#f4f7fb!important;
+  --nx-panel:#ffffff!important;
+  --nx-surface:#eef3f9!important;
+  --nx-border:#cbd5e1!important;
+  --nx-border-strong:#94a3b8!important;
+  --nx-input:#ffffff!important;
+  --nx-text:#0f172a!important;
+  --nx-text-2:#1e293b!important;
+  --nx-muted:#475569!important;
+  --nx-action:#1d4ed8!important;
+  --nx-ink:#ffffff!important;
+  --nx-accent:#1d4ed8!important;
+  --nx-accent-soft:#dbeafe!important;
+  --nx-link:#1d4ed8!important;
+  background:radial-gradient(ellipse at 12% 0%,#e0edff 0%,transparent 48%),#f4f7fb!important;
+  color:#0f172a!important;
+}
+html.gaia-ui[data-gaia-theme="light"] :focus-visible{
+  outline:2px solid #1d4ed8!important;outline-offset:3px;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] .nx-topbar{
+  background:rgba(255,255,255,0.94)!important;
+  border-color:#cbd5e1!important;
+  box-shadow:0 8px 24px rgba(15,23,42,0.08)!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] .gx-brand-gaia,
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] .gx-brand-nemisis{
+  color:#0f172a!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] .nx-nav a{
+  color:#334155!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] .nx-nav a:hover,
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] .nx-nav a[aria-current="page"]{
+  background:#e2e8f0!important;color:#0f172a!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] main{
+  background:#ffffff!important;border-color:#cbd5e1!important;
+  box-shadow:0 22px 54px -26px rgba(15,23,42,0.14)!important;
+  color:#0f172a!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] .nx-intro{
+  background:linear-gradient(145deg,rgba(29,78,216,0.06),#f8fafc 75%)!important;
+  border-color:#cbd5e1!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] .nx-panel,
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] .nx-formpanel,
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] .grid article,
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] #dashboard .nx-panel,
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] #support-form{
+  background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] :is(h1,h2,h3,strong,label){
+  color:#0f172a!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] :is(p,small,.hint,.muted,li){
+  color:#475569!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] a{
+  color:#1d4ed8!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] .nx-eyebrow{
+  color:#1d4ed8!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] .nx-eyebrow::before{
+  background:#1d4ed8!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] :is(input:not([type=checkbox]):not([type=radio]),textarea,select){
+  background:#ffffff!important;color:#0f172a!important;border-color:#94a3b8!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] :is(input,textarea,select):focus{
+  border-color:#1d4ed8!important;box-shadow:0 0 0 3px rgba(29,78,216,0.18)!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] button{
+  background:#1d4ed8!important;color:#ffffff!important;border-color:#1d4ed8!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] :is(.secondary,.nx-toggle,.nx-lang-btn,#refresh,#consultar-projetos,#listar-entregas,#open-legal-btn){
+  background:#f1f5f9!important;color:#0f172a!important;border-color:#cbd5e1!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] .nx-lang-btn[aria-pressed="true"]{
+  background:#1d4ed8!important;color:#ffffff!important;border-color:#1d4ed8!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] .ai-chat-thread{
+  background:#f8fafc!important;border-color:#cbd5e1!important;color:#0f172a!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] .ai-chat-pill{
+  background:#dbeafe!important;border-color:#93c5fd!important;color:#1e3a8a!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] .ai-msg-user{
+  background:#eff6ff!important;border-color:#93c5fd!important;color:#1e3a8a!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] .ai-msg-bot{
+  background:#ffffff!important;border-color:#cbd5e1!important;color:#0f172a!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] .ai-msg-meta{
+  color:#1d4ed8!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] #status:not(:empty){
+  background:#eff6ff!important;border-color:#93c5fd!important;color:#0f172a!important;
+  border-inline-start-color:#1d4ed8!important;
+}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery)[data-nx-theme="light"] .nx-footer{
+  color:#475569!important;border-top-color:#cbd5e1!important;
+}
+html.gaia-ui[data-gaia-theme="light"]:not(.dark){
+  --background:#f4f7fb!important;--foreground:#0f172a!important;
+  --card:#ffffff!important;--card-foreground:#0f172a!important;
+  --popover:#ffffff!important;--popover-foreground:#0f172a!important;
+  --primary:#1d4ed8!important;--primary-foreground:#ffffff!important;
+  --secondary:#e2e8f0!important;--secondary-foreground:#0f172a!important;
+  --muted:#eef2f6!important;--muted-foreground:#475569!important;
+  --accent:#dbeafe!important;--accent-foreground:#1e3a8a!important;
+  --border:#cbd5e1!important;--input:#cbd5e1!important;--ring:#1d4ed8!important;
+  --nx-accent:#1d4ed8!important;
+}
+html.gaia-ui[data-gaia-theme="light"] #root{
+  color:#0f172a!important;background:#f4f7fb!important;
+}
+.gaia-3d-banner{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 16px;margin:0 0 16px;border-radius:14px;
+  border:1px solid rgba(56,189,248,0.42);
+  background:linear-gradient(135deg,rgba(14,165,233,0.14),rgba(30,41,59,0.75));
+  color:#e2e8f0;
+}
+html.gaia-ui[data-gaia-theme="light"] .gaia-3d-banner{
+  border-color:#93c5fd;
+  background:linear-gradient(135deg,#eff6ff,#dbeafe);
+  color:#0f172a!important;
+}
+.gaia-3d-banner-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gaia-3d-banner a.gaia-3d-cta{
+  display:inline-flex;align-items:center;padding:8px 14px;border-radius:999px;
+  background:#1d4ed8!important;color:#ffffff!important;font-weight:700;text-decoration:none;
+}
+.gaia-legal-modal[hidden]{display:none!important}
+.gaia-legal-modal{
+  position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  padding:16px;background:rgba(2,6,23,0.76);backdrop-filter:blur(6px);
+}
+.gaia-legal-card{
+  width:min(780px,100%);max-height:88vh;display:flex;flex-direction:column;
+  background:var(--nx-panel,#171717);color:var(--nx-text,#ececec);
+  border:1px solid var(--nx-border,#343434);border-radius:16px;padding:20px;
+  box-shadow:0 24px 64px rgba(0,0,0,0.45);
+}
+.gaia-legal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.gaia-legal-body{
+  overflow-y:auto;padding-right:6px;line-height:1.6;font-size:0.94rem;
+  border-top:1px solid var(--nx-border,#343434);border-bottom:1px solid var(--nx-border,#343434);
+  padding:14px 4px;margin-bottom:14px;
+}
+.gaia-legal-body h2{font-size:1.05rem;margin:14px 0 6px}
+.gaia-legal-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
+
+/* === WAVE7 MOBILE OVERFLOW & COMPACT TOPBAR === */
+html.gaia-ui :is(.gaia-portal, .gaia-recovery) .gx-stage button.gx-pill-btn {
+  width: auto;
+  min-height: 26px;
+  margin: 0;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+}
+@media (max-width: 768px) {
+  html.gaia-ui :is(body.gaia-portal, body.gaia-recovery) {
+    padding: 12px !important;
+  }
+  html.gaia-ui :is(.gaia-portal, .gaia-recovery) .nx-topbar {
+    gap: 8px;
+    padding: 6px 0 12px !important;
+    margin-bottom: 14px !important;
+  }
+  html.gaia-ui :is(.gaia-portal, .gaia-recovery) .nx-nav {
+    width: 100%;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    gap: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  html.gaia-ui :is(.gaia-portal, .gaia-recovery) .nx-nav a {
+    white-space: nowrap;
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 6px 10px;
+  }
+  html.gaia-ui :is(.gaia-portal, .gaia-recovery) .nx-intro,
+  html.gaia-ui .gaia-portal #login,
+  html.gaia-ui .gaia-recovery .nx-formpanel,
+  html.gaia-ui .gaia-portal #dashboard {
+    padding: 16px !important;
+  }
+  .gx-wa-float {
+    right: 12px !important;
+    bottom: 12px !important;
+    padding: 8px 12px !important;
+    font-size: 0.78rem !important;
+  }
+}
+
+/* === WAVE8 FINTECH LEGALTECH DARK MODE (PORTAL · AUTH · ADMIN · LEGAL) === */
+html.gaia-ui:not([data-gaia-theme="light"]) {
+  color-scheme: dark;
+  background: #090A0F;
+}
+html.gaia-ui :is(body.gaia-portal, body.gaia-recovery):not([data-nx-theme="light"]),
+html.gaia-ui body.gaia-admin {
+  --nx-bg: #090A0F !important;
+  --nx-panel: #0D0E12 !important;
+  --nx-surface: rgba(255, 255, 255, 0.025) !important;
+  --nx-border: rgba(255, 255, 255, 0.08) !important;
+  --nx-border-strong: rgba(245, 158, 11, 0.35) !important;
+  --nx-input: #07080C !important;
+  --nx-text: #F8FAFC !important;
+  --nx-muted: #94A3B8 !important;
+  --nx-action: #F59E0B !important;
+  --nx-ink: #09090B !important;
+  --nx-accent: #F59E0B !important;
+  --nx-link: #FBBF24 !important;
+  background-color: #090A0F !important;
+  background-image:
+    radial-gradient(ellipse 75% 42% at 50% -6%, rgba(245, 158, 11, 0.08), transparent 72%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 36px 36px, 36px 36px !important;
+  color: #F8FAFC !important;
+}
+html.gaia-ui :is(body.gaia-portal, body.gaia-recovery):not([data-nx-theme="light"]) .nx-topbar {
+  background: rgba(9, 10, 15, 0.86) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  backdrop-filter: blur(16px);
+}
+html.gaia-ui :is(body.gaia-portal, body.gaia-recovery):not([data-nx-theme="light"]) main {
+  background: #0D0E12 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 25px 70px -20px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(245, 158, 11, 0.06) !important;
+}
+html.gaia-ui :is(body.gaia-portal, body.gaia-recovery):not([data-nx-theme="light"]) .nx-intro {
+  background: radial-gradient(ellipse at 18% 12%, rgba(245, 158, 11, 0.08), transparent 65%), #0D0E12 !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+html.gaia-ui :is(body.gaia-portal, body.gaia-recovery):not([data-nx-theme="light"]) :is(.nx-panel, .nx-formpanel, .grid article, #support-form, .ai-chat-thread, .nx-panel-card) {
+  background: rgba(255, 255, 255, 0.02) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 12px !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+html.gaia-ui :is(body.gaia-portal, body.gaia-recovery):not([data-nx-theme="light"]) .grid article:hover,
+html.gaia-ui :is(body.gaia-portal, body.gaia-recovery):not([data-nx-theme="light"]) .nx-panel:hover {
+  border-color: rgba(245, 158, 11, 0.42) !important;
+}
+html.gaia-ui :is(body.gaia-portal, body.gaia-recovery):not([data-nx-theme="light"]) button:not(.secondary):not(.nx-toggle):not(.nx-lang-btn):not(.gx-pill-btn):not(.gaia-legal-close):not(.ai-chat-send) {
+  background: #F59E0B !important;
+  color: #09090B !important;
+  border-color: #F59E0B !important;
+  font-weight: 600 !important;
+  border-radius: 10px !important;
+}
+html.gaia-ui :is(body.gaia-portal, body.gaia-recovery):not([data-nx-theme="light"]) :is(.secondary, .nx-toggle, #refresh, #consultar-projetos, #listar-entregas) {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #F8FAFC !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 10px !important;
+}
+html.gaia-ui :is(body.gaia-portal, body.gaia-recovery):not([data-nx-theme="light"]) :is(input, select, textarea) {
+  background: #07080C !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #F8FAFC !important;
+}
+html.gaia-ui :is(body.gaia-portal, body.gaia-recovery):not([data-nx-theme="light"]) :is(input, select, textarea):focus {
+  border-color: #F59E0B !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22) !important;
+}
+html.gaia-ui :is(body.gaia-portal, body.gaia-recovery):not([data-nx-theme="light"]) :is(a, .nx-eyebrow, .ai-msg-meta) {
+  color: #FBBF24 !important;
+}
+html.gaia-ui :is(body.gaia-portal, body.gaia-recovery):not([data-nx-theme="light"]) .nx-footer {
+  color: #94A3B8 !important;
+}
+

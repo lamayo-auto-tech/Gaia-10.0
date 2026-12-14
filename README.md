@@ -1,3 +1,43 @@
+# GAIA — estado atual (Pandora 3, 14/12/2026)
+
+Sincronização do código de produção da Pandora 3 para a branch `sync/pandora3-20261214`, sem segredos, bancos, dados de clientes, backups, logs, `node_modules` ou venv.
+
+## Arquitetura atual
+
+- Site/portal repaginado servido pela Lambda do portal (`portal-lambda/`) na frente do gateway na Pandora 3 (`portal-gateway/`), com cliente web em `gaia-client/`.
+- Pandora One (`pandora-one/`): backend e UI em `app.py`, chat em streaming com Ollama local.
+- GAIA TAX / GAIA SUPPORT (`gaia-tax/`): API e suporte em Python (pacote `tax`), chat em streaming com Ollama local.
+- Cliente web atual (`gaia-client/`): HTML/CSS/assets do cliente e do admin. O bundle `assets/index-DYuQTR4L.js` foi EXCLUÍDO desta sincronização por conter uma `apiKey` hardcoded detectada na varredura de segredos; ele precisa ser regenerado sem segredo embutido antes de versionar.
+- Lambda do portal (`portal-lambda/index.py`): proxy do site com validação de query string.
+
+## Correção fbclid e parâmetros de rastreamento
+
+A Lambda do portal aceitava apenas `v=` em arquivos estáticos e retornava 400 para qualquer outra query. Agora `fbclid`, `gclid`, `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `ref`, `mc_cid` e `mc_eid` são removidos da query antes da validação; `v=` continua aceito e repassado nas mesmas condições, e qualquer outro parâmetro continua rejeitado com 400. Links de anúncios (ex.: `/?fbclid=...`) voltam a abrir o site.
+
+## Aceleradora Spot com fallback local
+
+Uma instância Spot externa (c7a.8xlarge, 32 vCPU, persistente com stop em interrupção, teto de preço US$ 0,60/h) roda Ollama com `qwen3:8b`, acessível somente pela rede privada a partir da Pandora 3 (security group liberando TCP 11434 apenas do security group da Pandora 3, sem SSH público). Pandora One e GAIA SUPPORT tentam a Spot primeiro (timeout de conexão de 2s, streaming, `num_thread=24`) e, em qualquer falha ou timeout, usam automaticamente o Ollama local atual, sem erro ao usuário. A Pandora 3 não depende da Spot. Host/modelo são configuráveis por `GAIA_SPOT_OLLAMA_HOST`, `GAIA_SPOT_OLLAMA_URL` e `GAIA_SPOT_OLLAMA_MODEL`.
+
+## Amazon Bedrock
+
+A role da Pandora 3 recebeu a inline policy `GaiaBedrockInvoke` (`bedrock:InvokeModel` e `bedrock:InvokeModelWithResponseStream` apenas nos modelos `amazon.nova-lite-v1:0`, `amazon.nova-micro-v1:0`, `mistral.mistral-small-2402-v1:0`, `deepseek.v3.2` e nos inference profiles `us.amazon.nova-lite-v1:0` e `us.amazon.nova-micro-v1:0`). Porém as invocações de teste retornaram `ThrottlingException` (Too many tokens per day) em Nova, Mistral, Qwen e DeepSeek: a cota diária está estourada nesta conta/região, então o Bedrock ainda não é usado em produção. As cotas de tokens/dia e on-demand não são ajustáveis via Service Quotas; a cota ajustável cross-region já tem padrão alto (8.000.000 tokens/min).
+
+## Segurança desta sincronização
+
+Varredura de segredos executada antes do commit (chaves AWS/GitHub/API, tokens, JWT, chaves privadas, URLs de banco com senha e atribuições de segredo): 1 arquivo excluído pelo hit acima e, após a exclusão, 0 hits em 93 arquivos varridos. `LOGIN_CREDENTIALS.md` foi removido nesta branch e não deve voltar ao repositório; ele ainda existe no histórico da master, então as credenciais nele devem ser rotacionadas. Nenhum `.env`, credencial, banco ou dado de cliente foi incluído.
+
+## Pastas sincronizadas
+
+- `pandora-one/` — Pandora One (backend + UI)
+- `gaia-tax/` — GAIA TAX / GAIA SUPPORT (pacote `tax`)
+- `gaia-client/` — cliente web atual (sem o bundle com apiKey)
+- `portal-gateway/` — gateway/TLS do portal e API do portal
+- `portal-lambda/` — Lambda do portal corrigida
+
+O histórico e a documentação anteriores permanecem abaixo.
+
+---
+
 <p align="center"><img src="https://raw.githubusercontent.com/keday49c/Gaia-10.0/feature/gaia-0.7-reconstrucao/desktop/branding/gaia.png" alt="GAIA" width="120" /></p>
 
 # GAIA

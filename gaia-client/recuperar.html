@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="gaia-ui">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>GAIA NEMISIS | Recuperar acesso</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;background:#0b1220;color:#e5edf8;
+font:16px system-ui,sans-serif;
+min-height:100vh;display:grid;place-items:center;
+padding:24px
+}
+main{
+width:100%;max-width:480px;
+background:#162033;border:1px solid #334155;
+padding:32px;border-radius:20px
+}
+h1{font-size:25px}
+small{color:#9fb2cc}
+label{display:block;margin:16px 0 6px}
+input,button{
+width:100%;padding:14px;
+border-radius:8px;font:inherit
+}
+input{
+background:#0b1220;color:white;
+border:1px solid #64748b
+}
+button{
+border:0;background:#2563eb;color:white;
+margin-top:20px;cursor:pointer
+}
+button:disabled{opacity:.6}
+a{color:#93c5fd}
+[hidden]{display:none!important}
+#status{line-height:1.5;min-height:25px}
+</style>
+<script src="/recuperar.js" defer></script>
+<!-- GAIA_NEXUS_START -->
+<link rel="stylesheet" href="/gaia-nexus.css?v=20261214w8">
+<script src="/gaia-nexus.js?v=20261214w8" defer></script>
+<!-- GAIA_NEXUS_END -->
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=gaia-g-20261214">
+<link rel="icon" type="image/png" href="/pandora-one/icon-192.png?v=gaia-g-20261214">
+</head>
+<body class="gaia-recovery">
+<main>
+<!-- GAIA_LAYOUT_V2 --><header class="nx-intro"><span class="nx-eyebrow">Segurança da conta</span><h1>Recupere seu acesso</h1><p>Use o e-mail cadastrado para solicitar um link de recuperação.</p></header><section class="nx-formpanel"><h2>Recuperação de senha</h2>
+
+<form id="request">
+<p>Informe o e-mail cadastrado.</p>
+<label for="email">E-mail</label>
+<input id="email" type="email"
+       autocomplete="email" maxlength="254" required>
+<button type="submit">Solicitar recuperação</button>
+</form>
+
+<form id="reset" hidden>
+<p>Escolha uma nova senha com pelo menos 12 caracteres.</p>
+<label for="password">Nova senha</label>
+<input id="password" type="password"
+       autocomplete="new-password"
+       minlength="12" maxlength="256" required>
+
+<label for="confirmation">Confirme a nova senha</label>
+<input id="confirmation" type="password"
+       autocomplete="new-password"
+       minlength="12" maxlength="256" required>
+
+<button type="submit">Redefinir senha</button>
+</form>
+
+<button id="retry-request" type="button" hidden>Solicitar novo link de recuperação</button>
+
+<p id="status" role="status" aria-live="polite"></p>
+
+<a href="/cliente.html">Voltar ao login</a></section>
+</main>
+</body>
+</html>

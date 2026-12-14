@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="gaia-ui">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>GAIA NEMISIS | Portal do cliente</title>
+<link rel="stylesheet" href="/cliente.css?v=20261214w8">
+<script src="/cliente.js?v=20261214w8" defer></script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/gaia-experience.css?v=20261214w8">
+<script src="/gaia-experience.js?v=20261214w8" defer></script>
+<!-- GAIA_NEXUS_START -->
+<link rel="stylesheet" href="/gaia-nexus.css?v=20261214w8">
+<script src="/gaia-nexus.js?v=20261214w8" defer></script>
+<!-- GAIA_NEXUS_END -->
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=gaia-g-20261214">
+<link rel="icon" type="image/png" href="/pandora-one/icon-192.png?v=gaia-g-20261214">
+</head>
+<body class="gaia-portal">
+<main>
+<header class="nx-intro">
+<span class="nx-eyebrow">Seu ambiente de trabalho</span>
+<h1>Área do cliente</h1>
+<p>Acompanhe seus projetos em tempo real, envie briefings estruturados, baixe entregas ZIP verificadas e conte com suporte contínuo.</p>
+<ul class="nx-features"><li>Painel contínuo em múltiplas abas</li><li>Briefings versionados e pacotes ZIP auditados</li><li>Workspace dedicado e suporte inteligente 24/7</li></ul>
+</header>
+
+<section id="login">
+<h2>Bem-vindo à GAIA</h2>
+<p>Entre com o e-mail da sua conta verificada.</p>
+<form id="login-form">
+<label for="email">E-mail</label>
+<input id="email" type="email" maxlength="254" autocomplete="email" required>
+<label for="senha">Senha</label>
+<input id="senha" type="password" maxlength="256" autocomplete="current-password" required>
+<button type="submit">Entrar na minha conta</button>
+</form>
+<p><a href="/recuperar.html">Esqueci minha senha</a></p>
+<p><a href="/cadastro.html">Criar conta</a> · <a href="/confirmar-email.html">Confirmar e-mail</a> · <a href="/contratar">Catálogo e contratação</a> · <a href="/tax">GAIA TAX</a></p>
+</section>
+
+<section id="dashboard" hidden>
+<div class="nx-panel nx-summary">
+<h2>Resumo da sua conta</h2>
+<p id="vinculo"></p>
+<div class="grid">
+<article><small>Projetos</small><strong id="projetos">0</strong></article>
+<article><small>Chamados abertos</small><strong id="chamados">0</strong></article>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+<button id="refresh" type="button">Atualizar dados</button>
+<a href="/contratar" class="secondary" style="display:inline-flex;align-items:center;padding:10px 14px;border-radius:10px;text-decoration:none;border:1px solid #30445a;">Contratar novo serviço</a>
+<a href="/tax/app" class="secondary" style="display:inline-flex;align-items:center;padding:10px 14px;border-radius:10px;text-decoration:none;border:1px solid #5eead4;color:#5eead4;">Abrir GAIA TAX (Tributário)</a>
+<a id="pandora-one-link" href="/pandora-one" class="secondary" hidden style="display:inline-flex;align-items:center;padding:10px 14px;border-radius:10px;text-decoration:none;border:1px solid #e8b56b;color:#e8b56b;">Abrir Pandora One</a>
+</div>
+</div>
+
+
+<div class="nx-panel" id="gaia-tax-panel">
+<h2>GAIA TAX — Inteligência Tributária (CBS · IBS · IS)</h2>
+<p>Calculadora do Regime Regular da Reforma Tributária, auditoria em lote de XML NF-e modelo 55, revisão humana rastreável, gestão multi-CNPJ e dossiês PDF.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+<a href="/tax/app" class="secondary" style="display:inline-flex;align-items:center;padding:10px 14px;border-radius:10px;text-decoration:none;border:1px solid #5eead4;">Acessar Workspace Tributário</a>
+<a href="/tax/planos" class="secondary" style="display:inline-flex;align-items:center;padding:10px 14px;border-radius:10px;text-decoration:none;border:1px solid #30445a;">Ver Planos GAIA TAX (R$ 49,90–599,90)</a>
+</div>
+<p style="font-size:.82rem;opacity:.82;margin-top:10px;">Baseado no motor open-source da Receita Federal (Licença MIT), não homologado pela RFB.</p>
+</div>
+
+<div class="nx-panel ai-chat-panel" id="client-ai-console">
+<div class="ai-chat-head">
+<div>
+<h2 style="margin:0;">Console de Chat IA em Tempo Real (Ollama qwen3:8b + GUARDIAN)</h2>
+<p style="margin:6px 0 0;opacity:.88;font-size:.92rem;">Chat liberado automaticamente após o cadastro para tirar dúvidas, simular cenários e planejar seu projeto.</p>
+</div>
+<span class="ai-chat-pill">Chat Liberado • Entrega após Pagamento</span>
+</div>
+<div class="ai-chat-thread" id="client-ai-thread" aria-live="polite">
+<div class="ai-msg ai-msg-bot">
+<div class="ai-msg-meta">GUARDIAN · Chat consultivo em tempo real</div>
+<div>Olá! Sua conta já está liberada para conversar em tempo real com nossos agentes IA (GAIA SUPPORT, TAX, HUNTER, SALES, QUALITY, CREATIVE e DEVELOPER). A execução e entrega de projetos ou auditorias fiscais começam assim que o pagamento for confirmado.</div>
+</div>
+</div>
+<form id="client-ai-form" style="margin-top:12px;">
+<label for="client-ai-agent">Agente IA</label>
+<select id="client-ai-agent">
+<option value="SUPPORT">GAIA SUPPORT — Atendimento em Tempo Real</option>
+<option value="TAX">GAIA TAX — Inteligência Tributária (CBS/IBS/IS e NF-e)</option>
+<option value="HUNTER">GAIA HUNTER — Qualificação &amp; Escopo</option>
+<option value="SALES">GAIA SALES — Planos &amp; Proposta Comercial</option>
+<option value="QUALITY">GAIA QUALITY — Revisão &amp; QA</option>
+<option value="CREATIVE">GAIA CREATIVE — Editorial &amp; Design</option>
+<option value="DEVELOPER">GAIA DEVELOPER — Arquitetura &amp; Código</option>
+</select>
+<label for="client-ai-prompt">Sua mensagem para a IA</label>
+<textarea id="client-ai-prompt" rows="3" minlength="3" maxlength="2000" required placeholder="Converse em tempo real com a IA: tire dúvidas técnicas, planeje o escopo do seu projeto ou consulte planos..."></textarea>
+<div class="ai-chat-controls">
+<button id="client-ai-send" type="submit">Conversar com Agente IA</button>
+<button id="client-ai-clear" type="button" class="secondary">Limpar conversa</button>
+</div>
+</form>
+<p class="ai-chat-note">Regra transparente: a conversa consultiva com a IA é livre após o cadastro; entregas técnicas, downloads ZIP, créditos de workspace e auditorias XML/PDF são liberados após confirmação do pagamento.</p>
+</div>
+
+<div class="nx-panel" id="workspace-panel">
+<h2>Assinatura &amp; Workspace Operacional</h2>
+<p id="assinatura-resumo">Carregando dados da assinatura...</p>
+<div class="grid" id="assinatura-quotas">
+<article><small>Marcas</small><strong id="quota-marcas">0 / 0</strong></article>
+<article><small>Canais</small><strong id="quota-canais">0 / 0</strong></article>
+<article><small>Tarefas no ciclo</small><strong id="quota-tarefas">0 / 0</strong></article>
+</div>
+<p id="assinatura-orientacao" style="font-size:.88rem;opacity:.85;margin-top:10px;"></p>
+<form id="workspace-form" hidden style="margin-top:14px;">
+<label for="ws-kind">Recurso no workspace</label>
+<select id="ws-kind" required>
+<option value="brand">Marca</option>
+<option value="channel">Canal</option>
+<option value="task">Tarefa do ciclo</option>
+</select>
+<label for="ws-name">Nome / identificador</label>
+<input id="ws-name" minlength="2" maxlength="120" required placeholder="Ex.: Marca Horizonte ou Canal Instagram">
+<button type="submit">Criar no workspace</button>
+</form>
+<div id="workspace-items" style="margin-top:12px;"></div>
+</div>
+
+<div class="nx-panel">
+<h2>Minhas entregas</h2>
+<p>Downloads privados validados por sessão, titularidade, grant ativo e integridade SHA-256.</p>
+<button id="listar-entregas" type="button">Consultar arquivos disponíveis</button>
+<div id="entregas" aria-live="polite" style="margin-top:12px;"></div>
+</div>
+
+<div class="nx-panel" id="pedidos-panel">
+<h2>Meus pedidos e briefings</h2>
+<p>Acompanhe cada etapa: pagamento, briefing versionado, produção, revisão editorial e entrega final.</p>
+<button id="consultar-pedidos" type="button">Atualizar pedidos</button>
+<div id="pedidos-lista" aria-live="polite" style="margin-top:12px;"></div>
+
+<form id="briefing-form" hidden style="margin-top:16px;">
+<h3>Enviar ou atualizar briefing</h3>
+<label for="briefing-order">Pedido elegível</label>
+<select id="briefing-order" required></select>
+<label for="briefing-title">Marca / Título do projeto</label>
+<input id="briefing-title" minlength="3" maxlength="120" required>
+<label for="briefing-audience">Público-alvo e contexto</label>
+<input id="briefing-audience" maxlength="200" placeholder="Ex.: Pequenas e médias empresas B2B">
+<label for="briefing-details">Objetivo e requisitos detalhados</label>
+<textarea id="briefing-details" minlength="15" maxlength="3000" required></textarea>
+<div id="briefing-data-wrap" hidden>
+<label for="briefing-data">Itens reais do projeto</label>
+<p id="briefing-data-help"></p>
+<textarea id="briefing-data" maxlength="16000" rows="6" placeholder="Uma linha por item"></textarea>
+</div>
+<label for="briefing-attach">Anexo de referência opcional (PDF, PNG, JPG, SVG, CSV, TXT, JSON, XLSX, DOCX até 5 MB — opcional)</label>
+<input id="briefing-attach" type="file" accept=".pdf,.png,.jpg,.jpeg,.svg,.csv,.txt,.json,.xlsx,.docx">
+<label id="briefing-scope-wrap" style="display:flex;align-items:flex-start;gap:8px;margin:10px 0;" hidden>
+<input id="briefing-scope-confirmed" type="checkbox">
+<span>Confirmo expressamente o escopo modular técnico deste software conforme descrito no catálogo antes da produção.</span>
+</label>
+<button type="submit">Enviar briefing para produção</button>
+</form>
+
+<details style="margin-top:18px;">
+<summary style="cursor:pointer;font-weight:700;">Vincular pedido iniciado antes do login</summary>
+<form id="claim-form" style="margin-top:10px;">
+<label for="claim-ref">Referência do pedido (gaia-...)</label>
+<input id="claim-ref" minlength="8" maxlength="100" required placeholder="gaia-...">
+<label for="claim-proof">Token de comprovação do pedido</label>
+<input id="claim-proof" minlength="12" maxlength="256" required placeholder="Token recebido na contratação ou ID do provedor">
+<button type="submit" class="secondary">Comprovar titularidade e vincular</button>
+</form>
+</details>
+</div>
+
+<div class="nx-panel">
+<h2>Meus projetos e chamados</h2>
+<button id="consultar-projetos" type="button">Consultar projetos</button>
+<div id="projetos-lista"></div>
+<div id="chamados-lista"></div>
+<form id="support-form" hidden>
+<label for="support-project">Projeto</label>
+<select id="support-project" required></select>
+<label for="support-title">Assunto</label>
+<input id="support-title" minlength="5" maxlength="160" required>
+<label for="support-description">Descrição</label>
+<textarea id="support-description" minlength="10" maxlength="3000" required></textarea>
+<button type="submit">Abrir chamado</button>
+</form>
+</div>
+
+<button id="logout" class="secondary" type="button">Sair da conta</button>
+</section>
+<p id="status" role="status" aria-live="polite"></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR" class="gaia-ui">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>GAIA NEMISIS | Confirmar e-mail</title>
+<link rel="stylesheet" href="/cadastro.css">
+<script src="/confirmar-email.js" defer></script>
+<!-- GAIA_NEXUS_START -->
+<link rel="stylesheet" href="/gaia-nexus.css?v=20261214w8">
+<script src="/gaia-nexus.js?v=20261214w8" defer></script>
+<!-- GAIA_NEXUS_END -->
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=gaia-g-20261214">
+<link rel="icon" type="image/png" href="/pandora-one/icon-192.png?v=gaia-g-20261214">
+</head>
+<body class="gaia-recovery">
+<main>
+<header class="nx-intro">
+<span class="nx-eyebrow">Ativação da conta</span>
+<h1>Confirmar endereço de e-mail</h1>
+<p>Valide seu e-mail para liberar o acesso autenticado ao portal do cliente.</p>
+</header>
+<section class="nx-formpanel">
+<div id="confirm-panel" hidden>
+<h2>Ativação pronta</h2>
+<p>Clique no botão abaixo para confirmar seu endereço de e-mail.</p>
+<form id="confirm-form">
+<button type="submit">Confirmar meu e-mail</button>
+</form>
+</div>
+
+<div id="verified-panel" hidden>
+<h2>E-mail confirmado</h2>
+<p>Sua conta está ativa. Agora você já pode acessar o portal.</p>
+<p><a href="/cliente.html">Entrar na área do cliente</a></p>
+</div>
+
+<div id="resend-panel">
+<h2>Reenviar link de confirmação</h2>
+<p>Se o link expirou ou não chegou, informe seu e-mail para solicitar um novo envio.</p>
+<form id="resend-form">
+<label for="resend-email">E-mail</label>
+<input id="resend-email" type="email" autocomplete="email" maxlength="254" required>
+<button type="submit" class="secondary">Reenviar link de confirmação</button>
+</form>
+</div>
+
+<p id="status" role="status" aria-live="polite"></p>
+<p><a href="/cliente.html">Voltar ao login</a> · <a href="/cadastro.html">Criar conta</a></p>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR" class="gaia-ui">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>GAIA NEMISIS | Criar conta</title>
+<link rel="stylesheet" href="/cadastro.css">
+<script src="/cadastro.js?v=20261214w8" defer></script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/gaia-experience.css?v=20261214w8">
+<script src="/gaia-experience.js?v=20261214w8" defer></script>
+<!-- GAIA_NEXUS_START -->
+<link rel="stylesheet" href="/gaia-nexus.css?v=20261214w8">
+<script src="/gaia-nexus.js?v=20261214w8" defer></script>
+<!-- GAIA_NEXUS_END -->
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=gaia-g-20261214">
+<link rel="icon" type="image/png" href="/pandora-one/icon-192.png?v=gaia-g-20261214">
+</head>
+<body class="gaia-portal">
+<main>
+<header class="nx-intro">
+<span class="nx-eyebrow">Acesso do titular</span>
+<h1>Crie sua conta</h1>
+<p>Cadastre seus dados e confirme seu e-mail para acessar a área do cliente.</p>
+</header>
+<section class="nx-formpanel" aria-label="Cadastro de conta">
+<h2>Dados do titular</h2>
+<form id="register-form">
+<label for="nome">Nome completo</label>
+<input id="nome" type="text" autocomplete="name" minlength="2" maxlength="120" required>
+
+<label for="email">E-mail</label>
+<input id="email" type="email" autocomplete="email" maxlength="254" required>
+
+<label for="senha">Senha</label>
+<input id="senha" type="password" autocomplete="new-password" minlength="12" maxlength="256" required>
+<p class="hint">Mínimo de 12 caracteres.</p>
+
+<label for="confirmacao">Confirme a senha</label>
+<input id="confirmacao" type="password" autocomplete="new-password" minlength="12" maxlength="256" required>
+
+<div class="consent-row">
+<input id="consent" type="checkbox" required>
+<label for="consent">Li e concordo com os <a href="/termos.html" data-legal-doc="termos">Termos de Uso (versão 2026-12-01)</a> e a <a href="/privacidade.html" data-legal-doc="privacidade">Política de Privacidade (versão 2026-12-01)</a>, autorizando o envio de e-mail transacional para ativação da conta. <button type="button" id="open-legal-btn" class="secondary" style="padding:4px 10px;font-size:0.82rem;margin-left:6px;">Ler termos por escrito</button></label>
+</div>
+
+<button type="submit">Criar minha conta</button>
+</form>
+
+<p id="status" role="status" aria-live="polite"></p>
+<p id="next-links" hidden><a href="/confirmar-email.html">Não recebeu? Reenviar link de confirmação</a></p>
+<p><a href="/cliente.html">Já tenho conta</a> · <a href="/recuperar.html">Recuperar senha</a></p>
+</section>
+</main>
+
+<div id="legal-modal" class="gaia-legal-modal" hidden role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+  <div class="gaia-legal-card">
+    <div class="gaia-legal-head">
+      <h2 id="legal-modal-title" style="margin:0;">Termos Legais &amp; LGPD — GAIA NEMISIS / GAIA TAX</h2>
+      <button type="button" id="legal-modal-close" class="secondary">Fechar</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <button type="button" class="secondary" data-legal-tab="termos">Termos de Uso (CDC / Software)</button>
+      <button type="button" class="secondary" data-legal-tab="privacidade">Política de Privacidade (LGPD)</button>
+      <a id="legal-modal-full-link" href="/termos.html" target="_blank" rel="noopener" style="align-self:center;margin-left:auto;">Abrir página completa</a>
+    </div>
+    <div id="legal-modal-body" class="gaia-legal-body">Carregando documento legal...</div>
+    <div class="gaia-legal-foot">
+      <button type="button" id="legal-modal-accept">Li e concordo com os Termos</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

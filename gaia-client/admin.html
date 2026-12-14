@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="pt-BR" class="gaia-ui">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GAIA NEMISIS | Centro de Comando Administrativo</title>
+  <link rel="stylesheet" href="/admin.css">
+  <link rel="stylesheet" href="/gaia-nexus.css?v=20261214w8">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=gaia-g-20261214">
+<link rel="icon" type="image/png" href="/pandora-one/icon-192.png?v=gaia-g-20261214">
+</head>
+<body class="gaia-admin">
+  <div id="auth-gate" class="auth-gate">
+    <div class="auth-card">
+      <div class="brand-row">
+        <span class="pulse-dot"></span>
+        <span class="brand-title">GAIA NEMISIS // ADMIN OPS</span>
+      </div>
+      <h1>Acesso Exclusivo de Administrador</h1>
+      <p class="muted">Painel técnico de governança 24/7, telemetria dos 13 agentes (autonomia individual e conjunta), DEVELOPER EVOLUTION CORE, homologação comercial, auto-reparo e auditoria. Restrito à conta autorizada.</p>
+      <form id="admin-login-form" class="login-form">
+        <label for="admin-email">E-mail administrador</label>
+        <input id="admin-email" type="email" autocomplete="username" placeholder="usaesuporte@gmail.com" required>
+        <label for="admin-password">Senha</label>
+        <input id="admin-password" type="password" autocomplete="current-password" required>
+        <button id="admin-login-btn" type="submit" class="btn-primary">Autenticar no Centro de Comando</button>
+        <p id="admin-login-status" class="status-msg" role="status" aria-live="polite"></p>
+      </form>
+      <div class="auth-links">
+        <a href="/cliente.html">Área do cliente</a>
+        <a href="/contratar">Catálogo público</a>
+        <a href="/recuperar.html">Recuperar acesso</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="admin-shell" class="admin-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="pulse-dot" id="global-health-dot"></span>
+        <div>
+          <div class="brand-title">GAIA NEMISIS <span class="sep">//</span> MISSION CONTROL</div>
+          <div class="sub-mono" id="host-meta">Pandora 3 • us-east-1 • Ollama qwen3:30b-a3b + qwen3:8b • 13 agentes + Bounded Full-Stack</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="pill" id="global-health-pill">CARREGANDO</span>
+        <span class="pill pill-dim mono" id="admin-identity-pill">usaesuporte@gmail.com</span>
+        <a href="/admin/tax/precos" class="btn-ghost" style="text-decoration:none;">Preços TAX</a>
+        <a href="/admin/tax/operacao" class="btn-ghost" style="text-decoration:none;">Operação TAX</a>
+        <a href="/admin/tax/whatsapp" class="btn-ghost" style="text-decoration:none;">WhatsApp IA</a>
+        <button id="btn-refresh" type="button" class="btn-ghost">Atualizar</button>
+        <button id="btn-logout" type="button" class="btn-danger">Sair</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="kpi-strip" id="kpi-strip"></section>
+
+      <nav class="tabs" role="tablist" aria-label="Módulos administrativos">
+        <button type="button" class="tab active" data-tab="infra">Infraestrutura &amp; 24/7</button>
+        <button type="button" class="tab" data-tab="agents">13 Agentes &amp; Console IA</button>
+        <button type="button" class="tab" data-tab="commercial">Catálogo 10/10 &amp; Financeiro</button>
+        <button type="button" class="tab" data-tab="prospecting">Prospecção, CRM &amp; PNCP</button>
+        <button type="button" class="tab" data-tab="governance">Backups, Release &amp; Auditoria</button>
+      </nav>
+
+      <section id="panel-infra" class="tab-panel active">
+        <div class="grid-2">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Estabilidade Contínua 24h (operacao.jsonl)</h2>
+              <span class="mono muted" id="history-summary">—</span>
+            </div>
+            <div id="stability-bars" class="stability-bars" aria-label="Linha do tempo de saúde"></div>
+            <div id="host-resources" class="kv-grid"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Auto-Reparo Delimitado (Bounded Self-Healing)</h2>
+              <span class="pill pill-ok" id="selfheal-pill">ATIVO</span>
+            </div>
+            <div id="selfheal-summary" class="kv-grid"></div>
+            <h3>Alertas de Operador / Circuit Breaker</h3>
+            <div id="selfheal-alerts" class="list-box"></div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Serviços Systemd, Timers &amp; Checks do Watchdog</h2>
+            <span class="mono muted" id="watchdog-ts">—</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Componente / Check</th><th>Estado</th><th>Detalhe / Latência</th></tr>
+              </thead>
+              <tbody id="watchdog-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="panel-agents" class="tab-panel">
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Matriz Viva dos 13 Agentes GAIA (6 IA + 7 Determinísticos • Individual &amp; Conjunta)</h2>
+            <span class="mono" id="agents-count-badge">—</span>
+          </div>
+          <div id="agents-grid" class="agents-grid"></div>
+        </article>
+
+        <article class="panel" id="devcore-panel">
+          <div class="panel-head">
+            <h2>DEVELOPER EVOLUTION CORE (Pandora 3 • Multidisciplinar)</h2>
+            <span class="pill pill-dim" id="devcore-status-pill">—</span>
+          </div>
+          <div id="devcore-kv" class="kv-grid"></div>
+          <div class="grid-2" style="margin-top:12px">
+            <div>
+              <h3>9 Linguagens Ativas</h3>
+              <div id="devcore-langs" class="list-box"></div>
+            </div>
+            <div>
+              <h3>Verificação Estrutural, Formal &amp; Testes</h3>
+              <div id="devcore-verifiers" class="list-box"></div>
+            </div>
+          </div>
+          <h3 style="margin-top:14px">Auto-Evolução Controlada (Bounded Self-Deploy • GUARDIAN + AUTHORIZER + Rollback)</h3>
+          <div id="selfdeploy-kv" class="kv-grid"></div>
+          <div id="selfdeploy-recent" class="list-box" style="margin-top:8px"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Console Técnico de Execução de Agentes IA (Ollama qwen3:30b-a3b / qwen3:8b + GUARDIAN)</h2>
+            <span class="pill pill-dim">Somente Rascunho Auditado • Zero Disparo Externo</span>
+          </div>
+          <form id="agent-run-form" class="console-form">
+            <div class="console-row">
+              <div>
+                <label for="console-agent">Agente IA</label>
+                <select id="console-agent">
+                  <option value="HUNTER">GAIA HUNTER — Qualificação</option>
+                  <option value="SALES">GAIA SALES — Proposta Comercial</option>
+                  <option value="QUALITY">GAIA QUALITY — Revisão &amp; QA</option>
+                  <option value="SUPPORT">GAIA SUPPORT — Atendimento</option>
+                  <option value="CREATIVE">GAIA CREATIVE — Editorial &amp; Design</option>
+                  <option value="DEVELOPER">GAIA DEVELOPER — Arquitetura &amp; Código</option>
+                </select>
+              </div>
+              <div class="console-actions">
+                <button id="console-run-btn" type="submit" class="btn-primary">Executar Agente</button>
+              </div>
+            </div>
+            <label for="console-prompt">Prompt técnico / briefing de teste</label>
+            <textarea id="console-prompt" rows="3" maxlength="2000" placeholder="Ex.: Analise o escopo técnico de um projeto de site institucional com formulário inbound para clínica odontológica..." required></textarea>
+          </form>
+          <pre id="console-output" class="terminal-out" aria-live="polite">Aguardando comando administrativo...</pre>
+        </article>
+      </section>
+
+      <section id="panel-commercial" class="tab-panel">
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Homologação Comercial dos 10 Produtos</h2>
+            <span class="mono" id="readiness-summary">—</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Serviço</th>
+                  <th>Produção</th>
+                  <th>Qualidade</th>
+                  <th>Entrega</th>
+                  <th>Habilitado</th>
+                  <th>Release Ready</th>
+                  <th>Referência Auditável (SHA-256)</th>
+                </tr>
+              </thead>
+              <tbody id="services-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <div class="grid-2">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Financeiro &amp; Mercado Pago (Somente Leitura)</h2>
+              <span class="pill pill-ok">PRODUÇÃO LIVE</span>
+            </div>
+            <div id="finance-kv" class="kv-grid"></div>
+            <h3>Resumo por SKU</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>SKU</th><th>Fase</th><th>Pedidos</th><th>Elegíveis</th></tr></thead>
+                <tbody id="orders-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h2>QA Funcional de Soluções &amp; Entrega Privada</h2>
+              <span class="mono" id="solqa-badge">—</span>
+            </div>
+            <div id="solqa-kv" class="kv-grid"></div>
+            <h3>Relatórios de Homologação (/var/lib/gaia-homologacao)</h3>
+            <div id="homolog-list" class="list-box mono"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="panel-prospecting" class="tab-panel">
+        <div class="grid-2">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>CRM, Leads Inbound &amp; Comunicação Comercial</h2>
+              <span class="pill pill-ok" id="mail-inbound-pill">INBOUND ATIVO</span>
+            </div>
+            <div id="crm-kv" class="kv-grid"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Fila Operacional &amp; Suporte do Portal</h2>
+              <span class="mono" id="queue-total-badge">—</span>
+            </div>
+            <div id="queue-kv" class="kv-grid"></div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Dossiê Acionável PNCP (Triagem Humana — Sem Raspagem Privada)</h2>
+            <div class="filter-row">
+              <select id="pncp-service-filter" aria-label="Filtrar por serviço">
+                <option value="">Todos os serviços</option>
+                <option value="SYSTEM">SYSTEM</option>
+                <option value="SITE">SITE</option>
+                <option value="AUTOMATION">AUTOMATION</option>
+                <option value="PDF">PDF</option>
+                <option value="EBOOK">EBOOK</option>
+                <option value="DESIGN">DESIGN</option>
+              </select>
+              <span class="mono muted" id="pncp-meta">—</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Órgão</th><th>Referência</th><th>Serviços</th><th>Fit</th><th>Prazo</th><th>Ação</th></tr>
+              </thead>
+              <tbody id="pncp-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel" id="private-opp-panel">
+          <div class="panel-head">
+            <h2>Corretor de Oportunidades Privadas &amp; Sistema S (AUTHORIZER+GUARDIAN 24/7)</h2>
+            <span class="mono muted" id="private-opp-meta">—</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Fonte</th><th>Entidade</th><th>Tipo</th><th>Serviços</th><th>Fit</th><th>Estágio Pipeline</th><th>Link</th></tr>
+              </thead>
+              <tbody id="private-opp-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="panel-governance" class="tab-panel">
+        <div class="grid-2">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Backups &amp; Drill Real de Restauração Isolada</h2>
+              <span class="pill pill-ok" id="drill-pill">—</span>
+            </div>
+            <div id="backup-kv" class="kv-grid"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Manifesto SHA-256 de Release &amp; Rollback</h2>
+              <span class="pill pill-ok" id="manifest-pill">—</span>
+            </div>
+            <div id="manifest-kv" class="kv-grid"></div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Trilha de Auditoria Administrativa (admin_audit_log)</h2>
+            <span class="mono muted">Últimos 25 eventos</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Timestamp (UTC)</th><th>Ação</th><th>Detalhes</th></tr></thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+  <script src="/admin.js"></script>
+</body>
+</html>

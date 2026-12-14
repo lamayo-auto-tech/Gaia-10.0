@@ -1,0 +1,75 @@
+{
+  "generated_at": "v0",
+  "license": "MIT",
+  "upstream_repositories": {
+    "calculadora-rtc-regime-regular": {
+      "url": "https://github.com/ReceitaFederal/calculadora-rtc-regime-regular.git",
+      "version": "1.7.3",
+      "commit": "0d4b073da96db8d015e50736d1552bbc7623224e",
+      "license_sha256": "a7a1edfbccb25bddb31014c650df29d200bcebb894f2711b8d0311c4c5827790",
+      "jdk": "Eclipse Temurin 25.0.5.1 (isolated /opt/gaia-tax/jdk-25)",
+      "jar_sha256": "c9ff35dc3e1e2bab1763556f9f1d0f1cff9c0f18ecd0cfe3e7b34c8312221230",
+      "sqlite_db_sha256": "f7abb49befc62a81f09164b5942e05864ad48ab5fae31d8c97c5f0c48cc0f3ac",
+      "release_path": "/opt/gaia-tax/releases/rtc-regular-1.7.3-0d4b073d",
+      "build_metrics": {
+        "jar": "target/api-regime-geral.jar",
+        "tests_total": 1314,
+        "tests_failures": 0,
+        "tests_errors": 0,
+        "tests_skipped": 10,
+        "jacoco": {
+          "INSTRUCTION": {
+            "covered": 21054,
+            "missed": 3269
+          },
+          "BRANCH": {
+            "covered": 1621,
+            "missed": 612
+          },
+          "LINE": {
+            "covered": 4419,
+            "missed": 644
+          },
+          "COMPLEXITY": {
+            "covered": 1622,
+            "missed": 712
+          },
+          "METHOD": {
+            "covered": 1030,
+            "missed": 169
+          },
+          "CLASS": {
+            "covered": 361,
+            "missed": 59
+          }
+        }
+      },
+      "reference_verification": {
+        "observabilidade_200": true,
+        "integral_422": true,
+        "item4_error_code": "REG-011",
+        "totals": {
+          "IS": "15.00",
+          "IBS": "0.64",
+          "CBS": "56.76"
+        },
+        "x_warning_dados_simulados": "6"
+      },
+      "status": "built_verified_local_loopback_disabled_in_product_flags"
+    },
+    "calculadora-rtc-simples-nacional": {
+      "url": "https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional.git",
+      "version": "1.0.2",
+      "commit": "a926d5a76095ac0295a6612a9a54db7ffead2396",
+      "status": "cloned_and_audited_not_started_TAX_SIMPLES=false"
+    },
+    "calculadora-rtc-gerador-danfse": {
+      "url": "https://github.com/ReceitaFederal/calculadora-rtc-gerador-danfse.git",
+      "version": "1.0.0",
+      "commit": "8d79e6b2f7fad6375340afcb51c85ed370c64a14",
+      "go_required": "1.27",
+      "host_go": "1.22.2",
+      "status": "cloned_and_audited_requires_go_1_27_not_started_TAX_DANFSE=false"
+    }
+  }
+}
