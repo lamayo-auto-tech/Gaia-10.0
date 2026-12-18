@@ -16,7 +16,7 @@ STATIC = {'/assets/gaia-inline-1.js','/assets/gaia-inline-2.js','/gaia-mobile-li
 PRIVATE_GET = {
     '/auth/me', '/api/portal/resumo', '/api/portal/detalhes',
     '/api/portal/entregas', '/api/portal/pedidos', '/api/portal/assinatura',
-    '/api/admin/overview', '/api/admin/users', '/api/portal/lgpd/export',
+    '/api/admin/overview', '/api/admin/users', '/api/client/admin/users', '/api/portal/lgpd/export',
 }
 POST_ROUTES = {
     '/auth/google',
