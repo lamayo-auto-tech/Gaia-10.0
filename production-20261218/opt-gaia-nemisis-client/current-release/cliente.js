@@ -583,7 +583,7 @@ const CLIENT_CHAT_STATE = { history: [] };
 
 function sanitizeClientChatText(value, maxLength = 2000) {
     return String(value == null ? "" : value)
-        .replace(/[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f]/g, "")
+        .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "")
         .trim()
         .slice(0, maxLength);
 }
