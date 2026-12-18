@@ -4,7 +4,11 @@ import { saveToken } from '@/lib/api';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 
-export default function Welcome() {
+interface WelcomeProps {
+  onEnterLogin: () => void;
+}
+
+export default function Welcome({ onEnterLogin }: WelcomeProps) {
   const [, setLocation] = useLocation();
   const [loading, setLoading] = useState<'guest' | 'login' | null>(null);
 
@@ -38,8 +42,7 @@ export default function Welcome() {
 
   const handleLoginReal = () => {
     setLoading('login');
-    // Redirecionar para página de login
-    setLocation('/login');
+    onEnterLogin();
   };
 
   return (

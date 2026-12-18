@@ -18,15 +18,17 @@ function Router({
   onLogin,
   onLogout,
   showWelcome,
+  onEnterLogin,
 }: {
   isLoggedIn: boolean;
   isAdmin: boolean;
   onLogin: () => void;
   onLogout: () => void;
   showWelcome: boolean;
+  onEnterLogin: () => void;
 }) {
   if (showWelcome) {
-    return <Welcome />;
+    return <Welcome onEnterLogin={onEnterLogin} />;
   }
 
   if (!isLoggedIn) {
@@ -78,6 +80,12 @@ function App() {
     setIsLoggedIn(true);
   };
 
+  const handleEnterLogin = () => {
+    // O botão "Fazer Login" da tela de boas-vindas precisa liberar o formulário.
+    localStorage.setItem("gaia_welcome_shown", "true");
+    setShowWelcome(false);
+  };
+
   const handleLogout = () => {
     localStorage.removeItem("gaia_admin");
     localStorage.removeItem("gaia_token");
@@ -96,6 +104,7 @@ function App() {
             onLogin={handleLogin}
             onLogout={handleLogout}
             showWelcome={showWelcome}
+            onEnterLogin={handleEnterLogin}
           />
         </TooltipProvider>
       </ThemeProvider>

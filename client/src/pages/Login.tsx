@@ -83,16 +83,7 @@ export default function Login({ onLoginSuccess }: LoginProps) {
     setLoading(true);
 
     try {
-      // Verifica credenciais de admin
-      if (email === 'admin' && password === 'senha123') {
-        // Admin login
-        localStorage.setItem('gaia_admin', 'true');
-        setLoading(false);
-        onLoginSuccess();
-        return;
-      }
-
-      // Login regular
+      // Login regular (sem credencial fixa no cliente; o acesso é validado pela API)
       if (!email || !password) {
         setError('E-mail e senha são obrigatórios');
         setLoading(false);

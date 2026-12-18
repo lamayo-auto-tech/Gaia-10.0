@@ -125,7 +125,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
 
         <div className="bg-white rounded-lg shadow-lg p-8">
           <h2 className="text-2xl font-bold text-gray-800 mb-6">
-            Configuracao de Chaves de API
+            Configuração de Chaves de API
           </h2>
 
           <div className="space-y-6">
@@ -142,7 +142,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                 disabled={loading}
               />
               <p className="text-xs text-gray-500 mt-1">
-                Sera criptografada e armazenada com seguranca
+                Será criptografada e armazenada com segurança
               </p>
             </div>
 
@@ -159,7 +159,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                 disabled={loading}
               />
               <p className="text-xs text-gray-500 mt-1">
-                Sera criptografada e armazenada com seguranca
+                Será criptografada e armazenada com segurança
               </p>
             </div>
 
@@ -176,7 +176,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                 disabled={loading}
               />
               <p className="text-xs text-gray-500 mt-1">
-                Sera criptografada e armazenada com seguranca
+                Será criptografada e armazenada com segurança
               </p>
             </div>
 
@@ -196,21 +196,21 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                 )}
               </Button>
               <p className="text-xs text-gray-500 mt-2">
-                As chaves serao criptografadas com AES-256 no backend
+                As chaves serão criptografadas com AES-256 no backend
               </p>
             </div>
           </div>
 
           <div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <h3 className="font-semibold text-blue-900 mb-2">
-              Info Informacoes de Seguranca
+              Informações de Segurança
             </h3>
             <ul className="text-sm text-blue-800 space-y-1">
-              <li>• Suas chaves sao criptografadas com AES-256 no backend</li>
-              <li>• Armazenadas com seguranca no banco de dados PostgreSQL</li>
-              <li>• Acessadas apenas com seu JWT valido</li>
-              <li>• Todos os acessos sao registrados em logs</li>
-              <li>• Rate limiting protege contra ataques de forca bruta</li>
+              <li>• Suas chaves são criptografadas com AES-256 no backend</li>
+              <li>• Armazenadas com segurança no banco de dados PostgreSQL</li>
+              <li>• Acessadas apenas com seu JWT válido</li>
+              <li>• Todos os acessos são registrados em logs</li>
+              <li>• Rate limiting protege contra ataques de força bruta</li>
             </ul>
           </div>
 
