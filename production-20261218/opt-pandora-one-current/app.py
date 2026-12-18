@@ -33,6 +33,7 @@ ANTIGRAVITY_SLOT = threading.BoundedSemaphore(3)
 SLOT = CHAT_SLOT
 
 CHAT_LLM_URL = "http://127.0.0.1:11436/api/chat"
+CHAT_FALLBACK_LLM_URL = "http://127.0.0.1:11434/api/chat"
 VOICE_LLM_URL = "http://127.0.0.1:11436/api/chat"
 _LOCAL_OLLAMA_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -1142,8 +1143,22 @@ def select_stream_route(text, mode="chat", has_attachments=False, has_project=Fa
         or _CODE_INTENT_RE.search(low)
     )
     if deep:
-        return CHAT_LLM_URL, MODEL, CHAT_SLOT, 1024, 6, FAST_SYSTEM, VOICE_LLM_URL
-    return CHAT_LLM_URL, FAST_MODEL, CHAT_SLOT, 420, 4, FAST_SYSTEM, VOICE_LLM_URL
+        return CHAT_LLM_URL, MODEL, CHAT_SLOT, 1024, 6, FAST_SYSTEM, CHAT_FALLBACK_LLM_URL
+    return CHAT_LLM_URL, FAST_MODEL, CHAT_SLOT, 420, 4, FAST_SYSTEM, CHAT_FALLBACK_LLM_URL
+
+
+def _chat_stream_targets(url, model_name, fallback_url, spot_reachable=False):
+    """Build an ordered primary/optional-Spot/local-fallback route list."""
+    targets = [(url, model_name)]
+    if url == CHAT_LLM_URL and spot_reachable:
+        targets.insert(0, (SPOT_OLLAMA_URL, SPOT_OLLAMA_MODEL))
+    if fallback_url and fallback_url != url:
+        targets.append((fallback_url, FAST_MODEL))
+    return targets
+
+
+def _should_failover_empty(answer, target_index, target_count):
+    return not str(answer or "").strip() and target_index + 1 < target_count
 
 
 def _strip_live_think(raw_text):
@@ -1243,11 +1258,10 @@ def chat_stream(
     if not slot.acquire(timeout=45):
         raise RuntimeError("chat_temporarily_busy")
     try:
-        targets = [(url, model_name)]
-        if url == CHAT_LLM_URL and _spot_ollama_reachable():
-            targets.insert(0, (SPOT_OLLAMA_URL, SPOT_OLLAMA_MODEL))
-        if fallback_url != url:
-            targets.append((fallback_url, FAST_MODEL))
+        targets = _chat_stream_targets(
+            url, model_name, fallback_url,
+            spot_reachable=(url == CHAT_LLM_URL and _spot_ollama_reachable()),
+        )
 
         last_err = None
         for idx, (target_url, target_model) in enumerate(targets):
@@ -1312,6 +1326,11 @@ def chat_stream(
                     return "", {"model": used_model, "ttft_ms": ttft_ms}
                 if prev_visible.strip():
                     break
+                if _should_failover_empty(prev_visible, idx, len(targets)):
+                    logging.warning(
+                        "stream_lane_empty_failover from=%s model=%s next=%s",
+                        target_url, target_model, targets[idx + 1][0],
+                    )
             except Exception as exc:
                 last_err = exc
                 if cancel_event and cancel_event.is_set():
