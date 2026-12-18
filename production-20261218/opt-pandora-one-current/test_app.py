@@ -23,4 +23,13 @@ class Tests(unittest.TestCase):
         with app.db() as d: self.assertEqual(d.execute("SELECT state FROM proposals WHERE id=?",(pid,)).fetchone(),("pending_review",))
     def test_unknown_target(self):
         with self.assertRaises(ValueError): app.propose(dict(self.c,role="admin"),"other","test")
+    def test_chat_uses_independent_local_fallback_without_spot(self):
+        targets=app._chat_stream_targets(app.CHAT_LLM_URL,app.FAST_MODEL,app.CHAT_FALLBACK_LLM_URL,spot_reachable=False)
+        self.assertEqual(targets,[("http://127.0.0.1:11436/api/chat",app.FAST_MODEL),("http://127.0.0.1:11434/api/chat",app.FAST_MODEL)])
+        self.assertFalse(any(url==app.SPOT_OLLAMA_URL for url,_ in targets))
+    def test_empty_chat_completion_advances_to_local_fallback(self):
+        self.assertTrue(app._should_failover_empty("",0,2))
+        self.assertTrue(app._should_failover_empty("   ",0,2))
+        self.assertFalse(app._should_failover_empty("Resposta válida",0,2))
+        self.assertFalse(app._should_failover_empty("",1,2))
 if __name__=="__main__": unittest.main()
