@@ -1,41 +1,35 @@
-"""Regression tests for private portal route registration."""
-import ast
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-GATEWAY = ROOT / "opt-gaia-public-portal" / "gateway.py"
+SERVER = ROOT / "opt-gaia-portal-api" / "server.py"
 
 
-def assignments(source: str) -> dict:
-    tree = ast.parse(source)
-    found = {}
-    for node in tree.body:
-        if isinstance(node, ast.Assign):
-            for target in node.targets:
-                if isinstance(target, ast.Name) and target.id in {"PRIVATE_GET", "AUTH_POST"}:
-                    found[target.id] = ast.literal_eval(node.value)
-    return found
-
-
-class TestGatewayPrivateRoutes(unittest.TestCase):
+class TestAdminUsersAliasBackend(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.source = GATEWAY.read_text(encoding="utf-8")
-        cls.registry = assignments(cls.source)
+        cls.source = SERVER.read_text(encoding="utf-8")
 
-    def test_client_admin_users_alias_is_private(self):
-        self.assertIn("/api/client/admin/users", self.registry["PRIVATE_GET"])
-        self.assertIn("/api/admin/users", self.registry["PRIVATE_GET"])
-        self.assertIn("path.path in ('/api/admin/users', '/api/client/admin/users') and re.fullmatch", self.source)
+    def test_alias_dispatches_to_the_same_admin_handler(self):
+        self.assertIn(
+            "if self.path.split('?')[0] in ('/api/admin/users', '/api/client/admin/users'):",
+            self.source,
+        )
 
-    def test_sensitive_post_routes_remain_authenticated(self):
-        self.assertIn("/api/admin/users/delete", self.registry["AUTH_POST"])
-        self.assertIn("/api/portal/lgpd/delete", self.registry["AUTH_POST"])
+    def test_admin_list_requires_admin_before_database_reads(self):
+        start = self.source.index("def _handle_admin_users_list(self):")
+        end = self.source.index("def _handle_admin_users_delete(self):", start)
+        handler = self.source[start:end]
+        self.assertIn("subject, info = self._require_admin()", handler)
+        self.assertIn("if not subject:", handler)
+        self.assertLess(handler.index("self._require_admin()"), handler.index("auth_query("))
 
-    def test_private_registry_participates_in_auth_gate(self):
-        self.assertIn("path.path in PRIVATE_GET", self.source)
-        self.assertIn("needs_auth = not guest_ok", self.source)
+    def test_admin_delete_remains_admin_protected(self):
+        start = self.source.index("def _handle_admin_users_delete(self):")
+        end = self.source.index("def _handle_lgpd_export(self):", start)
+        handler = self.source[start:end]
+        self.assertIn("subject, info = self._require_admin()", handler)
+        self.assertIn("if not subject:", handler)
 
 
 if __name__ == "__main__":
