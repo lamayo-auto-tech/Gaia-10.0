@@ -1,4 +1,4 @@
-/* GAIA-10.0 Canonical i18n, Price/Provider Single Source & Selector (Zero setInterval / Zero MutationObserver) */
+/* GAIA-10.0 Canonical i18n, Price/Provider Single Source & Selector (Single-pass DOM init) */
 (function (global) {
   'use strict';
   if (global.__GAIA_CANONICAL_LOADED__) return;

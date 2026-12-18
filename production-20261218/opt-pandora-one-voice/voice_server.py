@@ -283,7 +283,7 @@ def synth(text, audio_format="mp3", voice_name=None, lang=None):  # _gaia_voice_
     global _kokoro, _piper
     chosen_voice = str(voice_name or DEFAULT_KOKORO_VOICE).strip().lower()
     _en = str(lang or '').lower().startswith('en')
-    if _en and chosen_voice not in ('af_heart','am_michael','bf_emma'): chosen_voice='af_heart'
+    if _en and chosen_voice not in ('af_heart','am_michael'): chosen_voice='af_heart'
     if chosen_voice not in ALLOWED_KOKORO_VOICES:
         chosen_voice = DEFAULT_KOKORO_VOICE
     wav_bytes = None
