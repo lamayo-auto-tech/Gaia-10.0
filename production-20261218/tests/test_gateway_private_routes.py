@@ -27,7 +27,7 @@ class TestGatewayPrivateRoutes(unittest.TestCase):
     def test_client_admin_users_alias_is_private(self):
         self.assertIn("/api/client/admin/users", self.registry["PRIVATE_GET"])
         self.assertIn("/api/admin/users", self.registry["PRIVATE_GET"])
-        self.assertRegex(self.source, r"path\\.path in \\(\x27/api/admin/users\x27, \'/api/client/admin/users\x27\\) and re\\.fullmatch")
+        self.assertIn("path.path in ('/api/admin/users', '/api/client/admin/users') and re.fullmatch", self.source)
 
     def test_sensitive_post_routes_remain_authenticated(self):
         self.assertIn("/api/admin/users/delete", self.registry["AUTH_POST"])
