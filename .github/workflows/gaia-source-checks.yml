@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - "audit/**"
+      - "fix/**"
     paths:
       - "production-20261218/**"
       - ".github/workflows/gaia-source-checks.yml"
+  workflow_dispatch:
   pull_request:
     paths:
       - "production-20261218/**"
@@ -33,6 +35,7 @@ jobs:
           node-version: "24"
       - name: Run GAIA regression suite and capture diagnostics
         shell: bash
+        working-directory: ${{ github.workspace }}
         run: |
           set +e
           python -m unittest discover -s production-20261218/tests -p "test_*.py" -v 2>&1 | tee gaia-test-output.txt
