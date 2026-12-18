@@ -102,6 +102,10 @@ def _tax_sec_bridge():
 OLLAMA_CHAT_URL = os.environ.get("GAIA_OLLAMA_CHAT_URL", "http://127.0.0.1:11434/api/chat")
 OLLAMA_CHAT_MODEL = os.environ.get("GAIA_CLIENT_CHAT_MODEL", "pandora-one:1.5b")
 OLLAMA_CHAT_FALLBACK_URL = "http://127.0.0.1:11436/api/chat"
+CLIENT_CHAT_QUEUE_WAIT_SEC = 8.0
+CLIENT_CHAT_REQUEST_TIMEOUT_SEC = 24.0
+CLIENT_CHAT_TOTAL_BUDGET_SEC = 75.0
+CLIENT_CHAT_MAX_PREDICT = 192
 
 SPOT_OLLAMA_HOST = os.environ.get("GAIA_SPOT_OLLAMA_HOST", "172.31.17.86")
 SPOT_OLLAMA_URL = os.environ.get("GAIA_SPOT_OLLAMA_URL", f"http://{SPOT_OLLAMA_HOST}:11434/api/chat")
@@ -685,23 +689,28 @@ class TaxApplication:
                     msgs.append({"role": role, "content": content[:500]})
         msgs.append({"role": "user", "content": msg})
 
-        if not TAX_CHAT_SLOT.acquire(timeout=30):
+        deadline = time.monotonic() + CLIENT_CHAT_TOTAL_BUDGET_SEC
+        if not TAX_CHAT_SLOT.acquire(timeout=CLIENT_CHAT_QUEUE_WAIT_SEC):
             raise RuntimeError("TAX_CHAT_BUSY")
         ttft_ms = None
         used_model = OLLAMA_CHAT_MODEL
         prev_visible = ""
         last_err: Exception | None = None
         try:
-            targets = (
+            targets = [
                 (OLLAMA_CHAT_URL, OLLAMA_CHAT_MODEL),
                 (OLLAMA_CHAT_FALLBACK_URL, "pandora-one:1.5b"),
-                ("http://127.0.0.1:11434/api/chat", "qwen3:8b"),
-            )
-            if _spot_ollama_reachable():
-                targets = ((SPOT_OLLAMA_URL, SPOT_OLLAMA_MODEL),) + targets
+            ]
+            if os.environ.get("GAIA_ENABLE_SPOT_OLLAMA", "0") == "1" and _spot_ollama_reachable():
+                targets.insert(0, (SPOT_OLLAMA_URL, SPOT_OLLAMA_MODEL))
             for idx, (target_url, target_model) in enumerate(targets):
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    last_err = TimeoutError("CLIENT_CHAT_TOTAL_TIMEOUT")
+                    break
                 if cancel_ev and cancel_ev.is_set():
                     return "", {"model": used_model, "ttft_ms": ttft_ms}
+                target_timeout = min(10.0 if target_url == SPOT_OLLAMA_URL else CLIENT_CHAT_REQUEST_TIMEOUT_SEC, remaining)
                 raw_acc = ""
                 prev_visible = ""
                 used_model = target_model
@@ -711,7 +720,7 @@ class TaxApplication:
                     "stream": True,
                     "think": False,
                     "keep_alive": -1,
-                    "options": {"temperature": 0.45, "repeat_penalty": 1.15, "num_predict": 320, "num_ctx": 4096, "num_thread": 24 if target_url == SPOT_OLLAMA_URL else 4},
+                    "options": {"temperature": 0.45, "repeat_penalty": 1.15, "num_predict": CLIENT_CHAT_MAX_PREDICT, "num_ctx": 4096, "num_thread": 24 if target_url == SPOT_OLLAMA_URL else 4},
                 }, ensure_ascii=False).encode("utf-8")
                 req = urllib.request.Request(target_url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
                 try:
@@ -722,6 +731,8 @@ class TaxApplication:
                         for raw_line in resp:
                             if cancel_ev and cancel_ev.is_set():
                                 break
+                            if time.monotonic() >= deadline:
+                                raise TimeoutError("CLIENT_CHAT_TOTAL_TIMEOUT")
                             s_line = raw_line.strip()
                             if not s_line:
                                 continue
@@ -753,11 +764,17 @@ class TaxApplication:
                         break
                 except Exception as exc:
                     last_err = exc
+                    logging.warning(
+                        "client_ai_chat_attempt_failed agent=%s model=%s target=%s error=%s",
+                        agent, target_model,
+                        "spot" if target_url == SPOT_OLLAMA_URL else "local",
+                        sanitize_log_text(exc)[:80],
+                    )
                     if cancel_ev and cancel_ev.is_set():
                         return "", {"model": used_model, "ttft_ms": ttft_ms}
-                    if idx + 1 < len(targets):
+                    if idx + 1 < len(targets) and time.monotonic() < deadline:
                         continue
-                    raise RuntimeError(f"LLM_UNAVAILABLE:{sanitize_log_text(exc)[:80]}") from exc
+                    break
         finally:
             TAX_CHAT_SLOT.release()
 
@@ -781,7 +798,11 @@ class TaxApplication:
             reply_txt = self._client_chat_fallback(agent, msg, is_en)
             used_model = "guardian-policy"
         elif not reply_txt:
-            raise RuntimeError(f"LLM_EMPTY:{sanitize_log_text(last_err or 'empty')[:80]}")
+            if time.monotonic() >= deadline or isinstance(last_err, TimeoutError):
+                raise RuntimeError("LLM_TIMEOUT")
+            if last_err is not None:
+                raise RuntimeError(f"LLM_UNAVAILABLE:{sanitize_log_text(last_err)[:80]}")
+            raise RuntimeError("LLM_EMPTY")
 
         clean_reply = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", reply_txt).strip()[:2400]
         _trb = _tax_sec_bridge()
