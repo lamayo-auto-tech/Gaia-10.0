@@ -34,7 +34,7 @@ class ClientChatSanitizationTests(unittest.TestCase):
         self.assertEqual(sanitize("  mensagem válida  "), "mensagem válida")
 
     def test_line_endings_are_normalized(self):
-        self.assertEqual(sanitize("linha 1\\r\\nlinha 2"), "linha 1\\nlinha 2")
+        self.assertEqual(sanitize("linha 1" + chr(13) + chr(10) + "linha 2"), "linha 1" + chr(10) + "linha 2")
 
 
 if __name__ == "__main__":
