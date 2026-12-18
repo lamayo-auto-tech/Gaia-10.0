@@ -189,26 +189,28 @@ def build_reply(text: str, sender_name: str) -> str:
     if u_match and "@" not in u_match.group(0):
         return live_audit_url(u_match.group(0), lang)
 
-    # 4. Plans & Pricing intent
+    # 4. Plans & Pricing intent (Canonical single source: PT=BRL/Mercado Pago, EN=USD/Stripe)
     if any(k in low for k in ("plano", "preço", "preco", "valor", "assinatura", "plan", "price", "pricing", "cost", "quanto")):
         if lang == "en":
             return (
-                "*GAIA NEMISIS | Monthly Plans & One-Time Services*\n\n"
-                "• *Free* — R$ 0/mo (1 brand, 1 channel, 10 tasks/mo)\n"
-                "• *Starter* — R$ 39.90/mo (1 brand, 3 channels, 60 tasks/mo)\n"
-                "• *Pro (Most Popular)* — R$ 79.90/mo (2 brands, 6 channels, 250 tasks/mo)\n"
-                "• *Studio* — R$ 149.90/mo (5 brands, 12 channels, 800 tasks/mo)\n\n"
-                "We also deliver *one-time projects* (Websites, Landing Pages, Online Stores, Custom Systems, Process Automation, Brand Design, E-books & Copywriting) with no monthly fee.\n\n"
-                f"Compare & order securely:\n{PORTAL_BASE}/planos?lang=en"
+                "*GAIA NEMESIS | Monthly Plans & One-Time Services (USD via Stripe)*\n\n"
+                "• *Free* — US$ 0.00/mo (10 total calls, no card required)\n"
+                "• *Starter* — US$ 9.90/mo (50 calls/day)\n"
+                "• *Pro (Most Popular)* — US$ 29.90/mo (150 calls/day)\n"
+                "• *Studio* — US$ 79.90/mo (400 calls/day)\n"
+                "• *GAIA TAX* — from US$ 9.90/mo (300 calls/day on paid plans; not certified by Receita Federal)\n\n"
+                "We also deliver *one-time projects* in USD via Stripe (Websites US$ 299, Landing Pages US$ 149, Online Stores US$ 749, Web Systems US$ 999, Process Automation US$ 239, Brand Design US$ 59, E-books US$ 59 & Copywriting US$ 44).\n\n"
+                f"Compare & subscribe securely via Stripe:\n{PORTAL_BASE}/planos?lang=en"
             )
         return (
-            "*GAIA NEMISIS | Planos Mensais e Serviços Avulsos*\n\n"
-            "• *Free* — R$ 0/mês (1 marca, 1 canal, 10 tarefas/mês)\n"
-            "• *Starter* — R$ 39,90/mês (1 marca, 3 canais, 60 tarefas/mês)\n"
-            "• *Pro (Mais escolhido)* — R$ 79,90/mês (2 marcas, 6 canais, 250 tarefas/mês)\n"
-            "• *Studio* — R$ 149,90/mês (5 marcas, 12 canais, 800 tarefas/mês)\n\n"
-            "Também fazemos *serviços avulsos sem mensalidade* (Sites, Landing Pages, Lojas Virtuais, Sistemas Web, Automação de Processos, Identidade Visual, E-books, Planilhas e Redação Comercial).\n\n"
-            f"Veja detalhes e contrate:\n{PORTAL_BASE}/planos?lang=pt"
+            "*GAIA NEMESIS | Planos Mensais e Serviços Avulsos (BRL via Mercado Pago)*\n\n"
+            "• *Free* — R$ 0,00/mês (10 chamadas no total, sem cartão)\n"
+            "• *Starter* — R$ 39,90/mês (50 chamadas/dia)\n"
+            "• *Pro (Mais escolhido)* — R$ 79,90/mês (150 chamadas/dia)\n"
+            "• *Studio* — R$ 149,90/mês (400 chamadas/dia)\n"
+            "• *GAIA TAX* — a partir de R$ 49,90/mês (300 chamadas/dia nos planos pagos; não homologado pela Receita Federal)\n\n"
+            "Também fazemos *serviços avulsos sem mensalidade* em BRL via Mercado Pago (Sites, Landing Pages, Lojas Virtuais, Sistemas Web, Automação de Processos, Identidade Visual, E-books, Planilhas e Redação Comercial).\n\n"
+            f"Veja detalhes e contrate via Mercado Pago:\n{PORTAL_BASE}/planos?lang=pt"
         )
 
     # 5. Client Portal / Support intent

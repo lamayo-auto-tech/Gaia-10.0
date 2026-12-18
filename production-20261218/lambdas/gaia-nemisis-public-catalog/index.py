@@ -728,14 +728,13 @@ def handler(event,context=None):
   lang=_f17_lang(event)
   if lang=='en':
    for a,b in [('Visitor and Free (R$ 0)','Visitor and Free (US$ 0)'),('Starter (R$ 39.90/month)','Starter (US$ 9.90/month)'),('Pro (R$ 79.90/month)','Pro (US$ 29.90/month)'),('Studio plan (R$ 149.90/month)','Studio plan (US$ 79.90/month)'),('paid GAIA TAX subscribers (R$ 49.90 to R$ 599.90/month)','paid GAIA TAX subscribers (US$ 9.90 to US$ 119.90/month)'),('Abrir Workspace Tributário','Open Tax Workspace'),('GAIA TAX — Inteligência Tributária para Contadores e Advocacia','GAIA TAX — Tax Intelligence for Accountants and Law Firms')]:body=body.replace(a,b)
-   if path.startswith('/tax'):body=body.replace('US$ 49.90','US$ 59.90').replace('US$ 99.90','US$ 119.90')
+   pass  # canonical Tax USD prices preserved (9.90/19.90/29.90/59.90/119.90)
    for p in ('/planos','/assinaturas','/termos.html','/privacidade.html','/tax/planos','/tax/termos','/tax'):
     body=body.replace('href="'+p+'"','href="'+p+'?lang=en"').replace("href='"+p+"'","href='"+p+"?lang=en'")
   loc='en' if lang=='en' else 'pt-BR'
   body=_re17.sub(r'(https://buy\.stripe\.com/[A-Za-z0-9]+)(?![?A-Za-z0-9])',r'\1?locale='+loc,body)
   body=_re17.sub(r'<html([^>]*?)lang="[^"]*"',r'<html\1lang="'+('en' if lang=='en' else 'pt-BR')+'"',body,count=1)
-  if 'gaia-fix17' not in body:
-   body=body.replace('</body>',_F17_JS+'</body>',1) if '</body>' in body else body+_F17_JS
+  pass  # legacy _F17_JS runtime overlay retired
   resp=dict(resp);resp['body']=body
   hd=dict(resp.get('headers') or {});hd.pop('Content-Length',None);hd.pop('content-length',None);hd.pop('ETag',None);hd.pop('etag',None)
   resp['headers']=hd
@@ -1513,7 +1512,7 @@ def handler(event,context):
             body=_re17.sub(r'Limitees+', 'Limits' if lang=='en' else 'Limites', body)
             def _langlink(m):
                 href=m.group(2)
-                if 'lang=' in href or href.startswith(('#','mailto:','tel:')) or 'wa.me' in href: return m.group(0)
+                if 'lang=' in href or href.startswith(('#','mailto:','tel:')) or 'wa.me' in href or any(href.split('?')[0].lower().endswith(e) for e in ('.css','.js','.mjs','.png','.jpg','.jpeg','.webp','.gif','.svg','.ico','.woff','.woff2','.webmanifest','.json','.map','.xml','.txt')): return m.group(0)
                 sep='&' if '?' in href else '?'
                 return m.group(1)+href+sep+'lang='+lang+m.group(3)
             body=_re17.sub(r'(href=")(/(?:planos|assinaturas|contratar|cliente|login|cadastro|termos|privacidade|admin|pandora-one|tax)[^"#]*)(")', _langlink, body)

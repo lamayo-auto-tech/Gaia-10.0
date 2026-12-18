@@ -1,0 +1,55 @@
+{
+  "version": "2026-12-18.1",
+  "rules": {
+    "pt": {
+      "lang": "pt",
+      "html_lang": "pt-BR",
+      "locale": "pt-BR",
+      "currency": "BRL",
+      "symbol": "R$",
+      "provider": "mercadopago",
+      "provider_label": "Mercado Pago",
+      "forbidden_provider": "stripe",
+      "forbidden_labels": ["Stripe"]
+    },
+    "en": {
+      "lang": "en",
+      "html_lang": "en",
+      "locale": "en-US",
+      "currency": "USD",
+      "symbol": "US$",
+      "provider": "stripe",
+      "provider_label": "Stripe",
+      "forbidden_provider": "mercadopago",
+      "forbidden_labels": ["Mercado Pago", "MercadoPago"]
+    }
+  },
+  "stripe_en": {
+    "webhook_endpoint": "https://gaia.lamayoai.com:9443/api/webhooks/stripe-live",
+    "require_client_reference_id": true,
+    "require_signature_verification": true,
+    "require_idempotency": true,
+    "entitlement_only_on_confirmed_payment": true,
+    "payment_links": {
+      "starter": "https://buy.stripe.com/fZu7sN4Oa8iNbNN22EgnK0N",
+      "pro": "https://buy.stripe.com/9B6dRb3K66aF0555eQgnK0O",
+      "studio": "https://buy.stripe.com/00w9AV4OaeHb199cHignK0P",
+      "tax-individual": "https://buy.stripe.com/bJe6oJa8u8iN6ttePqgnK0U",
+      "tax-contador": "https://buy.stripe.com/28EcN7bcy9mR6tt22EgnK0V",
+      "tax-advocacia": "https://buy.stripe.com/3cI5kF94qbuZ3hh6iUgnK0W",
+      "tax-escritorio": "https://buy.stripe.com/dRm7sN6Wi56B8BB36IgnK0X",
+      "tax-empresarial": "https://buy.stripe.com/dRm7sNbcy7eJcRRbDegnK0Y"
+    }
+  },
+  "mercadopago_pt": {
+    "checkout_route": "/contratar?lang=pt",
+    "require_external_reference": true,
+    "require_idempotency": true,
+    "entitlement_only_on_confirmed_payment": true
+  },
+  "voice": {
+    "health_url": "http://127.0.0.1:18743/health",
+    "pt": { "engine": "kokoro", "voice": "pf_dora", "lang": "pt-BR" },
+    "en": { "engine": "kokoro", "voice": "af_heart", "lang": "en-US" }
+  }
+}

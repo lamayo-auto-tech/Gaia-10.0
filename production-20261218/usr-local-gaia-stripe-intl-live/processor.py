@@ -9,9 +9,20 @@ import hashlib, json, os, sqlite3, subprocess, sys, time
 from datetime import datetime, timezone
 
 PLANS = {"starter": 990, "pro": 2990, "studio": 7990, "tax-individual": 990, "tax-contador": 1990, "tax-advocacia": 2990, "tax-escritorio": 5990, "tax-empresarial": 11990}
-LIMITS = {"starter": (1, 3, 60), "pro": (2, 6, 250), "studio": (5, 12, 800), "tax-individual": (1, 1, 100), "tax-contador": (10, 3, 1000), "tax-advocacia": (15, 5, 1500), "tax-escritorio": (50, 10, 5000), "tax-empresarial": (150, 25, 15000)}
+# Canonical daily call quotas: Free=10 total, Starter=50/day, Pro=150/day, Studio=400/day, Tax paid=300/day
+LIMITS = {
+    "starter": (1, 3, 50),
+    "pro": (2, 6, 150),
+    "studio": (5, 12, 400),
+    "tax-individual": (1, 1, 300),
+    "tax-contador": (10, 3, 300),
+    "tax-advocacia": (15, 5, 300),
+    "tax-escritorio": (50, 10, 300),
+    "tax-empresarial": (150, 25, 300),
+}
 TAX_LIMITS = {"tax-individual": {"cnpj": 1, "xml_month": 100, "simulations": 100, "users": 1, "batch": 25}, "tax-contador": {"cnpj": 10, "xml_month": 1000, "simulations": 500, "users": 3, "batch": 25}, "tax-advocacia": {"cnpj": 15, "xml_month": 1500, "simulations": 1000, "users": 5, "batch": 25}, "tax-escritorio": {"cnpj": 50, "xml_month": 5000, "simulations": 2500, "users": 10, "batch": 25}, "tax-empresarial": {"cnpj": 150, "xml_month": 15000, "simulations": 7500, "users": 25, "batch": 25}}
-SERVICE_AMOUNTS = {2900, 5900, 74900, 99900}
+# Canonical EN USD single-service amounts (all 15 services from content/prices.json)
+SERVICE_AMOUNTS = {590, 890, 990, 1490, 2900, 2990, 4400, 5900, 14900, 23900, 29900, 74900, 99900}
 ORDERS_DB = "/var/lib/gaia-nemisis-payments/orders.sqlite3"
 STATE_DB = os.environ.get("STRIPE_STATE_DB", "/var/lib/gaia-stripe-intl-live/state.sqlite3")
 QUEUE = os.environ.get("STRIPE_TEST_QUEUE_URL", "")
@@ -190,7 +201,7 @@ def process(event):
         amount = x.get("amount")
         if not subject or amount not in SERVICE_AMOUNTS or (x.get("currency") or "").lower() != "usd":
             reason = "service_unknown_or_amount"
-            st.execute("insert or replace into stripe_pending values (?,?,?,?,?,?)", (eid, x["email"], x["client_ref"], reason, now(), now()))
+            st.execute("insert or replace into stripe_pending values (?,?,?,?,?)", (eid, x["email"], x["client_ref"], reason, now()))
             st.execute("update stripe_events set status='pending',detail=?,processed_at=? where event_id=?", (reason, now(), eid))
             st.commit(); print(json.dumps({"event_id": eid, "result": "pending", "reason": reason})); return "pending"
         ref = "stripe-live-service-" + hashlib.sha256(str(x["obj"].get("id") or eid).encode()).hexdigest()[:40]
