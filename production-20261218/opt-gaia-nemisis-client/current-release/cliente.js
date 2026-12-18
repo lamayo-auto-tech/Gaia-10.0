@@ -581,6 +581,52 @@ $("support-form").addEventListener("input", () => { requestId = null; });
 })();
 const CLIENT_CHAT_STATE = { history: [] };
 
+function sanitizeClientChatText(value, maxLength = 2000) {
+    return String(value == null ? "" : value)
+        .replace(/[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f]/g, "")
+        .trim()
+        .slice(0, maxLength);
+}
+
+function normalizeClientChatHistory(history) {
+    if (!Array.isArray(history)) return [];
+    return history.slice(-6).flatMap(item => {
+        if (!item || typeof item !== "object") return [];
+        const role = item.role === "assistant" ? "assistant" : item.role === "user" ? "user" : "";
+        const content = sanitizeClientChatText(item.content, 500);
+        return role && content ? [{ role, content }] : [];
+    });
+}
+
+async function readClientChatJson(response, stage) {
+    const raw = await response.text();
+    if (!raw || !raw.trim()) throw new Error(stage + "_EMPTY_RESPONSE");
+    let data;
+    try { data = JSON.parse(raw); }
+    catch { throw new Error(stage + "_INVALID_JSON"); }
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error(stage + "_INVALID_PAYLOAD");
+    return data;
+}
+
+function validateClientChatStart(response, data) {
+    if (!response.ok) throw new Error(sanitizeClientChatText(data.error, 120) || ("CHAT_START_HTTP_" + response.status));
+    if (typeof data.job_id === "string" && /^[a-f0-9]{24,64}$/i.test(data.job_id) &&
+        ["queued", "running", "pending"].includes(String(data.status || "queued"))) return "job";
+    if (data.status === "completed" && typeof data.reply === "string") return "completed";
+    if (data.ok === true && typeof data.reply === "string" && data.reply.trim()) return "completed";
+    throw new Error("CHAT_START_INVALID");
+}
+
+function validateClientChatStatus(response, data) {
+    if (!response.ok) throw new Error(sanitizeClientChatText(data.error, 120) || ("CHAT_STATUS_HTTP_" + response.status));
+    if (data.ok === false) throw new Error(sanitizeClientChatText(data.error, 120) || "CHAT_STATUS_REJECTED");
+    if (!["queued", "running", "completed", "failed", "cancelled"].includes(data.status)) throw new Error("CHAT_STATUS_INVALID");
+    if (data.status === "failed") throw new Error(sanitizeClientChatText(data.error, 120) || "CHAT_GENERATION_FAILED");
+    if (data.status === "cancelled") throw new Error("Geração interrompida.");
+    if (data.status === "completed" && typeof data.reply !== "string") throw new Error("CHAT_COMPLETED_WITHOUT_REPLY");
+}
+
+
 function appendClientAiMsg(kind, meta, text) {
     const thread = $("client-ai-thread");
     if (!thread) return null;
@@ -634,80 +680,90 @@ if ($("client-ai-form")) {
             const hdrC = { Accept: "application/json", "Content-Type": "application/json", "X-Requested-With": "fetch" };
             if (token) hdrC.Authorization = "Bearer " + token;
             fetch("/api/tax/v1/client/ai-chat/status", {
-                method: "POST", headers: hdrC, credentials: "same-origin",
+                method: "POST", headers: hdrC, credentials: "same-origin", cache: "no-store",
                 body: JSON.stringify({ job_id: cancelId, action: "cancel" })
             }).catch(() => {});
             $("status").textContent = "Interrompendo resposta...";
             return;
         }
-        const msg = promptEl ? promptEl.value.trim() : "";
-        const agent = agentEl ? agentEl.value : "SUPPORT";
+
+        const msg = sanitizeClientChatText(promptEl ? promptEl.value : "", 2000);
+        const agent = sanitizeClientChatText(agentEl ? agentEl.value : "SUPPORT", 24).toUpperCase() || "SUPPORT";
         if (msg.length < 3) {
             $("status").textContent = "Digite pelo menos 3 caracteres para enviar ao agente IA.";
             return;
         }
-        promptEl.value = "";
+        if (promptEl) promptEl.value = "";
         appendClientAiMsg("user", "Você · " + agent, msg);
         const origLabel = sendBtn ? sendBtn.textContent : "Enviar";
-        if (sendBtn) sendBtn.textContent = "■ Parar";
+        if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = "■ Parar"; }
         CLIENT_CHAT_CANCELLED = false;
-        const botNodes = appendClientAiMsg("bot", agent + " · conectando...", "Digitando...");
+        const botNodes = appendClientAiMsg("bot", agent + " · conectando...", "Conectando...");
         $("status").textContent = "Conectando ao agente " + agent + "...";
-        const headers = {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-            "X-Requested-With": "fetch",
-        };
+        const headers = { Accept: "application/json", "Content-Type": "application/json", "X-Requested-With": "fetch" };
         if (token) headers.Authorization = "Bearer " + token;
         try {
+            const payload = { agent, message: msg, history: normalizeClientChatHistory(CLIENT_CHAT_STATE.history) };
             const startResp = await fetch("/api/tax/v1/client/ai-chat/start", {
-                method: "POST",
-                headers,
-                credentials: "same-origin",
-                cache: "no-store",
-                body: JSON.stringify({ agent, message: msg, history: CLIENT_CHAT_STATE.history.slice(-6) }),
+                method: "POST", headers, credentials: "same-origin", cache: "no-store",
+                body: JSON.stringify(payload),
             });
-            let data = await startResp.json().catch(() => ({}));
+            let data = await readClientChatJson(startResp, "CHAT_START");
+            let mode = "";
             if (startResp.status === 404) {
                 const syncResp = await fetch("/api/tax/v1/client/ai-chat", {
                     method: "POST", headers, credentials: "same-origin", cache: "no-store",
-                    body: JSON.stringify({ agent, message: msg, history: CLIENT_CHAT_STATE.history.slice(-6) }),
+                    body: JSON.stringify(payload),
                 });
-                data = await syncResp.json().catch(() => ({}));
-                if (!syncResp.ok || !data.ok) throw new Error(data.error || ("HTTP_" + syncResp.status));
-            } else if (!startResp.ok) {
-                throw new Error(data.error || ("HTTP_" + startResp.status));
-            } else if (data.job_id && data.status !== "completed") {
+                data = await readClientChatJson(syncResp, "CHAT_SYNC");
+                if (!syncResp.ok || data.ok !== true || typeof data.reply !== "string") {
+                    throw new Error(sanitizeClientChatText(data.error, 120) || ("CHAT_SYNC_HTTP_" + syncResp.status));
+                }
+                mode = "completed";
+            } else {
+                mode = validateClientChatStart(startResp, data);
+            }
+
+            let fullRep = mode === "completed" ? data.reply : "";
+            if (mode === "job") {
                 CLIENT_CHAT_ACTIVE_JOB = data.job_id;
                 let cursor = 0;
-                let fullRep = "";
                 const tStart = Date.now();
+                let completed = false;
                 while (Date.now() - tStart < 120000) {
                     if (CLIENT_CHAT_CANCELLED) throw new Error("Geração interrompida.");
                     const stResp = await fetch("/api/tax/v1/client/ai-chat/status", {
                         method: "POST", headers, credentials: "same-origin", cache: "no-store",
                         body: JSON.stringify({ job_id: data.job_id, cursor, wait_ms: 450 }),
                     });
-                    const st = await stResp.json().catch(() => ({}));
-                    if (st.status === "cancelled" || CLIENT_CHAT_CANCELLED) throw new Error("Geração interrompida.");
-                    const nextTxt = typeof st.reply === "string" && st.reply.length >= fullRep.length ? st.reply : fullRep + String(st.delta || "");
-                    if (nextTxt.length > fullRep.length && botNodes) {
+                    const st = await readClientChatJson(stResp, "CHAT_STATUS");
+                    validateClientChatStatus(stResp, st);
+                    const nextTxt = typeof st.reply === "string"
+                        ? sanitizeClientChatText(st.reply, 12000)
+                        : fullRep + sanitizeClientChatText(st.delta, 12000 - fullRep.length);
+                    if (nextTxt.length >= fullRep.length && nextTxt !== fullRep) {
                         fullRep = nextTxt;
-                        cursor = typeof st.cursor === "number" ? st.cursor : fullRep.length;
-                        botNodes.metaEl.textContent = (st.agent_label || agent) + " · streaming";
-                        botNodes.bodyEl.textContent = fullRep;
-                        botNodes.thread.scrollTop = botNodes.thread.scrollHeight;
-                    } else if (!fullRep && Date.now() - tStart > 4000) {
-                        $("status").textContent = "Processando resposta...";
+                        cursor = typeof st.cursor === "number" && Number.isFinite(st.cursor)
+                            ? Math.max(cursor, st.cursor) : fullRep.length;
+                        if (botNodes) {
+                            botNodes.metaEl.textContent = (st.agent_label || agent) + " · streaming";
+                            botNodes.bodyEl.textContent = fullRep;
+                            botNodes.thread.scrollTop = botNodes.thread.scrollHeight;
+                        }
                     }
-                    if (st.status === "completed") { data = st; break; }
-                    if (st.status === "failed") throw new Error(st.error || "CHAT_UNAVAILABLE");
+                    if (st.status === "completed") { completed = true; data = st; break; }
+                    $("status").textContent = fullRep ? "Recebendo resposta..." : "Processando resposta...";
                 }
+                if (!completed) throw new Error("CHAT_TIMEOUT");
             }
-            const rep = String(data.reply || "");
-            if (!rep.trim()) throw new Error("Resposta vazia.");
-            CLIENT_CHAT_STATE.history.push({ role: "user", content: msg.slice(0, 800) });
-            CLIENT_CHAT_STATE.history.push({ role: "assistant", content: rep.slice(0, 800) });
+
+            const rep = sanitizeClientChatText(mode === "completed" ? data.reply : fullRep, 12000);
+            if (!rep) throw new Error("CHAT_EMPTY_REPLY");
+            CLIENT_CHAT_STATE.history = normalizeClientChatHistory([
+                ...CLIENT_CHAT_STATE.history,
+                { role: "user", content: msg },
+                { role: "assistant", content: rep },
+            ]);
             if (botNodes) {
                 botNodes.metaEl.textContent = (data.agent_label || agent) + " · " + (data.elapsed_ms || 0) + "ms · Chat liberado";
                 botNodes.bodyEl.textContent = rep;
@@ -715,18 +771,16 @@ if ($("client-ai-form")) {
             }
             $("status").textContent = "Resposta recebida (" + (data.elapsed_ms || 0) + "ms).";
         } catch (err) {
+            const code = sanitizeClientChatText(err && err.message, 160) || "CHAT_UNEXPECTED_ERROR";
             if (botNodes) {
                 botNodes.metaEl.textContent = "GUARDIAN · Aviso";
-                botNodes.bodyEl.textContent = "Não foi possível obter resposta agora (" + (err.message || "erro") + ").";
+                botNodes.bodyEl.textContent = "Não foi possível obter resposta agora. Código: " + code;
             }
-            $("status").textContent = "Falha no chat IA: " + (err.message || "erro");
+            $("status").textContent = "Falha no chat IA: " + code;
         } finally {
             CLIENT_CHAT_ACTIVE_JOB = null;
             CLIENT_CHAT_CANCELLED = false;
-            if (sendBtn) {
-                sendBtn.disabled = false;
-                sendBtn.textContent = origLabel;
-            }
+            if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = origLabel; }
         }
     });
 }
