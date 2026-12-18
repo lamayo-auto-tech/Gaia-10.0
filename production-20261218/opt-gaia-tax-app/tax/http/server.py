@@ -724,7 +724,7 @@ class TaxApplication:
                 }, ensure_ascii=False).encode("utf-8")
                 req = urllib.request.Request(target_url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
                 try:
-                    resp = _LOCAL_OPENER.open(req, timeout=30.0 if target_url == SPOT_OLLAMA_URL else 60.0)
+                    resp = _LOCAL_OPENER.open(req, timeout=target_timeout)
                     if register_resp:
                         register_resp(resp)
                     try:
