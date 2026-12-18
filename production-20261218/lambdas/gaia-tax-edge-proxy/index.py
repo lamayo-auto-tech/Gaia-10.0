@@ -101,11 +101,28 @@ def handler(event, context):
             data = gzip.compress(data, compresslevel=6)
             h["content-encoding"] = "gzip"
             h["vary"] = "Accept-Encoding"
+        # HTTP API proxy responses must keep JSON/text bodies readable. The
+        # previous unconditional Base64 wrapper leaked Base64 into fetch().json()
+        # on integrations that do not decode binary responses, causing CHAT_START_INVALID.
+        textual = any(
+            t in ctype
+            for t in ("application/json", "+json", "text/", "javascript", "application/xml", "image/svg+xml")
+        )
+        try:
+            if textual:
+                response_body = data.decode("utf-8")
+                response_is_base64 = False
+            else:
+                response_body = base64.b64encode(data).decode("ascii")
+                response_is_base64 = True
+        except UnicodeDecodeError:
+            response_body = base64.b64encode(data).decode("ascii")
+            response_is_base64 = True
         out = {
             "statusCode": r.status,
             "headers": h,
-            "body": base64.b64encode(data).decode("ascii"),
-            "isBase64Encoded": True,
+            "body": response_body,
+            "isBase64Encoded": response_is_base64,
         }
         sc = [v for k, v in r.getheaders() if k.lower() == "set-cookie"]
         if sc:
