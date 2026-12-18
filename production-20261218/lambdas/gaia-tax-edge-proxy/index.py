@@ -35,6 +35,21 @@ def _fail(code: int, err: str = "TAX_PROXY_ERROR") -> dict:
     }
 
 
+def _encode_response_body(data: bytes, content_type: str) -> tuple[str, bool]:
+    """Return UTF-8 for JSON/text and Base64 only for binary payloads."""
+    ctype = str(content_type or "").lower()
+    textual = any(
+        t in ctype
+        for t in ("application/json", "+json", "text/", "javascript", "application/xml", "image/svg+xml")
+    )
+    if textual:
+        try:
+            return data.decode("utf-8"), False
+        except UnicodeDecodeError:
+            pass
+    return base64.b64encode(data).decode("ascii"), True
+
+
 def handler(event, context):
     path = str(event.get("rawPath") or "")
     method = str((event.get("requestContext") or {}).get("http", {}).get("method") or "").upper()
@@ -101,23 +116,7 @@ def handler(event, context):
             data = gzip.compress(data, compresslevel=6)
             h["content-encoding"] = "gzip"
             h["vary"] = "Accept-Encoding"
-        # HTTP API proxy responses must keep JSON/text bodies readable. The
-        # previous unconditional Base64 wrapper leaked Base64 into fetch().json()
-        # on integrations that do not decode binary responses, causing CHAT_START_INVALID.
-        textual = any(
-            t in ctype
-            for t in ("application/json", "+json", "text/", "javascript", "application/xml", "image/svg+xml")
-        )
-        try:
-            if textual:
-                response_body = data.decode("utf-8")
-                response_is_base64 = False
-            else:
-                response_body = base64.b64encode(data).decode("ascii")
-                response_is_base64 = True
-        except UnicodeDecodeError:
-            response_body = base64.b64encode(data).decode("ascii")
-            response_is_base64 = True
+        response_body, response_is_base64 = _encode_response_body(data, ctype)
         out = {
             "statusCode": r.status,
             "headers": h,
