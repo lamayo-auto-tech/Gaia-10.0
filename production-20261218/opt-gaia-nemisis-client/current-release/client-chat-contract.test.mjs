@@ -63,3 +63,19 @@ test("histórico descarta papéis inválidos, controles e conteúdo excessivo", 
   assert.equal(normalized[0].content.length, 500);
   assert.ok([...normalized[0].content].every(ch => ch.charCodeAt(0) >= 32));
 });
+
+test("planos preservam quotas canônicas e checkout inglês usa Stripe", () => {
+  const plans = readFileSync(path.join(here, "gaia-planos-cliente-20261215.js"), "utf8");
+  assert.match(plans, /Nemesis Free[^\\n]*10 chamadas no total/);
+  assert.match(plans, /Nemesis Starter[^\\n]*50 chamadas\\/dia/);
+  assert.match(plans, /Nemesis Pro[^\\n]*150 chamadas\\/dia/);
+  assert.match(plans, /Nemesis Studio[^\\n]*400 chamadas\\/dia/);
+  assert.match(plans, /Tax Individual[^\\n]*300 chamadas\\/dia/);
+  assert.match(plans, /Tax Empresarial[^\\n]*300 chamadas\\/dia/);
+  assert.match(plans, /https:\\/\\/buy\\.stripe\\.com\\//);
+  assert.doesNotMatch(plans, /setInterval\\(/);
+  const home = readFileSync(path.join(here, "index.html"), "utf8");
+  const clientHtml = readFileSync(path.join(here, "cliente.html"), "utf8");
+  assert.doesNotMatch(home, /eval\\(atob\\(/);
+  assert.doesNotMatch(clientHtml, /eval\\(atob\\(/);
+});
