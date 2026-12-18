@@ -59,7 +59,7 @@ class TestPrivatePortalAdminAlias(unittest.TestCase):
 
     def test_lambda_wrapper_forwards_alias_to_private_tls_listener(self):
         self.assertIn("if p in ('/api/admin/users','/api/client/admin/users'):", self.lambda_source)
-        self.assertIn("172.31.14.15", self.lambda_source)
+        self.assertIn("http.client.HTTPSConnection(os.environ['TARGET_IP'],8445", self.lambda_source)
         self.assertIn("8445", self.lambda_source)
 
     def test_admin_list_requires_admin_before_database_reads(self):
