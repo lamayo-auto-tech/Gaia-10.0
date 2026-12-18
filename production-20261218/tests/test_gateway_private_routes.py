@@ -73,6 +73,14 @@ class TestAdminUsersAliasLambda(unittest.TestCase):
         self.assertIn("path.path in PRIVATE_GET", self.gateway_source)
         self.assertIn("elif path.path in ('/api/admin/users','/api/client/admin/users','/api/admin/users/delete'", self.gateway_source)
 
+    def test_gateway_fail_sends_no_body_for_head(self):
+        start = self.gateway_source.index("    def fail(self, code):")
+        end = self.gateway_source.index("    def _handle_alias(self, method):", start)
+        fail = self.gateway_source[start:end]
+        self.assertIn("if self.command != 'HEAD':", fail)
+        self.assertIn("self.wfile.write(raw)", fail)
+        self.assertLess(fail.index("if self.command != 'HEAD':"), fail.index("self.wfile.write(raw)"))
+
     def test_admin_delete_remains_admin_protected(self):
         start = self.server_source.index("def _handle_admin_users_delete(self):")
         end = self.server_source.index("def _handle_lgpd_export(self):", start)

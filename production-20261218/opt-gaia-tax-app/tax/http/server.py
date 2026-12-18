@@ -651,8 +651,8 @@ class TaxApplication:
                 return opts[idx]
             if agent != "TAX":
                 opts = [
-                    "Na GAIA NEMISIS oferecemos Free (R$ 0), Starter (R$ 39,90/mês), Pro (R$ 79,90/mês) e Studio (R$ 149,90/mês com 300 chamadas/dia no Developer Core & Antigravity), além do GAIA TAX (R$ 49,90 a R$ 599,90/mês) e 15 serviços avulsos sob medida em /contratar.",
-                    "Você pode iniciar no Free (R$ 0, 10 chamadas Dev/AG), evoluir para Starter (R$ 39,90), Pro (R$ 79,90) ou Studio (R$ 149,90/mês com 300 chamadas/dia e contexto ampliado), ou contratar os planos fiscais do GAIA TAX a partir de R$ 49,90/mês.",
+                    "Na GAIA NEMISIS oferecemos Free (R$ 0), Starter (R$ 39,90/mês), Pro (R$ 79,90/mês) e Studio (R$ 149,90/mês com 400 chamadas/dia no Developer Core & Antigravity), além do GAIA TAX (R$ 49,90 a R$ 599,90/mês) e 15 serviços avulsos sob medida em /contratar.",
+                    "Você pode iniciar no Free (R$ 0, 10 chamadas Dev/AG), evoluir para Starter (R$ 39,90), Pro (R$ 79,90) ou Studio (R$ 149,90/mês com 400 chamadas/dia e contexto ampliado), ou contratar os planos fiscais do GAIA TAX a partir de R$ 49,90/mês.",
                 ]
                 return opts[idx]
         return None
@@ -677,7 +677,7 @@ class TaxApplication:
             f"Responda em {'English' if is_en else 'português do Brasil natural, direto e humano'} em 2 a 4 frases, sem repetir o histórico nem despejar catálogos longos. "
             "Fatos reais: GAIA NEMISIS Free R$ 0, Starter R$ 39,90, Pro R$ 79,90, Studio R$ 149,90/mês (/planos); "
             "GAIA TAX Individual R$ 49,90 a Empresarial R$ 599,90/mês (CBS/IBS/IS Regular 1.7.3, Simples 1.0.2, NF-e 55, DANFSe MIT RFB, não homologado pela RFB); "
-            "Studio e GAIA TAX liberam 300 chamadas/dia no Pandora One Dev/Antigravity. Nunca peça CPF, senhas ou PIX."
+            "Studio libera 400 chamadas/dia e GAIA TAX pago libera 300 chamadas/dia no Pandora One Dev/Antigravity. Nunca peça CPF, senhas ou PIX."
         )
         msgs: list[dict[str, str]] = [{"role": "system", "content": sys_prompt}]
         if isinstance(raw_hist, list):
