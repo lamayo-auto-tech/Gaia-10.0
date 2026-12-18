@@ -1,0 +1,35 @@
+name: Gaia source checks
+
+on:
+  push:
+    branches:
+      - "audit/**"
+    paths:
+      - "production-20261218/**"
+      - ".github/workflows/gaia-source-checks.yml"
+  pull_request:
+    paths:
+      - "production-20261218/**"
+      - ".github/workflows/gaia-source-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  python-and-js:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history for secret-diff scan
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Run GAIA regression suite
+        run: python -m unittest discover -s production-20261218/tests -p "test_*.py" -v
