@@ -21,6 +21,11 @@ encode_response_body = load_encoder()
 
 
 class ResponseEncodingTests(unittest.TestCase):
+    def test_translation_scripts_do_not_poll_or_observe_character_data(self):
+        source = Path(__file__).with_name("index.py").read_text(encoding="utf-8")
+        self.assertNotIn("setInterval(f,1000);", source)
+        self.assertNotIn("characterData:true", source)
+
     def test_json_is_plain_utf8(self):
         body = '{"ok":true,"job_id":"0123456789abcdef0123456789abcdef"}'.encode()
         result, is_base64 = encode_response_body(body, "application/json; charset=utf-8")
