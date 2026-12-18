@@ -26,7 +26,8 @@ MAX_BODY = 2_100_000
 MAX_AUDIO = 1_500_000
 
 DEFAULT_KOKORO_VOICE = os.environ.get("PANDORA_TTS_VOICE", "pf_dora")
-ALLOWED_KOKORO_VOICES = {"pf_dora", "pm_alex", "pm_santa", "af_heart", "am_michael", "bf_emma"}  # _gaia_voice_en
+# Canonical voices only: PT=pf_dora, EN=af_heart (no British voice fallback)
+ALLOWED_KOKORO_VOICES = {"pf_dora", "pm_alex", "pm_santa", "af_heart", "am_michael"}
 
 # Independent concurrency lanes: TTS never waits behind STT!
 STT_SLOT = threading.BoundedSemaphore(3)

@@ -125,10 +125,39 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(raw)
         self.close_connection = True
 
-    def do_GET(self):
-        _alias = {'/planos.html': '/planos', '/cliente': '/cliente.html'}.get(self.path.split('?')[0])
+    def _handle_alias(self, method):
+        parsed = urllib.parse.urlsplit(self.path)
+        _alias = {
+            '/planos.html': '/planos',
+            '/planos/': '/planos',
+            '/assinaturas.html': '/assinaturas',
+            '/login': '/cliente.html',
+            '/login.html': '/cliente.html',
+            '/cliente': '/cliente.html',
+            '/cadastro': '/cadastro.html',
+            '/admin': '/admin.html',
+            '/termos': '/termos.html',
+            '/privacidade': '/privacidade.html',
+            '/checkout': '/contratar',
+        }.get(parsed.path)
         if _alias:
-            self.send_response(301); self.send_header('Location', _alias); self.send_header('Content-Length', '0'); self.end_headers(); return
+            loc = _alias + ('?' + parsed.query if parsed.query else '')
+            self.send_response(302)
+            self.send_header('Location', loc)
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return True
+        return False
+
+    def do_HEAD(self):
+        if self._handle_alias('HEAD'):
+            return
+        self.proxy('HEAD')
+
+    def do_GET(self):
+        if self._handle_alias('GET'):
+            return
         self.proxy('GET')
 
     def do_POST(self):
@@ -155,9 +184,10 @@ class Handler(BaseHTTPRequestHandler):
         pandora_route = PANDORA_API.get(path.path)
         if path.path not in (STATIC | PRIVATE_GET | POST_ROUTES | set(PANDORA_STATIC) | set(PANDORA_API)) and not is_download_file:
             return self.fail(404)
-        if path.query and path.path != '/auth/google/callback' and not (path.path in (STATIC | set(PANDORA_STATIC)) and re.fullmatch(r'v=[a-zA-Z0-9._-]{1,80}', path.query)) and not (path.path in ('/planos','/pandora-one','/planos','/cliente.html') and re.fullmatch(r'lang=(pt|en)', path.query)) and not (path.path == '/api/admin/users' and re.fullmatch(r'((search=[A-Za-z0-9@._%+-]{0,120}|limit=[0-9]{1,3}|offset=[0-9]{1,6})&?){0,3}', path.query)):
+        _HTML_LANG_PATHS = {'/', '/planos', '/assinaturas', '/contratar', '/pandora-one', '/pandora-one/', '/cliente.html', '/cadastro.html', '/admin.html', '/termos.html', '/privacidade.html', '/recuperar.html', '/confirmar-email.html'}
+        if path.query and path.path != '/auth/google/callback' and not (path.path in (STATIC | set(PANDORA_STATIC)) and re.fullmatch(r'v=[a-zA-Z0-9._-]{1,80}', path.query)) and not (path.path in _HTML_LANG_PATHS and re.fullmatch(r'(?:lang=(?:pt|en)|plan=[a-z0-9_-]{1,40})(?:&(?:lang=(?:pt|en)|plan=[a-z0-9_-]{1,40}))?', path.query)) and not (path.path == '/api/admin/users' and re.fullmatch(r'((search=[A-Za-z0-9@._%+-]{0,120}|limit=[0-9]{1,3}|offset=[0-9]{1,6})&?){0,3}', path.query)):
             return self.fail(400)
-        if method == 'GET' and path.path not in (STATIC | PRIVATE_GET | PANDORA_GET | set(PANDORA_STATIC)) and not is_download_file:
+        if method in ('GET', 'HEAD') and path.path not in (STATIC | PRIVATE_GET | PANDORA_GET | set(PANDORA_STATIC)) and not is_download_file:
             return self.fail(405)
         if method == 'POST' and path.path not in (POST_ROUTES | PANDORA_POST):
             return self.fail(405)
@@ -260,9 +290,6 @@ class Handler(BaseHTTPRequestHandler):
         elif path.path in ('/api/admin/users','/api/client/admin/users','/api/admin/users/delete','/api/portal/lgpd/export','/api/portal/lgpd/delete'):
             upstream_port = 8093
             upstream_path = path.path + ('?' + path.query if path.query else '')
-        elif path.path in ('/api/admin/users','/api/client/admin/users','/api/admin/users/delete','/api/portal/lgpd/export','/api/portal/lgpd/delete'):
-            upstream_port = 8093
-            upstream_path = path.path + ('?' + path.query if path.query else '')
         else:
             upstream_port = 8092
             upstream_path = path.path + ('?' + path.query if path.query else '')
@@ -274,7 +301,8 @@ class Handler(BaseHTTPRequestHandler):
         upstream_timeout = 1000 if path.path == '/api/pandora-one/chat' else 130 if path.path == '/api/pandora-one/voice/transcribe' else 65 if path.path == '/api/pandora-one/voice/tts' else 95 if path.path == '/api/pandora-one/developer/desktop' else 70 if path.path == '/api/pandora-one/files/upload' else 45 if path.path == '/api/pandora-one/developer/admin-run' else 25
         conn = http.client.HTTPConnection('127.0.0.1', upstream_port, timeout=upstream_timeout)
         try:
-            conn.request(method, upstream_path, body=body, headers=headers)
+            upstream_method = 'GET' if method == 'HEAD' else method
+            conn.request(upstream_method, upstream_path, body=body, headers=headers)
             r = conn.getresponse()
             max_bytes = 4000000 if (is_download_file or path.path == '/api/pandora-one/voice/tts') else 2000000
             raw = r.read(max_bytes + 1)
@@ -291,38 +319,31 @@ class Handler(BaseHTTPRequestHandler):
             if path.path not in STATIC and not is_pandora_static and not is_download_file and not mime.lower().startswith('application/json'):
                 return self.fail(502)
 
-                # 20261217fix2-inject (inside outer try)
-            _ct2=(r.headers.get("Content-Type") or "").lower()
-            if "text/html" in _ct2:
-                raw=re.sub(rb'((?:src|href)=["\'])(?!https?:|//)([^"\']+\.(?:js|css))(?:\?[^"\']*)?(["\'])',rb'\1\2?v=20261217fix2\3',raw)
-                if b"gaia-lang-pref.js" not in raw:
-                    _tag=b'<script src="/gaia-lang-pref.js?v=20261217fix2"></script>'
-                    raw=re.sub(rb'(<head[^>]*>)',rb'\1'+_tag,raw,count=1) if b"<head" in raw else raw.replace(b"</body>",_tag+b"</body>",1)
-                if "lang=en" in (path.query or ""):
-                    raw=raw.replace(b"via Mercado Pago. Choose",b"via Stripe. Choose")
-                else:
-                    raw=raw.replace("via Stripe. Escolha".encode(),"via Mercado Pago. Escolha".encode()).replace("Assinar com Stripe".encode(),"Assinar com Mercado Pago".encode())
-            elif "javascript" in _ct2:
-                raw=re.sub(rb'([\w./-]+\.(?:js|css))\?v=[\w.-]+',rb'\1?v=20261217fix2',raw)
-        # gpc2-inject: camada planos/cliente (aditiva)
-            try:
-                _ct = r.getheader('Content-Type') or ''
-                if ('text/html' in _ct or 'application/js' in _ct or 'application/javascript' in _ct) and path.path in ('/planos','/planos','/assinaturas','/cliente.html','/cadastro.html','/tax','/tax/app','/pandora-one','/termos.html'):
-                    _tag = b'<script src="/gaia-planos-cliente-20261215.js?v=20261217cont1" defer></script>'
-                    raw = raw.replace(b'</body>', _tag + b'</body>', 1) if b'</body>' in raw else raw + _tag
-                if ('text/html' in _ct or 'application/js' in _ct or 'application/javascript' in _ct) and path.path in ('/planos','/planos','/cliente.html','/cadastro.html','/recuperar.html','/confirmar-email.html','/termos.html','/privacidade.html','/admin.html') and b'20261215g29' not in raw:
-                    _tag2 = b'<script src="/gaia-experience.js?v=20261215g29" defer></script>'
-                    raw = raw.replace(b'</body>', _tag2 + b'</body>', 1) if b'</body>' in raw else raw + _tag2
-            except Exception:
-                pass
+            # Canonical cache & security headers (no runtime HTML/JS overlay injection)
+            is_versioned_asset = (
+                base_mime in {'text/css', 'application/javascript', 'text/javascript', 'image/png', 'image/svg+xml', 'image/x-icon'}
+                and bool(re.fullmatch(r'v=[a-zA-Z0-9._-]{1,80}', path.query or ''))
+            )
+            cache_ctrl = (
+                'private, no-store' if is_download_file
+                else 'public, max-age=31536000, immutable' if is_versioned_asset
+                else 'no-store'
+            )
+            is_pandora_route = path.path.startswith('/pandora-one')
+            perm_policy = (
+                'camera=(), microphone=(self), geolocation=(), payment=()'
+                if is_pandora_route
+                else 'camera=(), microphone=(), geolocation=(), payment=()'
+            )
             self.send_response(r.status)
             self.send_header('Content-Type', mime)
             self.send_header('Content-Length', str(len(raw)))
-            self.send_header('Cache-Control', 'private, no-store' if is_download_file else 'no-store')
+            self.send_header('Cache-Control', cache_ctrl)
+            self.send_header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains')
             self.send_header('X-Content-Type-Options', 'nosniff')
             self.send_header('X-Frame-Options', 'DENY')
-            self.send_header('Referrer-Policy', 'no-referrer')
-            self.send_header('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(), payment=()')
+            self.send_header('Referrer-Policy', 'strict-origin-when-cross-origin')
+            self.send_header('Permissions-Policy', perm_policy)
             self.send_header('Connection', 'close')
             if path.path in ('/sw.js', '/pandora-one/sw.js'):
                 self.send_header('Service-Worker-Allowed', '/')
@@ -347,7 +368,8 @@ class Handler(BaseHTTPRequestHandler):
                     "default-src 'self'; frame-src 'self' https://accounts.google.com; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; connect-src 'self' https://accounts.google.com; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
                 )
             self.end_headers()
-            self.wfile.write(raw)
+            if method != 'HEAD':
+                self.wfile.write(raw)
         except (OSError, http.client.HTTPException):
             logging.exception("portal_upstream_connection_failed route=%s", path.path if path.path.startswith('/api/pandora-one/') else 'non-pandora')
             try:

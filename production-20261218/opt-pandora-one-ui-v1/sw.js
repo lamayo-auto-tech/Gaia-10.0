@@ -1,9 +1,12 @@
 "use strict";
-const CACHE = "gaia-shell-v15-20261217";
+const CACHE = "gaia-shell-v16-20261218";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (ev) => {
   ev.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 self.addEventListener("fetch", (ev) => {
@@ -12,7 +15,8 @@ self.addEventListener("fetch", (ev) => {
   const u = new URL(req.url);
   if (u.origin !== self.location.origin) return;
   if (u.pathname.startsWith("/api/") || u.pathname.startsWith("/auth/") || u.pathname.startsWith("/admin")) return;
+  // Never serve stale HTML from SW cache (prevents pinning outdated &lang= stylesheet URLs)
   if (req.mode === "navigate") {
-    ev.respondWith(fetch(req).catch(() => caches.match(req)));
+    ev.respondWith(fetch(req, { cache: "no-store" }));
   }
 });
