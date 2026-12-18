@@ -350,7 +350,7 @@ function run(){if(busy||!document.body)return;busy=true;tick++;
  try{selector();cliente();fixText();if(tick%5===1)contrast();}catch(e){}busy=false;}
 function queue(){if(pending)return;pending=setTimeout(function(){pending=null;run();},120);}
 run();document.addEventListener('DOMContentLoaded',run);
-setInterval(run,400);
+// No polling loop: the debounced MutationObserver below handles dynamic content.
 try{new MutationObserver(function(muts){
  for(var i=0;i<muts.length;i++){var t=muts[i].target;
   if(t&&t.nodeType===1&&t.closest&&t.closest('#gaia-seletor-unico'))continue;
@@ -566,7 +566,7 @@ function contrastFix(){
 
 function run(){try{selectorFix();rivalsFix();titleFix();linksFix();roots().forEach(fixRoot);contrastFix();}catch(e){}}
 run();document.addEventListener('DOMContentLoaded',run);
-setInterval(run,150);
+// No polling loop: MutationObserver handles dynamic content changes.
 try{new MutationObserver(function(){setTimeout(run,30)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});}catch(e){}
 }catch(e){}})();
 /* gaia-canonical-v12 END */
@@ -801,7 +801,7 @@ function planosFix(){if(!/planos|assinaturas|contratar/.test(location.pathname))
 
 function run(){try{selectorFix();rivalsFix();titleFix();linksFix();roots().forEach(fixRoot);taxFix();planosFix();contrastFix();}catch(e){}}
 run();document.addEventListener('DOMContentLoaded',run);
-setInterval(run,150);
+// No polling loop: MutationObserver handles dynamic content changes.
 try{new MutationObserver(function(){setTimeout(run,30)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});}catch(e){}
 }catch(e){}})();
 /* gaia-canonical-v13 END */
