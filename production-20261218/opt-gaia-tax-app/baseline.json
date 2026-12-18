@@ -1,0 +1,83 @@
+{
+  "captured_at": "2026-12-07T16:21:17.650413+00:00",
+  "host": "pandora-3",
+  "base_branch": "gaia/operacao-24x7-homologada-20261202",
+  "base_commit": "1fa5d83d31dcd7eb24fe01dc65bf2a4c9a2e9937",
+  "target_branch": "feat/gaia-tax-v1",
+  "global_runtimes": {
+    "python3": "Python 3.12.3",
+    "node": "v24.22.3",
+    "go": "go version go1.22.2 linux/amd64",
+    "global_java": "not_installed_preserved"
+  },
+  "existing_catalog_count": 19,
+  "existing_catalog_skus": [
+    "free",
+    "starter",
+    "pro",
+    "studio",
+    "legendas20",
+    "calendario30",
+    "auditoria",
+    "relatorio",
+    "site_profissional",
+    "landing_page",
+    "loja_virtual",
+    "sistema_personalizado",
+    "ebook_profissional",
+    "documentos_pdf",
+    "planilhas_inteligentes",
+    "identidade_visual",
+    "automacao_processos",
+    "redacao_comercial",
+    "configuracao"
+  ],
+  "protected_files_sha256": {
+    "/usr/local/lib/gaia-nemisis-billing/billing.py": "a35d1e2b3be9de70d459184bce8bbd5229676db4c173d21ec4e514dfab78d091",
+    "/home/ubuntu/GAIA-NEMISIS/nemisis-lab/guardian.mjs": "5e22f91f642412919a9f4728f68b15f9fb4e222a8d86fb47691e3938fc8a6de5",
+    "/opt/gaia-authorizer/replies.py": "a525e8dd78ae5e1157912b5653917bf78bd41fe27cd7b411530ae5f715437edb",
+    "/opt/gaia-mail-comercial/worker.py": "97933752abd8ea765f068a2ffe61627de6c5cb06ca042381186499d6f8b8223a",
+    "/opt/gaia-public-portal/gateway.py": "1ab755fa4697ba2f92ac57491db3cc2e35cd873a86c2305696a480be1ba7c1f4",
+    "/opt/gaia-nemisis-client/preview/server.py": "2fc9e9a9f10c2950e2746e4add2165f708c90677293e1dc9cbfe41f7145a15b4"
+  },
+  "public_routes_baseline": {
+    "/": {
+      "status": 200,
+      "bytes": 75354,
+      "sha256": "c18b504da3226fcf5a9ae8bf910d34975b579ab51904638bc208fe3b1875f676"
+    },
+    "/health": {
+      "status": 200,
+      "bytes": 21,
+      "sha256": "323be0d54b28b0b6795fab3955b6dfdb6d0d6a8f7687d064a3666e13e3e217c6"
+    },
+    "/planos": {
+      "status": 200,
+      "bytes": 92173,
+      "sha256": "e8988a6608d782309387044054e665b0303fb22459fdf14944b887b89efc39e8"
+    },
+    "/contratar": {
+      "status": 200,
+      "bytes": 95223,
+      "sha256": "e5f80e4169e1ca29aee26089df544e2ee184a9b67e531cedbd3aefd2416eb57c"
+    },
+    "/assinaturas": {
+      "status": 200,
+      "bytes": 86556,
+      "sha256": "1f64cb80fa5ee1967369412585478a83575e78c68a7be966908e7fec3f092a68"
+    },
+    "/cliente.html": {
+      "status": 200,
+      "bytes": 6950,
+      "sha256": "8a198b3a70ae49d31eed20f9b020d4604792ddc98bd5a19aa63d6b715a7ea677"
+    }
+  },
+  "restore_drill": {
+    "passed": true,
+    "timestamp": "2026-12-07T16:21:16.444887+00:00",
+    "restored_orders": 47,
+    "restored_deliveries": 25,
+    "restored_services": 10,
+    "offsite_s3_ok": true
+  }
+}

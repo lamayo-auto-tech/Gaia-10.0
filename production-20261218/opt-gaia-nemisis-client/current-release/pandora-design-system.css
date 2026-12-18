@@ -1,0 +1,88 @@
+/* GAIA NEMESIS / PANDORA ONE DESIGN SYSTEM
+   Shared visual layer only. No component logic or API behavior is changed. */
+:root{
+  --nx-gold:#e5bc77;--nx-gold-soft:#f0c982;--nx-bg:#171717;
+  --nx-panel:#202020;--nx-surface:#262626;--nx-border:#3a3a3a;
+  --nx-text:#f3f3f3;--nx-muted:#a6a6a6;--nx-input:#252525;
+  --nx-action:#e5bc77;--nx-ink:#241b0e;--nx-link:#f0c982;
+  --background:#171717;--foreground:#f3f3f3;--card:#202020;
+  --card-foreground:#f3f3f3;--primary:#e5bc77;--primary-foreground:#241b0e;
+  --muted:#292929;--muted-foreground:#a6a6a6;--border:#3a3a3a;
+  --input:#3a3a3a;--ring:#e5bc77;
+}
+html.gaia-ui{color-scheme:dark;background:#171717}
+html.gaia-ui body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+html.gaia-ui :focus-visible{outline:2px solid #e5bc77!important;outline-offset:3px}
+html.gaia-ui :is(body.gaia-portal,body.gaia-recovery){
+ --nx-bg:#171717;--nx-panel:#202020;--nx-surface:#262626;--nx-border:#3a3a3a;
+ --nx-input:#252525;--nx-text:#f3f3f3;--nx-muted:#a6a6a6;
+ --nx-action:#e5bc77;--nx-ink:#241b0e;--nx-link:#f0c982;
+ background:radial-gradient(ellipse at 48% -15%,#26364c 0,transparent 48%),#171717;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) main{
+ border-color:#3a3a3a;background:#202020;
+ box-shadow:0 24px 70px -34px #000c;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-intro{
+ background:linear-gradient(145deg,#e5bc7710,transparent 75%),#222;
+ border-color:#3a3a3a;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) :is(input,textarea,select){
+ background:#252525;border-color:#414141;color:#f3f3f3;border-radius:11px;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) :is(input,textarea,select):focus{
+ border-color:#e5bc77;box-shadow:0 0 0 3px #e5bc7725;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) button{
+ background:#e5bc77;color:#241b0e;border-color:#e5bc77;border-radius:10px;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) :is(.secondary,.nx-toggle,#refresh,#consultar-projetos,#listar-entregas){
+ background:#262626;color:#f3f3f3;border-color:#454545;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) a{color:#f0c982}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-eyebrow{color:#e5bc77}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) .nx-eyebrow::before{background:#e5bc77}
+html.gaia-ui .gaia-portal .grid article,
+html.gaia-ui .gaia-portal #dashboard .nx-panel{
+ background:linear-gradient(145deg,#e5bc7708,transparent 65%),#222;
+ border-color:#3a3a3a;border-radius:14px;
+}
+html.gaia-ui :is(.gaia-portal,.gaia-recovery) #status:not(:empty){
+ background:#262626;border-color:#414141;border-inline-start-color:#e5bc77;
+}
+html.gaia-ui #root{color:#f3f3f3}
+html.gaia-ui #root :where([data-slot="card"]){
+ background:#202020;border:1px solid #3a3a3a;border-radius:14px;color:#f3f3f3;
+ box-shadow:0 14px 38px -28px #000b;
+}
+html.gaia-ui #root :where(button){border-radius:10px}
+html.gaia-ui #root :where(input,textarea,select){
+ background:#252525;border-color:#414141;color:#f3f3f3;border-radius:10px;
+}
+html.gaia-ui #root :where(button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible){
+ outline:2px solid #e5bc77;outline-offset:2px;
+}
+html.gaia-ui body.gaia-admin{
+ --bg:#171717;--surface:#202020;--surface-2:#262626;--border:#3a3a3a;
+ --border-hi:#e5bc7755;--text:#f3f3f3;--muted:#a6a6a6;
+ --accent:#e5bc77;--accent-ink:#241b0e;--purple:#c4a5f5;--amber:#e5bc77;
+ background-color:#171717;color:#f3f3f3;
+ background-image:radial-gradient(ellipse at 10% -10%,#e5bc7710,transparent 42%),radial-gradient(ellipse at 92% -5%,#24344a55,transparent 38%);
+}
+html.gaia-ui body.gaia-admin :is(.auth-card,.panel,.card,.widget,.modal,.admin-card){
+ background:#202020;border-color:#3a3a3a;color:#f3f3f3;border-radius:14px;
+}
+html.gaia-ui body.gaia-admin :is(input,select,textarea){
+ background:#252525;border-color:#414141;color:#f3f3f3;border-radius:10px;
+}
+html.gaia-ui body.gaia-admin :is(.btn-primary,.primary,.button-primary){
+ background:#e5bc77;color:#241b0e;border-color:#e5bc77;
+}
+html.gaia-ui body.gaia-admin :is(.btn-ghost,.secondary){
+ background:#262626;color:#f3f3f3;border-color:#454545;
+}
+html.gaia-ui body.gaia-admin a{color:#f0c982}
+@media(max-width:760px){
+ html.gaia-ui :is(body.gaia-portal,body.gaia-recovery){padding:14px}
+ html.gaia-ui :is(body.gaia-portal,body.gaia-recovery) main{border-radius:16px}
+}

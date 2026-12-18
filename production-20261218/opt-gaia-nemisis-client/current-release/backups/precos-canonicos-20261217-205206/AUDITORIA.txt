@@ -1,0 +1,13 @@
+backup=/opt/gaia-nemisis-client/current/backups/precos-canonicos-20261217-205206
+utc=2026-12-17T20:52:06Z host=pandora-3
+Canonico BRL Nemesis 39.90/79.90/149.90 Tax 49.90/99.90/149.90/299.90/599.90
+Canonico USD Nemesis 9.90/29.90/79.90 Tax 9.90/19.90/29.90/59.90/119.90
+R$ 39,90 auth-app.js=6
+R$ 79,90 auth-app.js=6
+R$ 149,90 auth-app.js=9
+R$ 49,90 auth-app.js=6
+R$ 599,90 auth-app.js=3
+US$ 9.90 auth-app.js=8
+US$ 29.90 auth-app.js=8
+US$ 79.90 auth-app.js=5
+US$ 119.90 auth-app.js=2
