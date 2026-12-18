@@ -19,7 +19,7 @@ const h = context.chatContract;
 test("20 mensagens sintéticas passam pela sanitização e pelo contrato start/status", () => {
   const history = [];
   for (let i = 1; i <= 20; i++) {
-    const raw = `Mensagem de teste ${i}\\u0000\\u0007 com contexto GAIA TAX.`;
+    const raw = `Mensagem de teste ${i}\u0000\u0007 com contexto GAIA TAX.`;
     const clean = h.sanitizeClientChatText(raw, 2000);
     assert.ok(clean.includes(`Mensagem de teste ${i}`));
     assert.ok(!/[\\x00-\\x1f\\x7f]/.test(clean));
@@ -55,7 +55,7 @@ test("contrato status expõe falhas e estados desconhecidos", () => {
 test("histórico descarta papéis inválidos, controles e conteúdo excessivo", () => {
   const normalized = h.normalizeClientChatHistory([
     { role: "system", content: "não aceitar" },
-    { role: "user", content: "A".repeat(900) + "\\u0000" },
+    { role: "user", content: "A".repeat(900) + "\u0000" },
     null,
     { role: "assistant", content: "resposta segura" },
   ]);
