@@ -1,0 +1,25 @@
+[Unit]
+Description=GAIA-NEMISIS Central local
+After=postgresql.service ollama.service
+Requires=postgresql.service ollama.service
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/GAIA-NEMISIS/nemisis-lab
+ExecStart=/usr/local/bin/node /home/ubuntu/GAIA-NEMISIS/nemisis-lab/central.mjs
+Restart=on-failure
+RestartSec=5
+Environment=[REDACTED]
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+InaccessiblePaths=-/home/ubuntu/.gwscli -/etc/gaia/secrets
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

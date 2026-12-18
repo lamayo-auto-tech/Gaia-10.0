@@ -1,0 +1,14 @@
+[Unit]
+Description=GAIA Local Intelligent Review
+After=postgresql.service ollama.service
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/local/sbin/gaia-revisao-inteligente
+TimeoutStartSec=1000
+Nice=10
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes

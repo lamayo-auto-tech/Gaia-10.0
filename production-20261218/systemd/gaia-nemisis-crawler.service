@@ -1,0 +1,18 @@
+[Unit]
+Description=GAIA-NEMISIS PNCP incremental public research
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+UMask=0077
+ExecStart=/usr/bin/python3 /usr/local/lib/gaia-nemisis-crawler/pncp-incremental.py
+TimeoutStartSec=240
+Nice=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/ubuntu/.local/state/gaia-nemisis/crawler
+InaccessiblePaths=-/home/ubuntu/.gwscli -/etc/gaia/secrets

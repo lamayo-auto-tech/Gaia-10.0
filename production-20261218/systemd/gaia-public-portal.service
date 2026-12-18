@@ -1,0 +1,23 @@
+[Unit]
+Description=GAIA private TLS portal ingress
+After=network-online.target gaia-nemisis-preview.service
+Wants=network-online.target
+[Service]
+Type=simple
+DynamicUser=yes
+LoadCredential=tls.crt:/etc/gaia-public-portal/tls.crt
+LoadCredential=tls.key:/etc/gaia-public-portal/tls.key
+ExecStart=/usr/bin/python3 -B /opt/gaia-public-portal/tls_gateway.py
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+MemoryMax=192M
+TasksMax=32
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,25 @@
+[Unit]
+Description=GAIA independent verification of one compact report release
+ConditionPathExists=!/var/lib/gaia-projected-report-release-v1/receipt.json
+OnSuccess=gaia-authorizer-projected-report-v1.service
+[Service]
+Type=oneshot
+DynamicUser=yes
+UMask=0077
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+RuntimeDirectory=gaia-projected-report-release-v1
+RuntimeDirectoryMode=0700
+LoadCredential=review.key:/etc/gaia-projected-report-release-v1/review.key
+ExecStartPre=+/usr/bin/python3 -I -B /opt/gaia-projected-report-release-v1/control.py stage
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-projected-report-release-v1/control.py verify
+ExecStartPost=+/usr/bin/python3 -I -B /opt/gaia-projected-report-release-v1/control.py handoff
+Environment=[REDACTED]
+TasksMax=16
+MemoryMax=150M
+TimeoutStartSec=75

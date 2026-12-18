@@ -1,0 +1,25 @@
+[Unit]
+Description=GAIA isolated independent review of the exact internal report correction
+OnSuccess=gaia-authorizer-report-code-v1.service
+[Service]
+Type=oneshot
+DynamicUser=yes
+UMask=0077
+RuntimeDirectory=gaia-developer-independent-review-v1
+RuntimeDirectoryMode=0700
+WorkingDirectory=/run/gaia-developer-independent-review-v1
+LoadCredential=review.key:/etc/gaia-developer-report-link-v1/review.key
+ExecStartPre=+/usr/bin/python3 -I -B /usr/local/libexec/gaia-developer-independent-review-v1/handoff.py stage
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/gaia-developer-independent-review-v1/handoff.py evaluate
+ExecStartPost=+/usr/bin/python3 -I -B /usr/local/libexec/gaia-developer-independent-review-v1/handoff.py deliver
+Environment=[REDACTED]
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=170M
+TasksMax=16
+TimeoutStartSec=110

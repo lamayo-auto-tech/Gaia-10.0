@@ -1,0 +1,23 @@
+[Unit]
+Description=Verify or restore the GAIA internal report output
+After=gaia-developer-report-publisher-v1.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/gaia-developer-report-publisher-v1/release_postcheck.py
+StateDirectory=gaia-developer-report-publisher-v1
+StateDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=15
+CPUQuota=25%
+MemoryMax=96M
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+CapabilityBoundingSet=
+AmbientCapabilities=

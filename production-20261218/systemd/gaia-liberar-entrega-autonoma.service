@@ -1,0 +1,11 @@
+[Unit]
+Description=GAIA AUTHORIZER+DELIVERY 24/7 Autonomous Delivery Release (Read-Only Financial Verification)
+After=postgresql.service gaia-commercial-production.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gaia-liberar-entrega-autonoma
+UMask=0022
+TimeoutStartSec=90
+ProtectSystem=full
+PrivateTmp=true

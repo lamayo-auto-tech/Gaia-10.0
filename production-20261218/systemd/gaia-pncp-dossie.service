@@ -1,0 +1,13 @@
+[Unit]
+Description=GAIA NEMISIS PNCP Actionable Dossier Generator
+After=gaia-nemisis-crawler.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /usr/local/sbin/gaia-pncp-dossie
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/gaia-pncp-dossie
+TimeoutStartSec=60

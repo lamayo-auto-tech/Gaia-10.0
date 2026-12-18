@@ -1,0 +1,29 @@
+[Unit]
+Description=Pandora One isolated Developer Core Ollama inference service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ollama
+Group=ollama
+Environment=[REDACTED]
+Environment=[REDACTED]
+Environment=[REDACTED]
+Environment=[REDACTED]
+Environment=[REDACTED]
+Environment=[REDACTED]
+Environment=[REDACTED]
+Environment=[REDACTED]
+ExecStart=/usr/bin/ollama serve
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadOnlyPaths=/usr/share/ollama/.ollama/models
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

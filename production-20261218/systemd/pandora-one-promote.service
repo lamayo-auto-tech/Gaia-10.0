@@ -1,0 +1,8 @@
+[Unit]
+Description=Pandora One Root HMAC-Verified Sandbox Promotion/Rollback Gate
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/local/sbin/pandora-one-promote-gate

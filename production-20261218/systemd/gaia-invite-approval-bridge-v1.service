@@ -1,0 +1,24 @@
+[Unit]
+Description=GAIA transfer of Guardian-approved invitations to the commercial mail queue
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-invite-approval-bridge-v1/bridge.py
+TimeoutStartSec=70s
+RuntimeDirectory=gaia-invite-approval-bridge-v1
+RuntimeDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+ReadWritePaths=/etc/gaia-public-invite-mail-v1 /var/lib/gaia-invite-approved-outbox-v1
+InaccessiblePaths=/etc/gaia-public-invite-mail-v1/guardian-private.pem

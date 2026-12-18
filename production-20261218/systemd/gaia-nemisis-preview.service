@@ -1,0 +1,23 @@
+[Unit]
+Description=GAIA NEMISIS Customer Frontend Preview
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/gaia-nemisis-client/preview
+ExecStart=/usr/bin/python3 -B /opt/gaia-nemisis-client/preview/server.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,29 @@
+[Unit]
+Description=GAIA commercial evidence join without decision or release
+After=gaia-authorizer-order-evidence-v1-portal.service
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+StateDirectory=gaia-authorizer-order-evidence-v1
+StateDirectoryMode=0700
+LoadCredential=portal.json:/var/lib/gaia-authorizer-order-evidence-v1-portal/snapshot.json
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-authorizer-order-evidence-v2/observer.py observe
+MemoryDenyWriteExecute=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+TasksMax=12
+MemoryMax=96M
+TimeoutStartSec=16s
+

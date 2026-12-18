@@ -1,0 +1,14 @@
+[Unit]
+Description=GAIA-NEMISIS Backup local
+After=postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/local/lib/gaia-nemisis-backup/daily.sh
+TimeoutStartSec=300
+Nice=10
+PrivateTmp=yes
+NoNewPrivileges=yes

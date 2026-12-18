@@ -1,0 +1,8 @@
+[Unit]
+Description=GAIA Autonomous Outreach AI (Bilingual Replies, D+3/D+7 Follow-up, Instant Diagnostics)
+After=postgresql.service ollama.service network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/gaia-outreach-ai/engine.py
+TimeoutStartSec=120

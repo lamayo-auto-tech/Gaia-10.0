@@ -1,0 +1,9 @@
+[Unit]
+Description=GAIA Free PNCP Dispensa Art.75 Collector & Institutional Email Enricher
+After=postgresql.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/gaia-prospect-expansion/pncp_dispensa_enricher.py
+TimeoutStartSec=120

@@ -1,0 +1,19 @@
+[Unit]
+Description=GAIA DEVELOPER apply only exact AUTHORIZER-approved internal report correction
+After=gaia-authorizer-report-code-v1.service
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/gaia-developer-report-link-v1/bridge.py publish
+StateDirectory=gaia-developer-report-link-v1
+StateDirectoryMode=0700
+ReadWritePaths=/usr/local/libexec/gaia-developer-report-publisher-v1
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=CAP_DAC_OVERRIDE
+TimeoutStartSec=125

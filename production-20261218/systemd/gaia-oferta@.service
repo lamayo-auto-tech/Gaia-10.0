@@ -1,0 +1,12 @@
+[Unit]
+Description=GAIA NEMESIS - emitir proposta do painel
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/local/lib/gaia-nemisis-billing/bridge.py
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+RuntimeMaxSec=45
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=strict
+PrivateTmp=true

@@ -1,0 +1,22 @@
+[Unit]
+Description=GAIA DEVELOPER public frontend read-only validation
+After=network-online.target
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=gaia-developer-frontend-observer-v1
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-developer-frontend-observer-v1/front.py
+TimeoutStartSec=37
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictNamespaces=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077

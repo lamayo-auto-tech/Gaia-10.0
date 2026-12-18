@@ -1,0 +1,21 @@
+[Unit]
+Description=GAIA public invitations opt-out snapshot (read only)
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=postgres
+Group=gaia_mailer
+UMask=0077
+StateDirectory=gaia-public-invite-optouts-v1
+StateDirectoryMode=0750
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-public-invite-mail-v1/optouts.py
+TimeoutStartSec=12
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX

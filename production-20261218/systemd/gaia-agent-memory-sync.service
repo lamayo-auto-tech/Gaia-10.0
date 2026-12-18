@@ -1,0 +1,13 @@
+[Unit]
+Description=GAIA 13 Agents Shared Operational Memory Sync
+After=postgresql.service gaia-nemisis-watchdog.service
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/local/sbin/gaia-agent-memory-sync
+UMask=0022
+TimeoutStartSec=60
+ProtectSystem=full
+PrivateTmp=true

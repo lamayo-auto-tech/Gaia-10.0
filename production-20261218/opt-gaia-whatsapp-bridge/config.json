@@ -1,0 +1,11 @@
+{
+  "bind_host": "127.0.0.1",
+  "bind_port": 8096,
+  "graph_api_version": "v21.0",
+  "verify_token_env": "WHATSAPP_VERIFY_TOKEN",
+  "access_token_env": "WHATSAPP_ACCESS_TOKEN",
+  "phone_number_id_env": "WHATSAPP_PHONE_NUMBER_ID",
+  "app_secret_env": "WHATSAPP_APP_SECRET",
+  "portal_url": "https://gaia.lamayoai.com/planos",
+  "telegram_url": "https://t.me/GaiaNemisisBot"
+}

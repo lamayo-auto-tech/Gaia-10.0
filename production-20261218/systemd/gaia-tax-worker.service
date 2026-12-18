@@ -1,0 +1,31 @@
+[Unit]
+Description=GAIA TAX Isolated Async XML Worker
+After=network-online.target postgresql.service gaia-tax-rtc-regular.service
+Wants=gaia-tax-rtc-regular.service
+
+[Service]
+Type=simple
+User=gaia_tax_app
+Group=gaia_tax_app
+WorkingDirectory=/opt/gaia-tax/app
+EnvironmentFile=[REDACTED]
+Environment=[REDACTED]
+Environment=[REDACTED]
+Environment=[REDACTED]
+Environment=[REDACTED]
+Environment=[REDACTED]
+ExecStart=/opt/gaia-tax/.venv/bin/python -m tax.workers.batch_worker
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/gaia-tax/storage /var/run/postgresql
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

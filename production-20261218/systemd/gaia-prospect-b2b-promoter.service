@@ -1,0 +1,8 @@
+[Unit]
+Description=GAIA Autonomous B2B Opportunity Promoter (GUARDIAN/LGPD-Compliant)
+After=postgresql.service gaia-prospect-osm-audit.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/gaia-prospect-expansion/b2b_autonomous_promoter.py
+TimeoutStartSec=60

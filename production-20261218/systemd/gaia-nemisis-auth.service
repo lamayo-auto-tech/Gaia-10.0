@@ -1,0 +1,25 @@
+[Unit]
+Description=GAIA Nemesis internal authentication backend
+After=postgresql.service network.target
+Requires=postgresql.service
+[Service]
+Type=simple
+User=gaia-auth
+Group=gaia-auth
+WorkingDirectory=/opt/gaia-nemisis-auth
+EnvironmentFile=[REDACTED]
+ExecStart=/usr/local/bin/node /opt/gaia-nemisis-auth/dist/index.js
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077
+[Install]
+WantedBy=multi-user.target

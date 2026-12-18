@@ -1,0 +1,25 @@
+[Unit]
+Description=GAIA discover official public procurement notices
+After=network-online.target
+[Service]
+Type=oneshot
+DynamicUser=yes
+UMask=0077
+StateDirectory=gaia-official-buyer-autodiscovery-v1
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-official-buyer-autodiscovery-v1/buyer_discovery.py
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+MemoryMax=96M
+TasksMax=12
+TimeoutStartSec=35s

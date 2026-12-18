@@ -1,0 +1,10 @@
+[Unit]
+Description=GAIA NEMISIS Non-Financial Portal Mirror & Entitlement Sync
+After=postgresql.service gaia-download.service
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/bin/python3 -B /usr/local/sbin/gaia-portal-sync
+NoNewPrivileges=yes
+PrivateTmp=yes

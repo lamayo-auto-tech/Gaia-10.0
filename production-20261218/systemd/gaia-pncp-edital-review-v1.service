@@ -1,0 +1,26 @@
+[Unit]
+Description=GAIA official PNCP edital requirements triage
+After=network-online.target gaia-pncp-dossie.service
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=gaia-pncp-edital-review-v1
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-pncp-edital-review-v1/review.py
+TimeoutStartSec=78
+MemoryMax=160M
+TasksMax=16
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077

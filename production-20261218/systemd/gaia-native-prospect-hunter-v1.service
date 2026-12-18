@@ -1,0 +1,28 @@
+[Unit]
+Description=GAIA localhost HUNTER triage only, no external contacts
+[Service]
+Type=oneshot
+DynamicUser=yes
+User=gaia-prospect-hunter
+UMask=0077
+StateDirectory=gaia-native-prospect-hunter-v1
+StateDirectoryMode=0700
+LoadCredential=queue.json:/var/lib/gaia-native-prospect-sources/queue.json
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-native-prospect-hunter-v1/handoff.py
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32
+RestrictAddressFamilies=AF_INET
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+MemoryMax=64M
+TasksMax=8
+TimeoutStartSec=135s

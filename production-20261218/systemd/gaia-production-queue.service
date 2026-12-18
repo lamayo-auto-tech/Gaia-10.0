@@ -1,0 +1,14 @@
+[Unit]
+Description=GAIA Internal Production Queue
+After=ollama.service
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/local/sbin/gaia-production-worker
+TimeoutStartSec=720
+Nice=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=yes

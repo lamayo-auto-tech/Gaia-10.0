@@ -1,0 +1,22 @@
+[Unit]
+Description=GAIA AUTHORIZER external proposal decision
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-authorizer-outbound-v1/issuer.py
+TimeoutStartSec=70s
+UMask=0077
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+ReadWritePaths=/var/lib/gaia-invite-verified-evidence-v1 /var/lib/gaia-invite-approved-outbox-v1
+InaccessiblePaths=/etc/gaia-source-verifier-signing-v1

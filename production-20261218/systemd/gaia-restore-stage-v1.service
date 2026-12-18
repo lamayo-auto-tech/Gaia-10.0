@@ -1,0 +1,20 @@
+[Unit]
+Description=GAIA stage verified private backup for isolated recovery test
+After=gaia-nemisis-backup.service
+OnSuccess=gaia-restore-isolated-worker-v1.service
+OnFailure=gaia-restore-cleanup-v1.service
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+StateDirectory=gaia-restore-stage-v1
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-restore-split-v1/stage.py
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+MemoryMax=64M
+TimeoutStartSec=50s

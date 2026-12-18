@@ -1,0 +1,12 @@
+[Unit]
+Description=Conciliacao Mercado Pago GAIA-NEMISIS
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gaia-pagamento conciliar
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/gaia-nemisis-payments /var/lib/gaia-nemisis-payments-status

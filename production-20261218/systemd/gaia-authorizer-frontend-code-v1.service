@@ -1,0 +1,18 @@
+[Unit]
+Description=GAIA AUTHORIZE one internal frontend report edit
+ConditionPathExists=/var/lib/gaia-developer-frontend-release-v1/signed-review.json
+OnSuccess=gaia-developer-frontend-code-release-v1.service
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-developer-frontend-release-v1/run.py decide
+StateDirectory=gaia-developer-frontend-release-v1
+StateDirectoryMode=0700
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX
+TimeoutStartSec=10

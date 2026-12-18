@@ -1,0 +1,9 @@
+[Unit]
+Description=GAIA Free International & BR Freelance/Upwork Project Radar
+After=postgresql.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/gaia-prospect-expansion/freelance_and_upwork_radar.py
+TimeoutStartSec=120

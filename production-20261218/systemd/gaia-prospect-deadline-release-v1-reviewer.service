@@ -1,0 +1,29 @@
+[Unit]
+Description=GAIA exact one-component prospect code release reviewer
+After=gaia-prospect-deadline-release-v1-producer.service
+OnSuccess=gaia-prospect-deadline-release-v1-authorizer.service
+[Service]
+Type=oneshot
+UMask=0077
+StateDirectory=gaia-prospect-deadline-release-v1-reviewer
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-developer-prospect-deadline-cycle-v1/release_cycle.py review
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+InaccessiblePaths=/etc/gaia-prospect-deadline-release-v1-keys
+LockPersonality=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+MemoryDenyWriteExecute=yes
+TasksMax=12
+MemoryMax=128M
+TimeoutStartSec=60s
+DynamicUser=yes
+CapabilityBoundingSet=
+LoadCredential=candidate.py:/var/lib/gaia-prospect-deadline-release-v1-producer/candidate.py
+LoadCredential=review.key:/etc/gaia-prospect-deadline-release-v1-keys/review.pem

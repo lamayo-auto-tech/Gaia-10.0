@@ -1,0 +1,15 @@
+[Unit]
+Description=GAIA DEVELOPER EVOLUTION CORE (Qwen3 + 9 Languages + Tree-sitter/LLVM/Z3/Hypothesis + GUARDIAN + PG/Git)
+After=postgresql.service ollama.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gaia-developer-core --run
+Environment=[REDACTED]
+Environment=[REDACTED]
+Environment=[REDACTED]
+UMask=0022
+TimeoutStartSec=300
+ProtectSystem=full
+PrivateTmp=true
+ReadWritePaths=/opt/gaia-nemisis-client /var/lib/gaia-developer-evolution /var/lib/gaia-developer-core

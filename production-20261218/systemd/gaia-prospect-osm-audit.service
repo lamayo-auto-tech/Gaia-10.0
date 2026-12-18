@@ -1,0 +1,9 @@
+[Unit]
+Description=GAIA Free B2B Prospector (OpenStreetMap Overpass + Local HTTP Audit)
+After=postgresql.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/gaia-prospect-expansion/osm_b2b_audit.py
+TimeoutStartSec=180

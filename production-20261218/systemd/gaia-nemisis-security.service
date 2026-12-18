@@ -1,0 +1,18 @@
+[Unit]
+Description=GAIA defensive local configuration baseline
+After=network.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+ExecStart=/usr/bin/python3 -B /usr/local/lib/gaia-nemisis-security/check_baseline.py
+StateDirectory=gaia-nemisis-security
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+IPAddressDeny=any
+TimeoutStartSec=90

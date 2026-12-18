@@ -1,0 +1,8 @@
+[Unit]
+Description=GAIA Nemesis local authentication database backup
+After=postgresql.service
+Requires=postgresql.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/gaia-nemisis-backup/auth-db.sh
+UMask=0077

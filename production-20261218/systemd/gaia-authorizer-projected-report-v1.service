@@ -1,0 +1,19 @@
+[Unit]
+Description=GAIA issue decision for exact compact report release
+ConditionPathExists=/var/lib/gaia-projected-report-release-v1/review.json
+OnSuccess=gaia-developer-projected-report-release-v1.service
+[Service]
+Type=oneshot
+UMask=0077
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+StateDirectory=gaia-projected-report-release-v1
+StateDirectoryMode=0700
+ReadWritePaths=/var/lib/gaia-developer-report-link-v1
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-projected-report-release-v1/control.py decide
+TimeoutStartSec=15

@@ -1,0 +1,9 @@
+[Unit]
+Description=GAIA-NEMISIS Autonomous B2B Email and WhatsApp Channel Enricher
+After=network-online.target postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/gaia-prospect-expansion/b2b_email_enricher.py
+NoNewPrivileges=yes
+TimeoutStartSec=150

@@ -1,0 +1,16 @@
+[Unit]
+Description=GAIA Ollama Boot Warmup (qwen3:8b + qwen3:30b-a3b at 8192/8-thread)
+After=ollama.service network-online.target
+Requires=ollama.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gaia-ollama-warmup
+TimeoutStartSec=360
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32
+RestrictAddressFamilies=AF_INET

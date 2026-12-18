@@ -1,0 +1,25 @@
+[Unit]
+Description=GAIA portal private TLS listener
+After=network-online.target gaia-nemisis-preview.service
+Wants=network-online.target
+[Service]
+Type=simple
+DynamicUser=yes
+ExecStart=/usr/bin/python3 -B /opt/gaia-public-portal/private_tls.py 172.31.14.15
+LoadCredential=cert.pem:/etc/gaia-portal-private-tls/cert.pem
+LoadCredential=key.pem:/etc/gaia-portal-private-tls/key.pem
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+CapabilityBoundingSet=
+MemoryMax=128M
+TasksMax=32
+[Install]
+WantedBy=multi-user.target

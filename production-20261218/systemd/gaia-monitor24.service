@@ -1,0 +1,14 @@
+[Unit]
+Description=GAIA NEMISIS Operational Monitoring
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/local/sbin/gaia-monitor24
+TimeoutStartSec=120
+Nice=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=yes

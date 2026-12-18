@@ -1,0 +1,18 @@
+[Unit]
+Description=GAIA AUTHORIZER validate independent evidence for one internal report correction
+OnSuccess=gaia-developer-report-code-link-v1.service
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/gaia-developer-report-link-v1/bridge.py decide
+StateDirectory=gaia-developer-report-link-v1
+StateDirectoryMode=0700
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=CAP_DAC_OVERRIDE
+TimeoutStartSec=20

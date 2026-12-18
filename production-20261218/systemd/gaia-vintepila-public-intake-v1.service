@@ -1,0 +1,30 @@
+[Unit]
+Description=GAIA collect matched public VintePila requests without outreach
+After=network-online.target
+[Service]
+Type=oneshot
+DynamicUser=yes
+User=gaia-vintepila-intake
+StateDirectory=gaia-vintepila-public-intake-v1
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-vintepila-public-intake-v1/intake.py
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+MemoryMax=64M
+TasksMax=8
+TimeoutStartSec=24s

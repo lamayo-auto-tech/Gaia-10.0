@@ -1,0 +1,15 @@
+[Unit]
+Description=GAIA WordPress Jobs alert metadata reader
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-wordpress-alert-observer-v1/observer.py
+TimeoutStartSec=105
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077

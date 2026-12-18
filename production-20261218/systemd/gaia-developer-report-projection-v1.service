@@ -1,0 +1,33 @@
+[Unit]
+Description=GAIA validate compact report projection after observer writes (shadow only)
+After=gaia-review-observer-rc1.service
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+UMask=0077
+StateDirectory=gaia-developer-report-projection-v1
+StateDirectoryMode=0700
+RuntimeDirectory=gaia-developer-report-projection-v1
+RuntimeDirectoryMode=0700
+Environment=[REDACTED]
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-developer-report-projection-v1/project.py --source /var/lib/gaia-review-observer-rc1/results.sqlite --state /var/lib/gaia-developer-report-projection-v1 --mode sync
+ReadOnlyPaths=/var/lib/gaia-review-observer-rc1
+InaccessiblePaths=/var/lib/gaia-developer-report-publisher-v1 /etc/gaia-developer-report-link-v1
+PrivateNetwork=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+Nice=8
+TasksMax=8
+MemoryMax=96M
+TimeoutStartSec=10s

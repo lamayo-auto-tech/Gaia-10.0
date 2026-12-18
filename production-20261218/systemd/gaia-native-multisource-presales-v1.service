@@ -1,0 +1,29 @@
+[Unit]
+Description=GAIA native multi-source internal HUNTER and SALES handoff
+After=gaia-native-prospect-commercial-view-v1.service
+[Service]
+Type=oneshot
+DynamicUser=yes
+UMask=0077
+StateDirectory=gaia-native-multisource-presales-v1
+StateDirectoryMode=0700
+LoadCredential=view.json:/var/lib/gaia-native-prospect-commercial-view-v1/queue.json
+LoadCredential=pncp.json:/var/lib/gaia-pncp-dossie/latest.json
+LoadCredential=wordpress.json:/var/lib/gaia-wordpress-source-verify-v1/latest.json
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-native-multisource-presales-v1/relay.py
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32
+RestrictAddressFamilies=AF_INET
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+MemoryMax=64M
+TasksMax=8
+TimeoutStartSec=145s

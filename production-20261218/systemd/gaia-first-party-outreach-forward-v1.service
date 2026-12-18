@@ -1,0 +1,24 @@
+[Unit]
+Description=GAIA offline approval evidence for verified buyer invitations
+After=gaia-first-party-outreach-probe-v1.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-first-party-outreach-v1/route.py forward
+StateDirectory=gaia-first-party-outreach-forward-v1
+StateDirectoryMode=0700
+TimeoutStartSec=20
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+InaccessiblePaths=/etc/gaia-public-invite-mail-v1
+ReadWritePaths=/var/lib/gaia-invite-verified-evidence-v1
+UMask=0077

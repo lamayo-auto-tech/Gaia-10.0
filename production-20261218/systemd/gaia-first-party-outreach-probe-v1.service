@@ -1,0 +1,24 @@
+[Unit]
+Description=GAIA read-only official buyer invitation pickup
+OnSuccess=gaia-first-party-outreach-forward-v1.service
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-first-party-outreach-v1/route.py probe
+DynamicUser=yes
+StateDirectory=gaia-first-party-outreach-probe-v1
+StateDirectoryMode=0700
+TimeoutStartSec=25
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+InaccessiblePaths=/etc/gaia-source-verifier-signing-v1 /etc/gaia-public-invite-mail-v1 /var/lib/gaia-invite-verified-evidence-v1
+UMask=0077

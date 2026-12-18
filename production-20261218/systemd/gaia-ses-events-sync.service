@@ -1,0 +1,19 @@
+[Unit]
+Description=GAIA NEMISIS Amazon SES Events & Reputation Sync (SNS->SQS)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=gaia_mailer
+Group=gaia_mailer
+StateDirectory=gaia-ses-bridge
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/python3 -B /opt/gaia-ses-bridge/events_sync.py
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+TimeoutStartSec=60

@@ -1,0 +1,20 @@
+[Unit]
+Description=GAIA-NEMISIS Private Opportunity Multi-Agent Intake
+After=postgresql.service gaia-corretor-privado.service
+Requires=postgresql.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/GAIA-NEMISIS/nemisis-lab
+ExecStart=/usr/local/bin/node /home/ubuntu/GAIA-NEMISIS/nemisis-lab/private-intake.mjs
+TimeoutStartSec=60
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+InaccessiblePaths=-/home/ubuntu/.gwscli -/etc/gaia/secrets
+IPAddressDeny=any
+IPAddressAllow=localhost

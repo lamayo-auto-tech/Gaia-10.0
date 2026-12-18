@@ -1,0 +1,14 @@
+[Unit]
+Description=GAIA production bounded HTML maintenance and health checks
+After=network-online.target gaia-nemisis-preview.service
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/bin/python3 /usr/local/libexec/gaia-production-maintenance.py
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/opt/gaia-nemisis-client/releases /var/lib/gaia-autonomous-production
+TimeoutStartSec=90

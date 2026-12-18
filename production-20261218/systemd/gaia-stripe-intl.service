@@ -1,0 +1,7 @@
+[Unit]
+Description=Gaia Stripe Intl test webhook processor (flag-gated)
+After=network-online.target
+[Service]
+Type=oneshot
+EnvironmentFile=[REDACTED]
+ExecStart=/usr/local/sbin/gaia-stripe-intl

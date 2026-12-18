@@ -1,0 +1,26 @@
+[Unit]
+Description=Pandora One isolated pilot
+After=network.target ollama.service
+[Service]
+User=pandora-one
+Group=pandora-one
+WorkingDirectory=/opt/pandora-one/current
+ExecStart=/usr/bin/python3 /opt/pandora-one/current/app.py
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/pandora-one
+PrivateDevices=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+MemoryMax=4G
+CPUQuota=400%
+TasksMax=128
+IPAddressDeny=any
+IPAddressAllow=localhost
+[Install]
+WantedBy=multi-user.target

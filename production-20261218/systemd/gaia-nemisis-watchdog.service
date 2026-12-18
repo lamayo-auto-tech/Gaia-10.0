@@ -1,0 +1,19 @@
+[Unit]
+Description=GAIA-NEMISIS Local Watchdog
+After=postgresql.service ollama.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+ExecStart=/usr/bin/python3 /usr/local/lib/gaia-nemisis-watchdog/watchdog.py
+StateDirectory=gaia-nemisis-watchdog
+StateDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=90
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+IPAddressDeny=any
+IPAddressAllow=localhost

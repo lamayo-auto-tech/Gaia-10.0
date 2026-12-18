@@ -1,0 +1,10 @@
+[Unit]
+Description=GAIA Prospecao Multicanal V7
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-multichannel-v7/worker.py
+NoNewPrivileges=yes
+UMask=0077
+TimeoutStartSec=1200

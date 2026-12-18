@@ -1,0 +1,11 @@
+[Unit]
+Description=GAIA AUTHORIZER+GUARDIAN 24/7 Autonomous Commercial Approver
+After=postgresql.service gaia-authorizer.service gaia-autorrevisao.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gaia-aprovador-autonomo
+UMask=0022
+TimeoutStartSec=90
+ProtectSystem=full
+PrivateTmp=true

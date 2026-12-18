@@ -1,0 +1,14 @@
+[Unit]
+Description=GAIA Wave 8 Bounded Self-Review Loop
+After=postgresql.service ollama.service
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/local/sbin/gaia-autorrevisao
+TimeoutStartSec=300
+Nice=10
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=read-only
+PrivateTmp=yes

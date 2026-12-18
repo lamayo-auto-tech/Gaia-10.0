@@ -1,0 +1,19 @@
+[Unit]
+Description=GAIA Nemisis - envio comercial pelo Gmail
+After=postgresql.service network-online.target
+[Service]
+Type=oneshot
+User=gaia_mailer
+Group=gaia_mailer
+LoadCredential=gaia-comercial-oauth
+StateDirectory=gaia-mail-comercial
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/python3 -B /opt/gaia-mail-comercial/worker.py
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+TimeoutStartSec=90

@@ -1,0 +1,9 @@
+[Unit]
+Description=GAIA-NEMISIS Daily Executive Digest via Telegram
+After=network-online.target gaia-telegram.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/gaia-outreach-ai/daily_digest.py
+NoNewPrivileges=yes
+TimeoutStartSec=45

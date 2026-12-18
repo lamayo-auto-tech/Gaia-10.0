@@ -1,0 +1,14 @@
+[Unit]
+Description=GAIA Portal Support AI
+After=ollama.service postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gaia-suporte-inteligente
+UMask=0077
+TimeoutStartSec=800
+Nice=10
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes

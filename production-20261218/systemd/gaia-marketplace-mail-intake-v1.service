@@ -1,0 +1,23 @@
+[Unit]
+Description=GAIA classify commercial Gmail project alerts without outbound action
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-marketplace-mail-intake-v1/intake.py
+StateDirectory=gaia-marketplace-mail-intake-v1
+StateDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=120
+CPUQuota=20%
+MemoryMax=96M
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+AmbientCapabilities=

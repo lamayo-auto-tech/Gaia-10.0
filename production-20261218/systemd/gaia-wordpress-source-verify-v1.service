@@ -1,0 +1,23 @@
+[Unit]
+Description=GAIA official WordPress Jobs application-route verification
+After=network-online.target gaia-wordpress-index-triage-v1.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-wordpress-source-verify-v1/verify_source.py
+StateDirectory=gaia-wordpress-source-verify-v1
+StateDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=70
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+InaccessiblePaths=/etc/gaia-public-invite-mail-v1 /etc/gaia-source-verifier-signing-v1 /etc/gaia-authorizer-outbound-v1

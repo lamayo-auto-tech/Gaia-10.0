@@ -1,0 +1,32 @@
+[Unit]
+Description=GAIA NEMISIS Isolated Transactional Gmail Broker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gaia-mailer-tx
+Group=gaia-auth
+RuntimeDirectory=gaia-transactional-mailer
+RuntimeDirectoryMode=0750
+LoadCredential=gmail-oauth.json:/etc/gaia-recovery-transport/gmail-oauth.json
+LoadCredential=gmail-config.json:/etc/gaia-recovery-transport/gmail-config.json
+ExecStart=/usr/bin/python3 -B /opt/gaia-transactional-mailer/server.py
+Restart=on-failure
+RestartSec=3
+UMask=0017
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=128M
+TasksMax=16
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,37 @@
+[Unit]
+Description=Observacao de pares do GAIA DEVELOPER
+[Service]
+Type=oneshot
+User=ubuntu
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/gaia-review-observer-rc1/collect.py
+StateDirectory=gaia-review-observer-rc1
+StateDirectoryMode=0700
+UMask=0077
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+ProtectProc=invisible
+TemporaryFileSystem=/etc:ro /run:ro /var:ro /srv:ro /opt:ro /usr/local:ro
+BindReadOnlyPaths=/usr/local/libexec/gaia-review-observer-rc1 /usr/local/libexec/gaia-developer-module-v2.py /usr/local/libexec/gaia-developer-executor-v1.py /etc/machine-id /etc/passwd /etc/group /etc/ld.so.cache /var/log/journal /srv/gaia-developer-executor/inbox
+BindPaths=/var/lib/gaia-review-observer-rc1
+Environment=[REDACTED]
+WorkingDirectory=/tmp
+CPUQuota=25%
+MemoryMax=512M
+TasksMax=24
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=300
+KillMode=control-group
+StandardOutput=null
+StandardError=journal

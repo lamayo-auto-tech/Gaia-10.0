@@ -1,0 +1,11 @@
+[Unit]
+Description=GAIA NEMISIS Bounded Self-Healing Controller
+After=postgresql.service network-online.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/sbin/gaia-self-heal
+UMask=0022
+PrivateTmp=yes
+TimeoutStartSec=60

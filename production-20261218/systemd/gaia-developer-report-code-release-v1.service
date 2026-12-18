@@ -1,0 +1,28 @@
+[Unit]
+Description=Apply one approved GAIA internal report code correction
+After=gaia-developer-report-publisher-v1.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/gaia-developer-report-code-release-v1/apply.py
+StateDirectory=gaia-developer-report-code-release-v1
+StateDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=65
+CPUQuota=25%
+MemoryMax=128M
+TasksMax=8
+LimitFSIZE=2097152
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadWritePaths=/usr/local/libexec/gaia-developer-report-publisher-v1

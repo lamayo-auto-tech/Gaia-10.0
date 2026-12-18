@@ -1,0 +1,23 @@
+[Unit]
+Description=GAIA independent frontend report render review
+After=gaia-developer-frontend-candidate-v1.service
+[Service]
+Type=oneshot
+DynamicUser=yes
+UMask=0077
+LoadCredential=base:/opt/gaia-developer-frontend-observer-v1/front.py
+LoadCredential=candidate:/var/lib/gaia-developer-frontend-candidate-v1/ce078a3229951c46511344af7e622076a532c10135a66709fa354fd6a0fb8d0d.source
+LoadCredential=observation:/var/lib/gaia-developer-frontend-observer-v1/latest.json
+LoadCredential=manifest:/var/lib/gaia-developer-frontend-candidate-v1/current.observed.json
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-developer-frontend-review-v1/review.py %d/base %d/candidate %d/observation %d/manifest
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+CapabilityBoundingSet=
+MemoryMax=48M
+TimeoutStartSec=10

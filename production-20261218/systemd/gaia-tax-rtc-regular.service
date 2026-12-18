@@ -1,0 +1,29 @@
+[Unit]
+Description=GAIA TAX Official Receita Federal RTC Regime Regular 1.7.3 (Offline Local Only)
+After=network-online.target
+
+[Service]
+Type=simple
+User=gaia_tax_rtc
+Group=gaia_tax_rtc
+WorkingDirectory=/opt/gaia-tax/rtc-regular-current
+ExecStart=/opt/gaia-tax/jdk-25/bin/java -Xms256m -Xmx1024m -Dspring.profiles.active=offline -jar /opt/gaia-tax/rtc-regular-current/api-regime-geral.jar --server.address=127.0.0.1 --server.port=18081 --management.server.address=127.0.0.1
+Restart=on-failure
+RestartSec=5
+StartLimitBurst=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectControlGroups=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+RestrictSUIDSGID=true
+LockPersonality=true
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32
+RestrictAddressFamilies=AF_INET
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

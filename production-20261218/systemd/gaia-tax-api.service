@@ -1,0 +1,32 @@
+[Unit]
+Description=GAIA TAX Isolated HTTP API (loopback 127.0.0.1:18082)
+After=network-online.target postgresql.service
+Wants=gaia-tax-rtc-regular.service
+
+[Service]
+Type=simple
+User=gaia_tax_app
+Group=gaia_tax_app
+WorkingDirectory=/opt/gaia-tax/app
+EnvironmentFile=[REDACTED]
+Environment=[REDACTED]
+Environment=[REDACTED]
+Environment=[REDACTED]
+Environment=[REDACTED]
+Environment=[REDACTED]
+Environment=[REDACTED]
+Environment=[REDACTED]
+Environment=[REDACTED]
+ExecStart=/opt/gaia-tax/.venv/bin/python -m tax.http.server
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/gaia-tax /var/run/postgresql
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

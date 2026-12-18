@@ -1,0 +1,13 @@
+[Unit]
+Description=GAIA CONNECT - respostas a clientes autorizados
+After=postgresql.service
+Requires=postgresql.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/gaia-authorizer/replies.py
+StateDirectory=gaia-authorizer-replies
+StateDirectoryMode=0700
+TimeoutStartSec=180
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true

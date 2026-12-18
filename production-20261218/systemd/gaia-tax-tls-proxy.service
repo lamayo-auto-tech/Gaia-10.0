@@ -1,0 +1,29 @@
+[Unit]
+Description=GAIA TAX Private TLS 1.2+ Proxy (172.31.14.15:8446 -> 127.0.0.1:18082)
+Wants=network-online.target gaia-tax-api.service
+After=network-online.target gaia-tax-api.service
+
+[Service]
+Type=simple
+DynamicUser=yes
+LoadCredential=cert:/etc/gaia-portal-private-tls/cert.pem
+LoadCredential=key:/etc/gaia-portal-private-tls/key.pem
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-tax/app/tax/http/tls_proxy.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32 172.31.0.0/16
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

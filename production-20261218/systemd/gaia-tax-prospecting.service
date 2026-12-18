@@ -1,0 +1,22 @@
+[Unit]
+Description=GAIA TAX Autonomous Multi-Source B2B National Prospecting (27 UFs)
+After=network-online.target postgresql.service ollama.service
+
+[Service]
+Type=oneshot
+User=gaia_tax_app
+Group=gaia_tax_app
+WorkingDirectory=/opt/gaia-tax/app
+EnvironmentFile=[REDACTED]
+Environment=[REDACTED]
+Environment=[REDACTED]
+ExecStart=/opt/gaia-tax/.venv/bin/python -m tax.workers.prospecting_daemon
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/gaia-tax /var/run/postgresql
+ReadOnlyPaths=/var/lib/gaia-corretor-privado /var/lib/gaia-pncp-dossie
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+TimeoutStartSec=300

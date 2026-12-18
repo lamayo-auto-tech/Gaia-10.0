@@ -1,0 +1,36 @@
+[Unit]
+Description=GAIA commercial read-only view from isolated native sources
+After=gaia-native-prospect-sources.service gaia-native-prospect-market-snapshot.service gaia-99freelas-public-intake-v1.service
+[Service]
+Type=oneshot
+DynamicUser=yes
+UMask=0077
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-native-prospect-commercial-view-v1/commercial_view.py
+StateDirectory=gaia-native-prospect-commercial-view-v1
+StateDirectoryMode=0700
+LoadCredential=base.json:/var/lib/gaia-native-prospect-sources/queue.json
+LoadCredential=mail.json:/var/lib/gaia-native-prospect-market-snapshot/marketplace.json
+LoadCredential=public99.json:/var/lib/gaia-99freelas-public-intake-v1/opportunities.json
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateDevices=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+SystemCallFilter=~@network-io
+SystemCallErrorNumber=EPERM
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+TasksMax=8
+MemoryMax=64M
+TimeoutStartSec=20s
+

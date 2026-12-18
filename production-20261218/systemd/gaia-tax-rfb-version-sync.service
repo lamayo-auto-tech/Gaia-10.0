@@ -1,0 +1,9 @@
+[Unit]
+Description=GAIA TAX Sync Official Receita Federal RTC Version Metadata (piloto-cbs.tributos.gov.br)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/gaia-tax/sync_rfb_version.py
+NoNewPrivileges=yes
+TimeoutStartSec=30

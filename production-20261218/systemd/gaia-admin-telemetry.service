@@ -1,0 +1,11 @@
+[Unit]
+Description=GAIA NEMISIS Admin Telemetry Snapshot Builder
+After=postgresql.service gaia-nemisis-central.service
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/sbin/gaia-admin-telemetry
+UMask=0027
+PrivateTmp=yes
+TimeoutStartSec=45

@@ -1,0 +1,11 @@
+[Unit]
+Description=GAIA Continuous Health History
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/local/sbin/gaia-historico24
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=yes

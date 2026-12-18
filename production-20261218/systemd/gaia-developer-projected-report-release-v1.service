@@ -1,0 +1,18 @@
+[Unit]
+Description=GAIA apply exact internally authorized report code and verify actual output
+After=gaia-authorizer-projected-report-v1.service
+[Service]
+Type=oneshot
+UMask=0077
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+StateDirectory=gaia-projected-report-release-v1
+StateDirectoryMode=0700
+ReadWritePaths=/var/lib/gaia-developer-report-link-v1 /usr/local/libexec/gaia-developer-report-publisher-v1
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-projected-report-release-v1/control.py publish
+TimeoutStartSec=120

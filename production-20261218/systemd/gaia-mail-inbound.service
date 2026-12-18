@@ -1,0 +1,11 @@
+[Unit]
+Description=GAIA NEMISIS Commercial Gmail Inbound & Opt-out Processor
+After=network-online.target postgresql.service
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/sbin/gaia-mail-inbound poll
+UMask=0077
+PrivateTmp=yes
+TimeoutStartSec=45

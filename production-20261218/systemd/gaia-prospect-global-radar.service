@@ -1,0 +1,9 @@
+[Unit]
+Description=GAIA-NEMISIS Global Multi-Source Free Prospecting Radar (HN, GitHub, WWR, RemoteOK, Jobicy, Arbeitnow, Himalayas, WorkingNomads, Querido Diario)
+After=network-online.target postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/gaia-prospect-expansion/global_multi_source_radar.py
+NoNewPrivileges=yes
+TimeoutStartSec=120

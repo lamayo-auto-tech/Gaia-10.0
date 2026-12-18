@@ -1,0 +1,11 @@
+[Unit]
+Description=GAIA AUTHORIZER - primeiro atendimento no portal
+After=postgresql.service
+Requires=postgresql.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/gaia-authorizer/support.py
+TimeoutStartSec=900
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict

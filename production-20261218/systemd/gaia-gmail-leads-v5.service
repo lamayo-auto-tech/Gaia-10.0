@@ -1,0 +1,10 @@
+[Unit]
+Description=GAIA Captacao de Novas Solicitacoes Gmail
+After=network-online.target postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-gmail-leads-v5/worker.py
+NoNewPrivileges=yes
+UMask=0077
+TimeoutStartSec=300

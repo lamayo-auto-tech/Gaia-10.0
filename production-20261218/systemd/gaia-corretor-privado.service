@@ -1,0 +1,14 @@
+[Unit]
+Description=GAIA Corretor de Oportunidades Privadas (Setor Privado & Sistema S)
+After=postgresql.service network-online.target
+Requires=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gaia-corretor-privado
+TimeoutStartSec=180
+UMask=0022
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+ProtectHome=read-only

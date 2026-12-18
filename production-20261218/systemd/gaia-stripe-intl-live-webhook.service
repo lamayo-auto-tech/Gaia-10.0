@@ -1,0 +1,16 @@
+[Unit]
+Description=Gaia Stripe Intl LIVE webhook endpoint (Pandora, flag-gated)
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+EnvironmentFile=[REDACTED]
+ExecStart=/usr/bin/python3 /usr/local/lib/gaia-stripe-intl-live/endpoint.py
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/var/lib/gaia-stripe-intl-live /etc/gaia-stripe-intl-live /etc/gaia-stripe-intl-live.env
+[Install]
+WantedBy=multi-user.target

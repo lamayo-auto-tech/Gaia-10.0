@@ -1,0 +1,29 @@
+[Unit]
+Description=GAIA TAX Official Receita Federal RTC Simples Nacional 1.0.2 (Offline Local Only)
+After=network-online.target gaia-tax-api.service gaia-tax-rfb-version-sync.service
+
+[Service]
+Type=simple
+User=gaia_tax_rtc
+Group=gaia_tax_rtc
+WorkingDirectory=/opt/gaia-tax/rtc-simples-current
+ExecStart=/opt/gaia-tax/jdk-25/bin/java -Xms128m -Xmx512m -Dspring.profiles.active=offline -jar /opt/gaia-tax/rtc-simples-current/api-simples-nacional.jar --server.address=127.0.0.1 --server.port=18083 --management.server.address=127.0.0.1 --management.server.port=9103 --versao.url=http://127.0.0.1:18082/_internal/rfb-simples-version
+Restart=on-failure
+RestartSec=5
+StartLimitBurst=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectControlGroups=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+RestrictSUIDSGID=true
+LockPersonality=true
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32
+RestrictAddressFamilies=AF_INET
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+[Unit]
+Description=GAIA Telegram internal SALES briefing relay
+After=postgresql.service gaia-telegram.service
+ConditionPathExists=/var/lib/gaia-telegram/inbox.sqlite3
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-telegram/sales_relay.py
+TimeoutStartSec=25
+UMask=0077
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+

@@ -1,0 +1,11 @@
+[Unit]
+Description=GAIA Nemesis - processamento comercial consentido
+After=postgresql.service gaia-nemisis-central.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gaia-ciclo-comercial --process-authorized
+TimeoutStartSec=45min
+UMask=0077
+ProtectSystem=full
+PrivateTmp=true

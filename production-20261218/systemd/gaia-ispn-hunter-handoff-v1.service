@@ -1,0 +1,27 @@
+[Unit]
+Description=GAIA ISPN discovery to internal HUNTER review only
+After=gaia-public-buyer-ispn-v1.service
+[Service]
+Type=oneshot
+DynamicUser=yes
+UMask=0077
+StateDirectory=gaia-ispn-hunter-handoff-v1
+StateDirectoryMode=0700
+LoadCredential=ispn.json:/var/lib/gaia-public-buyer-ispn-v1/latest.json
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-ispn-hunter-handoff-v1/handoff.py
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32
+RestrictAddressFamilies=AF_INET
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+MemoryMax=64M
+TasksMax=8
+TimeoutStartSec=140s

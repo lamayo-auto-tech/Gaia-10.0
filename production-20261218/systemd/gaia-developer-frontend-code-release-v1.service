@@ -1,0 +1,18 @@
+[Unit]
+Description=GAIA deploy only approved internal frontend report render
+After=gaia-authorizer-frontend-code-v1.service
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-developer-frontend-release-v1/run.py publish
+StateDirectory=gaia-developer-frontend-release-v1
+StateDirectoryMode=0700
+ReadWritePaths=/opt/gaia-developer-frontend-observer-v1
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateNetwork=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX
+TimeoutStartSec=110

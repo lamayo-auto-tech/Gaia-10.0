@@ -1,0 +1,34 @@
+[Unit]
+Description=GAIA DEVELOPER stage one known internal report correction candidate
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+UMask=0077
+StateDirectory=gaia-developer-report-candidate-v1
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/gaia-developer-report-candidate-v1/report_snapshot_candidate_runner.py
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+SystemCallFilter=~@network-io
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+InaccessiblePaths=/var/lib/gaia-developer-report-publisher-v1 /var/lib/gaia-developer-report-code-release-v1 /var/lib/gaia-developer-review-packages-v1
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+NoExecPaths=/var/lib/gaia-developer-report-candidate-v1
+TasksMax=8
+MemoryMax=48M
+TimeoutStartSec=15s

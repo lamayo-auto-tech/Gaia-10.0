@@ -1,0 +1,11 @@
+[Unit]
+Description=GAIA AUTHORIZER - watchdog de execucao
+After=gaia-authorizer.timer
+[Service]
+Type=oneshot
+ExecStart=/opt/gaia-authorizer/watch.sh
+TimeoutStartSec=60
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true

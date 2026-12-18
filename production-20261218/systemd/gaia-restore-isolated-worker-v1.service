@@ -1,0 +1,30 @@
+[Unit]
+Description=GAIA rehearse restoration without access to the production database
+After=gaia-restore-stage-v1.service
+OnSuccess=gaia-restore-cleanup-v1.service
+OnFailure=gaia-restore-cleanup-v1.service
+[Service]
+Type=oneshot
+User=postgres
+UMask=0077
+StateDirectory=gaia-restore-isolated-worker-v1
+StateDirectoryMode=0700
+RuntimeDirectory=gaia-restore-isolated-worker-v1
+RuntimeDirectoryMode=0700
+LoadCredential=db.dump:/var/lib/gaia-restore-stage-v1/db.dump
+LoadCredential=evidence.json:/var/lib/gaia-restore-stage-v1/evidence.json
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-restore-split-v1/worker.py
+InaccessiblePaths=-/run/postgresql -/var/lib/postgresql
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+MemoryMax=256M
+CPUQuota=25%
+Nice=17
+TasksMax=24
+TimeoutStartSec=235s

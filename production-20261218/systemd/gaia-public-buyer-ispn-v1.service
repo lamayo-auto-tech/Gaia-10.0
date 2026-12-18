@@ -1,0 +1,24 @@
+[Unit]
+Description=GAIA discover public buyer requests at ISPN
+After=network-online.target
+[Service]
+Type=oneshot
+DynamicUser=yes
+UMask=0077
+StateDirectory=gaia-public-buyer-ispn-v1
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-public-buyer-ispn-v1/prospect.py
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+MemoryMax=64M
+TasksMax=8
+TimeoutStartSec=35s
