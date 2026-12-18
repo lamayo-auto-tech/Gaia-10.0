@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Experiência interativa 3D WebGL da plataforma GAIA NEMISIS, GAIA TAX e Pandora One — automação com 13 agentes, inteligência tributária CBS/IBS/IS e engenharia assistida."
+    />
+    <meta name="theme-color" content="#050507" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="GAIA NEMISIS" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=gaia-g-20261214" />
+    <link rel="icon" type="image/png" href="/pandora-one/icon-192.png?v=gaia-g-20261214" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none'%3E%3Crect x='1' y='1' width='38' height='38' rx='10' fill='%230B1324' stroke='%232563EB' stroke-opacity='0.45' stroke-width='1.2'/%3E%3Cpath d='M29.4 15.1A10.4 10.4 0 1 0 30.4 20.1H22.2' stroke='%23F8FAFC' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M20 12.2L21.9 18.1L27.8 20L21.9 21.9L20 27.8L18.1 21.9L12.2 20L18.1 18.1L20 12.2Z' fill='%2338BDF8'/%3E%3C/svg%3E"
+    />
+    <title>GAIA NEMISIS | Inteligência Corporativa 3D · TAX · Pandora One</title>
+    <script type="module" crossorigin src="/tax/experiencia/assets/index-BetyPpOO.js"></script>
+    <link rel="stylesheet" crossorigin href="/tax/experiencia/assets/index-X6_n47QB.css">
+  </head>
+  <body>
+    <div id="webgl-container" aria-hidden="true"></div>
+    <div id="webgl-fallback" class="webgl-fallback" hidden>
+      <div class="fallback-core"></div>
+      <div class="fallback-ring fallback-ring-a"></div>
+      <div class="fallback-ring fallback-ring-b"></div>
+    </div>
+    <main id="ui-overlay"></main>
+  <script defer src=/tax/experiencia/assets/gaia-webgl-responsive.js?v=20261217r></script><script>
+/* gaia-lote6-ingles-links-voz v1 START */
+(function(){try{
+if(window.__gaiaLote6V1)return;window.__gaiaLote6V1=1;
+function store(v){try{localStorage.setItem('gaia_lang',v);
+localStorage.setItem('gaia-lang-v1',v);localStorage.setItem('gaia-lang',v)}catch(e){}
+try{document.cookie='gaia_lang='+v+';path=/;max-age=31536000;SameSite=Lax'}catch(e){}}
+function stored(){try{var s=localStorage.getItem('gaia_lang')||
+localStorage.getItem('gaia-lang-v1')||localStorage.getItem('gaia-lang');
+if(s==='pt'||s==='en')return s}catch(e){}
+var m=document.cookie.match(/(?:^|;\s*)gaia_lang=(pt|en)/);return m?m[1]:null}
+var param=new URLSearchParams(location.search).get('lang');
+if(param!=='pt'&&param!=='en')param=null;
+if(param)store(param);
+var lang=param||stored()||'pt';
+try{document.documentElement.lang=(lang==='en'?'en':'pt-BR')}catch(e){}
+var EV=window.__gaiaLote6Evidence={path:location.pathname,lang:lang,
+selector:'n/a',selectorFixes:0,reinserts:0,linksFixed:0,typosFixed:0,
+voiceEls:0,voiceVisible:0};
+function txt(el){return (el.textContent||'').replace(/\s+/g,' ').trim()}
+function visible(el){try{if(!el.getClientRects().length)return false;
+var s=getComputedStyle(el),r=el.getBoundingClientRect();
+return s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0&&
+r.width>0&&r.height>0}catch(e){return false}}
+/* 1) Dicionario EXATO (rotulos conhecidos). Sem traducao livre, sem
+   preco, sem corpo juridico/de negocio inventado. */
+var PT2EN={'Início':'Home','Inicio':'Home','Planos':'Plans','Preços':'Pricing',
+'Serviços':'Services','Produtos':'Products','Suporte':'Support','Ajuda':'Help',
+'Entrar':'Sign in','Cadastrar':'Sign up','Cadastro':'Sign up','Login':'Sign in',
+'Área do cliente':'Customer area','Area do cliente':'Customer area',
+'Painel':'Dashboard','Configurações':'Settings','Perfil':'Profile',
+'Assinatura':'Subscription','Assinaturas':'Subscriptions','Plano':'Plan',
+'Faturas':'Invoices','Pagamentos':'Payments','Usuários':'Users',
+'Relatórios':'Reports','Documentos':'Documents','Enviar':'Send',
+'Salvar':'Save','Cancelar':'Cancel','Voltar':'Back','Buscar':'Search',
+'Carregando':'Loading','Carregando...':'Loading...','Sair':'Sign out',
+'Senha':'Password','Nome':'Name','Telefone':'Phone','Endereço':'Address',
+'Histórico':'History','Notificações':'Notifications','Projetos':'Projects',
+'Conta':'Account','Minha conta':'My account','Meus dados':'My data',
+'Exportar':'Export','Importar':'Import','Auditoria':'Audit',
+'Notas fiscais':'Tax invoices','Nota fiscal':'Tax invoice',
+'Simulação':'Simulation','Dossiê':'Dossier','Resumo':'Summary',
+'Detalhes':'Details','Editar':'Edit','Excluir':'Delete','Adicionar':'Add',
+'Novo':'New','Nova':'New','Atualizar':'Refresh','Baixar':'Download',
+'Imprimir':'Print','Fechar':'Close','Confirmar':'Confirm',
+'Continuar':'Continue','Anterior':'Previous','Próximo':'Next',
+'Visão geral':'Overview','Ativo':'Active','Inativo':'Inactive',
+'Pendente':'Pending','Aprovado':'Approved','Erro':'Error','Sucesso':'Success',
+'Começar agora':'Get started','Saiba mais':'Learn more',
+'Fale conosco':'Contact us','Automação':'Automation','Mensal':'Monthly',
+/* juridico: so rotulos exatos, nunca o corpo do texto */
+'Termos de uso':'Terms of use','Termos':'Terms',
+'Política de privacidade':'Privacy policy','Privacidade':'Privacy',
+'Todos os direitos reservados':'All rights reserved',
+/* voz/microfone: so rotulos exatos de UI */
+'Microfone':'Microphone','Voz':'Voice','Falar':'Speak','Ouvir':'Listen',
+'Parar':'Stop','Gravar':'Record','Ativar microfone':'Enable microphone',
+'Ativar voz':'Enable voice','Desativar voz':'Disable voice'};
+var EN2PT={};Object.keys(PT2EN).forEach(function(k){
+if(!(PT2EN[k] in EN2PT))EN2PT[PT2EN[k]]=k});
+var DICT=(lang==='en')?PT2EN:EN2PT;
+function swap(s){var t=(s||'').replace(/\s+/g,' ').trim();
+return Object.prototype.hasOwnProperty.call(DICT,t)?DICT[t]:null}
+/* Typos conhecidos (so EN; em PT nao reescreve, so o probe conta). */
+var TYPOS=lang==='en'?[
+[/\bautomátically\b/gi,'automatically'],
+[/\bautomaticaly\b/gi,'automatically'],
+[/\bcostmer\b/gi,'customer'],
+[/\bdossiêr\b/gi,'dossier'],
+[/\bdossierr\b/gi,'dossier']]:[];
+function fixTypos(s){var out=s;
+TYPOS.forEach(function(p){out=out.replace(p[0],function(m){
+EV.typosFixed++;
+return m.charAt(0)===m.charAt(0).toUpperCase()?
+p[1].charAt(0).toUpperCase()+p[1].slice(1):p[1]})});
+return out}
+function fixText(root){try{
+var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+var p=n.parentElement;if(!p)return NodeFilter.FILTER_REJECT;
+if(/^(SCRIPT|STYLE|CODE|PRE|TEXTAREA|NOSCRIPT)$/.test(p.tagName))
+return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});
+var nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+nodes.forEach(function(n){var v=swap(n.nodeValue);
+if(v!==null){var lead=(n.nodeValue.match(/^\s*/)||[''])[0],
+tail=(n.nodeValue.match(/\s*$/)||[''])[0];n.nodeValue=lead+v+tail;return}
+var t2=fixTypos(n.nodeValue);if(t2!==n.nodeValue)n.nodeValue=t2});
+root.querySelectorAll&&root.querySelectorAll('[placeholder],[title],[aria-label],[alt]')
+.forEach(function(el){['placeholder','title','aria-label','alt'].forEach(function(a){
+var cur=el.getAttribute(a);if(!cur)return;var v=swap(cur);
+if(v!==null){el.setAttribute(a,v);return}
+var t2=fixTypos(cur);if(t2!==cur)el.setAttribute(a,t2)})});
+if(document.title){var dt=fixTypos(document.title);
+if(dt!==document.title)document.title=dt}
+document.querySelectorAll('meta[name="description"],meta[property="og:description"]')
+.forEach(function(m){var c=m.getAttribute('content');if(!c)return;
+var t2=fixTypos(c);if(t2!==c)m.setAttribute('content',t2)});
+}catch(e){}}
+/* 2) Links internos preservam lang. Nunca externo/ancora/pagamento/form. */
+function fixLinks(){try{var n=0;
+document.querySelectorAll('a[href]').forEach(function(a){
+var h=a.getAttribute('href');if(!h)return;
+var label=txt(a);
+if(label==='PT'||label==='EN')return; /* ancora do seletor: intocavel */
+if(a.getAttribute('hreflang')||a.getAttribute('data-lang')||
+a.getAttribute('lang'))return;
+if(/^(português|portugues|english|pt|en)$/i.test(
+(a.getAttribute('aria-label')||'').trim()))return;
+if(/^(#|mailto:|tel:|javascript:)/i.test(h))return;
+var u;try{u=new URL(h,location.href)}catch(e){return}
+if(u.origin!==location.origin)return;
+if(u.pathname.indexOf('/api/')===0)return;
+if(/stripe\.com|mercadopago|mercado-pago/i.test(u.hostname))return;
+var cur=u.searchParams.get('lang');
+if(lang==='en'){if(cur==='en')return;u.searchParams.set('lang','en')}
+else{if(cur===null||cur==='pt')return;u.searchParams.set('lang','pt')}
+a.setAttribute('href',u.pathname+u.search+u.hash);n++});
+EV.linksFixed=n}catch(e){}}
+/* 3) Seletor: unico, legivel, persistente. Sem criar aparencia nova. */
+function selGroups(){try{
+var els=[].slice.call(document.querySelectorAll('a,button,[role="button"]'))
+.filter(function(el){return txt(el)==='PT'||txt(el)==='EN'});
+var out=[];
+els.forEach(function(el){if(txt(el)!=='PT')return;var a=el.parentElement;
+for(var i=0;i<5&&a;i++,a=a.parentElement){
+if(/^(BODY|HTML|HEADER|NAV|MAIN|FOOTER)$/.test(a.tagName))break;
+if(txt(a).length>24)break;
+if(!els.some(function(x){return txt(x)==='EN'&&a.contains(x)}))continue;
+if(a.querySelectorAll('a,button,[role="button"]').length>4)break;
+if(a.querySelector('[class*="hamburger" i],[aria-label*="menu" i]'))break;
+if(out.indexOf(a)<0)out.push(a);break}});
+return out}catch(e){return[]}}
+var kept=null,keptParent=null,keptNext=null,keptPath=null,reinserts=0;
+function fixSelector(){try{
+/* transitorio: hidratacao removeu o mantido -> reinsere o MESMO no,
+   mesma rota, max 5x. Nao cria seletor novo nem muda aparencia. */
+if(kept&&!document.contains(kept)&&keptParent&&
+document.contains(keptParent)&&keptPath===location.pathname&&
+reinserts<5){
+try{keptParent.insertBefore(kept,
+(keptNext&&keptNext.parentNode===keptParent)?keptNext:null);
+reinserts++;EV.reinserts=reinserts;EV.selector='reinserted'}catch(e){}}
+var gs=selGroups();
+if(!gs.length){if(EV.selector==='n/a')EV.selector='absent';return}
+var vis=gs.filter(visible);
+if(!vis.length&&gs.some(function(g){return g.dataset.gaiaLote6Dupe==='1'})){
+gs.forEach(function(g){if(g.dataset.gaiaLote6Dupe==='1'){
+delete g.dataset.gaiaLote6Dupe;g.style.removeProperty('display')}});
+gs=selGroups();vis=gs.filter(visible)}
+if(!vis.length){gs[0].style.removeProperty('display');
+gs[0].style.removeProperty('visibility');vis=[gs[0]];
+EV.selector='unhidden'}
+else if(EV.selector!=='reinserted')EV.selector='visible';
+var keep=vis[0];
+kept=keep;keptParent=keep.parentElement;keptNext=keep.nextSibling;
+keptPath=location.pathname;
+gs.forEach(function(g){if(g!==keep&&g.dataset.gaiaLote6Dupe!=='1'){
+g.dataset.gaiaLote6Dupe='1';
+g.style.setProperty('display','none','important')}});
+/* legibilidade minima so no mantido (sem redesenhar) */
+try{var cs=getComputedStyle(keep),fixes=0;
+if(parseFloat(cs.fontSize)<12){keep.style.fontSize='12px';fixes++}
+if(+cs.opacity<1){keep.style.opacity='1';fixes++}
+if(cs.visibility==='hidden'){keep.style.visibility='visible';fixes++}
+if(cs.color==='rgba(0, 0, 0, 0)'||cs.color==='transparent'){
+keep.style.color='inherit';fixes++}
+try{keep.querySelectorAll('a,button').forEach(function(c){
+var s2=getComputedStyle(c);
+if(parseFloat(s2.fontSize)<12){c.style.fontSize='12px';fixes++}
+if(+s2.opacity<1){c.style.opacity='1';fixes++}})}catch(e){}
+EV.selectorFixes=fixes}catch(e){}
+}catch(e){}}
+/* 4) Voz: guarda de UI + evidencia. Nunca esconde/desabilita voz por
+   idioma, nunca troca voz/timbre (pf_dora/af_heart e do servico). */
+function fixVoice(){try{
+var els=[].slice.call(document.querySelectorAll(
+'a,button,[role="button"],[aria-label],[title]')).filter(function(el){
+var s=((el.getAttribute&&el.getAttribute('aria-label'))||'')+' '+
+((el.getAttribute&&el.getAttribute('title'))||'')+' '+txt(el);
+return /\b(microfone|microphone|mic|voz|voice|ouvir|listen|falar|speak|gravar|record)\b/i.test(s)&&s.length<120});
+EV.voiceEls=els.length;
+EV.voiceVisible=els.filter(visible).length}catch(e){}}
+try{if(window.speechSynthesis&&!window.__gaiaLote6TtsGuard){
+window.__gaiaLote6TtsGuard=1;
+var origSpeak=window.speechSynthesis.speak.bind(window.speechSynthesis);
+window.speechSynthesis.speak=function(u){try{
+if(u&&!u.lang)u.lang=(lang==='en'?'en-US':'pt-BR')}catch(e){}
+return origSpeak(u)}}}catch(e){}
+function run(light){try{if(!document.body)return;
+if(!light)fixText(document.body);
+fixLinks();fixSelector();if(!light)fixVoice()}catch(e){}}
+var timer=null;
+function schedule(){if(timer)return;
+timer=setTimeout(function(){timer=null;run()},300)}
+function init(){run();
+try{new MutationObserver(schedule)
+.observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
+/* janela do transitorio (~2-15s) com folga: 1s x 60s */
+var n=0,iv=setInterval(function(){run(true);if(++n>=60)clearInterval(iv)},1000)}
+if(document.readyState==='loading'&&!document.body)
+document.addEventListener('DOMContentLoaded',init);else init();
+}catch(e){}})();
+/* gaia-lote6-ingles-links-voz v1 END */
+</script>
+<script>
+/* gaia-lote5-home-mobile-en v1 START */
+(function(){try{
+if(window.__gaiaLote5V1)return;window.__gaiaLote5V1=1;
+var path=location.pathname.replace(/\/+$/,'')||'/';
+var isHome=(path==='/'||path==='/index.html'||path==='/home'||path==='/home.html');
+var isTax=(path==='/tax'||path==='/tax/planos'||path.indexOf('/tax/')===0);
+if(!isHome&&!isTax)return;
+function store(v){try{localStorage.setItem('gaia_lang',v);
+localStorage.setItem('gaia-lang-v1',v);localStorage.setItem('gaia-lang',v)}catch(e){}
+try{document.cookie='gaia_lang='+v+';path=/;max-age=31536000;SameSite=Lax;Secure'}catch(e){}}
+function stored(){try{var s=localStorage.getItem('gaia_lang')||
+localStorage.getItem('gaia-lang-v1')||localStorage.getItem('gaia-lang');
+if(s==='pt'||s==='en')return s}catch(e){}
+var m=document.cookie.match(/(?:^|;\s*)gaia_lang=(pt|en)/);return m?m[1]:null}
+var param=new URLSearchParams(location.search).get('lang');
+if(param!=='pt'&&param!=='en')param=null;
+if(param)store(param);
+var lang=param||stored()||'pt';
+try{document.documentElement.lang=(lang==='en'?'en':'pt-BR')}catch(e){}
+var EV=window.__gaiaLote5Evidence={path:path,lang:lang,selector:'n/a',
+buttons:0,buttonsFixed:0,labels:0,overlaps:0,nudged:0,canvas:0,fps:null,
+innerWidth:window.innerWidth,scrollWidth:0,dpr:window.devicePixelRatio||1};
+function txt(el){return (el.textContent||'').replace(/\s+/g,' ').trim()}
+function visible(el){try{if(!el.getClientRects().length)return false;
+var s=getComputedStyle(el),r=el.getBoundingClientRect();
+return s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0&&
+r.width>0&&r.height>0}catch(e){return false}}
+/* Links internos preservam lang (EN aditivo; PT nao ganha parametro novo).
+   Nunca toca externo, ancora, mailto/tel, nem checkout/pagamento. */
+function fixLinks(){try{if(lang!=='en')return;
+document.querySelectorAll('a[href]').forEach(function(a){
+var h=a.getAttribute('href');if(!h)return;
+if(/^(#|mailto:|tel:|javascript:)/i.test(h))return;
+var u;try{u=new URL(h,location.href)}catch(e){return}
+if(u.origin!==location.origin)return;
+if(/stripe\.com|mercadopago|mercado-pago/i.test(u.hostname))return;
+if(u.searchParams.get('lang')==='en')return;
+u.searchParams.set('lang','en');
+a.setAttribute('href',u.pathname+u.search+u.hash)})}catch(e){}}
+/* Dicionario EXATO de rotulos da home (so EN; PT intacto). Sem preco,
+   sem texto de negocio inventado, sem traducao livre. */
+var PT2EN={'Início':'Home','Inicio':'Home','Planos':'Plans','Preços':'Pricing',
+'Serviços':'Services','Produtos':'Products','Suporte':'Support','Ajuda':'Help',
+'Entrar':'Sign in','Cadastrar':'Sign up','Cadastro':'Sign up','Login':'Sign in',
+'Área do cliente':'Customer area','Area do cliente':'Customer area',
+'Começar agora':'Get started','Saiba mais':'Learn more',
+'Fale conosco':'Contact us','Automação':'Automation','Sites':'Websites',
+'Inteligência artificial':'Artificial intelligence','Mensal':'Monthly',
+'Assinatura':'Subscription','Conta':'Account','Minha conta':'My account',
+'Voltar':'Back','Continuar':'Continue','Enviar':'Send','Fechar':'Close'};
+function fixText(root){try{if(lang!=='en')return;
+var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+var p=n.parentElement;if(!p)return NodeFilter.FILTER_REJECT;
+if(/^(SCRIPT|STYLE|CODE|PRE|TEXTAREA|NOSCRIPT)$/.test(p.tagName))
+return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});
+var nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+nodes.forEach(function(n){var t=n.nodeValue.replace(/\s+/g,' ').trim();
+if(Object.prototype.hasOwnProperty.call(PT2EN,t)){
+var lead=(n.nodeValue.match(/^\s*/)||[''])[0],
+tail=(n.nodeValue.match(/\s*$/)||[''])[0];n.nodeValue=lead+PT2EN[t]+tail}});
+root.querySelectorAll&&root.querySelectorAll('[placeholder],[title],[aria-label]')
+.forEach(function(el){['placeholder','title','aria-label'].forEach(function(a){
+var cur=el.getAttribute(a);if(!cur)return;
+var t=cur.replace(/\s+/g,' ').trim();
+if(Object.prototype.hasOwnProperty.call(PT2EN,t))el.setAttribute(a,PT2EN[t])})});
+}catch(e){}}
+/* Seletor PT|EN existente: reexibe se oculto, esconde duplicatas.
+   Se nao existe, NAO cria aparencia nova (pill e do lote-seletor). */
+function selGroups(){try{
+var els=[].slice.call(document.querySelectorAll('a,button,[role="button"]'))
+.filter(function(el){return txt(el)==='PT'||txt(el)==='EN'});
+var out=[];
+els.forEach(function(el){if(txt(el)!=='PT')return;var a=el.parentElement;
+for(var i=0;i<5&&a;i++,a=a.parentElement){
+if(/^(BODY|HTML|HEADER|NAV|MAIN|FOOTER)$/.test(a.tagName))break;
+if(txt(a).length>24)break;
+if(!els.some(function(x){return txt(x)==='EN'&&a.contains(x)}))continue;
+if(a.querySelectorAll('a,button,[role="button"]').length>4)break;
+if(out.indexOf(a)<0)out.push(a);break}});
+return out}catch(e){return[]}}
+function fixSelector(){try{var gs=selGroups();
+if(!gs.length){EV.selector='absent';return}
+var vis=gs.filter(visible);
+if(!vis.length){gs[0].style.removeProperty('display');
+gs[0].style.removeProperty('visibility');vis=[gs[0]];EV.selector='unhidden'}
+else EV.selector='visible';
+gs.forEach(function(g){if(g!==vis[0]&&g.dataset.gaiaLote5Dupe!=='1'){
+g.dataset.gaiaLote5Dupe='1';g.style.setProperty('display','none','important')}});
+}catch(e){}}
+/* Botoes [01]-[04]: acao visivel sem inventar destino nem redesenhar. */
+function withLang(h){try{var u=new URL(h,location.href);
+if(u.origin!==location.origin)return h;
+if(lang==='en')u.searchParams.set('lang','en');
+return u.pathname+u.search+u.hash}catch(e){return h}}
+function fixButtons(){try{
+var all=[].slice.call(document.querySelectorAll(
+'a,button,[role="button"],div,span,li'));
+var hits=all.filter(function(el){var t=txt(el);
+return /^\[0[1-4]\](\s|·|-|$)/.test(t)&&t.length<80&&
+![].slice.call(el.children).some(function(c){
+return /^\[0[1-4]\](\s|·|-|$)/.test(txt(c))})});
+EV.buttons=hits.length;var fixed=0;
+hits.forEach(function(el){
+var interactive=/^(A|BUTTON)$/.test(el.tagName)||
+el.getAttribute('role')==='button';
+try{if(getComputedStyle(el).pointerEvents==='none')
+el.style.setProperty('pointer-events','auto')}catch(e){}
+if(interactive)return;
+if(el.dataset.gaiaLote5Btn==='1')return;
+el.dataset.gaiaLote5Btn='1';fixed++;
+el.setAttribute('role','button');el.setAttribute('tabindex','0');
+el.style.cursor='pointer';
+if(!el.getAttribute('aria-label'))el.setAttribute('aria-label',txt(el));
+function act(){try{
+var dh=el.getAttribute('data-href')||el.getAttribute('data-url');
+var dt=el.getAttribute('data-target');
+el.setAttribute('aria-pressed',
+el.getAttribute('aria-pressed')==='true'?'false':'true');
+var prev=el.style.outline;el.style.outline='2px solid currentColor';
+setTimeout(function(){el.style.outline=prev},600);
+try{document.dispatchEvent(new CustomEvent('gaia-lote5-action',
+{detail:{label:txt(el)}}))}catch(e){}
+if(dh){location.href=withLang(dh);return}
+if(dt){var t=document.querySelector(dt);
+if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}
+}catch(e){}}
+el.addEventListener('click',act);
+el.addEventListener('keydown',function(ev){
+if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();act()}})});
+EV.buttonsFixed=fixed}catch(e){}}
+/* Rotulos orbitais: nao bloqueiam clique; sobreposicao desce <=48px.
+   So label nao-interativo absoluto/fixo; interativo nunca e movido. */
+function fixLabels(){try{
+var els=[].slice.call(document.querySelectorAll(
+'[class*="orbit" i],[id*="orbit" i],[class*="label" i],[class*="tag" i],'+
+'[class*="chip" i],[class*="node" i]')).filter(function(el){
+if(/^(A|BUTTON)$/.test(el.tagName)||el.getAttribute('role')==='button')
+return false;
+if(el.hasAttribute&&el.hasAttribute('onclick'))return false;
+if(el.closest&&el.closest('header,nav,footer,a,button,[role="button"]'))return false;
+var t=txt(el);if(!t||t.length>40)return false;
+try{var p=getComputedStyle(el).position;
+return (p==='absolute'||p==='fixed')&&visible(el)}catch(e){return false}});
+EV.labels=els.length;
+els.forEach(function(el){
+try{if(getComputedStyle(el).pointerEvents!=='none')
+el.style.setProperty('pointer-events','none')}catch(e){}});
+var overlaps=0,nudged=0;
+for(var i=0;i<els.length;i++)for(var j=i+1;j<els.length;j++){
+var a=els[i].getBoundingClientRect(),b=els[j].getBoundingClientRect();
+var ox=Math.min(a.right,b.right)-Math.max(a.left,b.left);
+var oy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+if(ox>4&&oy>4){overlaps++;
+if(els[j].dataset.gaiaLote5Nudge!=='1'){
+els[j].dataset.gaiaLote5Nudge='1';
+var dy=Math.min(Math.ceil(oy)+4,48);
+var cur=els[j].style.transform||'';
+els[j].style.transform=(cur?cur+' ':'')+'translateY('+dy+'px)';
+nudged++}}}
+EV.overlaps=overlaps;EV.nudged=nudged}catch(e){}}
+/* Mobile minimo aditivo: viewport se ausente + overflow-x <=500px.
+   Nao toca canvas/hero/animacao. */
+function fixMobile(){try{
+if(!document.querySelector('meta[name="viewport"]')){
+var m=document.createElement('meta');m.name='viewport';
+m.content='width=device-width, initial-scale=1';
+(document.head||document.documentElement).appendChild(m);
+EV.viewportAdded=1}
+if(!document.getElementById('gaia-lote5-mobile')){
+var st=document.createElement('style');st.id='gaia-lote5-mobile';
+st.textContent='@media (max-width:500px){html,body{overflow-x:hidden;overflow-x:clip}}';
+(document.head||document.documentElement).appendChild(st)}
+EV.innerWidth=window.innerWidth;
+EV.scrollWidth=document.documentElement.scrollWidth}catch(e){}}
+/* WebGL/FPS: SOMENTE coleta. Nunca criar contexto (colide com o
+   renderer original), nunca mudar pixelRatio/animacao. */
+var fpsDone=false;
+function collectGl(){try{
+var cs=document.querySelectorAll('canvas');EV.canvas=cs.length;
+EV.canvasSizes=[].slice.call(cs).map(function(c){
+return c.clientWidth+'x'+c.clientHeight});
+if(fpsDone||!window.requestAnimationFrame)return;fpsDone=true;
+var frames=0,t0=performance.now();
+(function tick(){frames++;
+if(performance.now()-t0<1000)requestAnimationFrame(tick);
+else{EV.fps=Math.round(frames*1000/(performance.now()-t0));
+try{document.documentElement.setAttribute(
+'data-gaia-lote5-fps',String(EV.fps))}catch(e){}
+try{console.info('[gaia-lote5] evidence',JSON.stringify(EV))}catch(e){}}})();
+}catch(e){}}
+function run(){try{if(!document.body)return;
+fixLinks();
+if(isHome){fixMobile();fixText(document.body);fixSelector();
+fixButtons();fixLabels();collectGl()}
+else{EV.taxRoute=path;fixText(document.body)}
+}catch(e){}}
+var timer=null;
+function schedule(){if(timer)return;
+timer=setTimeout(function(){timer=null;run()},300)}
+function init(){run();
+try{new MutationObserver(schedule)
+.observe(document.body,{childList:true,subtree:true})}catch(e){}
+var n=0,iv=setInterval(function(){run();if(++n>=8)clearInterval(iv)},1500)}
+if(document.readyState==='loading'&&!document.body)
+document.addEventListener('DOMContentLoaded',init);else init();
+}catch(e){}})();
+/* gaia-lote5-home-mobile-en v1 END */
+</script>
+</body>
+</html>
