@@ -3,7 +3,7 @@ EXTRA_ROUTES={
     'GET /auth/google/callback','POST /auth/google','GET /auth-app.js','GET /gaia-planos-cliente-20261215.js','GET /manifest.webmanifest','GET /sw.js','GET /favicon.ico',
     'GET /gaia-experience.js?v=20261217v6','GET /gaia-experience.css','GET /gaia-experience-worker.js',
     'GET /apple-touch-icon.png','GET /pandora-one/icon-maskable-512.png',
-    'GET /api/admin/users','POST /api/admin/users/delete','GET /api/portal/lgpd/export','POST /api/portal/lgpd/delete','GET /planos.html','GET /cliente'
+    'GET /api/admin/users','GET /api/client/admin/users','POST /api/admin/users/delete','GET /api/portal/lgpd/export','POST /api/portal/lgpd/delete','GET /planos.html','GET /cliente'
 }
 ROUTES=set(json.loads(os.environ['ROUTES']))|EXTRA_ROUTES
 BODY_LIMITS={'/api/pandora-one/files/upload':8000000,'/api/pandora-one/voice/transcribe':2100000}
@@ -26,7 +26,7 @@ def handler(event,context):
     q=event.get('rawQueryString','')
     q='&'.join(x for x in q.split('&') if x.split('=',1)[0] not in {'fbclid','gclid','utm_source','utm_medium','utm_campaign','utm_term','utm_content','ref','mc_cid','mc_eid'}) if q else q
     q='' if q in ('lang=en','lang=pt') else q
-    if q and route=='GET /api/admin/users' and re.fullmatch(r'((search=[A-Za-z0-9@._%+-]{0,120}|limit=[0-9]{1,3}|offset=[0-9]{1,6})&?){0,3}',q): pass
+    if q and route in ('GET /api/admin/users', 'GET /api/client/admin/users') and re.fullmatch(r'((search=[A-Za-z0-9@._%+-]{0,120}|limit=[0-9]{1,3}|offset=[0-9]{1,6})&?){0,3}',q): pass
     elif q and not _google_callback_query(route,q) and not (method=='GET' and path.endswith(('.js','.css','.html','.png','.ico')) and re.fullmatch(r'v=[a-zA-Z0-9._-]{1,80}',q)):return fail(400)
     incoming={str(k).lower():str(v) for k,v in (event.get('headers') or {}).items()}
     headers={'Accept':'application/json,text/html,application/zip,application/manifest+json,image/png,image/x-icon,*/*'}
