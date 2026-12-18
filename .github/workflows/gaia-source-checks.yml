@@ -31,5 +31,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Run GAIA regression suite
-        run: python -m unittest discover -s production-20261218/tests -p "test_*.py" -v
+      - name: Run GAIA regression suite and capture diagnostics
+        shell: bash
+        run: |
+          set +e
+          python -m unittest discover -s production-20261218/tests -p "test_*.py" -v 2>&1 | tee gaia-test-output.txt
+          status=${PIPESTATUS[0]}
+          echo "GAIA_TEST_EXIT=$status" >> gaia-test-output.txt
+          exit "$status"
+      - name: Upload test diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gaia-source-checks-diagnostics
+          path: gaia-test-output.txt
+          if-no-files-found: ignore
+          retention-days: 7
