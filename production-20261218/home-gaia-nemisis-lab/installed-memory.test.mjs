@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizeInstalledLesson,getOperationalMemory} from './operational-memory.mjs';
+const now=Date.parse('2026-12-02T23:17:00Z');
+const stage={history:1,ledger:1,pending:false};
+const v={checked_at:new Date(now-1000).toISOString(),product:'AUTOMATION',scope:'installed_engine_isolated_fixtures',ok:true,customer_delivery_verified:false,crash_recovery_verified:true,existing_selftest_passed:true,installed_sha256:'a'.repeat(64),concurrency:{history_entries:1,ledger_entries:1,outcomes:['completed','duplicate']},functional:{csv_totals:true,html_escaping:true,no_overwrite:true,path_scope:true},crash_recovery:{'.workflow-pending.json':stage,'idempotency_ledger.json':stage,'run_history.jsonl':stage}};
+const row={agent:'DEVELOPER',memory_key:'installed-automation-qa-v1',origin:'gaia-installed-product-qa-v1',memory_value:v};
+const expected={verify_interrupted_execution:true,verify_durable_recovery:true,verify_history_ledger_consistency:true,require_customer_specific_validation:true};
+const qa={agent:'DEVELOPER',memory_key:'qa-baseline-v1',origin:'gaia-developer-review-v1',memory_value:{checked_at:now/1000-1,ok:true,tests:25,passed:25,failed:0,exit_code:0}};
+test('installed evidence yields only technical checklist',()=>assert.deepEqual(normalizeInstalledLesson(row,now),expected));
+test('reject malformed, stale and failed evidence',()=>{for(const fields of [{checked_at:new Date(now-7200001).toISOString()},{checked_at:new Date(now+1).toISOString()},{ok:false},{customer_delivery_verified:true},{crash_recovery_verified:false},{installed_sha256:'bad'},{crash_recovery:{}},{concurrency:{...v.concurrency,ledger_entries:2}},{functional:{...v.functional,path_scope:false}}])assert.equal(normalizeInstalledLesson({...row,memory_value:{...v,...fields}},now),null);});
+test('reject unauthorized origins and agents',()=>{assert.equal(normalizeInstalledLesson({...row,origin:'unknown'},now),null);assert.equal(normalizeInstalledLesson({...row,agent:'SALES'},now),null);});
+test('technical agents consume installed evidence without raw hashes',async()=>{for(const a of ['DEVELOPER','QUALITY','CREATIVE']){const db={query:async(q,args)=>({rows:args[1]==='qa-baseline-v1'?[qa]:[row]})};const x=await getOperationalMemory(db,a,{prompt:'QA'},now);for(const k of Object.keys(expected))assert.equal(x[k],true);assert.equal(x.installed_sha256,undefined);}});
+test('duplicate rows are rejected',async()=>{const db={query:async(q,args)=>({rows:args[1]==='qa-baseline-v1'?[qa]:[row,row]})};const x=await getOperationalMemory(db,'QUALITY',{prompt:'QA'},now);assert.equal(x.verify_durable_recovery,undefined);});
+test('no installed lesson for finance or inbound messages',async()=>{const db={query:async()=>{throw Error('unexpected query')}};assert.equal(await getOperationalMemory(db,'FINANCE',{prompt:'QA'},now),null);assert.equal(await getOperationalMemory(db,'DEVELOPER',{prompt:'QA',incoming_message_id:'x'},now),null);});

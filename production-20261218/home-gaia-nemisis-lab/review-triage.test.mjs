@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {classifyReview} from './review-triage.mjs';
+const pending='Aprovacao humana pendente';
+test('routine still requires authorization',()=>assert.deepEqual(classifyReview('HUNTER',[pending]),{category:'routine_review',reasons:[],approval_required:true}));
+test('commercial price flagged',()=>assert.deepEqual(classifyReview('SALES',[pending,'Valor financeiro exige verificacao']).reasons,['Valor financeiro']));
+test('missing metadata fails closed',()=>{for(const x of [null,[],{},[42]])assert.equal(classifyReview('QUALITY',x).category,'requires_attention');});
+test('unknown flag not exposed',()=>assert.deepEqual(classifyReview('SUPPORT',['untrusted text']).reasons,['Critério não catalogado']));
+test('finance remains restricted',()=>assert.equal(classifyReview('FINANCE',[pending]).category,'requires_attention'));
+test('unknown agent remains restricted',()=>assert.equal(classifyReview('OTHER',[pending]).category,'requires_attention'));

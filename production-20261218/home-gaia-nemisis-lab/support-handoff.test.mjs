@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {buildSupportHandoff} from './support-handoff.mjs';
+const base={subject:'Arquivo',description:'Nao abre',priority:'normal',locale:'pt-BR',project_title:'Projeto correspondente'};
+test('links project context and retains scope',()=>{let r=buildSupportHandoff(base);assert.ok(r.prompt.includes('Projeto correspondente'));assert.equal(r.priority,6);assert.equal(r.locale,'pt-BR');assert.ok(r.prompt.includes('Somente rascunho'))});
+test('long escaped and unicode input remains valid bounded JSON',()=>{let r=buildSupportHandoff({...base,description:'😀\\"'.repeat(4000)});assert.ok(r.prompt.length<=2000);let data=JSON.parse(r.prompt.slice(r.prompt.indexOf('Dados: ')+7));assert.equal(data.description_truncated,true);assert.equal(data.project_title,base.project_title)});
+test('missing project metadata does not invent context',()=>{let r=buildSupportHandoff({...base,project_title:null});assert.equal(JSON.parse(r.prompt.slice(r.prompt.indexOf('Dados: ')+7)).project_title,null)});
+test('invalid tickets fail closed',()=>{for (let x of [{locale:'xx'},{priority:'unknown'},{subject:''},{description:null}])assert.equal(buildSupportHandoff({...base,...x}),null)});

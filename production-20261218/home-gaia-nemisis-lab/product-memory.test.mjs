@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizeProductLesson,getOperationalMemory} from './operational-memory.mjs';
+const now=Date.parse('2026-12-02T22:10:00Z');
+const row={agent:'DEVELOPER',memory_key:'product-qa-concurrency-v1',origin:'gaia-product-qa-v1',memory_value:{product:'AUTOMATION',checked_at:new Date(now-1000).toISOString(),candidate_only:true,concurrent_duplicate_before:true,concurrent_duplicate_after:false,functional_checks_passed:4,existing_selftest_passed:true,candidate_sha256:'a'.repeat(64)}};
+const qa={agent:'DEVELOPER',memory_key:'qa-baseline-v1',origin:'gaia-developer-review-v1',memory_value:{checked_at:now/1000-10,ok:true,tests:25,passed:25,failed:0,exit_code:0}};
+const expected={verify_concurrent_execution:true,verify_duplicate_prevention:true,verify_rollback:true,require_deployed_version_evidence:true};
+const task={prompt:'Revisao tecnica',incoming_message_id:null};
+test('product lesson exposes only bounded checklist',()=>assert.deepEqual(normalizeProductLesson(row,now),expected));
+test('false evidence and unrecognized origins rejected',()=>{for(const fields of [{candidate_only:false},{concurrent_duplicate_after:true},{functional_checks_passed:3},{candidate_sha256:'invalid'},{product:'OTHER'},{checked_at:'bad'}])assert.equal(normalizeProductLesson({...row,memory_value:{...row.memory_value,...fields}},now),null);assert.equal(normalizeProductLesson({...row,origin:'untrusted'},now),null);});
+test('expired and future lessons rejected',()=>{for(const t of [now+1,now-31*86400000])assert.equal(normalizeProductLesson({...row,memory_value:{...row.memory_value,checked_at:new Date(t).toISOString()}},now),null);});
+test('three technical agents consume valid noncustomer lesson',async()=>{for(const agent of ['DEVELOPER','QUALITY','CREATIVE']){let n=0;const db={query:async(q,args)=>{assert.ok(q.includes('customer_id IS NULL'));n++;return {rows:[args[1]==='qa-baseline-v1'?qa:row]}}};const result=await getOperationalMemory(db,agent,task,now);assert.equal(n,2);for(const k of Object.keys(expected))assert.equal(result[k],true);assert.equal(result.candidate_sha256,undefined);}});
+test('duplicate product rows or database error preserve baseline',async()=>{for(const failure of ['duplicate','error']){let n=0;const db={query:async()=>{if(++n===1)return {rows:[qa]};if(failure==='error')throw Error('unavailable');return {rows:[row,row]}}};const result=await getOperationalMemory(db,'QUALITY',task,now);assert.equal(result.kind,'internal_technical_checklist');assert.equal(result.verify_concurrent_execution,undefined);}});
+test('finance and incoming messages do not query product memory',async()=>{const db={query:async()=>{throw Error('must not query')}};assert.equal(await getOperationalMemory(db,'FINANCE',task,now),null);assert.equal(await getOperationalMemory(db,'DEVELOPER',{...task,incoming_message_id:'x'},now),null);});
