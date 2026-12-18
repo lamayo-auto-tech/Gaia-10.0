@@ -12,7 +12,7 @@ walk(function(n){var t=n.nodeValue;if(en&&/US\$\s?9\.90/.test(t)&&/599,90/.test(
 function assinaturas(){document.querySelectorAll('a[href*="/assinaturas"]').forEach(function(a){try{var u=new URL(a.href);u.searchParams.set('lang',en?'en':'pt');a.href=u.pathname+u.search;}catch(e){}var t=a.textContent.trim();if(en&&/assinatura/i.test(t))a.textContent='Subscriptions';if(!en&&/subscription/i.test(t))a.textContent='Assinaturas';});}
 function gate(){if(path.indexOf('/tax/app')!==0)return;var els=[].slice.call(document.querySelectorAll('h1,h2,h3,p,div,span'));var g=els.filter(function(e){return /ACESSE COM SUA CONTA|Faça login para continuar/i.test(e.textContent||'')&&(e.textContent||'').length<220;})[0];if(!g)return;var anc=g;while(anc&&anc!==document.body){var par=anc.parentElement;if(!par)break;[].slice.call(par.children).forEach(function(s){if(s!==anc&&!/login|entrar|conta|e-mail/i.test(s.textContent||'')){s.setAttribute('aria-hidden','true');s.style.filter='blur(16px)';s.style.pointerEvents='none';s.style.userSelect='none';}});anc=par;}}
 function run(){document.documentElement.setAttribute('data-gpc6',en?'en':'pt');if(en){document.documentElement.lang='en';document.title=document.title.replace(/Planos e (Services|Serviços)/,'Plans & Services');sub(EN);}else{document.documentElement.lang='pt-BR';if(path==='/assinaturas')sub(PT);}taxPrices();assinaturas();gate();}
-run();[400,1200,2500,5000].forEach(function(ms){setTimeout(run,ms);});
+run();
 new MutationObserver(function(){clearTimeout(window.__gpc6t);window.__gpc6t=setTimeout(run,300);}).observe(document.body,{childList:true,subtree:true});
 }catch(e){document.documentElement.setAttribute('data-gpc6-err',String(e&&e.message||e));}})();
 
