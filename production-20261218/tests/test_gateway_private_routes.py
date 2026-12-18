@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LAMBDA = ROOT / "lambdas" / "gaia-nemisis-customer-portal-v1-PortalFunction-hVE2HlM9r2MZ" / "index.py"
 SERVER = ROOT / "opt-gaia-portal-api" / "server.py"
+GATEWAY = ROOT / "opt-gaia-public-portal" / "gateway.py"
 
 
 def assignment_value(source, name):
@@ -24,6 +25,8 @@ class TestAdminUsersAliasLambda(unittest.TestCase):
     def setUpClass(cls):
         cls.lambda_source = LAMBDA.read_text(encoding="utf-8")
         cls.server_source = SERVER.read_text(encoding="utf-8")
+        cls.gateway_source = GATEWAY.read_text(encoding="utf-8")
+        cls.private_get = assignment_value(cls.gateway_source, "PRIVATE_GET")
         cls.extra_routes = assignment_value(cls.lambda_source, "EXTRA_ROUTES")
 
     def test_client_alias_is_explicitly_allowlisted(self):
@@ -63,6 +66,12 @@ class TestAdminUsersAliasLambda(unittest.TestCase):
         self.assertIn("subject, info = self._require_admin()", handler)
         self.assertIn("if not subject:", handler)
         self.assertLess(handler.index("self._require_admin()"), handler.index("auth_query("))
+
+    def test_gateway_alias_is_private_and_query_allowlisted(self):
+        self.assertIn("/api/client/admin/users", self.private_get)
+        self.assertIn("path.path in ('/api/admin/users', '/api/client/admin/users') and re.fullmatch(", self.gateway_source)
+        self.assertIn("path.path in PRIVATE_GET", self.gateway_source)
+        self.assertIn("elif path.path in ('/api/admin/users','/api/client/admin/users','/api/admin/users/delete'", self.gateway_source)
 
     def test_admin_delete_remains_admin_protected(self):
         start = self.server_source.index("def _handle_admin_users_delete(self):")
