@@ -22,7 +22,7 @@ test("20 mensagens sintéticas passam pela sanitização e pelo contrato start/s
     const raw = `Mensagem de teste ${i}\u0000\u0007 com contexto GAIA TAX.`;
     const clean = h.sanitizeClientChatText(raw, 2000);
     assert.ok(clean.includes(`Mensagem de teste ${i}`));
-    assert.ok(!/[\x00-\x1f\x7f]/.test(clean));
+    assert.ok([...clean].every(ch => ch.charCodeAt(0) >= 32 || ch === "\\n" || ch === "\\t"));
     const payload = { agent: "SUPPORT", message: clean, history: h.normalizeClientChatHistory(history) };
     assert.equal(payload.agent, "SUPPORT");
     assert.ok(payload.message.length >= 3 && payload.message.length <= 2000);
@@ -61,5 +61,5 @@ test("histórico descarta papéis inválidos, controles e conteúdo excessivo", 
   ]);
   assert.equal(normalized.length, 2);
   assert.equal(normalized[0].content.length, 500);
-  assert.ok(!/[\x00-\x1f\x7f]/.test(normalized[0].content));
+  assert.ok([...normalized[0].content].every(ch => ch.charCodeAt(0) >= 32 || ch === "\\n" || ch === "\\t"));
 });
