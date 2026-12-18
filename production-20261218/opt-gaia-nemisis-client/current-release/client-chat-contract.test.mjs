@@ -73,9 +73,9 @@ test("planos preservam quotas canônicas e checkout inglês usa Stripe", () => {
   assert.ok(plans.includes("Tax Individual") && plans.includes("300 chamadas/dia"));
   assert.ok(plans.includes("Tax Empresarial") && plans.includes("300 chamadas/dia"));
   assert.ok(plans.includes("https://buy.stripe.com/"));
-  assert.doesNotMatch(plans, /setInterval\\(/);
+  assert.ok(!plans.includes("setInterval("));
   const home = readFileSync(path.join(here, "index.html"), "utf8");
   const clientHtml = readFileSync(path.join(here, "cliente.html"), "utf8");
-  assert.doesNotMatch(home, /eval\\(atob\\(/);
-  assert.doesNotMatch(clientHtml, /eval\\(atob\\(/);
+  assert.ok(!home.includes("eval(atob("));
+  assert.ok(!clientHtml.includes("eval(atob("));
 });
