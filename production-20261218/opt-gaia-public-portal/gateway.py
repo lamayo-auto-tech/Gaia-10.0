@@ -16,7 +16,7 @@ STATIC = {'/assets/gaia-inline-1.js','/assets/gaia-inline-2.js','/gaia-mobile-li
 PRIVATE_GET = {
     '/auth/me', '/api/portal/resumo', '/api/portal/detalhes',
     '/api/portal/entregas', '/api/portal/pedidos', '/api/portal/assinatura',
-    '/api/admin/overview', '/api/admin/users', '/api/portal/lgpd/export',
+    '/api/admin/overview', '/api/admin/users', '/api/client/admin/users', '/api/portal/lgpd/export',
 }
 POST_ROUTES = {
     '/auth/google',
@@ -185,7 +185,7 @@ class Handler(BaseHTTPRequestHandler):
         if path.path not in (STATIC | PRIVATE_GET | POST_ROUTES | set(PANDORA_STATIC) | set(PANDORA_API)) and not is_download_file:
             return self.fail(404)
         _HTML_LANG_PATHS = {'/', '/planos', '/assinaturas', '/contratar', '/pandora-one', '/pandora-one/', '/cliente.html', '/cadastro.html', '/admin.html', '/termos.html', '/privacidade.html', '/recuperar.html', '/confirmar-email.html'}
-        if path.query and path.path != '/auth/google/callback' and not (path.path in (STATIC | set(PANDORA_STATIC)) and re.fullmatch(r'v=[a-zA-Z0-9._-]{1,80}', path.query)) and not (path.path in _HTML_LANG_PATHS and re.fullmatch(r'(?:lang=(?:pt|en)|plan=[a-z0-9_-]{1,40})(?:&(?:lang=(?:pt|en)|plan=[a-z0-9_-]{1,40}))?', path.query)) and not (path.path == '/api/admin/users' and re.fullmatch(r'((search=[A-Za-z0-9@._%+-]{0,120}|limit=[0-9]{1,3}|offset=[0-9]{1,6})&?){0,3}', path.query)):
+        if path.query and path.path != '/auth/google/callback' and not (path.path in (STATIC | set(PANDORA_STATIC)) and re.fullmatch(r'v=[a-zA-Z0-9._-]{1,80}', path.query)) and not (path.path in _HTML_LANG_PATHS and re.fullmatch(r'(?:lang=(?:pt|en)|plan=[a-z0-9_-]{1,40})(?:&(?:lang=(?:pt|en)|plan=[a-z0-9_-]{1,40}))?', path.query)) and not (path.path in ('/api/admin/users', '/api/client/admin/users') and re.fullmatch(r'((search=[A-Za-z0-9@._%+-]{0,120}|limit=[0-9]{1,3}|offset=[0-9]{1,6})&?){0,3}', path.query)):
             return self.fail(400)
         if method in ('GET', 'HEAD') and path.path not in (STATIC | PRIVATE_GET | PANDORA_GET | set(PANDORA_STATIC)) and not is_download_file:
             return self.fail(405)
