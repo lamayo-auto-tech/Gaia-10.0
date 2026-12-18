@@ -689,6 +689,10 @@ if ($("client-ai-form")) {
                         body: JSON.stringify({ job_id: data.job_id, cursor, wait_ms: 450 }),
                     });
                     const st = await stResp.json().catch(() => ({}));
+                    if (!stResp.ok) throw new Error(st.error || ("CHAT_STATUS_HTTP_" + stResp.status));
+                    if (!st || typeof st !== "object" || !["queued", "running", "completed", "failed", "cancelled"].includes(st.status)) {
+                        throw new Error("CHAT_STATUS_INVALID");
+                    }
                     if (st.status === "cancelled" || CLIENT_CHAT_CANCELLED) throw new Error("Geração interrompida.");
                     const nextTxt = typeof st.reply === "string" && st.reply.length >= fullRep.length ? st.reply : fullRep + String(st.delta || "");
                     if (nextTxt.length > fullRep.length && botNodes) {
@@ -700,12 +704,25 @@ if ($("client-ai-form")) {
                     } else if (!fullRep && Date.now() - tStart > 4000) {
                         $("status").textContent = "Processando resposta...";
                     }
-                    if (st.status === "completed") { data = st; break; }
+                    if (st.status === "completed") {
+                        data = st;
+                        if (!String(data.reply || "").trim() && fullRep.trim()) data.reply = fullRep;
+                        break;
+                    }
                     if (st.status === "failed") throw new Error(st.error || "CHAT_UNAVAILABLE");
                 }
+                if (data.status !== "completed") {
+                    fetch("/api/tax/v1/client/ai-chat/status", {
+                        method: "POST", headers, credentials: "same-origin",
+                        body: JSON.stringify({ job_id: data.job_id, action: "cancel" }),
+                    }).catch(() => {});
+                    throw new Error("CHAT_TIMEOUT");
+                }
+            } else if (data.status !== "completed" && !String(data.reply || "").trim()) {
+                throw new Error("CHAT_START_INVALID");
             }
-            const rep = String(data.reply || "");
-            if (!rep.trim()) throw new Error("Resposta vazia.");
+            const rep = String(data.reply || "").trim();
+            if (!rep) throw new Error("CHAT_EMPTY_REPLY");
             CLIENT_CHAT_STATE.history.push({ role: "user", content: msg.slice(0, 800) });
             CLIENT_CHAT_STATE.history.push({ role: "assistant", content: rep.slice(0, 800) });
             if (botNodes) {
