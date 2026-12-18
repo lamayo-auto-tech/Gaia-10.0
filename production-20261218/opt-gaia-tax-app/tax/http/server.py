@@ -135,8 +135,8 @@ _TAX_JOBS_LOCK = threading.Lock()
 
 def _sanitize_client_chat_text(value: Any, max_length: int = 2000) -> str:
     text = str(value or "")
-    text = re.sub(r"[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f]", "", text)
-    text = text.replace("\\r\\n", "\\n").replace("\\r", "\\n")
+    text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", text)
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
     return text.strip()[:max_length]
 
 CLIENT_CHAT_AGENTS: dict[str, tuple[str, str]] = {
