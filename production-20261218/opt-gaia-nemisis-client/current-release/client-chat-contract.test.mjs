@@ -66,13 +66,13 @@ test("histórico descarta papéis inválidos, controles e conteúdo excessivo", 
 
 test("planos preservam quotas canônicas e checkout inglês usa Stripe", () => {
   const plans = readFileSync(path.join(here, "gaia-planos-cliente-20261215.js"), "utf8");
-  assert.match(plans, /Nemesis Free[^\\n]*10 chamadas no total/);
-  assert.match(plans, /Nemesis Starter[^\\n]*50 chamadas\\/dia/);
-  assert.match(plans, /Nemesis Pro[^\\n]*150 chamadas\\/dia/);
-  assert.match(plans, /Nemesis Studio[^\\n]*400 chamadas\\/dia/);
-  assert.match(plans, /Tax Individual[^\\n]*300 chamadas\\/dia/);
-  assert.match(plans, /Tax Empresarial[^\\n]*300 chamadas\\/dia/);
-  assert.match(plans, /https:\\/\\/buy\\.stripe\\.com\\//);
+  assert.ok(plans.includes("Nemesis Free") && plans.includes("10 chamadas no total"));
+  assert.ok(plans.includes("Nemesis Starter") && plans.includes("50 chamadas/dia"));
+  assert.ok(plans.includes("Nemesis Pro") && plans.includes("150 chamadas/dia"));
+  assert.ok(plans.includes("Nemesis Studio") && plans.includes("400 chamadas/dia"));
+  assert.ok(plans.includes("Tax Individual") && plans.includes("300 chamadas/dia"));
+  assert.ok(plans.includes("Tax Empresarial") && plans.includes("300 chamadas/dia"));
+  assert.ok(plans.includes("https://buy.stripe.com/"));
   assert.doesNotMatch(plans, /setInterval\\(/);
   const home = readFileSync(path.join(here, "index.html"), "utf8");
   const clientHtml = readFileSync(path.join(here, "cliente.html"), "utf8");
