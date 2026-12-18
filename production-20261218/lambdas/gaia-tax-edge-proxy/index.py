@@ -2037,7 +2037,7 @@ def handler(event,context):
         lang='en' if 'lang=en' in q else 'pt'
         if isinstance(resp,dict):
             resp=_gaia_v25_redirect(dict(resp),lang)
-            if isinstance(resp.get('body'),str) and not resp.get('isBase64Encoded'):
+            if isinstance(resp.get('body'),str) and not resp.get('isBase64Encoded') and '<html' in resp.get('body','')[:2000].lower():
                 resp=dict(resp);resp['body']=_gaia_v25_transform(resp['body'],lang,path)
     except Exception:pass
     return resp
