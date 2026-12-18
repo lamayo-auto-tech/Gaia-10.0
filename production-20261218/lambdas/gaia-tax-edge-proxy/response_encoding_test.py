@@ -34,13 +34,13 @@ class ResponseEncodingTests(unittest.TestCase):
         self.assertEqual(result, body.decode("utf-8"))
 
     def test_binary_pdf_remains_base64(self):
-        body = b"%PDF-1.7\\x00\\xff"
+        body = b"%PDF-1.7" + bytes([0, 255])
         result, is_base64 = encode_response_body(body, "application/pdf")
         self.assertTrue(is_base64)
         self.assertEqual(base64.b64decode(result), body)
 
     def test_invalid_utf8_text_falls_back_to_base64(self):
-        body = b"\\xff\\xfe"
+        body = bytes([255, 254])
         result, is_base64 = encode_response_body(body, "application/json")
         self.assertTrue(is_base64)
         self.assertEqual(base64.b64decode(result), body)
