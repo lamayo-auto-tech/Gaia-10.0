@@ -102,6 +102,7 @@ d=Path(sys.argv[1]); fn=sys.argv[2]; region=sys.argv[3]; expected=sys.argv[4]
 def invoke(method,path,query=''):
     event={
       'version':'2.0','rawPath':path,'rawQueryString':query,
+      'queryStringParameters':({'lang':query.split('=',1)[1]} if query.startswith('lang=') else None),
       'routeKey':method+' '+path,'headers':{'host':'gaia.lamayoai.com'},
       'requestContext':{'http':{'method':method,'path':path,'protocol':'HTTP/1.1','sourceIp':'127.0.0.1','userAgent':'gaia-lambda-postdeploy-smoke'}},
       'isBase64Encoded':False
