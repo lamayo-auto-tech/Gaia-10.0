@@ -890,13 +890,16 @@ html.gaia-ui #gaia-seletor-unico{
   padding:2px 4px!important;gap:1px!important;
   flex-wrap:nowrap!important;white-space:nowrap!important;
   justify-content:center!important;
+  zoom:.73!important;transform-origin:top right!important;
 }
 html.gaia-ui #gaia-seletor-unico a[data-lang],
-html.gaia-ui #gaia-seletor-unico button[data-lang]{
+html.gaia-ui #gaia-seletor-unico button[data-lang],
+html.gaia-ui #gaia-seletor-unico a[data-l],
+html.gaia-ui #gaia-seletor-unico button[data-l]{
   box-sizing:border-box!important;
   display:inline-flex!important;align-items:center!important;justify-content:center!important;
   flex:0 0 28px!important;width:28px!important;min-width:28px!important;max-width:28px!important;
-  height:26px!important;min-height:26px!important;max-height:26px!important;
-  padding:0!important;margin:0!important;font-size:11px!important;line-height:1!important;
+  height:36px!important;min-height:36px!important;max-height:36px!important;
+  padding:0!important;margin:0!important;font-size:13px!important;line-height:1!important;
   white-space:nowrap!important;
 }
