@@ -4,7 +4,7 @@ set -eu
 # GAIA UI finalization: four static assets only.
 # No services are restarted. Roll back all four files if a post-deploy smoke fails.
 
-SOURCE_COMMIT="d86c6721922b77299bf75b320130580050c7cf9d"
+SOURCE_COMMIT="23d1b8fa2dee8b0b2a23b18433e8b97cd048a673"
 RAW_BASE="https://raw.githubusercontent.com/lamayo-auto-tech/Gaia-10.0/${SOURCE_COMMIT}/production-20261218"
 CLIENT_LINK="/opt/gaia-nemisis-client/current"
 CLIENT_DIR="$(readlink -f "$CLIENT_LINK")"
@@ -76,7 +76,7 @@ PY
   [ "$actual" = "$expected" ] || { echo "Git blob mismatch for $file: $actual"; exit 1; }
 }
 verify_git_blob "$STAGE/gaia-nexus.js" "d4c210f55b57ec9e3fd1e9aaea118f780c65ee4f"
-verify_git_blob "$STAGE/gaia-nexus.css" "6f17e69985e1f1aa9b3094272e46cf5b10d4d57d"
+verify_git_blob "$STAGE/gaia-nexus.css" "240a70e85a765975a80e319e2c03cc47df2758a8"
 verify_git_blob "$STAGE/gaia-lang-pref.js" "2398dd450e7a990d1c87d030d6548e0826ed28d8"
 verify_git_blob "$STAGE/tax-theme.js" "9ae3ad2e873b24e1c03a59daa28dd37016b0b527"
 
