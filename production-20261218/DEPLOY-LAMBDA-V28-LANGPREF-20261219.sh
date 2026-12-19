@@ -84,7 +84,7 @@ print('Lambda baseline and RevisionId: PASS')
 PY
 aliases="$(aws lambda list-aliases --function-name "$FN" --region "$REGION" --query 'length(Aliases)' --output text)"
 test "$aliases" = "0"
-echo "Aliases: none; API Gateway invokes unqualified $LATEST"
+echo "Aliases: none; API Gateway invokes the unqualified function entrypoint"
 
 ROLLBACK_NEEDED=1
 aws lambda update-function-code --function-name "$FN" --region "$REGION" --revision-id "$BASE_REVISION" --zip-file "fileb://$CANDIDATE_ZIP" --no-cli-pager > "$D/update-function-code.json"
