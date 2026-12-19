@@ -138,6 +138,13 @@ TAX_CHAT_SLOT = threading.BoundedSemaphore(6)
 _TAX_JOBS: dict[str, dict[str, Any]] = {}
 _TAX_JOBS_LOCK = threading.Lock()
 
+
+def _sanitize_client_chat_text(value, max_length: int = 2000) -> str:
+    text = str(value or "")
+    text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", text)
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    return text.strip()[:max_length]
+
 CLIENT_CHAT_AGENTS: dict[str, tuple[str, str]] = {
     "TAX": (
         "GAIA TAX — Inteligência Tributária",
@@ -518,7 +525,7 @@ class TaxApplication:
         agent = str(data.get("agent") or "SUPPORT").strip().upper()
         if agent not in CLIENT_CHAT_AGENTS:
             return self._json(400, {"error": "INVALID_AGENT", "allowed_agents": sorted(CLIENT_CHAT_AGENTS.keys())})
-        msg = str(data.get("message") or "").strip()
+        msg = _sanitize_client_chat_text(data.get("message"), 2000)
         if len(msg) < 3 or len(msg) > 2000:
             return self._json(400, {"error": "INVALID_MESSAGE_LENGTH"})
 
@@ -827,7 +834,7 @@ class TaxApplication:
         agent = str(data.get("agent") or "SUPPORT").strip().upper()
         if agent not in CLIENT_CHAT_AGENTS:
             return self._json(400, {"error": "INVALID_AGENT"})
-        msg = str(data.get("message") or "").strip()
+        msg = _sanitize_client_chat_text(data.get("message"), 2000)
         if len(msg) < 3 or len(msg) > 2000:
             return self._json(400, {"error": "INVALID_MESSAGE_LENGTH"})
         agent_label, agent_role = CLIENT_CHAT_AGENTS[agent]
@@ -2181,7 +2188,7 @@ def make_handler(app: TaxApplication):
                 if agent not in CLIENT_CHAT_AGENTS:
                     agent = "SUPPORT"
                 agent_label, agent_role = CLIENT_CHAT_AGENTS[agent]
-                msg = str(data.get("message") or "").strip()
+                msg = _sanitize_client_chat_text(data.get("message"), 2000)
                 t0_sse = time.monotonic()
                 is_en = bool(re.search(r"\b(hello|hi|pricing|plans?|website|english)\b", msg, re.I))
                 self.send_response(200)

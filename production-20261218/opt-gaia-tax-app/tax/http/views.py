@@ -901,6 +901,7 @@ def render_legal_doc(kind: str) -> str:
 def translate_en(document: str) -> str:
     """Translate public GAIA TAX HTML server-side for ?lang=en; preserve numeric prices."""
     replacements = [
+        ("<strong>Planos a partir de R$ 49,90/mês</strong> — assinatura recorrente via Mercado Pago com liberação automática após confirmação de pagamento. Todos os planos pagos GAIA TAX incluem <strong>300 chamadas/dia no Developer Core &amp; Antigravity</strong> (modo usuário).", "<strong>Plans from US$ 9.90/month</strong> — recurring subscription via Stripe with automatic activation after payment confirmation. All paid GAIA TAX plans include <strong>300 calls/day in Developer Core &amp; Antigravity</strong> (user mode)."),
         ("<html lang=\"pt-BR\">", "<html lang=\"en\">"),
         ("· Inteligência Tributária", "· Tax Intelligence"),
         ("Experiência 3D", "3D Experience"),
