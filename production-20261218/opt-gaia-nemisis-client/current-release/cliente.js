@@ -626,7 +626,7 @@ function validateClientChatStatus(response, data) {
     if (!["queued", "running", "completed", "failed", "cancelled"].includes(data.status)) throw new Error("CHAT_STATUS_INVALID");
     if (data.status === "failed") throw new Error(sanitizeClientChatText(data.error, 120) || "CHAT_GENERATION_FAILED");
     if (data.status === "cancelled") throw new Error("Geração interrompida.");
-    if (data.status === "completed" && typeof data.reply !== "string") throw new Error("CHAT_COMPLETED_WITHOUT_REPLY");
+    if (data.status === "completed" && (typeof data.reply !== "string" || !data.reply.trim())) throw new Error("CHAT_COMPLETED_WITHOUT_REPLY");
 }
 
 
@@ -760,9 +760,7 @@ if ($("client-ai-form")) {
                 if (!completed) throw new Error("CHAT_TIMEOUT");
             }
 
-            const finalReply = mode === "completed"
-                ? data.reply
-                : (fullRep || (data && typeof data.reply === "string" ? data.reply : ""));
+            const finalReply = data && typeof data.reply === "string" ? data.reply : "";
             const rep = sanitizeClientChatText(finalReply, 12000);
             if (!rep) throw new Error("CHAT_EMPTY_REPLY");
             CLIENT_CHAT_STATE.history = normalizeClientChatHistory([
