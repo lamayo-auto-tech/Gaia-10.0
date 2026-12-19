@@ -66,7 +66,7 @@ def handler(event,context):
             h['cache-control']='no-store'
         # gpc2-inject
         try:
-            if method=='GET' and r.status==200 and path in ('/planos','/tax') and b'gpc2' not in data:
+            if method=='GET' and r.status==200 and path == '/tax' and b'gpc2' not in data:
                 _tag=b'<script src="/gaia-planos-cliente-20261215.js?v=20261215gpc3" defer></script>'
                 data=data.replace(b'</body>',_tag+b'</body>',1) if b'</body>' in data else data+_tag
         except Exception:
@@ -572,7 +572,7 @@ def handler(event,context):
     try:
         path=((event.get('requestContext') or {}).get('http') or {}).get('path') or event.get('rawPath') or event.get('path') or ''
         method=((event.get('requestContext') or {}).get('http') or {}).get('method') or event.get('httpMethod') or 'GET'
-        if method=='GET' and path in ('/planos','/planos/','/assinaturas','/assinaturas/','/cliente.html','/tax/app','/tax/app/') and isinstance(resp,dict):
+        if method=='GET' and path in ('/cliente.html','/tax/app','/tax/app/') and isinstance(resp,dict):
             body=resp.get('body')
             if isinstance(body,str) and '</body>' in body and '20261217cont1' not in body:
                 resp=dict(resp); resp['body']=body.replace('</body>','<script src="/gaia-planos-cliente-20261215.js?v=20261217cont1" defer></script></body>',1)
@@ -593,7 +593,7 @@ def handler(event,context):
     try:
         import base64 as _b64
         path=((event.get('requestContext') or {}).get('http') or {}).get('path') or event.get('rawPath') or event.get('path') or ''
-        if path in ('/planos','/planos/','/assinaturas','/assinaturas/','/cliente.html','/tax/app','/tax/app/') and isinstance(resp,dict) and isinstance(resp.get('body'),str):
+        if path in ('/cliente.html','/tax/app','/tax/app/') and isinstance(resp,dict) and isinstance(resp.get('body'),str):
             raw=resp['body']
             try:
                 body=_b64.b64decode(raw).decode('utf-8','ignore') if resp.get('isBase64Encoded') else raw
@@ -2426,6 +2426,23 @@ def handler(event,context):
     return resp
 
 
+
+# Canonical English quota labels for plans and GAIA TAX surfaces.
+_GAIA_TAX_EN2 += [
+    ('10 chamadas no total', '10 calls total'),
+    ('50 chamadas/dia', '50 calls/day'),
+    ('150 chamadas/dia', '150 calls/day'),
+    ('400 chamadas/dia', '400 calls/day'),
+    ('300 chamadas/dia', '300 calls/day'),
+    ('Cota única de entrada, não diária, para experimentar Developer Core e Antigravity em projetos próprios, sem acesso administrativo.', 'One-time introductory allowance, not daily, to try Developer Core and Antigravity on your own projects, without administrative access.'),
+    ('Cota diária do Developer Core e Antigravity para projetos próprios.', 'Daily Developer Core and Antigravity allowance for your own projects.'),
+    ('Cota diária ampliada do Developer Core e Antigravity para projetos próprios.', 'Expanded daily Developer Core and Antigravity allowance for your own projects.'),
+    ('Cota diária com execução robusta e sandbox pessoal, isolado da administração da infraestrutura GAIA.', 'Daily allowance with robust execution and a personal sandbox, isolated from GAIA infrastructure administration.'),
+    ('Cota diária vinculada à assinatura GAIA TAX ativa.', 'Daily allowance linked to an active GAIA TAX subscription.'),
+    ('Assinatura recorrente via Mercado Pago com liberação automática após confirmação de pagamento.', 'Recurring subscription via Stripe, with automatic access after payment confirmation.'),
+    ('Todos os planos pagos GAIA TAX incluem', 'All paid GAIA TAX plans include'),
+    ('Modo Claro', 'Light Mode'),
+]
 
 # Final response normalization and canonical PT terms quotas.
 import base64 as _gaia_b64_final
