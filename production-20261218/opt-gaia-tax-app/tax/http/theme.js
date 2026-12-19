@@ -11,7 +11,14 @@
 
   function applyTheme(next) {
     theme = next === "light" ? "light" : "dark";
-    document.documentElement.dataset.gaiaTheme = theme;
+    var root = document.documentElement;
+    root.dataset.gaiaTheme = theme;
+    root.dataset.theme = theme;
+    root.classList.toggle("dark", theme === "dark");
+    if (document.body) {
+      document.body.dataset.gaiaTheme = theme;
+      document.body.dataset.theme = theme;
+    }
     try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
     var btn = document.getElementById("tx-theme-toggle");
     if (btn) {
