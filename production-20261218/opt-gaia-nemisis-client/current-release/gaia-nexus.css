@@ -870,6 +870,75 @@ input,select,textarea{min-height:44px!important;padding:10px 12px!important;font
 .whatsapp-float{bottom:14px!important;right:14px!important;padding:10px 14px!important;font-size:14px!important;min-height:42px!important;z-index:60!important}
 @media(max-width:860px){main{padding:10px!important}.hero,.portal,.login-card,.privacy-card{padding:16px!important;margin:10px auto!important}h1{font-size:clamp(26px,8vw,36px)!important}.gn-nav,.nx-nav{order:3!important;flex:1 1 100%!important}form button[type=submit]{width:100%!important}}
 
+
+
+/* === WAVE9 THEME CASCADE FIX: LIGHT MODE MUST WIN AFTER LEGACY DARK OVERRIDES === */
+html.gaia-ui[data-gaia-theme="light"]{
+  color-scheme:light!important;
+  background:#f4f7fb!important;
+  color:#0f172a!important;
+  --background:#f4f7fb!important;--foreground:#0f172a!important;
+  --card:#ffffff!important;--card-foreground:#0f172a!important;
+  --popover:#ffffff!important;--popover-foreground:#0f172a!important;
+  --primary:#1d4ed8!important;--primary-foreground:#ffffff!important;
+  --secondary:#e2e8f0!important;--secondary-foreground:#0f172a!important;
+  --muted:#eef2f6!important;--muted-foreground:#475569!important;
+  --accent:#dbeafe!important;--accent-foreground:#1e3a8a!important;
+  --border:#cbd5e1!important;--input:#cbd5e1!important;--ring:#1d4ed8!important;
+}
+html.gaia-ui[data-gaia-theme="light"] body.gaia-portal,
+html.gaia-ui[data-gaia-theme="light"] body.gaia-recovery{
+  color-scheme:light!important;
+  background:radial-gradient(ellipse at 12% 0%,#e0edff 0%,transparent 48%),#f4f7fb!important;
+  color:#0f172a!important;
+  --nx-bg:#f4f7fb!important;--nx-panel:#ffffff!important;--nx-surface:#eef3f9!important;
+  --nx-border:#cbd5e1!important;--nx-border-strong:#94a3b8!important;--nx-input:#ffffff!important;
+  --nx-text:#0f172a!important;--nx-text-2:#1e293b!important;--nx-muted:#475569!important;
+  --nx-action:#1d4ed8!important;--nx-ink:#ffffff!important;--nx-accent:#1d4ed8!important;
+  --nx-accent-soft:#dbeafe!important;--nx-link:#1d4ed8!important;
+}
+html.gaia-ui[data-gaia-theme="light"] body.gaia-portal :is(.nx-topbar,main,.nx-intro,.nx-panel,.nx-formpanel,.grid article,#support-form,.ai-chat-thread,.nx-panel-card){
+  background:#ffffff!important;color:#0f172a!important;border-color:#cbd5e1!important;
+  box-shadow:0 12px 34px -22px rgba(15,23,42,.18)!important;
+}
+html.gaia-ui[data-gaia-theme="light"] body.gaia-portal .nx-intro{
+  background:linear-gradient(145deg,rgba(29,78,216,.06),#f8fafc 75%)!important;
+}
+html.gaia-ui[data-gaia-theme="light"] body.gaia-portal :is(h1,h2,h3,h4,strong,label,p,small,li,span,.nx-footer,.nx-eyebrow,.ai-msg-meta){
+  color:#0f172a!important;
+}
+html.gaia-ui[data-gaia-theme="light"] body.gaia-portal :is(p,small,li,.nx-footer){color:#475569!important}
+html.gaia-ui[data-gaia-theme="light"] body.gaia-portal :is(a,.nx-eyebrow,.ai-msg-meta){color:#1d4ed8!important}
+html.gaia-ui[data-gaia-theme="light"] body.gaia-portal :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  background:#ffffff!important;color:#0f172a!important;border-color:#94a3b8!important;
+}
+html.gaia-ui[data-gaia-theme="light"] body.gaia-portal button:not(.nx-burger):not(.nx-back){
+  background:#1d4ed8!important;color:#ffffff!important;border-color:#1d4ed8!important;
+}
+html.gaia-ui[data-gaia-theme="light"] body.gaia-portal :is(.secondary,.nx-toggle,.nx-lang-btn,#refresh,#consultar-projetos,#listar-entregas,#open-legal-btn){
+  background:#f1f5f9!important;color:#0f172a!important;border-color:#cbd5e1!important;
+}
+html.gaia-ui[data-gaia-theme="light"] body.gaia-portal .ai-chat-thread,
+html.gaia-ui[data-gaia-theme="light"] body.gaia-portal .ai-msg-bot{
+  background:#ffffff!important;color:#0f172a!important;border-color:#cbd5e1!important;
+}
+html.gaia-ui[data-gaia-theme="light"] body.gaia-portal .ai-msg-user{
+  background:#eff6ff!important;color:#1e3a8a!important;border-color:#93c5fd!important;
+}
+html.gaia-ui[data-gaia-theme="light"] body.gaia-portal .ai-chat-pill{
+  background:#dbeafe!important;color:#1e3a8a!important;border-color:#93c5fd!important;
+}
+html.gaia-ui[data-gaia-theme="light"] body.gaia-portal #status:not(:empty){
+  background:#eff6ff!important;color:#0f172a!important;border-color:#93c5fd!important;
+}
+html.gaia-ui[data-gaia-theme="light"] body.gaia-portal .nx-topbar .nx-back,
+html.gaia-ui[data-gaia-theme="light"] body.gaia-portal .nx-topbar .nx-burger{
+  background:#f1f5f9!important;color:#0f172a!important;border-color:#cbd5e1!important;
+}
+html.gaia-ui[data-gaia-theme="dark"]{
+  color-scheme:dark!important;
+}
+
 /* === GAIA-10.0 CANONICAL A11Y, RESPONSIVE TABLES, LEGAL COLUMNS & PRINT CSS === */
 html{overflow-x:clip}
 :focus-visible{outline:2px solid #e5bc77;outline-offset:2px}
