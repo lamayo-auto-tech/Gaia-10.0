@@ -23,6 +23,7 @@ cleanup() {
     restore_file "$BACKUP/gaia-nexus.css" "$CLIENT_DIR/gaia-nexus.css"
     restore_file "$BACKUP/gaia-lang-pref.js" "$CLIENT_DIR/gaia-lang-pref.js"
     restore_file "$BACKUP/tax-theme.js" "$TAX_THEME"
+    ROLLBACK_NEEDED=0
     echo "ROLLBACK COMPLETE"
   fi
   rm -rf "$STAGE"
@@ -52,9 +53,12 @@ cp -p "$TAX_THEME" "$BACKUP/tax-theme.js"
   echo "client_release=$CLIENT_DIR"
   echo "tax_theme=$TAX_THEME"
   echo "captured_utc=$STAMP"
-  sha256sum "$BACKUP/gaia-nexus.js" "$BACKUP/gaia-nexus.css" "$BACKUP/gaia-lang-pref.js" "$BACKUP/tax-theme.js"
-} > "$BACKUP/MANIFEST.sha256"
-(cd "$BACKUP" && sha256sum -c MANIFEST.sha256 >/dev/null)
+} > "$BACKUP/MANIFEST.txt"
+(
+  cd "$BACKUP"
+  sha256sum gaia-nexus.js gaia-nexus.css gaia-lang-pref.js tax-theme.js > BACKUP-SHA256SUMS
+  sha256sum -c BACKUP-SHA256SUMS >/dev/null
+)
 
 curl -fsSL --max-time 30 "$RAW_BASE/opt-gaia-nemisis-client/current-release/gaia-nexus.js" -o "$STAGE/gaia-nexus.js"
 curl -fsSL --max-time 30 "$RAW_BASE/opt-gaia-nemisis-client/current-release/gaia-nexus.css" -o "$STAGE/gaia-nexus.css"
@@ -66,7 +70,7 @@ verify_git_blob() {
   actual="$(python3 - "$file" <<'PY'
 import hashlib,sys
 b=open(sys.argv[1],'rb').read()
-print(hashlib.sha1(b'blob '+str(len(b)).encode()+b'\\0'+b).hexdigest())
+print(hashlib.sha1(b'blob '+str(len(b)).encode()+bytes([0])+b).hexdigest())
 PY
 )"
   [ "$actual" = "$expected" ] || { echo "Git blob mismatch for $file: $actual"; exit 1; }
