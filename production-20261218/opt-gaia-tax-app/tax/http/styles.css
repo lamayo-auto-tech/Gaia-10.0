@@ -1224,3 +1224,40 @@ html[data-gaia-theme="light"] .txm-xml-box {
   .txm-table th,.txm-table td{padding:7px 6px!important;white-space:normal!important;word-break:break-word!important}
   button,a.btn{min-height:40px!important}
 }
+
+/* gaia-tax-theme-cascade-fix-2026-12-19
+   Overrides the legacy inline dark-only body rule injected by the edge shell.
+   Keep the light theme selectors more specific and important than that overlay. */
+html[data-gaia-theme="light"] body.tx-fintech-ui,
+html[data-theme="light"] body.tx-fintech-ui {
+  background-color: #f4f7fb !important;
+  color: #0f172a !important;
+}
+
+html[data-gaia-theme="light"] body.tx-fintech-ui a,
+html[data-theme="light"] body.tx-fintech-ui a {
+  color: #0f766e !important;
+}
+
+html[data-gaia-theme="light"] body.tx-fintech-ui .tx-header,
+html[data-gaia-theme="light"] body.tx-fintech-ui .tx-card,
+html[data-theme="light"] body.tx-fintech-ui .tx-header,
+html[data-theme="light"] body.tx-fintech-ui .tx-card {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-gaia-theme] body.tx-fintech-ui,
+  html[data-gaia-theme] body.tx-fintech-ui .tx-header,
+  html[data-gaia-theme] body.tx-fintech-ui .tx-card,
+  html[data-gaia-theme] body.tx-fintech-ui .tx-chat-thread,
+  html[data-gaia-theme] body.tx-fintech-ui .tx-chat-msg,
+  html[data-gaia-theme] body.tx-fintech-ui .tx-theme-toggle {
+    transition: background-color 220ms ease, color 220ms ease,
+                border-color 220ms ease, box-shadow 220ms ease !important;
+  }
+}
+

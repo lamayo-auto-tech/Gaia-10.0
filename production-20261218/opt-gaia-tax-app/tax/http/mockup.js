@@ -339,5 +339,4 @@
 
   applyValues(false);
 })();
-/*stripe-tax-en-order*/
-(function(){try{var q=new URLSearchParams(location.search);var lang=(q.get('lang')||localStorage.getItem('gaia-lang')||localStorage.getItem('gaia-lang-v1')||'pt').toLowerCase();if(lang.indexOf('en')!==0||location.pathname.indexOf('/tax')!==0)return;var L=['https://buy.stripe.com/bJe6oJa8u8iN6ttePqgnK0U','https://buy.stripe.com/28EcN7bcy9mR6ttePqgnK0V','https://buy.stripe.com/3cI5kF94qbuZ3hh6iUgnK0W','https://buy.stripe.com/dRm7sN6Wi56B8BB36IgnK0X','https://buy.stripe.com/dRm7sNbcy7eJcRRbDegnK0Y'];function apply(){var els=[].slice.call(document.querySelectorAll('a.tx-btn')).filter(function(el){return /checkout coming soon|request a quote|Subscribe with Stripe/i.test(el.textContent||'');});els.slice(0,5).forEach(function(el,i){el.href=L[i];el.target='_blank';el.rel='noopener';el.style.pointerEvents='auto';el.style.opacity='1';el.removeAttribute('aria-disabled');el.textContent='Subscribe with Stripe';});}apply();setTimeout(apply,800);setTimeout(apply,2200);setTimeout(apply,4500);}catch(e){}})();
+/* GAIA-10.0: Legacy positional Stripe CTA overlay removed; canonical EN/USD/Stripe links are resolved from content/providers.json. */

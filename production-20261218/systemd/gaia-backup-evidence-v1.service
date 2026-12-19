@@ -1,0 +1,28 @@
+[Unit]
+Description=GAIA revalidates the existing local backup checksum without creating a backup
+[Service]
+Type=oneshot
+User=root
+Group=root
+UMask=0077
+StateDirectory=gaia-backup-evidence-v1
+StateDirectoryMode=0755
+ExecStart=/usr/bin/python3 -I -B /opt/gaia-backup-evidence-v1/verify.py
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+LockPersonality=yes
+RestrictNamespaces=yes
+MemoryMax=64M
+CPUQuota=20%
+Nice=15
+TimeoutStartSec=35s

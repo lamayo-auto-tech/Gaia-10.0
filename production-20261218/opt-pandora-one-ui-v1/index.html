@@ -6,51 +6,51 @@
 <meta name="theme-color" content="#090A0F">
 <link rel="icon" type="image/png" href="/pandora-one/icon-192.png?v=gaia-g-20261214">
 <title>Pandora One | GAIA NEMISIS</title>
-<link rel="stylesheet" href="/pandora-one/style.css?v=20261214w14">
+<link rel="stylesheet" href="/pandora-one/style.css?v=20261218astra1">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=gaia-g-20261214">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="/gaia-experience.css?v=20261214w14">
-<script src="/gaia-experience.js?v=20261214w14" defer></script>
+<script src="/gaia-lang-pref.js?v=20261218c1"></script>
 </head>
 <body>
 <aside class="sidebar" id="sidebar">
   <div class="brand">
-    <div class="brand-mark">✦</div>
-    <div class="brand-copy"><strong>PANDORA ONE</strong><small>GAIA NEMISIS</small></div>
-    <button class="icon-button sidebar-toggle" id="collapse-sidebar" aria-label="Recolher menu">‹</button>
+    <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></div>
+    <div class="brand-copy"><strong>PANDORA ONE</strong><small>GAIA NEMESIS</small></div>
+    <button class="icon-button sidebar-toggle" id="collapse-sidebar" aria-label="Recolher menu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
   </div>
-  <nav class="nav">
+  <nav class="nav" aria-label="Workspace Pandora One">
     <div class="nav-label">WORKSPACE</div>
-    <button class="nav-item active" data-module="Chat"><span class="nav-icon">✧</span><span>Chat</span></button>
-    <button class="nav-item" data-module="Developer"><span class="nav-icon">⌘</span><span>Developer Core</span><small class="nav-tier-chip" id="nav-dev-chip">10 grátis</small></button>
-    <button class="nav-item" data-module="Antigravity"><span class="nav-icon">◈</span><span>Antigravity</span><small class="nav-tier-chip" id="nav-ag-chip">10 grátis</small></button>
-    <button class="nav-item" data-module="Voice"><span class="nav-icon">◖</span><span>Conversação por voz</span></button>
-    <button class="nav-item" data-module="Creative"><span class="nav-icon">▧</span><span>Geração de imagens</span></button>
+    <button class="nav-item active" data-module="Chat"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span>Chat</span></button>
+    <button class="nav-item" data-module="Astra"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></span><span>Astra 6.3</span> <small class="nav-tier-chip">GPT</small></button>
+    <button class="nav-item" data-module="Developer"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span><span>Developer Core</span> <small class="nav-tier-chip" id="nav-dev-chip">2/10 grátis</small></button>
+    <button class="nav-item" data-module="Antigravity"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span><span>Antigravity</span> <small class="nav-tier-chip" id="nav-ag-chip">2/10 grátis</small></button>
+    <button class="nav-item" data-module="Voice"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg></span><span>Conversação por voz</span></button>
+    <button class="nav-item" data-module="Creative"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span><span>Geração de imagens</span></button>
   <div class="nav-divider"></div>
   <section class="conversation-history" id="conversation-history" aria-label="Histórico de conversas">
     <div class="nav-label">CONVERSAS</div>
     <button class="nav-item new-conversation" id="new-conversation" type="button">
-      <span class="nav-icon">＋</span><span>Nova conversa</span>
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span><span>Nova conversa</span>
     </button>
     <div class="conversation-list" id="conversation-list"></div>
   </section>
   <div class="nav-divider"></div>
   <div id="admin-nav" hidden>
       <div class="nav-label">ADMINISTRAÇÃO MESTRE</div>
-      <button class="nav-item" data-module="AdminDevStudio"><span class="nav-icon">⚡</span><span>Live Dev Studio</span></button>
-      <button class="nav-item" data-module="UbuntuDesktop"><span class="nav-icon">▣</span><span>Ubuntu Sandbox</span></button>
-      <button class="nav-item" data-module="Control"><span class="nav-icon">⌁</span><span>Pandora Control</span></button>
-      <button class="nav-item" data-module="Guardian"><span class="nav-icon">◇</span><span>Segurança e auditoria</span></button>
+      <button class="nav-item" data-module="AdminDevStudio"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span><span>Live Dev Studio</span></button>
+      <button class="nav-item" data-module="UbuntuDesktop"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span><span>Ubuntu Sandbox</span></button>
+      <button class="nav-item" data-module="Control"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4"/></svg></span><span>Pandora Control</span></button>
+      <button class="nav-item" data-module="Guardian"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span><span>Segurança e auditoria</span></button>
     </div>
   </nav>
   <div class="nav-divider"></div>
   <div class="nav-label">ECOSSISTEMA GAIA</div>
-  <a class="nav-item" href="/assinaturas"><span class="nav-icon">✦</span><span>Planos Studio &amp; Assinaturas</span></a>
-  <a class="nav-item" href="/tax"><span class="nav-icon">§</span><span>GAIA TAX</span></a>
-  <a class="nav-item" href="/tax/experiencia/"><span class="nav-icon">❖</span><span>Experiência 3D</span></a>
-  <a class="nav-item" href="/cliente.html"><span class="nav-icon">◎</span><span>Área do cliente</span></a>
-  <a class="nav-item" href="/cadastro.html"><span class="nav-icon">＋</span><span>Cadastro</span></a>
+  <a class="nav-item" href="/assinaturas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span><span>Planos Studio &amp; Assinaturas</span></a>
+  <a class="nav-item" href="/tax"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span><span>GAIA TAX</span></a>
+  <a class="nav-item" href="/"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><span>Experiência 3D</span></a>
+  <a class="nav-item" href="/cliente.html"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span>Área do cliente</span></a>
+  <a class="nav-item" href="/cadastro.html"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></span><span>Cadastro</span></a>
   <div class="sidebar-bottom">
     <span class="connection-dot"></span><span>Processamento local</span>
     <div class="account" id="account-label">Verificando acesso...</div>
@@ -60,7 +60,7 @@
 
 <div class="app-shell">
   <header class="topbar">
-    <button class="icon-button mobile-menu" id="open-sidebar" aria-label="Abrir menu">☰</button>
+    <button class="icon-button mobile-menu" id="open-sidebar" aria-label="Abrir menu" aria-expanded="false" aria-controls="sidebar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
     <div class="crumb">Pandora One <span>/</span> <strong id="module-title">Inteligência artificial</strong></div>
     <div class="topbar-right">
       <button id="p1-pwa-install-btn" class="theme-toggle-btn" type="button">Baixar App</button>
@@ -191,230 +191,6 @@
   </div>
 </div>
 </div>
-<script src="/pandora-one/app.js?v=20261215g12"></script>
-
-<script id="gaia-i18n-en">
-(function(){try{
-var K='gaia-lang-v1';var q=new URLSearchParams(location.search).get('lang');
-if(q==='en'||q==='pt')localStorage.setItem(K,q);
-var lang=localStorage.getItem(K)||'pt';
-var D={"Como posso ajudar?":"How can I help?","Converse naturalmente, gere código em sandbox seguro com Developer Core e planeje arquiteturas com Antigravity.":"Chat naturally, generate code in a secure sandbox with Developer Core, and plan architectures with Antigravity.","Inteligência corporativa moldada em precisão e execução.":"Corporate intelligence shaped by precision and execution.","Pronto para operar do rascunho à entrega assinada.":"Ready to operate from draft to signed delivery.","Planos e Serviços":"Plans and Services","Assinaturas mensais":"Monthly subscriptions","por mês":"per month","Área do cliente":"Client Area","Entrar":"Sign in","Cadastrar":"Sign up","Enviar":"Send","Nova conversa":"New chat","Conversação por voz":"Voice conversation","Geração de imagens":"Image generation","Projetos":"Projects","Histórico":"History","Configurações":"Settings","Suporte":"Support","Validando sua sessão...":"Validating your session..."};
-function apply(l){document.documentElement.lang=(l==='en'?'en':'pt-BR');
- document.querySelectorAll('body *:not(script):not(style)').forEach(function(el){
-  if(el.children.length===0&&el.textContent){var t=el.textContent.trim();
-   if(l==='en'&&D[t]){el.dataset.pt=t;el.textContent=D[t];}
-   else if(l==='pt'&&el.dataset.pt){el.textContent=el.dataset.pt;}}});
- var b=document.getElementById('gaia-lang-toggle');if(b)b.textContent=(l==='en'?'EN | PT':'PT | EN');}
-var btn=document.createElement('button');btn.id='gaia-lang-toggle';btn.type='button';
-btn.setAttribute('aria-label','Language / Idioma');
-btn.style.cssText='position:fixed;top:12px;right:12px;z-index:99999;background:rgba(10,14,24,.85);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 12px;font:600 13px system-ui;cursor:pointer';
-btn.onclick=function(){lang=(lang==='en'?'pt':'en');localStorage.setItem(K,lang);apply(lang);};
-document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(btn);apply(lang);});
-['pt-BR','en'].forEach(function(h){var l=document.createElement('link');l.rel='alternate';l.hreflang=h;l.href=location.pathname+'?lang='+(h==='en'?'en':'pt');document.head.appendChild(l);});
-}catch(e){}})();
-</script>
-<script>
-/* gaia-lote6-ingles-links-voz v1 START */
-(function(){try{
-if(window.__gaiaLote6V1)return;window.__gaiaLote6V1=1;
-function store(v){try{localStorage.setItem('gaia_lang',v);
-localStorage.setItem('gaia-lang-v1',v);localStorage.setItem('gaia-lang',v)}catch(e){}
-try{document.cookie='gaia_lang='+v+';path=/;max-age=31536000;SameSite=Lax'}catch(e){}}
-function stored(){try{var s=localStorage.getItem('gaia_lang')||
-localStorage.getItem('gaia-lang-v1')||localStorage.getItem('gaia-lang');
-if(s==='pt'||s==='en')return s}catch(e){}
-var m=document.cookie.match(/(?:^|;\s*)gaia_lang=(pt|en)/);return m?m[1]:null}
-var param=new URLSearchParams(location.search).get('lang');
-if(param!=='pt'&&param!=='en')param=null;
-if(param)store(param);
-var lang=param||stored()||'pt';
-try{document.documentElement.lang=(lang==='en'?'en':'pt-BR')}catch(e){}
-var EV=window.__gaiaLote6Evidence={path:location.pathname,lang:lang,
-selector:'n/a',selectorFixes:0,reinserts:0,linksFixed:0,typosFixed:0,
-voiceEls:0,voiceVisible:0};
-function txt(el){return (el.textContent||'').replace(/\s+/g,' ').trim()}
-function visible(el){try{if(!el.getClientRects().length)return false;
-var s=getComputedStyle(el),r=el.getBoundingClientRect();
-return s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0&&
-r.width>0&&r.height>0}catch(e){return false}}
-/* 1) Dicionario EXATO (rotulos conhecidos). Sem traducao livre, sem
-   preco, sem corpo juridico/de negocio inventado. */
-var PT2EN={'Início':'Home','Inicio':'Home','Planos':'Plans','Preços':'Pricing',
-'Serviços':'Services','Produtos':'Products','Suporte':'Support','Ajuda':'Help',
-'Entrar':'Sign in','Cadastrar':'Sign up','Cadastro':'Sign up','Login':'Sign in',
-'Área do cliente':'Customer area','Area do cliente':'Customer area',
-'Painel':'Dashboard','Configurações':'Settings','Perfil':'Profile',
-'Assinatura':'Subscription','Assinaturas':'Subscriptions','Plano':'Plan',
-'Faturas':'Invoices','Pagamentos':'Payments','Usuários':'Users',
-'Relatórios':'Reports','Documentos':'Documents','Enviar':'Send',
-'Salvar':'Save','Cancelar':'Cancel','Voltar':'Back','Buscar':'Search',
-'Carregando':'Loading','Carregando...':'Loading...','Sair':'Sign out',
-'Senha':'Password','Nome':'Name','Telefone':'Phone','Endereço':'Address',
-'Histórico':'History','Notificações':'Notifications','Projetos':'Projects',
-'Conta':'Account','Minha conta':'My account','Meus dados':'My data',
-'Exportar':'Export','Importar':'Import','Auditoria':'Audit',
-'Notas fiscais':'Tax invoices','Nota fiscal':'Tax invoice',
-'Simulação':'Simulation','Dossiê':'Dossier','Resumo':'Summary',
-'Detalhes':'Details','Editar':'Edit','Excluir':'Delete','Adicionar':'Add',
-'Novo':'New','Nova':'New','Atualizar':'Refresh','Baixar':'Download',
-'Imprimir':'Print','Fechar':'Close','Confirmar':'Confirm',
-'Continuar':'Continue','Anterior':'Previous','Próximo':'Next',
-'Visão geral':'Overview','Ativo':'Active','Inativo':'Inactive',
-'Pendente':'Pending','Aprovado':'Approved','Erro':'Error','Sucesso':'Success',
-'Começar agora':'Get started','Saiba mais':'Learn more',
-'Fale conosco':'Contact us','Automação':'Automation','Mensal':'Monthly',
-/* juridico: so rotulos exatos, nunca o corpo do texto */
-'Termos de uso':'Terms of use','Termos':'Terms',
-'Política de privacidade':'Privacy policy','Privacidade':'Privacy',
-'Todos os direitos reservados':'All rights reserved',
-/* voz/microfone: so rotulos exatos de UI */
-'Microfone':'Microphone','Voz':'Voice','Falar':'Speak','Ouvir':'Listen',
-'Parar':'Stop','Gravar':'Record','Ativar microfone':'Enable microphone',
-'Ativar voz':'Enable voice','Desativar voz':'Disable voice'};
-var EN2PT={};Object.keys(PT2EN).forEach(function(k){
-if(!(PT2EN[k] in EN2PT))EN2PT[PT2EN[k]]=k});
-var DICT=(lang==='en')?PT2EN:EN2PT;
-function swap(s){var t=(s||'').replace(/\s+/g,' ').trim();
-return Object.prototype.hasOwnProperty.call(DICT,t)?DICT[t]:null}
-/* Typos conhecidos (so EN; em PT nao reescreve, so o probe conta). */
-var TYPOS=lang==='en'?[
-[/\bautomátically\b/gi,'automatically'],
-[/\bautomaticaly\b/gi,'automatically'],
-[/\bcostmer\b/gi,'customer'],
-[/\bdossiêr\b/gi,'dossier'],
-[/\bdossierr\b/gi,'dossier']]:[];
-function fixTypos(s){var out=s;
-TYPOS.forEach(function(p){out=out.replace(p[0],function(m){
-EV.typosFixed++;
-return m.charAt(0)===m.charAt(0).toUpperCase()?
-p[1].charAt(0).toUpperCase()+p[1].slice(1):p[1]})});
-return out}
-function fixText(root){try{
-var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
-var p=n.parentElement;if(!p)return NodeFilter.FILTER_REJECT;
-if(/^(SCRIPT|STYLE|CODE|PRE|TEXTAREA|NOSCRIPT)$/.test(p.tagName))
-return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});
-var nodes=[];while(w.nextNode())nodes.push(w.currentNode);
-nodes.forEach(function(n){var v=swap(n.nodeValue);
-if(v!==null){var lead=(n.nodeValue.match(/^\s*/)||[''])[0],
-tail=(n.nodeValue.match(/\s*$/)||[''])[0];n.nodeValue=lead+v+tail;return}
-var t2=fixTypos(n.nodeValue);if(t2!==n.nodeValue)n.nodeValue=t2});
-root.querySelectorAll&&root.querySelectorAll('[placeholder],[title],[aria-label],[alt]')
-.forEach(function(el){['placeholder','title','aria-label','alt'].forEach(function(a){
-var cur=el.getAttribute(a);if(!cur)return;var v=swap(cur);
-if(v!==null){el.setAttribute(a,v);return}
-var t2=fixTypos(cur);if(t2!==cur)el.setAttribute(a,t2)})});
-if(document.title){var dt=fixTypos(document.title);
-if(dt!==document.title)document.title=dt}
-document.querySelectorAll('meta[name="description"],meta[property="og:description"]')
-.forEach(function(m){var c=m.getAttribute('content');if(!c)return;
-var t2=fixTypos(c);if(t2!==c)m.setAttribute('content',t2)});
-}catch(e){}}
-/* 2) Links internos preservam lang. Nunca externo/ancora/pagamento/form. */
-function fixLinks(){try{var n=0;
-document.querySelectorAll('a[href]').forEach(function(a){
-var h=a.getAttribute('href');if(!h)return;
-var label=txt(a);
-if(label==='PT'||label==='EN')return; /* ancora do seletor: intocavel */
-if(a.getAttribute('hreflang')||a.getAttribute('data-lang')||
-a.getAttribute('lang'))return;
-if(/^(português|portugues|english|pt|en)$/i.test(
-(a.getAttribute('aria-label')||'').trim()))return;
-if(/^(#|mailto:|tel:|javascript:)/i.test(h))return;
-var u;try{u=new URL(h,location.href)}catch(e){return}
-if(u.origin!==location.origin)return;
-if(u.pathname.indexOf('/api/')===0)return;
-if(/stripe\.com|mercadopago|mercado-pago/i.test(u.hostname))return;
-var cur=u.searchParams.get('lang');
-if(lang==='en'){if(cur==='en')return;u.searchParams.set('lang','en')}
-else{if(cur===null||cur==='pt')return;u.searchParams.set('lang','pt')}
-a.setAttribute('href',u.pathname+u.search+u.hash);n++});
-EV.linksFixed=n}catch(e){}}
-/* 3) Seletor: unico, legivel, persistente. Sem criar aparencia nova. */
-function selGroups(){try{
-var els=[].slice.call(document.querySelectorAll('a,button,[role="button"]'))
-.filter(function(el){return txt(el)==='PT'||txt(el)==='EN'});
-var out=[];
-els.forEach(function(el){if(txt(el)!=='PT')return;var a=el.parentElement;
-for(var i=0;i<5&&a;i++,a=a.parentElement){
-if(/^(BODY|HTML|HEADER|NAV|MAIN|FOOTER)$/.test(a.tagName))break;
-if(txt(a).length>24)break;
-if(!els.some(function(x){return txt(x)==='EN'&&a.contains(x)}))continue;
-if(a.querySelectorAll('a,button,[role="button"]').length>4)break;
-if(a.querySelector('[class*="hamburger" i],[aria-label*="menu" i]'))break;
-if(out.indexOf(a)<0)out.push(a);break}});
-return out}catch(e){return[]}}
-var kept=null,keptParent=null,keptNext=null,keptPath=null,reinserts=0;
-function fixSelector(){try{
-/* transitorio: hidratacao removeu o mantido -> reinsere o MESMO no,
-   mesma rota, max 5x. Nao cria seletor novo nem muda aparencia. */
-if(kept&&!document.contains(kept)&&keptParent&&
-document.contains(keptParent)&&keptPath===location.pathname&&
-reinserts<5){
-try{keptParent.insertBefore(kept,
-(keptNext&&keptNext.parentNode===keptParent)?keptNext:null);
-reinserts++;EV.reinserts=reinserts;EV.selector='reinserted'}catch(e){}}
-var gs=selGroups();
-if(!gs.length){if(EV.selector==='n/a')EV.selector='absent';return}
-var vis=gs.filter(visible);
-if(!vis.length&&gs.some(function(g){return g.dataset.gaiaLote6Dupe==='1'})){
-gs.forEach(function(g){if(g.dataset.gaiaLote6Dupe==='1'){
-delete g.dataset.gaiaLote6Dupe;g.style.removeProperty('display')}});
-gs=selGroups();vis=gs.filter(visible)}
-if(!vis.length){gs[0].style.removeProperty('display');
-gs[0].style.removeProperty('visibility');vis=[gs[0]];
-EV.selector='unhidden'}
-else if(EV.selector!=='reinserted')EV.selector='visible';
-var keep=vis[0];
-kept=keep;keptParent=keep.parentElement;keptNext=keep.nextSibling;
-keptPath=location.pathname;
-gs.forEach(function(g){if(g!==keep&&g.dataset.gaiaLote6Dupe!=='1'){
-g.dataset.gaiaLote6Dupe='1';
-g.style.setProperty('display','none','important')}});
-/* legibilidade minima so no mantido (sem redesenhar) */
-try{var cs=getComputedStyle(keep),fixes=0;
-if(parseFloat(cs.fontSize)<12){keep.style.fontSize='12px';fixes++}
-if(+cs.opacity<1){keep.style.opacity='1';fixes++}
-if(cs.visibility==='hidden'){keep.style.visibility='visible';fixes++}
-if(cs.color==='rgba(0, 0, 0, 0)'||cs.color==='transparent'){
-keep.style.color='inherit';fixes++}
-try{keep.querySelectorAll('a,button').forEach(function(c){
-var s2=getComputedStyle(c);
-if(parseFloat(s2.fontSize)<12){c.style.fontSize='12px';fixes++}
-if(+s2.opacity<1){c.style.opacity='1';fixes++}})}catch(e){}
-EV.selectorFixes=fixes}catch(e){}
-}catch(e){}}
-/* 4) Voz: guarda de UI + evidencia. Nunca esconde/desabilita voz por
-   idioma, nunca troca voz/timbre (pf_dora/af_heart e do servico). */
-function fixVoice(){try{
-var els=[].slice.call(document.querySelectorAll(
-'a,button,[role="button"],[aria-label],[title]')).filter(function(el){
-var s=((el.getAttribute&&el.getAttribute('aria-label'))||'')+' '+
-((el.getAttribute&&el.getAttribute('title'))||'')+' '+txt(el);
-return /\b(microfone|microphone|mic|voz|voice|ouvir|listen|falar|speak|gravar|record)\b/i.test(s)&&s.length<120});
-EV.voiceEls=els.length;
-EV.voiceVisible=els.filter(visible).length}catch(e){}}
-try{if(window.speechSynthesis&&!window.__gaiaLote6TtsGuard){
-window.__gaiaLote6TtsGuard=1;
-var origSpeak=window.speechSynthesis.speak.bind(window.speechSynthesis);
-window.speechSynthesis.speak=function(u){try{
-if(u&&!u.lang)u.lang=(lang==='en'?'en-US':'pt-BR')}catch(e){}
-return origSpeak(u)}}}catch(e){}
-function run(light){try{if(!document.body)return;
-if(!light)fixText(document.body);
-fixLinks();fixSelector();if(!light)fixVoice()}catch(e){}}
-var timer=null;
-function schedule(){if(timer)return;
-timer=setTimeout(function(){timer=null;run()},300)}
-function init(){run();
-try{new MutationObserver(schedule)
-.observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){}
-/* janela do transitorio (~2-15s) com folga: 1s x 60s */
-var n=0,iv=setInterval(function(){run(true);if(++n>=60)clearInterval(iv)},1000)}
-if(document.readyState==='loading'&&!document.body)
-document.addEventListener('DOMContentLoaded',init);else init();
-}catch(e){}})();
-/* gaia-lote6-ingles-links-voz v1 END */
-</script>
+<script src="/pandora-one/app.js?v=20261218astra2"></script>
 </body>
 </html>

@@ -78,6 +78,7 @@ if (p1PwaBtn) {
 let identity = null;
 let busy = false;
 let activeModule = "Chat";
+let moduleSelectionSeq = 0;
 let currentConversationId = null;
 let mediaRecorder = null;
 let recordingStream = null;
@@ -296,7 +297,7 @@ function setBusy(value) {
     send.disabled = !identity;
     input.disabled = value || !identity;
     voiceButton.disabled = value || !identity;
-    const supportsChatTools = ["Chat","Voice","Developer","Antigravity"].includes(activeModule);
+    const supportsChatTools = ["Chat","Voice","Astra","Developer","Antigravity"].includes(activeModule);
     attachButton.disabled = value || !identity || !supportsChatTools;
     projectsButton.disabled = value || !identity || !supportsChatTools;
     send.textContent = value ? "■" : "↑";send.setAttribute("aria-label", value ? "Parar geração" : "Enviar mensagem");send.title = value ? "Parar" : "Enviar";
@@ -652,7 +653,9 @@ async function refreshConversationList(activeId = currentConversationId) {
     return items;
 }
 
-async function loadConversationMessages(conversationId, refreshList = true) {
+async function loadConversationMessages(conversationId, refreshList = true, targetModule = null) {
+    const moduleToKeep = ["Chat","Astra"].includes(targetModule) ? targetModule : (["Chat","Astra"].includes(activeModule) ? activeModule : "Chat");
+    const selectionSeqAtStart = moduleSelectionSeq;
     const result = await request("/conversations/history", {
         method:"POST",
         headers:{"Content-Type":"application/json"},
@@ -660,18 +663,18 @@ async function loadConversationMessages(conversationId, refreshList = true) {
     });
     currentConversationId = result.conversation_id;
     pendingChatRequest = null;
-    activeModule = "Chat";
-    attachButton.disabled = !identity || busy;
-    projectsButton.disabled = !identity || busy;
-    document.querySelectorAll("[data-module]").forEach(button => {
-        button.classList.toggle("active", button.dataset.module === "Chat");
-    });
-    moduleTitle.textContent = "Inteligência artificial";
-    document.querySelectorAll("[data-module]").forEach(button => {
-        button.classList.toggle("active", button.dataset.module === "Chat");
-    });
-    input.maxLength = 4000;
-    input.placeholder = "Envie uma mensagem para Pandora One...";
+    const stillSelected = selectionSeqAtStart === moduleSelectionSeq || activeModule === moduleToKeep;
+    if (stillSelected) {
+        activeModule = moduleToKeep;
+        attachButton.disabled = !identity || busy;
+        projectsButton.disabled = !identity || busy;
+        document.querySelectorAll("[data-module]").forEach(button => {
+            button.classList.toggle("active", button.dataset.module === moduleToKeep);
+        });
+        moduleTitle.textContent = moduleToKeep === "Astra" ? "Astra 6.3" : "Inteligência artificial";
+        input.maxLength = 4000;
+        input.placeholder = moduleToKeep === "Astra" ? "Envie uma mensagem para o Astra 6.3..." : "Envie uma mensagem para Pandora One...";
+    }
     clearModuleSurface();
     for (const message of (result.messages || [])) {
         if (message.role === "user" || message.role === "assistant") {
@@ -679,10 +682,12 @@ async function loadConversationMessages(conversationId, refreshList = true) {
         }
     }
     if (refreshList) await refreshConversationList(currentConversationId);
-    setStatus("Conversa carregada com histórico privado.");
+    if (stillSelected) setStatus(moduleToKeep === "Astra" ? "Astra 6.3 ativo · GPT via Amazon Bedrock · limite diário de custo ativo." : "Conversa carregada com histórico privado.");
 }
 
-async function startNewConversation() {
+async function startNewConversation(targetModule = null) {
+    const moduleToKeep = ["Chat","Astra"].includes(targetModule) ? targetModule : (["Chat","Astra"].includes(activeModule) ? activeModule : "Chat");
+    const selectionSeqAtStart = moduleSelectionSeq;
     const result = await request("/conversations/new", {
         method:"POST",
         headers:{"Content-Type":"application/json"},
@@ -691,18 +696,21 @@ async function startNewConversation() {
     if (!result.id) throw new Error("Não foi possível criar uma nova conversa.");
     currentConversationId = result.id;
     pendingChatRequest = null;
-    activeModule = "Chat";
-    attachButton.disabled = !identity || busy;
-    projectsButton.disabled = !identity || busy;
-    document.querySelectorAll("[data-module]").forEach(button => {
-        button.classList.toggle("active", button.dataset.module === "Chat");
-    });
-    moduleTitle.textContent = "Inteligência artificial";
-    input.maxLength = 4000;
-    input.placeholder = "Envie uma mensagem para Pandora One...";
+    const stillSelected = selectionSeqAtStart === moduleSelectionSeq || activeModule === moduleToKeep;
+    if (stillSelected) {
+        activeModule = moduleToKeep;
+        attachButton.disabled = !identity || busy;
+        projectsButton.disabled = !identity || busy;
+        document.querySelectorAll("[data-module]").forEach(button => {
+            button.classList.toggle("active", button.dataset.module === moduleToKeep);
+        });
+        moduleTitle.textContent = moduleToKeep === "Astra" ? "Astra 6.3" : "Inteligência artificial";
+        input.maxLength = 4000;
+        input.placeholder = moduleToKeep === "Astra" ? "Envie uma mensagem para o Astra 6.3..." : "Envie uma mensagem para Pandora One...";
+    }
     clearModuleSurface();
     await refreshConversationList(currentConversationId);
-    setStatus("Nova conversa pronta. O contexto anterior ficou separado.");
+    if (stillSelected) setStatus(moduleToKeep === "Astra" ? "Astra 6.3 ativo · GPT via Amazon Bedrock · limite diário de custo ativo." : "Nova conversa pronta. O contexto anterior ficou separado.");
     input.focus();
 }
 
@@ -2241,6 +2249,7 @@ async function loadDeveloperHistory() {
 }
 
 function selectModule(module) {
+    moduleSelectionSeq += 1;
     if (!identity) return;
     if (["AdminDevStudio","UbuntuDesktop","Control","Guardian"].includes(module) && identity.role !== "admin") {
         setStatus("Função exclusiva do administrador.");
@@ -2263,14 +2272,14 @@ function selectModule(module) {
     }
 
     activeModule = module;
-    const supportsChatTools = ["Chat","Voice","Developer","Antigravity","AdminDevStudio"].includes(activeModule);
+    const supportsChatTools = ["Chat","Voice","Astra","Developer","Antigravity","AdminDevStudio"].includes(activeModule);
     attachButton.disabled = !identity || !supportsChatTools || busy;
     projectsButton.disabled = !identity || !supportsChatTools || busy;
     document.querySelectorAll("[data-module]").forEach(button => {
         button.classList.toggle("active", button.dataset.module === module);
     });
     const titles = {
-        Chat:"Inteligência artificial", Voice:"Conversação por voz", Creative:"Geração de imagens",
+        Chat:"Inteligência artificial", Astra:"Astra 6.3", Voice:"Conversação por voz", Creative:"Geração de imagens",
         Developer:"Developer Core (Projetos)", Antigravity:"Google Antigravity (Projetos)",
         AdminDevStudio:"Live Dev Studio (Admin)", UbuntuDesktop:"Ubuntu Sandbox Desktop",
         Control:"Pandora Control", Guardian:"Segurança e auditoria"
@@ -2298,13 +2307,25 @@ function selectModule(module) {
         return;
     }
 
+    if (module === "Astra") {
+        input.maxLength = 4000;
+        input.placeholder = "Envie uma mensagem para o Astra 6.3...";
+        setStatus("Astra 6.3 ativo · GPT via Amazon Bedrock · limite diário de custo ativo.");
+        if (currentConversationId) {
+            loadConversationMessages(currentConversationId, true, "Astra").catch(error => setStatus(error.message));
+        } else {
+            startNewConversation("Astra").catch(error => setStatus(error.message));
+        }
+        input.focus();
+        return;
+    }
     if (module === "Chat") {
         input.maxLength = 4000;
         input.placeholder = "Envie uma mensagem para Pandora One...";
         if (currentConversationId) {
-            loadConversationMessages(currentConversationId).catch(error => setStatus(error.message));
+            loadConversationMessages(currentConversationId, true, "Chat").catch(error => setStatus(error.message));
         } else {
-            startNewConversation().catch(error => setStatus(error.message));
+            startNewConversation("Chat").catch(error => setStatus(error.message));
         }
         input.focus();
         return;
@@ -2765,7 +2786,7 @@ if(busy){event.preventDefault();chatStopRequested=true;if(currentChatJobId){requ
     const speakResponse = voiceAutoSpeakNext || submittedModule === "Voice";
     voiceAutoSpeakNext = false;
     if (!text && attachmentIds.length) text = "Analise os arquivos anexados e apresente um resumo organizado.";
-    const isChatModule = submittedModule === "Chat" || submittedModule === "Voice";
+    const isChatModule = submittedModule === "Chat" || submittedModule === "Voice" || submittedModule === "Astra";
     const limit = activeModule === "Developer" ? (identity?.role === "admin" ? 16000 : (identity?.robust ? 6000 : 2000)) : activeModule === "Antigravity" ? (identity?.robust ? 6000 : 1800) : activeModule === "Creative" ? 1200 : 4000;
     if ((!text && !attachmentIds.length) || text.length > limit) return;
     if (["Developer", "Antigravity"].includes(submittedModule) && text.length < 3) {
@@ -2774,7 +2795,7 @@ if(busy){event.preventDefault();chatStopRequested=true;if(currentChatJobId){requ
         return;
     }
     if (isChatModule && !currentConversationId) {
-        try { await startNewConversation(); }
+        try { await startNewConversation(submittedModule === "Astra" ? "Astra" : "Chat"); }
         catch (error) { setStatus(error.message); return; }
     }
     if (submittedModule === "Control" || submittedModule === "Guardian") {
@@ -2797,7 +2818,7 @@ if(busy){event.preventDefault();chatStopRequested=true;if(currentChatJobId){requ
         activeModule === "Creative" ? "Criando sua imagem localmente" :
         activeModule === "Developer" ? "GAIA DEVELOPER analisando a tarefa" :
         activeModule === "Antigravity" ? "Antigravity analisando localmente" :
-        "Pandora One está pensando"
+        submittedModule === "Astra" ? "Astra 6.3 está pensando" : "Pandora One está pensando"
     );
     setBusy(true);
     let chatResponseReceived = false;
@@ -2870,7 +2891,7 @@ if(busy){event.preventDefault();chatStopRequested=true;if(currentChatJobId){requ
             let streamBodyEl = null;
             let result = await request("/chat", {
                 method:"POST", headers:{"Content-Type":"application/json"},
-                body:JSON.stringify({text, conversation_id:currentConversationId, request_id:requestId, async:true, mode:(speakResponse?"voice":"chat"), lang:gaiaLang(), attachment_ids:attachmentIds, project_id:selectedProjectId})
+                body:JSON.stringify({text, conversation_id:currentConversationId, request_id:requestId, async:true, mode:(speakResponse?"voice":(submittedModule==="Astra"?"astra":"chat")), lang:gaiaLang(), attachment_ids:attachmentIds, project_id:selectedProjectId})
             });
             if (result && result.job_id) {
                 try {
@@ -2938,7 +2959,7 @@ if(busy){event.preventDefault();chatStopRequested=true;if(currentChatJobId){requ
 document.querySelectorAll("[data-module]").forEach(button => {
     const label = button.querySelector("span:not(.nav-icon)");
     if (label && !button.title) button.title = label.textContent.trim();
-    button.addEventListener("click", () => { if (button.disabled) return; if (identity && identity.role === "guest" && !["Chat","Voice","Developer","Antigravity"].includes(button.dataset.module)) { setStatus("Cadastre-se gratuitamente para liberar geração de imagens: use Cadastro na barra lateral."); return; } selectModule(button.dataset.module); });
+    button.addEventListener("click", () => { if (button.disabled) return; if (identity && identity.role === "guest" && !["Chat","Voice","Astra","Developer","Antigravity"].includes(button.dataset.module)) { setStatus("Cadastre-se gratuitamente para liberar geração de imagens: use Cadastro na barra lateral."); return; } selectModule(button.dataset.module); });
 });
 document.querySelectorAll("[data-prompt]").forEach(button => {
     button.addEventListener("click", () => {

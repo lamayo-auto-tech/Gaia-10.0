@@ -33,6 +33,7 @@ ANTIGRAVITY_SLOT = threading.BoundedSemaphore(3)
 SLOT = CHAT_SLOT
 
 CHAT_LLM_URL = "http://127.0.0.1:11436/api/chat"
+CHAT_FALLBACK_LLM_URL = "http://127.0.0.1:11434/api/chat"
 VOICE_LLM_URL = "http://127.0.0.1:11436/api/chat"
 _LOCAL_OLLAMA_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -59,6 +60,100 @@ def _spot_ollama_reachable():
         _SPOT_REACHABLE_CACHE["ts"] = __import__("time").monotonic()
         _SPOT_REACHABLE_CACHE["val"] = ok
     return ok
+
+
+# === GAIA ASTRA 6.3 (Bedrock Mantle, us-east-1) ===
+GAIA_ASTRA_ENABLED = os.environ.get("GAIA_ASTRA_ENABLED", "1") == "1"
+GAIA_ASTRA_MODEL = os.environ.get("GAIA_ASTRA_MODEL", "openai.gpt-6.3-astra")
+GAIA_ASTRA_REGION = os.environ.get("GAIA_ASTRA_REGION", "us-east-1")
+GAIA_ASTRA_DAILY_USD_CAP = float(os.environ.get("GAIA_ASTRA_DAILY_USD_CAP", "5"))
+GAIA_ASTRA_DAILY_REQUEST_CAP = int(os.environ.get("GAIA_ASTRA_DAILY_REQUEST_CAP", "200"))
+GAIA_ASTRA_USER_HOURLY_CAP = int(os.environ.get("GAIA_ASTRA_USER_HOURLY_CAP", "20"))
+GAIA_ASTRA_MAX_INPUT_CHARS = int(os.environ.get("GAIA_ASTRA_MAX_INPUT_CHARS", "12000"))
+GAIA_ASTRA_MAX_OUTPUT_TOKENS = int(os.environ.get("GAIA_ASTRA_MAX_OUTPUT_TOKENS", "700"))
+GAIA_ASTRA_USAGE_PATH = Path(os.environ.get("GAIA_ASTRA_USAGE_PATH", "/var/lib/pandora-one/astra-usage.json"))
+_ASTRA_LOCK = threading.Lock()
+_ASTRA_SLOT = threading.BoundedSemaphore(2)
+# Bedrock Mantle in-Region standard prices, USD per 1M tokens.
+_ASTRA_INPUT_USD_PER_M = 8.8
+_ASTRA_OUTPUT_USD_PER_M = 44.0
+
+def _astra_usage_load(day):
+    try:
+        data=json.loads(GAIA_ASTRA_USAGE_PATH.read_text())
+    except Exception:
+        data={}
+    if data.get("day") != day:
+        data={"day":day,"requests":0,"estimated_usd":0.0,"input_tokens":0,"output_tokens":0,"users":{}}
+    return data
+
+def _astra_usage_save(data):
+    GAIA_ASTRA_USAGE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    tmp=GAIA_ASTRA_USAGE_PATH.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data))
+    os.replace(tmp, GAIA_ASTRA_USAGE_PATH)
+
+def _astra_reserve(identity, input_chars, max_output):
+    day=time.strftime("%Y-%m-%d", time.gmtime())
+    hour=time.strftime("%Y-%m-%dT%H", time.gmtime())
+    est_input=max(1, input_chars//4)
+    est_cost=(est_input*_ASTRA_INPUT_USD_PER_M + max_output*_ASTRA_OUTPUT_USD_PER_M)/1000000
+    with _ASTRA_LOCK:
+        data=_astra_usage_load(day)
+        user=data.setdefault("users",{}).setdefault(str(identity or "guest"),{"hour":hour,"requests":0})
+        if user.get("hour") != hour:
+            user={"hour":hour,"requests":0}; data["users"][str(identity or "guest")]=user
+        if data["requests"] >= GAIA_ASTRA_DAILY_REQUEST_CAP: raise RuntimeError("astra_daily_request_cap")
+        if data["estimated_usd"] + est_cost > GAIA_ASTRA_DAILY_USD_CAP: raise RuntimeError("astra_daily_cost_cap")
+        if user["requests"] >= GAIA_ASTRA_USER_HOURLY_CAP: raise RuntimeError("astra_user_hourly_cap")
+        data["requests"] += 1; data["estimated_usd"] += est_cost; user["requests"] += 1
+        _astra_usage_save(data)
+    return day, est_cost
+
+def _astra_record(day, est_cost, usage):
+    if not isinstance(usage, dict): return
+    inp=int(usage.get("input_tokens") or 0); out=int(usage.get("output_tokens") or 0)
+    actual=(inp*_ASTRA_INPUT_USD_PER_M + out*_ASTRA_OUTPUT_USD_PER_M)/1000000
+    with _ASTRA_LOCK:
+        data=_astra_usage_load(day)
+        data["estimated_usd"]=max(0.0, data.get("estimated_usd",0.0)-est_cost+actual)
+        data["input_tokens"]=data.get("input_tokens",0)+inp
+        data["output_tokens"]=data.get("output_tokens",0)+out
+        _astra_usage_save(data)
+
+def _astra_chat(messages, max_predict, identity):
+    if not GAIA_ASTRA_ENABLED: raise RuntimeError("astra_disabled")
+    total_chars=sum(len(str(m.get("content") or "")) for m in messages)
+    if total_chars > GAIA_ASTRA_MAX_INPUT_CHARS: raise RuntimeError("astra_input_too_large")
+    max_output=max(64, min(int(max_predict or 420), GAIA_ASTRA_MAX_OUTPUT_TOKENS))
+    if not _ASTRA_SLOT.acquire(timeout=10): raise RuntimeError("astra_busy")
+    day=est_cost=None
+    try:
+        day,est_cost=_astra_reserve(identity,total_chars,max_output)
+        import boto3
+        from botocore.auth import SigV4Auth
+        from botocore.awsrequest import AWSRequest
+        url=f"https://bedrock-mantle.{GAIA_ASTRA_REGION}.api.aws/openai/v1/responses"
+        body=json.dumps({"model":GAIA_ASTRA_MODEL,"input":messages,"max_output_tokens":max_output},ensure_ascii=False).encode()
+        creds=boto3.Session(region_name=GAIA_ASTRA_REGION).get_credentials()
+        if not creds: raise RuntimeError("astra_no_credentials")
+        signed=AWSRequest(method="POST",url=url,data=body,headers={"Content-Type":"application/json"})
+        SigV4Auth(creds,"bedrock-mantle",GAIA_ASTRA_REGION).add_auth(signed)
+        req=urllib.request.Request(url,data=body,headers=dict(signed.headers),method="POST")
+        with urllib.request.urlopen(req,timeout=90) as resp:
+            data=json.loads(resp.read().decode())
+        _astra_record(day,est_cost,data.get("usage") or {})
+        text=data.get("output_text") or ""
+        if not text:
+            parts=[]
+            for item in data.get("output") or []:
+                for part in item.get("content") or []:
+                    if part.get("text"): parts.append(part["text"])
+            text="".join(parts)
+        if not text.strip(): raise RuntimeError("astra_empty")
+        return text.strip(), data.get("usage") or {}
+    finally:
+        _ASTRA_SLOT.release()
 
 FAST_SYSTEM = (
     "Você é Pandora One, agente da GAIA NEMISIS e GAIA TAX. "
@@ -196,7 +291,7 @@ def start_chat_job(c, text, conversation_id, request_id, auth=None, attachment_i
     job_id = uuid.uuid4().hex
     cond = threading.Condition()
     cancel_ev = threading.Event()
-    norm_mode = "voice" if str(mode or "").lower() == "voice" else "chat"
+    norm_mode = str(mode or "").lower() if str(mode or "").lower() in ("voice","astra") else "chat"
     with _CHAT_JOBS_LOCK:
         now = time.time()
         for k in [k for k, v in _CHAT_JOBS.items() if now - v.get("created_at", 0) > 86400]:
@@ -1142,8 +1237,22 @@ def select_stream_route(text, mode="chat", has_attachments=False, has_project=Fa
         or _CODE_INTENT_RE.search(low)
     )
     if deep:
-        return CHAT_LLM_URL, MODEL, CHAT_SLOT, 1024, 6, FAST_SYSTEM, VOICE_LLM_URL
-    return CHAT_LLM_URL, FAST_MODEL, CHAT_SLOT, 420, 4, FAST_SYSTEM, VOICE_LLM_URL
+        return CHAT_LLM_URL, MODEL, CHAT_SLOT, 1024, 6, FAST_SYSTEM, CHAT_FALLBACK_LLM_URL
+    return CHAT_LLM_URL, FAST_MODEL, CHAT_SLOT, 420, 4, FAST_SYSTEM, CHAT_FALLBACK_LLM_URL
+
+
+def _chat_stream_targets(url, model_name, fallback_url, spot_reachable=False):
+    """Build an ordered primary/optional-Spot/local-fallback route list."""
+    targets = [(url, model_name)]
+    if url == CHAT_LLM_URL and spot_reachable:
+        targets.insert(0, (SPOT_OLLAMA_URL, SPOT_OLLAMA_MODEL))
+    if fallback_url and fallback_url != url:
+        targets.append((fallback_url, FAST_MODEL))
+    return targets
+
+
+def _should_failover_empty(answer, target_index, target_count):
+    return not str(answer or "").strip() and target_index + 1 < target_count
 
 
 def _strip_live_think(raw_text):
@@ -1197,7 +1306,7 @@ def chat_stream(
     has_history = len(rows) > 0
     is_admin = c.get("role") == "admin"
 
-    if not has_attachments and not has_project:
+    if mode != "astra" and not has_attachments and not has_project:
         faq_hit = match_grounded_faq(text, mode=mode, has_history=has_history, is_admin=is_admin)
         if faq_hit:
             if on_chunk:
@@ -1240,88 +1349,108 @@ def chat_stream(
     prev_visible = ""
     used_model = model_name
 
-    if not slot.acquire(timeout=45):
-        raise RuntimeError("chat_temporarily_busy")
-    try:
-        targets = [(url, model_name)]
-        if url == CHAT_LLM_URL and _spot_ollama_reachable():
-            targets.insert(0, (SPOT_OLLAMA_URL, SPOT_OLLAMA_MODEL))
-        if fallback_url != url:
-            targets.append((fallback_url, FAST_MODEL))
-
-        last_err = None
-        for idx, (target_url, target_model) in enumerate(targets):
+    _astra_done = False
+    if mode in ("chat", "astra"):
+        try:
+            _astra_answer, _astra_usage = _astra_chat(messages, max_predict, c.get("sub"))
             if cancel_event and cancel_event.is_set():
-                return "", {"model": used_model, "ttft_ms": ttft_ms}
-            raw_acc = ""
-            prev_visible = ""
-            used_model = target_model
-            payload = {
-                "model": target_model,
-                "keep_alive": -1,
-                "stream": True,
-                "think": False,
-                "messages": messages,
-                "options": {
-                    "num_ctx": 2048 if mode == "voice" else 4096,
-                    "num_predict": max_predict,
-                    "num_thread": 24 if target_url == SPOT_OLLAMA_URL else n_threads,
-                    "temperature": 0.35 if mode == "voice" else 0.45,
-                    "repeat_penalty": 1.05 if mode == "voice" else 1.15,
-                },
-            }
-            req = urllib.request.Request(
-                target_url,
-                data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
-                method="POST",
+                return "", {"model": GAIA_ASTRA_MODEL, "ttft_ms": ttft_ms}
+            prev_visible = _astra_answer
+            used_model = GAIA_ASTRA_MODEL
+            ttft_ms = int((time.monotonic() - t0) * 1000)
+            if on_chunk:
+                on_chunk(_astra_answer, _astra_answer, ttft_ms, used_model)
+            _astra_done = True
+            logging.info("astra_chat_ok usage=%s", _astra_usage)
+        except Exception as _astra_exc:
+            logging.warning("astra_chat_fallback_local err=%s", str(_astra_exc)[:180])
+    if not _astra_done:
+        if not slot.acquire(timeout=45):
+            raise RuntimeError("chat_temporarily_busy")
+        try:
+            targets = _chat_stream_targets(
+                url, model_name, fallback_url,
+                spot_reachable=(url == CHAT_LLM_URL and _spot_ollama_reachable()),
             )
-            try:
-                resp = _LOCAL_OLLAMA_OPENER.open(req, timeout=30 if target_url == SPOT_OLLAMA_URL else 120)
-                if register_resp:
-                    register_resp(resp)
+
+            last_err = None
+            for idx, (target_url, target_model) in enumerate(targets):
+                if cancel_event and cancel_event.is_set():
+                    return "", {"model": used_model, "ttft_ms": ttft_ms}
+                raw_acc = ""
+                prev_visible = ""
+                used_model = target_model
+                payload = {
+                    "model": target_model,
+                    "keep_alive": -1,
+                    "stream": True,
+                    "think": False,
+                    "messages": messages,
+                    "options": {
+                        "num_ctx": 2048 if mode == "voice" else 4096,
+                        "num_predict": max_predict,
+                        "num_thread": 24 if target_url == SPOT_OLLAMA_URL else n_threads,
+                        "temperature": 0.35 if mode == "voice" else 0.45,
+                        "repeat_penalty": 1.05 if mode == "voice" else 1.15,
+                    },
+                }
+                req = urllib.request.Request(
+                    target_url,
+                    data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
                 try:
-                    for raw_line in resp:
-                        if cancel_event and cancel_event.is_set():
-                            break
-                        if not raw_line:
-                            continue
-                        s_line = raw_line.strip()
-                        if not s_line:
-                            continue
-                        chunk = json.loads(s_line.decode("utf-8", errors="ignore"))
-                        tok = (chunk.get("message") or {}).get("content") or ""
-                        if tok:
-                            raw_acc += tok
-                            visible = _strip_live_think(raw_acc)
-                            if len(visible) > len(prev_visible):
-                                delta = visible[len(prev_visible):]
-                                prev_visible = visible
-                                if ttft_ms is None:
-                                    ttft_ms = int((time.monotonic() - t0) * 1000)
-                                if on_chunk:
-                                    on_chunk(delta, visible, ttft_ms, used_model)
-                        if chunk.get("done"):
-                            break
-                finally:
+                    resp = _LOCAL_OLLAMA_OPENER.open(req, timeout=30 if target_url == SPOT_OLLAMA_URL else 120)
+                    if register_resp:
+                        register_resp(resp)
                     try:
-                        resp.close()
-                    except Exception:
-                        pass
-                if cancel_event and cancel_event.is_set():
-                    return "", {"model": used_model, "ttft_ms": ttft_ms}
-                if prev_visible.strip():
-                    break
-            except Exception as exc:
-                last_err = exc
-                if cancel_event and cancel_event.is_set():
-                    return "", {"model": used_model, "ttft_ms": ttft_ms}
-                if idx + 1 < len(targets):
-                    logging.warning("stream_lane_failover from=%s err=%s", target_url, str(exc)[:120])
-                    continue
-                raise last_err
-    finally:
-        slot.release()
+                        for raw_line in resp:
+                            if cancel_event and cancel_event.is_set():
+                                break
+                            if not raw_line:
+                                continue
+                            s_line = raw_line.strip()
+                            if not s_line:
+                                continue
+                            chunk = json.loads(s_line.decode("utf-8", errors="ignore"))
+                            tok = (chunk.get("message") or {}).get("content") or ""
+                            if tok:
+                                raw_acc += tok
+                                visible = _strip_live_think(raw_acc)
+                                if len(visible) > len(prev_visible):
+                                    delta = visible[len(prev_visible):]
+                                    prev_visible = visible
+                                    if ttft_ms is None:
+                                        ttft_ms = int((time.monotonic() - t0) * 1000)
+                                    if on_chunk:
+                                        on_chunk(delta, visible, ttft_ms, used_model)
+                            if chunk.get("done"):
+                                break
+                    finally:
+                        try:
+                            resp.close()
+                        except Exception:
+                            pass
+                    if cancel_event and cancel_event.is_set():
+                        return "", {"model": used_model, "ttft_ms": ttft_ms}
+                    if prev_visible.strip():
+                        break
+                    if _should_failover_empty(prev_visible, idx, len(targets)):
+                        logging.warning(
+                            "stream_lane_empty_failover from=%s model=%s next=%s",
+                            target_url, target_model, targets[idx + 1][0],
+                        )
+                except Exception as exc:
+                    last_err = exc
+                    if cancel_event and cancel_event.is_set():
+                        return "", {"model": used_model, "ttft_ms": ttft_ms}
+                    if idx + 1 < len(targets):
+                        logging.warning("stream_lane_failover from=%s err=%s", target_url, str(exc)[:120])
+                        continue
+                    raise last_err
+        finally:
+            slot.release()
 
     if cancel_event and cancel_event.is_set():
         return "", {"model": used_model, "ttft_ms": ttft_ms}
@@ -2659,7 +2788,7 @@ class Handler(BaseHTTPRequestHandler):
                     if cached[0] != conversation_id:
                         return self.send_json(409, {"error": "request_id_reused"})
                     return self.send_json(200, {"answer": cached[1], "conversation_id": conversation_id, "replayed": True})
-            _mode = "voice" if str(obj.get("mode") or "").lower() == "voice" else "chat"
+            _mode = str(obj.get("mode") or "").lower() if str(obj.get("mode") or "").lower() in ("voice","astra") else "chat"
             if self.path == "/v1/chat/sse":
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream; charset=utf-8")

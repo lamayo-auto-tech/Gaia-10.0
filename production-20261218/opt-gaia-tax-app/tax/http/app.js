@@ -1108,17 +1108,21 @@
               throw startErr;
             }
           }
+          var fullRep = "";
           if (res && res.job_id && res.status !== "completed") {
             txActiveJobId = res.job_id;
             var cur = 0;
-            var fullRep = "";
             var t0 = Date.now();
+            var completed = false;
             while (Date.now() - t0 < 120000) {
               if (txCancelReq) throw new Error("Geração interrompida.");
               var st = await apiFetch("/api/tax/v1/client/ai-chat/status", {
                 method: "POST",
                 body: JSON.stringify({ job_id: res.job_id, cursor: cur, wait_ms: 450 })
               });
+              if (!st || typeof st !== "object" || !["queued", "running", "completed", "failed", "cancelled"].includes(st.status)) {
+                throw new Error("CHAT_STATUS_INVALID");
+              }
               if (txCancelReq || st.status === "cancelled") throw new Error("Geração interrompida.");
               var nxt = typeof st.reply === "string" && st.reply.length >= fullRep.length ? st.reply : (fullRep + String(st.delta || ""));
               if (nxt.length > fullRep.length && botBox) {
@@ -1130,12 +1134,19 @@
               } else if (!fullRep && Date.now() - t0 > 4000) {
                 setStatus("Processando resposta na Pandora 3...", false);
               }
-              if (st.status === "completed") { res = st; break; }
               if (st.status === "failed") throw new Error(st.error || "CHAT_UNAVAILABLE");
+              if (st.status === "completed") { res = st; completed = true; break; }
+            }
+            if (!completed) {
+              apiFetch("/api/tax/v1/client/ai-chat/status", {
+                method: "POST",
+                body: JSON.stringify({ job_id: res.job_id, action: "cancel" })
+              }).catch(function () {});
+              throw new Error("CHAT_TIMEOUT");
             }
           }
-          var rep = res && res.reply ? String(res.reply) : "";
-          if (!rep.trim()) throw new Error("Resposta vazia.");
+          var rep = res && typeof res.reply === "string" && res.reply.trim() ? String(res.reply) : fullRep;
+          if (!rep.trim()) throw new Error("CHAT_EMPTY_REPLY");
           txChatHistory.push({ role: "user", content: msg.slice(0, 800) });
           txChatHistory.push({ role: "assistant", content: rep.slice(0, 800) });
           if (botBox) {

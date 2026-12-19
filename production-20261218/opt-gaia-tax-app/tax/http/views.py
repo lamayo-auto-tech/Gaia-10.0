@@ -315,7 +315,7 @@ def render_public_home(plans: list[dict[str, Any]], sales_enabled: bool, *, acti
     plans_section = f"""
     <section id="planos-tax">
       <h2>Planos Mensais Oficiais — GAIA TAX</h2>
-      <p class="tx-muted">Assinatura recorrente via Mercado Pago com liberação automática após confirmação de pagamento. Todos os planos pagos GAIA TAX incluem <strong>300 chamadas/dia no Developer Core &amp; Antigravity</strong> (modo usuário). <a href="/tax/termos" data-tx-legal="termos">Ler Termos de Uso</a> · <a href="/tax/privacidade" data-tx-legal="privacidade">Política de Privacidade</a>.</p>
+      <p class="tx-muted"><strong>Planos a partir de R$ 49,90/mês</strong> — assinatura recorrente via Mercado Pago com liberação automática após confirmação de pagamento. Todos os planos pagos GAIA TAX incluem <strong>300 chamadas/dia no Developer Core &amp; Antigravity</strong> (modo usuário). <a href="/tax/termos" data-tx-legal="termos">Ler Termos de Uso</a> · <a href="/tax/privacidade" data-tx-legal="privacidade">Política de Privacidade</a>.</p>
       {sales_notice}
       <div class="tx-grid-5">{''.join(cards)}</div>
       {dev_ag_compare}
@@ -339,7 +339,7 @@ def render_fontes_limites(manifest: dict[str, Any], flags: dict[str, Any] | None
     body = (
         "<h1>Fontes Oficiais, Atribuição MIT e Limites de Escopo</h1>"
         "<div class='tx-card'>"
-        "<h2>Motores Referenciados (Licenca MIT)</h2>"
+        "<h2>Motores Referenciados (Licença MIT)</h2>"
         f"<ul class='tx-list'><li><strong>Regime Regular v{_esc(reg.get('version') or '1.7.3')} (ativo em produção):</strong> commit <code>{_esc(reg.get('commit'))}</code> — SQLite verificada: <code>{_esc(db_sha)}</code></li>"
         f"<li><strong>Simples Nacional v{_esc(smp.get('version') or '1.0.2')} ({smp_label}):</strong> commit <code>{_esc(smp.get('commit'))}</code> — JAR SHA-256: <code>{_esc(smp.get('jar_sha256') or 'n/a')}</code></li>"
         f"<li><strong>Gerador DANFSe v{_esc(dan.get('version') or '1.0.0')} ({dan_label}):</strong> commit <code>{_esc(dan.get('commit'))}</code> — Binário SHA-256: <code>{_esc(dan.get('binary_sha256') or 'n/a')}</code></li></ul>"
@@ -355,6 +355,10 @@ def render_fontes_limites(manifest: dict[str, Any], flags: dict[str, Any] | None
 
 def render_workspace_shell(org_name: str = "Workspace GAIA TAX") -> str:
     body = f"""
+    <div id="tx-en-workspace-banner" class="tx-banner tx-banner-legal" role="note" style="display:none">
+      <strong>Workspace available in Portuguese:</strong> GAIA TAX fiscal workspace operates in Portuguese (Brazilian NF-e / CBS / IBS / IS terminology). Commercial plans and billing in English use USD via Stripe (from US$ 9.90/month). Not certified by Receita Federal.
+    </div>
+    <script>(function(){{if((document.documentElement.lang||'').toLowerCase().indexOf('en')===0||new URLSearchParams(location.search).get('lang')==='en'){{var b=document.getElementById('tx-en-workspace-banner');if(b)b.style.display='block';}}}})();</script>
     <section class="tx-card" style="margin-bottom:18px;">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
         <div>

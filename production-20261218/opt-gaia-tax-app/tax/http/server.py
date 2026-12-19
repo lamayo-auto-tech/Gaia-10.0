@@ -3,6 +3,7 @@ import base64
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
 import signal
@@ -103,6 +104,10 @@ def _tax_sec_bridge():
 OLLAMA_CHAT_URL = os.environ.get("GAIA_OLLAMA_CHAT_URL", "http://127.0.0.1:11434/api/chat")
 OLLAMA_CHAT_MODEL = os.environ.get("GAIA_CLIENT_CHAT_MODEL", "pandora-one:1.5b")
 OLLAMA_CHAT_FALLBACK_URL = "http://127.0.0.1:11436/api/chat"
+CLIENT_CHAT_QUEUE_WAIT_SEC = 8.0
+CLIENT_CHAT_REQUEST_TIMEOUT_SEC = 24.0
+CLIENT_CHAT_TOTAL_BUDGET_SEC = 75.0
+CLIENT_CHAT_MAX_PREDICT = 192
 
 SPOT_OLLAMA_HOST = os.environ.get("GAIA_SPOT_OLLAMA_HOST", "172.31.17.86")
 SPOT_OLLAMA_URL = os.environ.get("GAIA_SPOT_OLLAMA_URL", f"http://{SPOT_OLLAMA_HOST}:11434/api/chat")
@@ -132,13 +137,6 @@ _CHAT_BUCKETS: dict[str, list[float]] = {}
 TAX_CHAT_SLOT = threading.BoundedSemaphore(6)
 _TAX_JOBS: dict[str, dict[str, Any]] = {}
 _TAX_JOBS_LOCK = threading.Lock()
-
-
-def _sanitize_client_chat_text(value: Any, max_length: int = 2000) -> str:
-    text = str(value or "")
-    text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", text)
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
-    return text.strip()[:max_length]
 
 CLIENT_CHAT_AGENTS: dict[str, tuple[str, str]] = {
     "TAX": (
@@ -520,7 +518,7 @@ class TaxApplication:
         agent = str(data.get("agent") or "SUPPORT").strip().upper()
         if agent not in CLIENT_CHAT_AGENTS:
             return self._json(400, {"error": "INVALID_AGENT", "allowed_agents": sorted(CLIENT_CHAT_AGENTS.keys())})
-        msg = _sanitize_client_chat_text(data.get("message"), 2000)
+        msg = str(data.get("message") or "").strip()
         if len(msg) < 3 or len(msg) > 2000:
             return self._json(400, {"error": "INVALID_MESSAGE_LENGTH"})
 
@@ -656,8 +654,8 @@ class TaxApplication:
                 return opts[idx]
             if agent != "TAX":
                 opts = [
-                    "Na GAIA NEMISIS oferecemos Free (R$ 0), Starter (R$ 39,90/mês), Pro (R$ 79,90/mês) e Studio (R$ 149,90/mês com 300 chamadas/dia no Developer Core & Antigravity), além do GAIA TAX (R$ 49,90 a R$ 599,90/mês) e 15 serviços avulsos sob medida em /contratar.",
-                    "Você pode iniciar no Free (R$ 0, 10 chamadas Dev/AG), evoluir para Starter (R$ 39,90), Pro (R$ 79,90) ou Studio (R$ 149,90/mês com 300 chamadas/dia e contexto ampliado), ou contratar os planos fiscais do GAIA TAX a partir de R$ 49,90/mês.",
+                    "Na GAIA NEMISIS oferecemos Free (R$ 0), Starter (R$ 39,90/mês), Pro (R$ 79,90/mês) e Studio (R$ 149,90/mês com 400 chamadas/dia no Developer Core & Antigravity), além do GAIA TAX (R$ 49,90 a R$ 599,90/mês) e 15 serviços avulsos sob medida em /contratar.",
+                    "Você pode iniciar no Free (R$ 0, 10 chamadas Dev/AG), evoluir para Starter (R$ 39,90), Pro (R$ 79,90) ou Studio (R$ 149,90/mês com 400 chamadas/dia e contexto ampliado), ou contratar os planos fiscais do GAIA TAX a partir de R$ 49,90/mês.",
                 ]
                 return opts[idx]
         return None
@@ -682,7 +680,7 @@ class TaxApplication:
             f"Responda em {'English' if is_en else 'português do Brasil natural, direto e humano'} em 2 a 4 frases, sem repetir o histórico nem despejar catálogos longos. "
             "Fatos reais: GAIA NEMISIS Free R$ 0, Starter R$ 39,90, Pro R$ 79,90, Studio R$ 149,90/mês (/planos); "
             "GAIA TAX Individual R$ 49,90 a Empresarial R$ 599,90/mês (CBS/IBS/IS Regular 1.7.3, Simples 1.0.2, NF-e 55, DANFSe MIT RFB, não homologado pela RFB); "
-            "Studio e GAIA TAX liberam 300 chamadas/dia no Pandora One Dev/Antigravity. Nunca peça CPF, senhas ou PIX."
+            "Studio libera 400 chamadas/dia e GAIA TAX pago libera 300 chamadas/dia no Pandora One Dev/Antigravity. Nunca peça CPF, senhas ou PIX."
         )
         msgs: list[dict[str, str]] = [{"role": "system", "content": sys_prompt}]
         if isinstance(raw_hist, list):
@@ -695,23 +693,28 @@ class TaxApplication:
                     msgs.append({"role": role, "content": content[:500]})
         msgs.append({"role": "user", "content": msg})
 
-        if not TAX_CHAT_SLOT.acquire(timeout=30):
+        deadline = time.monotonic() + CLIENT_CHAT_TOTAL_BUDGET_SEC
+        if not TAX_CHAT_SLOT.acquire(timeout=CLIENT_CHAT_QUEUE_WAIT_SEC):
             raise RuntimeError("TAX_CHAT_BUSY")
         ttft_ms = None
         used_model = OLLAMA_CHAT_MODEL
         prev_visible = ""
         last_err: Exception | None = None
         try:
-            targets = (
+            targets = [
                 (OLLAMA_CHAT_URL, OLLAMA_CHAT_MODEL),
                 (OLLAMA_CHAT_FALLBACK_URL, "pandora-one:1.5b"),
-                ("http://127.0.0.1:11434/api/chat", "qwen3:8b"),
-            )
-            if _spot_ollama_reachable():
-                targets = ((SPOT_OLLAMA_URL, SPOT_OLLAMA_MODEL),) + targets
+            ]
+            if os.environ.get("GAIA_ENABLE_SPOT_OLLAMA", "0") == "1" and _spot_ollama_reachable():
+                targets.insert(0, (SPOT_OLLAMA_URL, SPOT_OLLAMA_MODEL))
             for idx, (target_url, target_model) in enumerate(targets):
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    last_err = TimeoutError("CLIENT_CHAT_TOTAL_TIMEOUT")
+                    break
                 if cancel_ev and cancel_ev.is_set():
                     return "", {"model": used_model, "ttft_ms": ttft_ms}
+                target_timeout = min(10.0 if target_url == SPOT_OLLAMA_URL else CLIENT_CHAT_REQUEST_TIMEOUT_SEC, remaining)
                 raw_acc = ""
                 prev_visible = ""
                 used_model = target_model
@@ -721,17 +724,19 @@ class TaxApplication:
                     "stream": True,
                     "think": False,
                     "keep_alive": -1,
-                    "options": {"temperature": 0.45, "repeat_penalty": 1.15, "num_predict": 320, "num_ctx": 4096, "num_thread": 24 if target_url == SPOT_OLLAMA_URL else 4},
+                    "options": {"temperature": 0.45, "repeat_penalty": 1.15, "num_predict": CLIENT_CHAT_MAX_PREDICT, "num_ctx": 4096, "num_thread": 24 if target_url == SPOT_OLLAMA_URL else 4},
                 }, ensure_ascii=False).encode("utf-8")
                 req = urllib.request.Request(target_url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
                 try:
-                    resp = _LOCAL_OPENER.open(req, timeout=30.0 if target_url == SPOT_OLLAMA_URL else 60.0)
+                    resp = _LOCAL_OPENER.open(req, timeout=target_timeout)
                     if register_resp:
                         register_resp(resp)
                     try:
                         for raw_line in resp:
                             if cancel_ev and cancel_ev.is_set():
                                 break
+                            if time.monotonic() >= deadline:
+                                raise TimeoutError("CLIENT_CHAT_TOTAL_TIMEOUT")
                             s_line = raw_line.strip()
                             if not s_line:
                                 continue
@@ -763,11 +768,17 @@ class TaxApplication:
                         break
                 except Exception as exc:
                     last_err = exc
+                    logging.warning(
+                        "client_ai_chat_attempt_failed agent=%s model=%s target=%s error=%s",
+                        agent, target_model,
+                        "spot" if target_url == SPOT_OLLAMA_URL else "local",
+                        sanitize_log_text(exc)[:80],
+                    )
                     if cancel_ev and cancel_ev.is_set():
                         return "", {"model": used_model, "ttft_ms": ttft_ms}
-                    if idx + 1 < len(targets):
+                    if idx + 1 < len(targets) and time.monotonic() < deadline:
                         continue
-                    raise RuntimeError(f"LLM_UNAVAILABLE:{sanitize_log_text(exc)[:80]}") from exc
+                    break
         finally:
             TAX_CHAT_SLOT.release()
 
@@ -791,7 +802,11 @@ class TaxApplication:
             reply_txt = self._client_chat_fallback(agent, msg, is_en)
             used_model = "guardian-policy"
         elif not reply_txt:
-            raise RuntimeError(f"LLM_EMPTY:{sanitize_log_text(last_err or 'empty')[:80]}")
+            if time.monotonic() >= deadline or isinstance(last_err, TimeoutError):
+                raise RuntimeError("LLM_TIMEOUT")
+            if last_err is not None:
+                raise RuntimeError(f"LLM_UNAVAILABLE:{sanitize_log_text(last_err)[:80]}")
+            raise RuntimeError("LLM_EMPTY")
 
         clean_reply = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", reply_txt).strip()[:2400]
         fallback_reply = self._client_chat_fallback(agent, msg, is_en)
@@ -812,7 +827,7 @@ class TaxApplication:
         agent = str(data.get("agent") or "SUPPORT").strip().upper()
         if agent not in CLIENT_CHAT_AGENTS:
             return self._json(400, {"error": "INVALID_AGENT"})
-        msg = _sanitize_client_chat_text(data.get("message"), 2000)
+        msg = str(data.get("message") or "").strip()
         if len(msg) < 3 or len(msg) > 2000:
             return self._json(400, {"error": "INVALID_MESSAGE_LENGTH"})
         agent_label, agent_role = CLIENT_CHAT_AGENTS[agent]
@@ -2166,7 +2181,7 @@ def make_handler(app: TaxApplication):
                 if agent not in CLIENT_CHAT_AGENTS:
                     agent = "SUPPORT"
                 agent_label, agent_role = CLIENT_CHAT_AGENTS[agent]
-                msg = _sanitize_client_chat_text(data.get("message"), 2000)
+                msg = str(data.get("message") or "").strip()
                 t0_sse = time.monotonic()
                 is_en = bool(re.search(r"\b(hello|hi|pricing|plans?|website|english)\b", msg, re.I))
                 self.send_response(200)

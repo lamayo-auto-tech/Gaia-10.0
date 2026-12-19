@@ -1,0 +1,15 @@
+[Unit]
+Description=GAIA NEMISIS Offsite Encrypted Backup Replication to Amazon S3
+After=network-online.target gaia-nemisis-backup.service gaia-nemisis-auth-backup.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/local/sbin/gaia-backup-offsite-s3
+UMask=0022
+TimeoutStartSec=300
+ProtectSystem=full
+PrivateTmp=true
+ReadWritePaths=/var/lib/gaia-backup-offsite
