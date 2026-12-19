@@ -503,6 +503,14 @@ class TaxApplication:
             "Qual dessas frentes você quer explorar agora?"
         )
 
+    def _client_chat_unavailable_reply(self, agent: str, message: str, is_en: bool) -> str:
+        notice = (
+            "The AI response is temporarily unavailable. This is automated fallback guidance, not a model response. "
+            if is_en else
+            "A resposta da IA está temporariamente indisponível. Esta é uma orientação automática de contingência, não uma resposta do modelo. "
+        )
+        return notice + self._client_chat_fallback(agent, message, is_en)
+
     def _handle_client_ai_chat(self, auth: dict[str, Any], data: dict[str, Any]) -> tuple[int, dict[str, str], bytes]:
         subj = str(auth.get("subject") or "")
         now = time.monotonic()
@@ -588,6 +596,7 @@ class TaxApplication:
         has_hist = isinstance(raw_hist, list) and len(raw_hist) > 0
         faq_reply = self._match_tax_faq(agent, msg, is_en, has_hist)
         if faq_reply:
+            faq_model = "gaia-faq-cache"
             _trb = _tax_sec_bridge()
             if _trb:
                 try:
@@ -595,11 +604,15 @@ class TaxApplication:
                     _trb.audit_event("gaia-tax", subj, "tax", f"ai_chat_{agent}", {"model": "gaia-faq-cache"}, log_path=TAX_AUDIT_LOG_PATH)
                 except Exception:
                     pass
+            if not isinstance(faq_reply, str) or not faq_reply.strip():
+                faq_reply = self._client_chat_unavailable_reply(agent, msg, is_en)
+                faq_model = "gaia-deterministic-fallback"
+                logging.warning("client_chat_faq_sanitizer_empty agent=%s", agent)
             return self._json(200, {
                 "ok": True,
                 "agent": agent,
                 "agent_label": agent_label,
-                "model": "gaia-faq-cache",
+                "model": faq_model,
                 "guardian_status": "APPROVED_CHAT_ONLY",
                 "delivery_requires_payment": True,
                 "reply": faq_reply,
@@ -769,7 +782,7 @@ class TaxApplication:
                         "client_ai_chat_attempt_failed agent=%s model=%s target=%s error=%s",
                         agent, target_model,
                         "spot" if target_url == SPOT_OLLAMA_URL else "local",
-                        sanitize_log_text(exc)[:80],
+                        type(exc).__name__,
                     )
                     if cancel_ev and cancel_ev.is_set():
                         return "", {"model": used_model, "ttft_ms": ttft_ms}
@@ -799,11 +812,12 @@ class TaxApplication:
             reply_txt = self._client_chat_fallback(agent, msg, is_en)
             used_model = "guardian-policy"
         elif not reply_txt:
-            if time.monotonic() >= deadline or isinstance(last_err, TimeoutError):
-                raise RuntimeError("LLM_TIMEOUT")
-            if last_err is not None:
-                raise RuntimeError(f"LLM_UNAVAILABLE:{sanitize_log_text(last_err)[:80]}")
-            raise RuntimeError("LLM_EMPTY")
+            reason = "timeout" if time.monotonic() >= deadline or isinstance(last_err, TimeoutError) else (
+                "unavailable" if last_err is not None else "empty"
+            )
+            logging.warning("client_chat_using_deterministic_fallback agent=%s reason=%s", agent, reason)
+            reply_txt = self._client_chat_unavailable_reply(agent, msg, is_en)
+            used_model = "gaia-deterministic-fallback"
 
         clean_reply = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", reply_txt).strip()[:2400]
         _trb = _tax_sec_bridge()
@@ -813,6 +827,10 @@ class TaxApplication:
                 _trb.audit_event("gaia-tax", subj, "tax", f"ai_chat_{agent}", {"model": used_model}, log_path=TAX_AUDIT_LOG_PATH)
             except Exception:
                 pass
+        if not isinstance(clean_reply, str) or not clean_reply.strip():
+            logging.warning("client_chat_sanitizer_empty agent=%s", agent)
+            clean_reply = self._client_chat_unavailable_reply(agent, msg, is_en)
+            used_model = "gaia-deterministic-fallback"
         return clean_reply, {"model": used_model, "ttft_ms": ttft_ms}
 
     def _start_client_ai_chat_job(self, auth: dict[str, Any], data: dict[str, Any]) -> tuple[int, dict[str, str], bytes]:
