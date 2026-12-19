@@ -116,3 +116,23 @@ A atualização corrige a distribuição do asset legado, mas **não** constitui
 | Reinício de serviço | Não realizado |
 
 A API sem sessão respondeu `401 MISSING_AUTH_TOKEN`, esperado. Não houve alteração no backend, Lambda, auth, preços, quotas, pagamentos ou webhooks. O teste autenticado final do chat ainda está pendente; os access logs disponíveis não expõem o conteúdo final da resposta. Não declarar o chat plenamente homologado antes desse teste.
+
+
+## 2026-12-19 — correção do tema claro/escuro no Workspace Tax
+
+**Causa raiz:** o HTML do Workspace recebe uma regra inline legada que fixa `body.tx-fintech-ui` em fundo escuro e texto claro com `!important`. O botão já alternava corretamente `data-theme` e `data-gaia-theme`, mas essa regra posterior bloqueava as cores do modo claro.
+
+**Correção:** bloco de cascade de maior especificidade no final de `/opt/gaia-tax/app/tax/http/styles.css`, cobrindo body, links, cabeçalho e cartões em modo claro, com transições suaves. O script `theme.js` não foi alterado.
+
+| Evidência | Resultado |
+|---|---|
+| SHA-256 antes | `26c1456af851a81943033e7fdc49235b8d68d51015f7f80602688dd329f0bbd8` |
+| Backup SHA-256 | Igual ao original, verificado |
+| SHA-256 depois | `31d0ab6d36329f858bf8553898a100ba65a8b2f1e874f049d8afe8376b6b1eb1` |
+| CSS público/local | 32.250 bytes; hashes idênticos |
+| PT / EN | HTTP 200 / HTTP 200 |
+| Desktop | dark → light → dark: PASS |
+| Mobile 390×844 | dark → light → dark: PASS; sem overflow; seletor 76×32 px |
+| Restart | Não realizado |
+
+A visualização pública não autenticada de `/cliente.html` não apresentou controle de tema visível; a homologação autenticada dessa superfície continua pendente. A Home 3D é independente e seus CTAs seguem em correção.
