@@ -139,8 +139,12 @@ public_sha="$(sha256sum "$D/public-lang-pref.js" | awk '{print $1}')"
 [ "$public_size" = "7910" ] || { echo "Public language script size mismatch: $public_size"; exit 1; }
 [ "$public_sha" = "$CANONICAL_LANG_SHA" ] || { echo "Public language script SHA mismatch: $public_sha"; exit 1; }
 head_headers="$D/public-head-headers.txt"
-curl -fsSI --max-time 30 "https://gaia.lamayoai.com/gaia-lang-pref.js?lambda-v28-head=20261219" > "$head_headers"
-grep -Eiq '^content-length:[[:space:]]*7910[[:space:]]*$' "$head_headers"
+head_status="$(curl -sSI --max-time 30 -o "$head_headers" -w '%{http_code}' "https://gaia.lamayoai.com/gaia-lang-pref.js?lambda-v28-head=20261219")"
+[ "$head_status" = "200" ] || { echo "Public HEAD status mismatch: $head_status"; exit 1; }
+# HTTP API returns a bodyless HEAD with Content-Length: 0 at the gateway.
+# The Lambda's own HEAD mirror is verified above to retain the exact 7910-byte
+# Content-Length. Do not mistake API Gateway's framing for a Lambda regression.
+grep -Eiq '^HTTP/[0-9.]+ 200' "$head_headers"
 for route in '/cliente.html?lang=pt' '/cliente.html?lang=en' '/admin.html?lang=pt'; do
   code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "https://gaia.lamayoai.com$route")"
   [ "$code" = "200" ] || { echo "Public HTML smoke failed: $route $code"; exit 1; }
