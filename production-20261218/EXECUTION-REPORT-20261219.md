@@ -136,3 +136,27 @@ A API sem sessão respondeu `401 MISSING_AUTH_TOKEN`, esperado. Não houve alter
 | Restart | Não realizado |
 
 A visualização pública não autenticada de `/cliente.html` não apresentou controle de tema visível; a homologação autenticada dessa superfície continua pendente. A Home 3D é independente e seus CTAs seguem em correção.
+
+
+## 2026-12-19 — Home 3D: correção de CTAs brancos
+
+**Causa raiz:** o bundle Vite da Home 3D define `.cta-primary` com fundo branco; a regra global V28 injetada no HTML força texto branco dentro de `.story-copy` com `!important`. O override V30 anterior tinha especificidade insuficiente, gerando branco sobre branco. O antigo `gaia-nexus.css` não é a folha principal dessa página.
+
+**Correção:** dois deploys cirúrgicos na Lambda de portal, ambos alterando apenas `index.py` no pacote e mantendo backup integral:
+1. CTA principal, CTAs das seções e CTA do drawer móvel passam a gradiente ciano `#00e5ff → #38bdf8`, texto escuro e hover compatível.
+2. CTA do modal PWA `#pwa-trigger-install-btn` recebe o mesmo tratamento.
+
+| Evidência | Resultado |
+|---|---|
+| CodeSha antes do primeiro deploy | `bWqL5rybYtH6+9f7IzyP2DjSjJPu0tbjCKT0PdAddEU=` |
+| CodeSha após primeiro deploy | `Lat4je+EQoLZhb2FZJ25d/kTAlgsHSWdIc5K7vaF0Wc=` |
+| CodeSha final | `Z2pzBiydx2utvNDRQfySqC8Isza8YYnYS/lNaTa70dI=` |
+| RevisionId final | `72db9b74-e70f-4008-a383-1d2a300ee86f` |
+| Direct Lambda Home / lang / cliente PT-EN | PASS |
+| API Gateway e domínio público | HTTP 200 / PASS |
+| Headless desktop | CTAs ciano, texto escuro, sem CTAs primários brancos |
+| Headless mobile 390×844 | CTAs dentro da tela; selector 76×32; sem overflow |
+| Drawer e modal PWA | CTA ciano, texto escuro, modal testado |
+| Restart / aliases / publish | Nenhum restart; zero aliases; sem publicação de versão |
+
+Não houve alteração em API Gateway, backend, auth, preços, quotas, checkout, pagamentos, webhooks ou provedores. A homologação autenticada do tema da área do cliente continua pendente.
