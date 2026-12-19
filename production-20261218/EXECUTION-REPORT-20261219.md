@@ -96,3 +96,23 @@ O patch `patch_v28_langpref_proxy.py` está em `production-20261218/lambdas/gaia
 Uma tentativa anterior de promoção foi revertida automaticamente após um teste público exigir um `Content-Length` que o API Gateway remove no HEAD. O ZIP original e o respectivo `CodeSha256` foram confirmados no rollback. A promoção subsequente foi feita com lock, `RevisionId` atualizado após rollback, backup íntegro e smoke ajustado à semântica real do API Gateway. **Não houve rollback na promoção final.**
 
 A atualização corrige a distribuição do asset legado, mas **não** constitui aceite visual da interface: itens 014 (seletor concorrente), 016 (tema do cliente) e 021 (tema Tax) continuam parciais até teste visual completo. Nenhum preço, quota, provedor, checkout, pagamento, webhook ou rota do API Gateway foi alterado.
+
+
+## 2026-12-19 — Workspace GAIA TAX: chat sem resposta vazia falsa
+
+**Causa frontend confirmada:** no asset público `/tax/app.js`, o polling podia terminar após 120 s e seguir para a validação vazia; o código também descartava `fullRep` acumulado durante o streaming e dependia apenas de `res.reply` no último pacote. Isso podia exibir `Resposta vazia.` mesmo após receber conteúdo parcial, ou mascarar um job que não concluiu como resposta vazia.
+
+**Patch aplicado:** somente `/opt/gaia-tax/app/tax/http/app.js`, com script guardado em `production-20261218/PATCH-TAX-CHAT-EMPTY-RESPONSE-20261219.py` (SHA-256 do script: `b149cd8eed551651952a15cc8a4e8280ddd7e2f50bf7ee23d14a71a4e11a0f91`). O script exige o SHA de baseline, usa lock, cria backup, aplica substituição única, executa `node --check` e restaura automaticamente se a validação falhar.
+
+| Evidência | Resultado |
+|---|---|
+| SHA-256 antes | `df9eb2a4e38fc1ee8e79e6a323bd5b33dc066a1c1543f313dcdbb35d3a3577b8` |
+| Backup SHA-256 | Igual ao original, verificado |
+| SHA-256 local depois | `4980953fad65f35f1345e9bf8cb12677448eefc9c15369332981c0179f68998d` |
+| `node --check` | PASS |
+| Asset público `/tax/app.js` | 200, 81.057 bytes, SHA-256 `cea6b22b858221fcbc4b2250b8d7be46e86164be5c6cc5b38863381ce3722554` |
+| Workspace PT | 200, 31.293 bytes |
+| Workspace EN | 200, 30.934 bytes |
+| Reinício de serviço | Não realizado |
+
+A API sem sessão respondeu `401 MISSING_AUTH_TOKEN`, esperado. Não houve alteração no backend, Lambda, auth, preços, quotas, pagamentos ou webhooks. O teste autenticado final do chat ainda está pendente; os access logs disponíveis não expõem o conteúdo final da resposta. Não declarar o chat plenamente homologado antes desse teste.
