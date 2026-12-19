@@ -450,7 +450,7 @@ document.addEventListener('DOMContentLoaded',init);else init();
 (function () {
   'use strict';
   try {
-    var path = location.pathname.replace(/\\/+$/, '') || '/';
+    var path = location.pathname.replace(/\/+$/, '') || '/';
     if (path !== '/tax/experiencia' && path !== '/tax/experiencia/index.html') return;
     var q = new URLSearchParams(location.search).get('lang');
     var lang = (q === 'pt' || q === 'en') ? q : null;
