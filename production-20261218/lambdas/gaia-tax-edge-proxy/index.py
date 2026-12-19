@@ -2042,3 +2042,41 @@ def handler(event,context):
     except Exception:pass
     return resp
 
+
+
+# Canonical Pandora One quota labels for the English GAIA TAX page.
+_GAIA_QUOTA_EN_PREV = handler
+_GAIA_QUOTA_EN_MAP = [
+    ("VISITANTE · FREE", "VISITOR · FREE"),
+    ("10 chamadas no total", "10 calls total"),
+    ("Cota única de entrada, não diária, para experimentar Developer Core e Antigravity em projetos próprios, sem acesso administrativo.", "One-time introductory allowance, not daily, for Developer Core and Antigravity on personal projects, without administrative access."),
+    ("50 chamadas/dia", "50 calls/day"),
+    ("150 chamadas/dia", "150 calls/day"),
+    ("400 chamadas/dia", "400 calls/day"),
+    ("GAIA TAX PAGO", "PAID GAIA TAX"),
+    ("300 chamadas/dia", "300 calls/day"),
+    ("Cota diária vinculada à assinatura GAIA TAX ativa.", "Daily allowance linked to the active GAIA TAX subscription."),
+    ("Cota diária do Developer Core e Antigravity para projetos próprios.", "Daily Developer Core and Antigravity allowance for personal projects."),
+    ("Cota diária ampliada do Developer Core e Antigravity para projetos próprios.", "Expanded daily Developer Core and Antigravity allowance for personal projects."),
+    ("Cota diária com execução robusta e sandbox pessoal, isolado da administração da infraestrutura GAIA.", "Daily allowance with robust execution and a personal sandbox isolated from GAIA infrastructure administration."),
+]
+def handler(event, context):
+    resp = _GAIA_QUOTA_EN_PREV(event, context)
+    try:
+        ev = event or {}
+        path = str(ev.get("rawPath") or (ev.get("requestContext") or {}).get("http", {}).get("path") or "")
+        query = str(ev.get("rawQueryString") or "")
+        params = ev.get("queryStringParameters") or {}
+        lang = "en" if "lang=en" in query or params.get("lang") == "en" else "pt"
+        if lang == "en" and path in ("/tax", "/tax/") and isinstance(resp, dict):
+            body = resp.get("body")
+            if isinstance(body, str) and not resp.get("isBase64Encoded"):
+                for source, target in _GAIA_QUOTA_EN_MAP:
+                    body = body.replace(source, target)
+                resp = dict(resp)
+                resp["body"] = body
+    except Exception:
+        pass
+    return resp
+
+lambda_handler = handler
