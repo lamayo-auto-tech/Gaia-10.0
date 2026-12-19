@@ -4,8 +4,8 @@ set -eu
 # GAIA UI finalization: four static assets only.
 # No services are restarted. Roll back all four files if a post-deploy smoke fails.
 
-BRANCH="fix/finalization-20261219"
-RAW_BASE="https://raw.githubusercontent.com/lamayo-auto-tech/Gaia-10.0/${BRANCH}/production-20261218"
+SOURCE_COMMIT="d86c6721922b77299bf75b320130580050c7cf9d"
+RAW_BASE="https://raw.githubusercontent.com/lamayo-auto-tech/Gaia-10.0/${SOURCE_COMMIT}/production-20261218"
 CLIENT_LINK="/opt/gaia-nemisis-client/current"
 CLIENT_DIR="$(readlink -f "$CLIENT_LINK")"
 TAX_THEME="/opt/gaia-tax/app/tax/http/theme.js"
