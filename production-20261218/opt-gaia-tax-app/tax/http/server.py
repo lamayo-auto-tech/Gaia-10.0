@@ -1085,7 +1085,10 @@ class TaxApplication:
                 if not (fl.is_enabled("TAX_PUBLIC") or fl.is_enabled("TAX_WORKSPACE")):
                     return self._json(404, {"error": "TAX_PUBLIC_DISABLED"})
                 kind = "privacidade" if path.endswith("/privacidade") else "termos"
-                return self._html(200, views.render_legal_doc(kind))
+                document = views.render_legal_doc(kind)
+                if (qs.get("lang") or [""])[0].lower() == "en":
+                    document = views.translate_en(document)
+                return self._html(200, document)
 
             if method in ("GET", "HEAD") and (path == "/tax/experiencia" or path.startswith("/tax/experiencia/")):
                 if not fl.is_enabled("TAX_PUBLIC"):
@@ -1132,7 +1135,10 @@ class TaxApplication:
                     return self._json(404, {"error": "TAX_PUBLIC_DISABLED"})
                 if path in ("/tax", "/tax/planos"):
                     plans = self.prices.list_public_plans(sales_flag_enabled=fl.is_enabled("TAX_SALES"))
-                    return self._html(200, views.render_public_home(plans, fl.is_enabled("TAX_SALES"), active_tab=("planos" if path == "/tax/planos" else "tax")))
+                    document = views.render_public_home(plans, fl.is_enabled("TAX_SALES"), active_tab=("planos" if path == "/tax/planos" else "tax"))
+                    if (qs.get("lang") or [""])[0].lower() == "en":
+                        document = views.translate_en(document)
+                    return self._html(200, document)
                 if path in ("/tax/fontes-e-limites", "/tax/fontes"):
                     return self._html(200, views.render_fontes_limites(self._manifest(), flags=fl.as_dict()))
                 if path == "/tax/retorno":
