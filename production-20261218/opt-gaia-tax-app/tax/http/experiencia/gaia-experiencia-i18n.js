@@ -14,6 +14,7 @@
     }
     lang = lang || 'pt';
     document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
+    document.documentElement.setAttribute('data-gaia-lang', lang);
     if (lang !== 'en') return;
     var pairs = [
       ['ABRINDO CAIXA DE PANDORA', "OPENING PANDORA'S BOX"],
@@ -83,9 +84,18 @@
         });
       });
     }
+    function markLanguageSelector() {
+      try {
+        document.querySelectorAll('#gaia-seletor-unico a').forEach(function (a) {
+          var label = (a.textContent || '').trim().toLowerCase();
+          a.classList.toggle('gaia-lang-active', label === lang);
+        });
+      } catch (_) {}
+    }
     function start() {
       if (!document.body) return;
       translate(document.body);
+      markLanguageSelector();
       try { new MutationObserver(function (records) {
         records.forEach(function (record) {
           record.addedNodes.forEach(function (node) {
@@ -97,6 +107,7 @@
             }
           });
         });
+        markLanguageSelector();
       }).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (_) {}
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
