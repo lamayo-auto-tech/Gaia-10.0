@@ -882,3 +882,21 @@ body.gaia-legal main,.privacy-card,.terms-card{max-width:820px;margin:0 auto;lin
   body,main,article,section{background:#ffffff!important;color:#111827!important;box-shadow:none!important;border-color:#cbd5e1!important}
   a{color:#1d4ed8!important;text-decoration:underline}
 }
+
+/* GAIA PT EN selector compact guard, shared runtime constraint */
+html.gaia-ui #gaia-seletor-unico{
+  box-sizing:border-box!important;
+  width:76px!important;min-width:76px!important;max-width:calc(100vw - 24px)!important;
+  padding:2px 4px!important;gap:1px!important;
+  flex-wrap:nowrap!important;white-space:nowrap!important;
+  justify-content:center!important;
+}
+html.gaia-ui #gaia-seletor-unico a[data-lang],
+html.gaia-ui #gaia-seletor-unico button[data-lang]{
+  box-sizing:border-box!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 28px!important;width:28px!important;min-width:28px!important;max-width:28px!important;
+  height:26px!important;min-height:26px!important;max-height:26px!important;
+  padding:0!important;margin:0!important;font-size:11px!important;line-height:1!important;
+  white-space:nowrap!important;
+}
