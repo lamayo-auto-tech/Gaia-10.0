@@ -441,7 +441,7 @@ html.gaia-ui body:not(.gaia-portal):not(.gaia-recovery):not(.gaia-admin){
 
 
 /* Final token bridge for the GAIA React SPA and admin console. */
-html.gaia-ui:not(.dark),html.gaia-ui.dark{
+html.gaia-ui[data-gaia-theme="dark"]{
  --background:#212121!important;--foreground:#ececec!important;
  --card:#171717!important;--card-foreground:#ececec!important;
  --popover:#171717!important;--popover-foreground:#ececec!important;
@@ -545,13 +545,13 @@ html.gaia-ui body.gaia-admin a{color:#f0c982}
 
 
 /* Ensure the SPA token cascade also stays on the Pandora One dark/gold palette. */
-html.gaia-ui:not(.dark){
+html.gaia-ui[data-gaia-theme="dark"]{
  --background:#171717;--foreground:#f3f3f3;--card:#202020;--card-foreground:#f3f3f3;
  --primary:#e5bc77;--primary-foreground:#241b0e;--muted:#292929;
  --muted-foreground:#a6a6a6;--border:#3a3a3a;--input:#3a3a3a;--ring:#e5bc77;
  --nx-accent:#e5bc77;
 }
-html.gaia-ui:not(.dark) #root{color:#f3f3f3;background:#171717}
+html.gaia-ui[data-gaia-theme="dark"] #root{color:#f3f3f3;background:#171717}
 
 /* === WAVE3 LIGHT MODE COMPLETE SYNC === */
 html.gaia-ui[data-gaia-theme="light"],
