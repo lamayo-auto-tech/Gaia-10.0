@@ -64,13 +64,6 @@ def handler(event,context):
             h['cache-control']='public, max-age=86400'
         else:
             h['cache-control']='no-store'
-        # gpc2-inject
-        try:
-            if method=='GET' and r.status==200 and path == '/tax' and b'gpc2' not in data:
-                _tag=b'<script src="/gaia-planos-cliente-20261215.js?v=20261215gpc3" defer></script>'
-                data=data.replace(b'</body>',_tag+b'</body>',1) if b'</body>' in data else data+_tag
-        except Exception:
-            pass
         ctype=h.get('content-type','').lower()
         if (method=='GET' and r.status==200 and 'content-disposition' not in h
             and len(data)>=512 and any(t in ctype for t in ('text/html','text/css','javascript','application/json'))
@@ -573,9 +566,6 @@ def handler(event,context):
         path=((event.get('requestContext') or {}).get('http') or {}).get('path') or event.get('rawPath') or event.get('path') or ''
         method=((event.get('requestContext') or {}).get('http') or {}).get('method') or event.get('httpMethod') or 'GET'
         if method=='GET' and path in ('/cliente.html','/tax/app','/tax/app/') and isinstance(resp,dict):
-            body=resp.get('body')
-            if isinstance(body,str) and '</body>' in body and '20261217cont1' not in body:
-                resp=dict(resp); resp['body']=body.replace('</body>','<script src="/gaia-planos-cliente-20261215.js?v=20261217cont1" defer></script></body>',1)
             h=dict(resp.get('headers') or {})
             for k in list(h.keys()):
                 if k.lower()=='content-security-policy' and "script-src 'self'" not in h[k]:
@@ -594,14 +584,6 @@ def handler(event,context):
         import base64 as _b64
         path=((event.get('requestContext') or {}).get('http') or {}).get('path') or event.get('rawPath') or event.get('path') or ''
         if path in ('/cliente.html','/tax/app','/tax/app/') and isinstance(resp,dict) and isinstance(resp.get('body'),str):
-            raw=resp['body']
-            try:
-                body=_b64.b64decode(raw).decode('utf-8','ignore') if resp.get('isBase64Encoded') else raw
-            except Exception:
-                body=raw
-            if '</body>' in body and '20261217cont1' not in body:
-                body=body.replace('</body>','<script src="/gaia-planos-cliente-20261215.js?v=20261217cont1" defer></script></body>',1)
-                resp=dict(resp); resp['body']=_b64.b64encode(body.encode()).decode(); resp['isBase64Encoded']=True
             h=dict(resp.get('headers') or {})
             for k in list(h.keys()):
                 if k.lower()=='content-security-policy':
