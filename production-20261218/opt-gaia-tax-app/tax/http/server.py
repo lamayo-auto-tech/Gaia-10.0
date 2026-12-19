@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from tax.http.chat_reply import sanitize_reply_never_empty
 
 from tax.agents.capabilities import get_tax_agent_registry_metadata
 from tax.billing.mp_reconciler import (
@@ -590,10 +591,12 @@ class TaxApplication:
         has_hist = isinstance(raw_hist, list) and len(raw_hist) > 0
         faq_reply = self._match_tax_faq(agent, msg, is_en, has_hist)
         if faq_reply:
+            fallback_reply = self._client_chat_fallback(agent, msg, is_en)
             _trb = _tax_sec_bridge()
+            sanitizer = _trb.sanitize_markdown_output if _trb else None
+            faq_reply = sanitize_reply_never_empty(faq_reply, fallback_reply, sanitizer)
             if _trb:
                 try:
-                    faq_reply = _trb.sanitize_markdown_output(faq_reply)
                     _trb.audit_event("gaia-tax", subj, "tax", f"ai_chat_{agent}", {"model": "gaia-faq-cache"}, log_path=TAX_AUDIT_LOG_PATH)
                 except Exception:
                     pass
@@ -791,13 +794,17 @@ class TaxApplication:
             raise RuntimeError(f"LLM_EMPTY:{sanitize_log_text(last_err or 'empty')[:80]}")
 
         clean_reply = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", reply_txt).strip()[:2400]
+        fallback_reply = self._client_chat_fallback(agent, msg, is_en)
         _trb = _tax_sec_bridge()
+        sanitizer = _trb.sanitize_markdown_output if _trb else None
+        clean_reply = sanitize_reply_never_empty(clean_reply, fallback_reply, sanitizer)
         if _trb:
             try:
-                clean_reply = _trb.sanitize_markdown_output(clean_reply)
                 _trb.audit_event("gaia-tax", subj, "tax", f"ai_chat_{agent}", {"model": used_model}, log_path=TAX_AUDIT_LOG_PATH)
             except Exception:
                 pass
+        if not clean_reply.strip():
+            raise RuntimeError("LLM_EMPTY_AFTER_SANITIZE")
         return clean_reply, {"model": used_model, "ttft_ms": ttft_ms}
 
     def _start_client_ai_chat_job(self, auth: dict[str, Any], data: dict[str, Any]) -> tuple[int, dict[str, str], bytes]:
