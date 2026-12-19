@@ -177,14 +177,7 @@ pwaBtn.addEventListener("click",()=>{
   else location.href="/";
 });
 
-const existingGlobalLangSelector=document.getElementById("gaia-seletor-unico");
-let langWrap=null,bPt=null,bEn=null;
-if(!existingGlobalLangSelector){
-  langWrap=make("span","nx-lang-wrap");
-  bPt=make("button","nx-lang-btn","PT");bPt.type="button";bPt.dataset.lang="pt";
-  bEn=make("button","nx-lang-btn","EN");bEn.type="button";bEn.dataset.lang="en";
-  langWrap.append(bPt,bEn);
-}
+const langWrap=null,bPt=null,bEn=null;
 
 const toggle=make("button","nx-toggle");toggle.type="button";
 const footer=make("footer","nx-footer");
@@ -278,9 +271,7 @@ if(bPt)bPt.addEventListener("click",()=>{lang="pt";applyLang();});
 if(bEn)bEn.addEventListener("click",()=>{lang="en";applyLang();});
 toggle.addEventListener("click",()=>{theme=theme==="dark"?"light":"dark";applyTheme();});
 
-nav.append(pwaBtn);
-if(langWrap)nav.append(langWrap);
-nav.append(toggle);
+nav.append(pwaBtn,toggle);
 bar.append(brand,nav);
 body.prepend(bar);
 
