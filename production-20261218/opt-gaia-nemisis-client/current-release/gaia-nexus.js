@@ -177,10 +177,14 @@ pwaBtn.addEventListener("click",()=>{
   else location.href="/";
 });
 
-const langWrap=make("span","nx-lang-wrap");
-const bPt=make("button","nx-lang-btn","PT");bPt.type="button";bPt.dataset.lang="pt";
-const bEn=make("button","nx-lang-btn","EN");bEn.type="button";bEn.dataset.lang="en";
-langWrap.append(bPt,bEn);
+const existingGlobalLangSelector=document.getElementById("gaia-seletor-unico");
+let langWrap=null,bPt=null,bEn=null;
+if(!existingGlobalLangSelector){
+  langWrap=make("span","nx-lang-wrap");
+  bPt=make("button","nx-lang-btn","PT");bPt.type="button";bPt.dataset.lang="pt";
+  bEn=make("button","nx-lang-btn","EN");bEn.type="button";bEn.dataset.lang="en";
+  langWrap.append(bPt,bEn);
+}
 
 const toggle=make("button","nx-toggle");toggle.type="button";
 const footer=make("footer","nx-footer");
@@ -220,7 +224,11 @@ function remember(){
 
 function applyTheme(){
   body.dataset.nxTheme=theme;
+  body.dataset.gaiaTheme=theme;
+  body.dataset.theme=theme;
   document.documentElement.dataset.gaiaTheme=theme;
+  document.documentElement.dataset.theme=theme;
+  document.documentElement.classList.toggle("dark",theme==="dark");
   toggle.textContent=theme==="dark"
     ?(lang==="en"?"Light":"Claro")
     :(lang==="en"?"Dark":"Escuro");
@@ -245,8 +253,8 @@ function updateWa(){
 
 function applyLang(){
   document.documentElement.lang=lang==="en"?"en-US":"pt-BR";
-  bPt.setAttribute("aria-pressed",String(lang==="pt"));
-  bEn.setAttribute("aria-pressed",String(lang==="en"));
+  if(bPt)bPt.setAttribute("aria-pressed",String(lang==="pt"));
+  if(bEn)bEn.setAttribute("aria-pressed",String(lang==="en"));
   try{localStorage.setItem("gaia-lang-v1",lang);}catch{}
   document.querySelectorAll("[data-nx-orig]").forEach(el=>{
     const o=el.dataset.nxOrig.replace(/\s+/g," ").trim();
@@ -266,11 +274,13 @@ function applyLang(){
   applyTheme();
 }
 
-bPt.addEventListener("click",()=>{lang="pt";applyLang();});
-bEn.addEventListener("click",()=>{lang="en";applyLang();});
+if(bPt)bPt.addEventListener("click",()=>{lang="pt";applyLang();});
+if(bEn)bEn.addEventListener("click",()=>{lang="en";applyLang();});
 toggle.addEventListener("click",()=>{theme=theme==="dark"?"light":"dark";applyTheme();});
 
-nav.append(pwaBtn,langWrap,toggle);
+nav.append(pwaBtn);
+if(langWrap)nav.append(langWrap);
+nav.append(toggle);
 bar.append(brand,nav);
 body.prepend(bar);
 
