@@ -15,7 +15,21 @@
     lang = lang || 'pt';
     document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
     document.documentElement.setAttribute('data-gaia-lang', lang);
-    if (lang !== 'en') return;
+    function markLanguageSelector() {
+      try {
+        document.querySelectorAll('#gaia-seletor-unico a').forEach(function (a) {
+          var label = (a.textContent || '').trim().toLowerCase();
+          a.classList.toggle('gaia-lang-active', label === lang);
+        });
+      } catch (_) {}
+    }
+    if (lang !== 'en') {
+      markLanguageSelector();
+      try {
+        if (document.body) new MutationObserver(markLanguageSelector).observe(document.body, { childList: true, subtree: true });
+      } catch (_) {}
+      return;
+    }
     var pairs = [
       ['ABRINDO CAIXA DE PANDORA', "OPENING PANDORA'S BOX"],
       ['Pular introdução →', 'Skip intro →'],
@@ -83,14 +97,6 @@
           el.setAttribute(attr, value);
         });
       });
-    }
-    function markLanguageSelector() {
-      try {
-        document.querySelectorAll('#gaia-seletor-unico a').forEach(function (a) {
-          var label = (a.textContent || '').trim().toLowerCase();
-          a.classList.toggle('gaia-lang-active', label === lang);
-        });
-      } catch (_) {}
     }
     function start() {
       if (!document.body) return;
