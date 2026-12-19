@@ -861,8 +861,12 @@ def render_legal_doc(kind: str) -> str:
       <p>Estes Termos regem a assinatura e o uso do <strong>GAIA TAX</strong>, <strong>GAIA NEMISIS</strong> e <strong>Pandora One</strong>, conforme o <strong>Código Civil (Lei nº 10.406/2002)</strong>, <strong>Marco Civil da Internet (Lei nº 12.965/2014)</strong>, <strong>CDC (Lei nº 8.078/1990)</strong> e <strong>Lei de Software (Lei nº 9.609/1998)</strong>.</p>
       <h2>2. Limites dos Planos e Developer Core / Antigravity</h2>
       <ul>
-        <li><strong>Visitante, Free, Starter e Pro:</strong> até <strong>10 chamadas</strong> combinadas nos módulos Developer Core &amp; Antigravity em modo usuário (sem acesso administrativo à infraestrutura).</li>
-        <li><strong>Studio (R$ 149,90/mês) e Assinantes GAIA TAX Pagos (R$ 49,90 a R$ 599,90/mês):</strong> até <strong>300 chamadas/dia</strong>, contexto ampliado e execução robusta para projetos próprios do assinante, sempre isolados da administração da plataforma.</li>
+        <li><strong>Visitante e Free:</strong> até <strong>10 chamadas no total</strong> nos módulos Developer Core &amp; Antigravity em modo usuário. A cota não é diária.</li>
+        <li><strong>Starter:</strong> até <strong>50 chamadas por dia</strong> nos módulos Developer Core &amp; Antigravity.</li>
+        <li><strong>Pro:</strong> até <strong>150 chamadas por dia</strong> nos módulos Developer Core &amp; Antigravity.</li>
+        <li><strong>Studio:</strong> até <strong>400 chamadas por dia</strong> nos módulos Developer Core &amp; Antigravity.</li>
+        <li><strong>Assinantes GAIA TAX pagos:</strong> até <strong>300 chamadas por dia</strong> no Developer Core &amp; Antigravity, conforme a assinatura ativa.</li>
+        <li><strong>Provedor de pagamento:</strong> Mercado Pago para contratação e cobrança em português. A liberação de recursos pagos ocorre somente após confirmação do pagamento.</li>
         <li><strong>Liberação após Pagamento:</strong> auditoria XML em lote, Simples Nacional RTC, geração de DANFSe PDF e entregas comerciais dependem de pagamento confirmado via Mercado Pago.</li>
       </ul>
       <h2>3. Sem Fidelidade e Arrependimento em 7 Dias (Art. 49 do CDC)</h2>
