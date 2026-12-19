@@ -161,9 +161,92 @@
     }
   }
 
+  // Home 3D EN translation: isolated to the public root, never rewrites prices/providers.
+  var HOME_EN_PAIRS = [
+    ['GAIA NEMISIS — Inteligência corporativa, automação e produtos digitais.', 'GAIA NEMISIS — Corporate intelligence, automation and digital products.'],
+    ['Inteligência corporativa moldada em', 'Corporate intelligence shaped by'],
+    ['precisão e', 'precision and'],
+    ['execução.', 'execution.'],
+    ['01 · ECOSSISTEMA AUTÔNOMO EM ESCALA REAL', '01 · AUTONOMOUS ECOSYSTEM AT REAL SCALE'],
+    ['orquestra 13 agentes especializados, GAIA TAX calcula a Reforma Tributária com motores oficiais RFB em tempo real e Pandora One unifica criação, código e operação.', 'orchestrates 13 specialized agents, GAIA TAX calculates the Tax Reform with official RFB engines in real time and Pandora One unifies creation, code and operations.'],
+    ['Agentes Operacionais', 'Operational Agents'],
+    ['Motores Fiscais (Regular · Simples · DANFSe)', 'Tax Engines (Regular · Simples · DANFSe)'],
+    ['10 chamadas grátis', '10 free calls'],
+    ['Planos Studio', 'Studio Plans'],
+    ['Criar Conta', 'Create Account'],
+    ['Baixar App', 'Download App'],
+    ['Som ativo', 'Sound on'],
+    ['Explorar livremente', 'Explore freely'],
+    ['Assinar GAIA TAX', 'Subscribe to GAIA TAX'],
+    ['Abrir Workspace Tributário', 'Open Tax Workspace'],
+    ['Termos de Uso', 'Terms of Use'],
+    ['Política de Privacidade (LGPD)', 'Privacy Policy (LGPD)'],
+    ['GAIA TAX — Inteligência Tributária para Contadores e Advocacia', 'GAIA TAX — Tax Intelligence for Accountants and Law Firms'],
+    ['Ativar plano gratuito', 'Activate free plan']
+  ];
+
+  function translateHomeText(root) {
+    if (activeLang !== 'en' || !root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      var value = node.nodeValue;
+      if (!value || !value.trim()) continue;
+      var translated = value;
+      for (var i = 0; i < HOME_EN_PAIRS.length; i++) {
+        translated = translated.split(HOME_EN_PAIRS[i][0]).join(HOME_EN_PAIRS[i][1]);
+      }
+      if (translated !== value) node.nodeValue = translated;
+    }
+    var title = document.querySelector('title');
+    if (title) {
+      var t = title.textContent;
+      for (var j = 0; j < HOME_EN_PAIRS.length; j++) {
+        t = t.split(HOME_EN_PAIRS[j][0]).join(HOME_EN_PAIRS[j][1]);
+      }
+      title.textContent = t;
+    }
+    var description = document.querySelector('meta[name="description"]');
+    if (description) {
+      var d = description.getAttribute('content') || '';
+      for (var k = 0; k < HOME_EN_PAIRS.length; k++) {
+        d = d.split(HOME_EN_PAIRS[k][0]).join(HOME_EN_PAIRS[k][1]);
+      }
+      if (d) description.setAttribute('content', d);
+    }
+  }
+
+  function initHomeI18n() {
+    if (activeLang !== 'en') return;
+    var path = global.location.pathname || '/';
+    if (path !== '/' && path !== '/index.html') return;
+    if (!document.body) return;
+    translateHomeText(document.body);
+    try {
+      var observer = new MutationObserver(function (records) {
+        for (var i = 0; i < records.length; i++) {
+          for (var j = 0; j < records[i].addedNodes.length; j++) {
+            var added = records[i].addedNodes[j];
+            if (added.nodeType === 3) {
+              var v = added.nodeValue;
+              for (var k = 0; k < HOME_EN_PAIRS.length; k++) {
+                v = v.split(HOME_EN_PAIRS[k][0]).join(HOME_EN_PAIRS[k][1]);
+              }
+              if (v !== added.nodeValue) added.nodeValue = v;
+            } else if (added.nodeType === 1) {
+              translateHomeText(added);
+            }
+          }
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    } catch (_) {}
+  }
+
   function init() {
     renderSingleSelector();
     preservePageLinkLang();
+    initHomeI18n();
   }
 
   if (document.readyState === 'loading') {
