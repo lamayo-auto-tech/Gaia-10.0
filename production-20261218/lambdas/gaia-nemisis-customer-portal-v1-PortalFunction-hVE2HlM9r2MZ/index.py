@@ -723,7 +723,7 @@ def _extra_checkout(event,body):
  return body
 
 _LEGAL_NOTE='<p><strong>Informative English translation.</strong> The Portuguese version is the official, prevailing text in case of any divergence. <a href="?lang=pt">Read the official Portuguese version</a>.</p>'
-_TERMS_EN=_LEGAL_NOTE+"""<h2>1. Purpose and Acceptance</h2><p>These Terms of Use govern access to and use of the digital services provided at <strong>gaia.lamayoai.com</strong> — including the <strong>GAIA NEMISIS</strong> portal (digital projects and services), <strong>GAIA TAX</strong> (tax transparency, simulations and fiscal analysis) and <strong>Pandora One</strong> (private local execution environment) — developed by <strong>USA-E GROUP</strong>, CNPJ 40.841.207/0001-08.</p><p>By completing registration, ticking the consent box or subscribing to any plan, the user declares that they have read these Terms in full and agree with them and with the <a href="/privacidade.html?lang=en">Privacy Policy</a>.</p><h2>2. Plans, Developer Core &amp; Antigravity Limits and Payment</h2><ul><li><strong>Visitor and Free (R$ 0), Starter (R$ 39.90/month) and Pro (R$ 79.90/month) plans:</strong> access to the consultative chat and combined use of up to <strong>10 calls/day</strong> in the <em>Developer Core</em> and <em>Antigravity</em> modules, to preserve the shared infrastructure.</li><li><strong>Studio plan (R$ 149.90/month) and paid GAIA TAX subscribers (R$ 49.90 to R$ 599.90/month):</strong> limit increased to <strong>400 calls/day on Studio and 300/day on paid GAIA TAX</strong>. Starter: <strong>50 calls/day</strong>; Pro: <strong>150 calls/day</strong>.</li><li><strong>Commercial execution &amp; paid deliveries:</strong> the free chat before contracting is strictly consultative. Custom projects, delivery packages authenticated by SHA-256, NF-e XML audits and paid integrations are executed only after payment confirmation through the official gateways.</li></ul><h2>3. Cancellation, No Lock-in and Right of Withdrawal (Consumer Defense Code)</h2><p>Recurring subscriptions have <strong>no lock-in period</strong> and may be cancelled directly in the Client Area or GAIA TAX Workspace, keeping access active until the end of the cycle already paid. In compliance with the Brazilian Consumer Defense Code, the user may request a full refund within <strong>7 calendar days</strong> of the first payment, provided there has been no substantial use or delivery of the contracted service.</p><h2>4. Tax Transparency and Technical Limits — GAIA TAX</h2><p><strong>GAIA TAX</strong> calculations (CBS/IBS/IS Regular Regime v1.7.3, Simples Nacional v1.0.2 and DANFSe generator v1.0.0) use databases and open-source engines published under the <strong>MIT License</strong>, with references to Brazil's 2023 tax reform. Results are <strong>simulations for transparency purposes</strong> and do not replace official tax filing, which remains the responsibility of the taxpayer or their accountant.</p><h2>5. Intellectual Property and Acceptable Use (Software Law)</h2><p>Under the <strong>Brazilian Software Law (Law No. 9,609/1998)</strong> and the <strong>Copyright Law (Law No. 9,610/1998)</strong>, the source code, trademarks and platform infrastructure belong to their respective owners. Access to the workspace does not transfer any ownership rights.</p><p>It is strictly prohibited to use any platform module to create malware, carry out cyberattacks, attempt privilege escalation, commit billing fraud, or send third-party banking data, CPF numbers or passwords.</p><h2>6. Privacy, Logs and Jurisdiction</h2><p>Personal data processing complies with the <strong>LGPD (Law No. 13,709/2018)</strong>, and application access records are kept confidential for the legal period set out in <strong>Article 15 of the Brazilian Civil Rights Framework for the Internet (Law No. 12,965/2014)</strong>. Any disputes shall be resolved in the courts of <strong>São José do Rio Preto/SP, Brazil</strong>.</p><p style="margin-top:20px;"><a href="/privacidade.html?lang=en">Read the Privacy Policy (LGPD)</a> · <a href="/cadastro.html">Back to Registration</a> · <a href="/assinaturas?lang=en">View Plans</a></p>"""
+_TERMS_EN=_LEGAL_NOTE+"""<h2>1. Purpose and Acceptance</h2><p>These Terms of Use govern access to and use of the digital services provided at <strong>gaia.lamayoai.com</strong> — including the <strong>GAIA NEMISIS</strong> portal (digital projects and services), <strong>GAIA TAX</strong> (tax transparency, simulations and fiscal analysis) and <strong>Pandora One</strong> (private local execution environment) — developed by <strong>USA-E GROUP</strong>, CNPJ 40.841.207/0001-08.</p><p>By completing registration, ticking the consent box or subscribing to any plan, the user declares that they have read these Terms in full and agree with them and with the <a href="/privacidade.html?lang=en">Privacy Policy</a>.</p><h2>2. Plans, Developer Core &amp; Antigravity Limits and Payment</h2><ul><li><strong>Visitor and Free (R$ 0):</strong> up to <strong>10 calls total</strong> in Developer Core and Antigravity. This is a lifetime introductory allowance, not a daily quota.</li><li><strong>Starter:</strong> up to <strong>50 calls/day</strong> in Developer Core and Antigravity.</li><li><strong>Pro:</strong> up to <strong>150 calls/day</strong> in Developer Core and Antigravity.</li><li><strong>Studio:</strong> up to <strong>400 calls/day</strong> in Developer Core and Antigravity.</li><li><strong>Paid GAIA TAX subscribers:</strong> up to <strong>300 calls/day</strong> in Developer Core and Antigravity, according to the active subscription.</li><li><strong>Payment provider:</strong> Stripe for subscriptions and payments on the English-language experience.</li><li><strong>Commercial execution &amp; paid deliveries:</strong> the free chat before contracting is strictly consultative. Custom projects, delivery packages authenticated by SHA-256, NF-e XML audits and paid integrations are executed only after payment confirmation through the official gateways.</li></ul><h2>3. Cancellation, No Lock-in and Right of Withdrawal (Consumer Defense Code)</h2><p>Recurring subscriptions have <strong>no lock-in period</strong> and may be cancelled directly in the Client Area or GAIA TAX Workspace, keeping access active until the end of the cycle already paid. In compliance with the Brazilian Consumer Defense Code, the user may request a full refund within <strong>7 calendar days</strong> of the first payment, provided there has been no substantial use or delivery of the contracted service.</p><h2>4. Tax Transparency and Technical Limits — GAIA TAX</h2><p><strong>GAIA TAX</strong> calculations (CBS/IBS/IS Regular Regime v1.7.3, Simples Nacional v1.0.2 and DANFSe generator v1.0.0) use databases and open-source engines published under the <strong>MIT License</strong>, with references to Brazil's 2023 tax reform. Results are <strong>simulations for transparency purposes</strong> and do not replace official tax filing, which remains the responsibility of the taxpayer or their accountant.</p><h2>5. Intellectual Property and Acceptable Use (Software Law)</h2><p>Under the <strong>Brazilian Software Law (Law No. 9,609/1998)</strong> and the <strong>Copyright Law (Law No. 9,610/1998)</strong>, the source code, trademarks and platform infrastructure belong to their respective owners. Access to the workspace does not transfer any ownership rights.</p><p>It is strictly prohibited to use any platform module to create malware, carry out cyberattacks, attempt privilege escalation, commit billing fraud, or send third-party banking data, CPF numbers or passwords.</p><h2>6. Privacy, Logs and Jurisdiction</h2><p>Personal data processing complies with the <strong>LGPD (Law No. 13,709/2018)</strong>, and application access records are kept confidential for the legal period set out in <strong>Article 15 of the Brazilian Civil Rights Framework for the Internet (Law No. 12,965/2014)</strong>. Any disputes shall be resolved in the courts of <strong>São José do Rio Preto/SP, Brazil</strong>.</p><p style="margin-top:20px;"><a href="/privacidade.html?lang=en">Read the Privacy Policy (LGPD)</a> · <a href="/cadastro.html">Back to Registration</a> · <a href="/assinaturas?lang=en">View Plans</a></p>"""
 _PRIV_EN=_LEGAL_NOTE+"""<h2>1. Data Controller and Purpose</h2><p><strong>USA-E GROUP</strong>, CNPJ 40.841.207/0001-08, is the controller of personal data collected at <strong>gaia.lamayoai.com</strong> (GAIA NEMISIS, GAIA TAX and Pandora One), in compliance with the <strong>Brazilian General Data Protection Law — LGPD (Law No. 13,709/2018)</strong>. Data is processed to create and manage accounts, deliver contracted services, process payments, provide support and comply with legal obligations.</p><h2>2. Data Collected</h2><ul><li><strong>Registration:</strong> name, email, phone/WhatsApp and, where required for billing, CPF/CNPJ.</li><li><strong>Payments:</strong> processed by the official gateways; full card data is not stored on our servers.</li><li><strong>Use of the platform:</strong> access logs (IP, date/time, user agent), projects, files and tax simulations submitted by the user.</li><li><strong>Support:</strong> messages exchanged through the Client Area chat and email.</li></ul><h2>3. Legal Bases and Sharing</h2><p>Processing relies on contract performance, legal obligation, legitimate interest and, where applicable, consent. Data is shared only with providers essential to the service (cloud hosting, payment gateways and email), bound by confidentiality and security duties. We do not sell personal data.</p><h2>4. Pandora One and Local Processing</h2><p>Pandora One runs in a private local environment (loopback), without automatically sending your prompts or XML files to train third-party public commercial models. Even so, we recommend not entering sensitive third-party personal data, CPF numbers, Pix keys or passwords in chat boxes.</p><h2>5. Cybersecurity, Encryption and Retention</h2><p>Cloud storage volumes operate with encryption at rest (AES-256/KMS), external traffic exclusively over HTTPS/TLS, and access restricted by authentication and audit logs. Documents and simulations remain available in the Client Area while the account or subscription is active, plus the legal retention periods. Invoices and payment records are kept for the fiscal period required by law.</p><h2>6. Data Subject Rights (LGPD Article 18)</h2><p>You may request at any time, free of charge and easily, by emailing <a href="mailto:usaesuporte@gmail.com">usaesuporte@gmail.com</a> or through Client Area support:</p><ul><li>Confirmation of processing and full access to registered data;</li><li>Correction of incomplete, inaccurate or outdated data;</li><li>Anonymization, blocking or deletion of unnecessary data or data processed in non-compliance;</li><li>Data portability and review of any automated decisions;</li><li>Withdrawal of consent and account deletion (subject to legal retention duties).</li></ul><p style="margin-top:20px;"><a href="/termos.html?lang=en">Read the Terms of Use</a> · <a href="/cadastro.html">Back to Registration</a> · <a href="/cliente.html?lang=en">Client Area</a></p>"""
 def _extra_portal(event,body):
  path=_fix2_path(event);lang=_fix2_lang(event)
@@ -2425,3 +2425,82 @@ def handler(event,context):
     except Exception:pass
     return resp
 
+
+
+# Final response normalization and canonical PT terms quotas.
+import base64 as _gaia_b64_final
+import re as _gaia_re_final
+
+def _gaia_decode_text_response(resp):
+    if not isinstance(resp, dict):
+        return resp
+    headers = resp.get("headers") or {}
+    ctype = ""
+    for key, value in headers.items():
+        if str(key).lower() == "content-type":
+            ctype = str(value).lower()
+            break
+    textual = any(token in ctype for token in (
+        "application/json", "+json", "text/", "javascript",
+        "application/xml", "image/svg+xml",
+    ))
+    body = resp.get("body")
+    if not textual or not resp.get("isBase64Encoded") or not isinstance(body, str):
+        return resp
+    try:
+        decoded = _gaia_b64_final.b64decode(body, validate=True).decode("utf-8")
+    except Exception:
+        return resp
+    result = dict(resp)
+    result["body"] = decoded
+    result["isBase64Encoded"] = False
+    clean_headers = dict(headers)
+    for key in list(clean_headers):
+        if str(key).lower() == "content-length":
+            clean_headers.pop(key, None)
+    result["headers"] = clean_headers
+    return result
+
+_GAIA_FINAL_PREV = handler
+def handler(event, context):
+    resp = _GAIA_FINAL_PREV(event, context)
+    try:
+        resp = _gaia_decode_text_response(resp)
+        path = str((event or {}).get("rawPath") or (event or {}).get("path") or "")
+        query = str((event or {}).get("rawQueryString") or "")
+        params = (event or {}).get("queryStringParameters") or {}
+        lang = "en" if "lang=en" in query or params.get("lang") == "en" else "pt"
+        if isinstance(resp, dict) and path in ("/termos.html", "/termos") and isinstance(resp.get("body"), str):
+            body = resp["body"]
+            if lang == "pt":
+                pt_quota = (
+                    '<li><strong>Visitante e Free:</strong> até <strong>10 chamadas no total</strong> '
+                    'nos módulos Developer Core e Antigravity. A cota não é diária.</li>'
+                    '<li><strong>Starter:</strong> até <strong>50 chamadas por dia</strong> '
+                    'nos módulos Developer Core e Antigravity.</li>'
+                    '<li><strong>Pro:</strong> até <strong>150 chamadas por dia</strong> '
+                    'nos módulos Developer Core e Antigravity.</li>'
+                    '<li><strong>Studio:</strong> até <strong>400 chamadas por dia</strong> '
+                    'nos módulos Developer Core e Antigravity.</li>'
+                    '<li><strong>Assinantes GAIA TAX pagos:</strong> até <strong>300 chamadas por dia</strong> '
+                    'no Developer Core e Antigravity, conforme a assinatura ativa.</li>'
+                    '<li><strong>Provedor de pagamento:</strong> Mercado Pago para contratação e cobrança '
+                    'na experiência em português.</li>'
+                )
+                pattern = r'<li><strong>Visitante, Free, Starter e Pro:</strong>.*?</li>\s*<li><strong>Studio[^<]*.*?</li>'
+                body, count = _gaia_re_final.subn(pattern, pt_quota, body, count=1, flags=_gaia_re_final.S)
+                if count == 0 and "Visitante, Free, Starter e Pro" in body:
+                    body = body.replace("Visitante, Free, Starter e Pro", "Visitante e Free, Starter e Pro")
+            resp = dict(resp)
+            resp["body"] = body
+            resp["isBase64Encoded"] = False
+            headers = dict(resp.get("headers") or {})
+            for key in list(headers):
+                if str(key).lower() == "content-length":
+                    headers.pop(key, None)
+            resp["headers"] = headers
+    except Exception:
+        pass
+    return resp
+
+lambda_handler = handler
