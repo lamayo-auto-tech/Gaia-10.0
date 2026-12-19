@@ -2557,7 +2557,7 @@ def handler(event, context):
                     body = body.replace(old, new)
             if path in ("/planos", "/planos/", "/contratar", "/contratar/", "/assinaturas", "/assinaturas/"):
                 body = _gaia_visible_re.sub(
-                    r'<script\\b(?=[^>]*\\bsrc=["\\']/(?:gaia-planos-cliente-20261215\\.js)[^"\\']*["\\'])[^>]*>\\s*</script>',
+                    r'<script[^>]*src="/gaia-planos-cliente-20261215\\.js[^"]*"[^>]*>\\s*</script>',
                     '',
                     body,
                     flags=_gaia_visible_re.I,
