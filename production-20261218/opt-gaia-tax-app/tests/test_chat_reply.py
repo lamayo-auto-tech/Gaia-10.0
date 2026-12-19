@@ -12,7 +12,7 @@ class SanitizeReplyNeverEmptyTests(unittest.TestCase):
         self.assertEqual(sanitize_reply_never_empty("", "Resposta segura"), "Resposta segura")
 
     def test_uses_fallback_for_whitespace_reply(self):
-        self.assertEqual(sanitize_reply_never_empty("   \n", "Resposta segura"), "Resposta segura")
+        self.assertEqual(sanitize_reply_never_empty("   \t", "Resposta segura"), "Resposta segura")
 
     def test_uses_default_when_both_are_empty(self):
         self.assertTrue(sanitize_reply_never_empty("", "").strip())
