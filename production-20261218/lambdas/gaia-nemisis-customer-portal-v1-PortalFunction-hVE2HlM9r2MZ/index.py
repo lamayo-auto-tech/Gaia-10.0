@@ -2521,3 +2521,58 @@ def handler(event, context):
     return resp
 
 lambda_handler = handler
+
+
+# Final visible EN quotas and removal of the dormant plans script from rendered pages.
+import re as _gaia_visible_re
+_GAIA_VISIBLE_PREV = handler
+_GAIA_VISIBLE_QUOTAS = [
+    ("10 chamadas no total", "10 calls total"),
+    ("10 chamadas combinadas", "10 combined calls"),
+    ("10 calls/day", "10 calls total"),
+    ("50 chamadas/dia", "50 calls/day"),
+    ("150 chamadas/dia", "150 calls/day"),
+    ("400 chamadas/dia", "400 calls/day"),
+    ("300 chamadas/dia", "300 calls/day"),
+    ("Cota única de entrada, não diária, para experimentar Developer Core e Antigravity em projetos próprios, sem acesso administrativo.", "One-time introductory allowance, not daily, to try Developer Core and Antigravity on your own projects, without administrative access."),
+    ("Cota diária do Developer Core e Antigravity para projetos próprios.", "Daily Developer Core and Antigravity allowance for your own projects."),
+    ("Cota diária ampliada do Developer Core e Antigravity para projetos próprios.", "Expanded daily Developer Core and Antigravity allowance for your own projects."),
+    ("Cota diária com execução robusta e sandbox pessoal, isolado da administração da infraestrutura GAIA.", "Daily allowance with robust execution and a personal sandbox, isolated from GAIA infrastructure administration."),
+    ("Cota diária vinculada à assinatura GAIA TAX ativa.", "Daily allowance linked to an active GAIA TAX subscription."),
+    ("Assinatura recorrente via Mercado Pago com liberação automática após confirmação de pagamento.", "Recurring subscription via Stripe, with automatic access after payment confirmation."),
+    ("Mercado Pago", "Stripe"),
+]
+def handler(event, context):
+    resp = _GAIA_VISIBLE_PREV(event, context)
+    try:
+        ev = event or {}
+        path = str(ev.get("rawPath") or ev.get("path") or ((ev.get("requestContext") or {}).get("http") or {}).get("path") or "")
+        query = str(ev.get("rawQueryString") or "")
+        params = ev.get("queryStringParameters") or {}
+        lang = "en" if "lang=en" in query or params.get("lang") == "en" else "pt"
+        if isinstance(resp, dict) and isinstance(resp.get("body"), str):
+            body = resp["body"]
+            if lang == "en" and (path in ("/planos", "/planos/", "/contratar", "/contratar/", "/assinaturas", "/assinaturas/", "/termos.html", "/termos", "/tax", "/tax/")):
+                for old, new in _GAIA_VISIBLE_QUOTAS:
+                    body = body.replace(old, new)
+            if path in ("/planos", "/planos/", "/contratar", "/contratar/", "/assinaturas", "/assinaturas/"):
+                body = _gaia_visible_re.sub(
+                    r'<script\\b(?=[^>]*\\bsrc=["\\']/(?:gaia-planos-cliente-20261215\\.js)[^"\\']*["\\'])[^>]*>\\s*</script>',
+                    '',
+                    body,
+                    flags=_gaia_visible_re.I,
+                )
+            if body != resp["body"]:
+                resp = dict(resp)
+                resp["body"] = body
+                resp["isBase64Encoded"] = False
+                headers = dict(resp.get("headers") or {})
+                for key in list(headers):
+                    if str(key).lower() in ("content-length", "content-encoding"):
+                        headers.pop(key, None)
+                if lang == "en":
+                    headers["content-language"] = "en"
+                resp["headers"] = headers
+    except Exception:
+        pass
+    return resp
