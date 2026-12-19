@@ -284,14 +284,29 @@ def render_public_home(plans: list[dict[str, Any]], sales_enabled: bool, *, acti
       <h2 style="margin-top:8px;">Limites de Engenharia IA (Pandora One) por Categoria de Assinatura</h2>
       <div class="tx-tier-compare">
         <article class="tx-card">
-          <span class="tx-badge">VISITANTE · FREE · STARTER · PRO</span>
-          <h3>10 chamadas combinadas</h3>
-          <p class="tx-muted">Acesso inicial para experimentar <strong>Developer Core</strong> e <strong>Antigravity</strong> no Pandora One (projetos e código do próprio usuário, sem acesso administrativo). Ao atingir 10 chamadas, exibe convite para assinatura superior.</p>
+          <span class="tx-badge">VISITANTE · FREE</span>
+          <h3>10 chamadas no total</h3>
+          <p class="tx-muted">Cota única de entrada, não diária, para experimentar Developer Core e Antigravity em projetos próprios, sem acesso administrativo.</p>
+        </article>
+        <article class="tx-card">
+          <span class="tx-badge">STARTER</span>
+          <h3>50 chamadas/dia</h3>
+          <p class="tx-muted">Cota diária do Developer Core e Antigravity para projetos próprios.</p>
+        </article>
+        <article class="tx-card">
+          <span class="tx-badge">PRO</span>
+          <h3>150 chamadas/dia</h3>
+          <p class="tx-muted">Cota diária ampliada do Developer Core e Antigravity para projetos próprios.</p>
         </article>
         <article class="tx-card tx-card-featured">
-          <span class="tx-badge tx-badge-ok">STUDIO (R$ 149,90/mês) &amp; ASSINANTES GAIA TAX</span>
-          <h3>300 chamadas/dia + Execução Robusta</h3>
-          <p class="tx-muted">Cota diária ampla de <strong>300 chamadas/dia</strong>, janela de contexto estendida, leitura de anexos de código e geração robusta de projetos no sandbox pessoal do usuário (isolado da administração da infraestrutura GAIA).</p>
+          <span class="tx-badge tx-badge-ok">STUDIO</span>
+          <h3>400 chamadas/dia</h3>
+          <p class="tx-muted">Cota diária com execução robusta e sandbox pessoal, isolado da administração da infraestrutura GAIA.</p>
+        </article>
+        <article class="tx-card">
+          <span class="tx-badge tx-badge-ok">GAIA TAX PAGO</span>
+          <h3>300 chamadas/dia</h3>
+          <p class="tx-muted">Cota diária vinculada à assinatura GAIA TAX ativa.</p>
         </article>
       </div>
     </section>
