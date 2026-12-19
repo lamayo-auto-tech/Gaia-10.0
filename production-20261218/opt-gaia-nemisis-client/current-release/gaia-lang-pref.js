@@ -204,6 +204,14 @@
     ["Explorar livremente", "Explore freely"],
     ["ABRINDO CAIXA DE PANDORA", "OPENING PANDORA'S BOX"],
     ["Pular introdução →", "Skip intro →"],
+    ["Pular introdução", "Skip intro"],
+    ["Área", "Area"],
+    ["chamadas gratuitas", "free calls"],
+    ["Explorar", "Explore"],
+    ["CONTATO & ATIVAÇÃO IMEDIATA", "CONTACT & INSTANT ACTIVATION"],
+    ["EXPERIÊNCIA INTERATIVA & COLABORAÇÃO", "INTERACTIVE EXPERIENCE & COLLABORATION"],
+    ["TECNOLOGIA & ENGENHARIA FISCAL", "TAX TECHNOLOGY & ENGINEERING"],
+    ["ECOSSISTEMA AUTÔNOMO EM ESCALA REAL", "AUTONOMOUS ECOSYSTEM AT REAL SCALE"],
   ];
 
   function translateHomeText(root) {
