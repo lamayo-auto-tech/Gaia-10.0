@@ -444,5 +444,86 @@ document.addEventListener('DOMContentLoaded',init);else init();
 }catch(e){}})();
 /* gaia-lote5-home-mobile-en v1 END */
 </script>
+
+<script>
+/* gaia-experiencia-i18n-v1: tradução da experiência 3D dinâmica */
+(function () {
+  'use strict';
+  try {
+    var path = location.pathname.replace(/\\/+$/, '') || '/';
+    if (path !== '/tax/experiencia' && path !== '/tax/experiencia/index.html') return;
+    var q = new URLSearchParams(location.search).get('lang');
+    var lang = (q === 'pt' || q === 'en') ? q : null;
+    if (!lang) {
+      try {
+        var saved = localStorage.getItem('gaia_lang') || localStorage.getItem('gaia-lang-v1') || localStorage.getItem('gaia-lang');
+        if (saved === 'pt' || saved === 'en') lang = saved;
+      } catch (_) {}
+    }
+    lang = lang || 'pt';
+    document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
+    if (lang !== 'en') return;
+    var pairs = [
+      ['ABRINDO CAIXA DE PANDORA', "OPENING PANDORA'S BOX"],
+      ['Pular introdução →', 'Skip intro →'],
+      ['01 · Ecossistema Autônomo em Escala Real', '01 · Autonomous Ecosystem at Real Scale'],
+      ['Inteligência corporativa moldada em', 'Corporate intelligence shaped by'],
+      ['precisão e execução.', 'precision and execution.'],
+      ['02 · Tecnologia & Engenharia Fiscal', '02 · Tax Technology & Engineering'],
+      ['Motores CBS, IBS e IS auditáveis em loopback isolado.', 'Auditable CBS, IBS, and IS engines in an isolated loopback environment.'],
+      ['03 · Experiência Interativa & Colaboração', '03 · Interactive Experience & Collaboration'],
+      ['04 · Contato & Ativação Imediata', '04 · Contact & Instant Activation'],
+      ['Pronto para operar do rascunho à entrega assinada.', 'Ready to go from first draft to signed delivery.'],
+      ['Criar Conta', 'Create Account'], ['Baixar App', 'Download App'],
+      ['Som ativo', 'Sound on'], ['Área do Cliente', 'Customer Area'],
+      ['Explorar livremente', 'Explore freely'], ['Pular introdução', 'Skip intro'],
+      ['ECOSSISTEMA AUTÔNOMO EM ESCALA REAL', 'AUTONOMOUS ECOSYSTEM AT REAL SCALE'],
+      ['TECNOLOGIA & ENGENHARIA FISCAL', 'TAX TECHNOLOGY & ENGINEERING'],
+      ['EXPERIÊNCIA INTERATIVA & COLABORAÇÃO', 'INTERACTIVE EXPERIENCE & COLLABORATION'],
+      ['CONTATO & ATIVAÇÃO IMEDIATA', 'CONTACT & INSTANT ACTIVATION'],
+      ['WebGL, OffscreenCanvas e presença em tempo real no navegador.', 'WebGL, OffscreenCanvas, and real-time presence in your browser.'],
+      ['Conformidade Legal Brasil:', 'Brazilian Legal Compliance:'],
+      ['Termos de Uso', 'Terms of Use'], ['Política de Privacidade (LGPD)', 'Privacy Policy (LGPD)']
+    ];
+    function translate(root) {
+      if (!root) return;
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      var node;
+      while ((node = walker.nextNode())) {
+        if (!node.nodeValue || !node.nodeValue.trim()) continue;
+        var next = node.nodeValue;
+        for (var i = 0; i < pairs.length; i++) next = next.split(pairs[i][0]).join(pairs[i][1]);
+        if (next !== node.nodeValue) node.nodeValue = next;
+      }
+      if (root.querySelectorAll) root.querySelectorAll('[aria-label],[title],[placeholder]').forEach(function (el) {
+        ['aria-label','title','placeholder'].forEach(function (attr) {
+          var value = el.getAttribute(attr); if (!value) return;
+          for (var i = 0; i < pairs.length; i++) value = value.split(pairs[i][0]).join(pairs[i][1]);
+          el.setAttribute(attr, value);
+        });
+      });
+    }
+    function start() {
+      if (!document.body) return;
+      translate(document.body);
+      try { new MutationObserver(function (records) {
+        records.forEach(function (record) {
+          record.addedNodes.forEach(function (node) {
+            if (node.nodeType === 1) translate(node);
+            else if (node.nodeType === 3 && node.nodeValue) {
+              var value = node.nodeValue;
+              for (var i = 0; i < pairs.length; i++) value = value.split(pairs[i][0]).join(pairs[i][1]);
+              if (value !== node.nodeValue) node.nodeValue = value;
+            }
+          });
+        });
+      }).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (_) {}
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+    else start();
+  } catch (_) {}
+})();
+</script>
+
 </body>
 </html>
