@@ -612,7 +612,10 @@ function validateClientChatStart(response, data) {
     if (!response.ok) throw new Error(sanitizeClientChatText(data.error, 120) || ("CHAT_START_HTTP_" + response.status));
     if (typeof data.job_id === "string" && /^[a-f0-9]{24,64}$/i.test(data.job_id) &&
         ["queued", "running", "pending"].includes(String(data.status || "queued"))) return "job";
-    if (data.status === "completed" && typeof data.reply === "string") return "completed";
+    if (data.status === "completed" && typeof data.reply === "string") {
+        if (data.reply.trim()) return "completed";
+        throw new Error("CHAT_START_EMPTY_REPLY");
+    }
     if (data.ok === true && typeof data.reply === "string" && data.reply.trim()) return "completed";
     throw new Error("CHAT_START_INVALID");
 }
@@ -757,7 +760,10 @@ if ($("client-ai-form")) {
                 if (!completed) throw new Error("CHAT_TIMEOUT");
             }
 
-            const rep = sanitizeClientChatText(mode === "completed" ? data.reply : fullRep, 12000);
+            const finalReply = mode === "completed"
+                ? data.reply
+                : (fullRep || (data && typeof data.reply === "string" ? data.reply : ""));
+            const rep = sanitizeClientChatText(finalReply, 12000);
             if (!rep) throw new Error("CHAT_EMPTY_REPLY");
             CLIENT_CHAT_STATE.history = normalizeClientChatHistory([
                 ...CLIENT_CHAT_STATE.history,
