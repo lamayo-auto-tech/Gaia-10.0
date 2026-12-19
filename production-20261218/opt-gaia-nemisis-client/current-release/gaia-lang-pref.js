@@ -161,9 +161,121 @@
     }
   }
 
+  // Home 3D EN translation: isolated to the public root, never rewrites prices/providers.
+  var HOME_EN_PAIRS = [
+    ["GAIA · NEMISIS & TAX", "GAIA · NEMISIS & TAX"],
+    ["Planos Studio", "Studio Plans"],
+    ["Criar Conta", "Create Account"],
+    ["Baixar App", "Download App"],
+    ["Som ativo", "Sound on"],
+    ["01 · ECOSSISTEMA AUTÔNOMO EM ESCALA REAL", "01 · AUTONOMOUS ECOSYSTEM AT REAL SCALE"],
+    ["Inteligência corporativa moldada em", "Corporate intelligence shaped by"],
+    ["precisão e execução.", "precision and execution."],
+    ["GAIA-NEMISIS orquestra 13 agentes especializados, GAIA TAX calcula a Reforma Tributária com motores oficiais RFB em tempo real e Pandora One unifica criação, código e operação.", "GAIA-NEMISIS orchestrates 13 specialized agents, GAIA TAX calculates Brazil's Tax Reform with official RFB engines in real time, and Pandora One unifies creation, code, and operations."],
+    ["13 Agentes Operacionais", "13 Operational Agents"],
+    ["3 Motores Fiscais (Regular · Simples · DANFSe)", "3 Tax Engines (Regular · Simples · DANFSe)"],
+    ["Pandora One Developer & Antigravity", "Pandora One Developer & Antigravity"],
+    ["Testar Pandora One (10 chamadas grátis)", "Try Pandora One (10 free calls)"],
+    ["Explorar Assinaturas", "Explore Plans"],
+    ["02 · TECNOLOGIA & ENGENHARIA FISCAL", "02 · TAX TECHNOLOGY & ENGINEERING"],
+    ["Motores CBS, IBS e IS auditáveis em loopback isolado.", "Auditable CBS, IBS, and IS engines in an isolated loopback environment."],
+    ["Simule o Regime Regular 1.7.3, o Simples Nacional 1.0.2 e gere PDFs oficiais DANFSe 1.0.0 em milissegundos, com validação XXE, dossiês SHA-256 e base local sincronizada à Receita Federal (Licença MIT).", "Simulate Regular Regime 1.7.3 and Simples Nacional 1.0.2, and generate official DANFSe 1.0.0 PDFs in milliseconds, with XXE validation, SHA-256 audit dossiers, and a local database synchronized with Brazil's Federal Revenue Service (MIT License)."],
+    ["XML NF-e 55 em lote", "Batch NF-e 55 XML"],
+    ["DANFSe 1.0.0 Go PDF", "DANFSe 1.0.0 Go PDF"],
+    ["Studio & TAX 300 req/dia Dev + Antigravity", "Studio & TAX 300 req/day Dev + Antigravity"],
+    ["Assinar GAIA TAX", "Subscribe to GAIA TAX"],
+    ["Abrir Workspace Tributário", "Open Tax Workspace"],
+    ["03 · EXPERIÊNCIA INTERATIVA & COLABORAÇÃO", "03 · INTERACTIVE EXPERIENCE & COLLABORATION"],
+    ["WebGL, OffscreenCanvas e presença em tempo real no navegador.", "WebGL, OffscreenCanvas, and real-time presence in your browser."],
+    ["Desbloqueie Developer Core e Antigravity para seus projetos: visitantes começam com 10 chamadas gratuitas e assinantes Studio ou GAIA TAX evoluem para fluxos robustos, maior contexto e 300 execuções diárias.", "Unlock Developer Core and Antigravity for your projects: visitors start with 10 free calls, while Studio and GAIA TAX subscribers get robust workflows, larger context, and 300 daily executions."],
+    ["Worker OffscreenCanvas P2P", "OffscreenCanvas P2P Worker"],
+    ["Presença Sincronia instantânea", "Presence · Instant synchronization"],
+    ["Isolamento zero impacto na infra", "Isolation · Zero infrastructure impact"],
+    ["Criar Conta e Testar Agora", "Create an Account and Try It Now"],
+    ["Área do Cliente", "Customer Area"],
+    ["04 · CONTATO & ATIVAÇÃO IMEDIATA", "04 · CONTACT & INSTANT ACTIVATION"],
+    ["Pronto para operar do rascunho à entrega assinada.", "Ready to go from first draft to signed delivery."],
+    ["Assinatura sem fidelidade, ativação imediata pós-pagamento e suporte conversacional natural 24/7 em português, com total transparência sob a LGPD, Marco Civil da Internet e Código de Defesa do Consumidor.", "No long-term commitment, instant activation after payment, and natural 24/7 conversational support in Portuguese, with full transparency under Brazil's LGPD, Internet Civil Framework, and Consumer Protection Code."],
+    ["Contratar Plano Agora", "Choose a Plan Now"],
+    ["Comparar Benefícios", "Compare Benefits"],
+    ["Conformidade Legal Brasil:", "Brazilian Legal Compliance:"],
+    ["Termos de Uso", "Terms of Use"],
+    ["Política de Privacidade (LGPD)", "Privacy Policy (LGPD)"],
+    ["Explorar livremente", "Explore freely"],
+    ["ABRINDO CAIXA DE PANDORA", "OPENING PANDORA'S BOX"],
+    ["Pular introdução →", "Skip intro →"],
+    ["Pular introdução", "Skip intro"],
+    ["Área", "Area"],
+    ["chamadas gratuitas", "free calls"],
+    ["Explorar", "Explore"],
+    ["CONTATO & ATIVAÇÃO IMEDIATA", "CONTACT & INSTANT ACTIVATION"],
+    ["EXPERIÊNCIA INTERATIVA & COLABORAÇÃO", "INTERACTIVE EXPERIENCE & COLLABORATION"],
+    ["TECNOLOGIA & ENGENHARIA FISCAL", "TAX TECHNOLOGY & ENGINEERING"],
+    ["ECOSSISTEMA AUTÔNOMO EM ESCALA REAL", "AUTONOMOUS ECOSYSTEM AT REAL SCALE"],
+  ];
+
+  function translateHomeText(root) {
+    if (activeLang !== 'en' || !root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      var value = node.nodeValue;
+      if (!value || !value.trim()) continue;
+      var translated = value;
+      for (var i = 0; i < HOME_EN_PAIRS.length; i++) {
+        translated = translated.split(HOME_EN_PAIRS[i][0]).join(HOME_EN_PAIRS[i][1]);
+      }
+      if (translated !== value) node.nodeValue = translated;
+    }
+    var title = document.querySelector('title');
+    if (title) {
+      var t = title.textContent;
+      for (var j = 0; j < HOME_EN_PAIRS.length; j++) {
+        t = t.split(HOME_EN_PAIRS[j][0]).join(HOME_EN_PAIRS[j][1]);
+      }
+      title.textContent = t;
+    }
+    var description = document.querySelector('meta[name="description"]');
+    if (description) {
+      var d = description.getAttribute('content') || '';
+      for (var k = 0; k < HOME_EN_PAIRS.length; k++) {
+        d = d.split(HOME_EN_PAIRS[k][0]).join(HOME_EN_PAIRS[k][1]);
+      }
+      if (d) description.setAttribute('content', d);
+    }
+  }
+
+  function initHomeI18n() {
+    if (activeLang !== 'en') return;
+    var path = global.location.pathname || '/';
+    if (path !== '/' && path !== '/index.html') return;
+    if (!document.body) return;
+    translateHomeText(document.body);
+    try {
+      var observer = new MutationObserver(function (records) {
+        for (var i = 0; i < records.length; i++) {
+          for (var j = 0; j < records[i].addedNodes.length; j++) {
+            var added = records[i].addedNodes[j];
+            if (added.nodeType === 3) {
+              var v = added.nodeValue;
+              for (var k = 0; k < HOME_EN_PAIRS.length; k++) {
+                v = v.split(HOME_EN_PAIRS[k][0]).join(HOME_EN_PAIRS[k][1]);
+              }
+              if (v !== added.nodeValue) added.nodeValue = v;
+            } else if (added.nodeType === 1) {
+              translateHomeText(added);
+            }
+          }
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    } catch (_) {}
+  }
+
   function init() {
     renderSingleSelector();
     preservePageLinkLang();
+    initHomeI18n();
   }
 
   if (document.readyState === 'loading') {

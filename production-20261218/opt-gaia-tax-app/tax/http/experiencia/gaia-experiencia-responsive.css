@@ -1,0 +1,55 @@
+/* WAVE11: prevent the 3D language selector from colliding with top controls */
+#gaia-seletor-unico {
+  position: fixed !important;
+  top: 64px !important;
+  right: 12px !important;
+  left: auto !important;
+  z-index: 10020 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  width: auto !important;
+  max-width: calc(100vw - 24px) !important;
+  padding: 4px 6px !important;
+  border: 1px solid rgba(148,163,184,.32) !important;
+  border-radius: 999px !important;
+  background: rgba(10,14,24,.94) !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,.22) !important;
+  box-sizing: border-box !important;
+}
+#gaia-seletor-unico a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 32px !important;
+  min-height: 28px !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 5px 8px !important;
+  border: 1px solid transparent !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: #cbd5e1 !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  box-sizing: border-box !important;
+}
+#gaia-seletor-unico a.gaia-lang-active {
+  border-color: rgba(0,229,255,.48) !important;
+  background: rgba(0,229,255,.17) !important;
+  color: #67e8f9 !important;
+}
+@media (max-width: 600px) {
+  #gaia-seletor-unico {
+    top: 60px !important;
+  }
+  #gaia-seletor-unico a {
+    min-width: 28px !important;
+    min-height: 24px !important;
+    padding: 4px 6px !important;
+    font-size: 11px !important;
+  }
+}
