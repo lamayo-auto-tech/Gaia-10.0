@@ -16,7 +16,7 @@
 <!-- GAIA_NEXUS_END -->
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=gaia-g-20261214">
 <link rel="icon" type="image/png" href="/pandora-one/icon-192.png?v=gaia-g-20261214">
-<style id="gaia-onda2-cliente">/*gaia-onda2-cliente*/
+<style id="gaia-onda2-cliente">/*gaia-onda2-cliente*/#lgpd-section{clear:both!important;position:relative!important;z-index:1!important;margin-top:28px!important;max-width:100%!important}
 main{padding-bottom:108px!important}
 .secondary{color:#f1f5f9!important;border-color:rgba(255,255,255,0.22)!important}
 .gaia-auth-divider{display:flex;align-items:center;gap:10px;margin:12px 0;color:#94a3b8;font-size:.82rem}
@@ -25,7 +25,7 @@ main{padding-bottom:108px!important}
 .gaia-google-btn:hover{border-color:rgba(245,158,11,0.65);background:#162033}
 .nx-intro{display:flex;flex-direction:column;gap:8px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head>
+</style><script src="/gaia-onda2.js?v=20261220v3" defer></script></head>
 <body class="gaia-portal">
 <main>
 <header class="nx-intro">
@@ -206,55 +206,5 @@ main{padding-bottom:108px!important}
 <p id="status" role="status" aria-live="polite"></p>
 <section id="lgpd-section" aria-label="Privacidade e LGPD"><h2>Privacidade e LGPD</h2><p>Exporte os dados da sua conta ou exclua sua conta definitivamente. Registros de pagamento e auditoria são retidos por obrigação legal.</p><button id="lgpd-export" type="button">Exportar meus dados (JSON)</button> <button id="lgpd-delete" type="button">Excluir minha conta</button><p id="lgpd-msg" role="status"></p></section></main>
 
-<script id="gaia-cliente-i18n-v2">(function(){
-  var q=new URLSearchParams(location.search);
-  var en=(q.get('lang')==='en')||((!q.get('lang'))&&(document.documentElement.lang||'').toLowerCase().indexOf('en')===0);
-  if(!en)return;
-  var D=[
-    ['GAIA NEMISIS | Portal do cliente','GAIA NEMISIS | Client Portal'],
-    ['Seu ambiente de trabalho','Your workspace'],
-    ['Área do cliente','Client Area'],
-    ['Acompanhe seus projetos em tempo real, envie briefings estruturados, baixe entregas ZIP verificadas e conte com suporte contínuo.','Track your projects in real time, send structured briefings, download verified ZIP deliveries and get continuous support.'],
-    ['Painel contínuo em múltiplas abas','Continuous multi-tab dashboard'],
-    ['Briefings versionados e pacotes ZIP auditados','Versioned briefings and audited ZIP packages'],
-    ['Workspace dedicado e suporte inteligente 24/7','Dedicated workspace and 24/7 smart support'],
-    ['Bem-vindo à GAIA','Welcome to GAIA'],
-    ['Entre com o e-mail da sua conta verificada.','Sign in with your verified account email.'],
-    ['Senha','Password'],
-    ['Entrar na minha conta','Sign in to my account'],
-    ['Esqueci minha senha','Forgot my password'],
-    ['Criar conta','Create account'],
-    ['Confirmar e-mail','Confirm email'],
-    ['Catálogo e contratação','Catalog & plans'],
-    ['Sua Gaia hoje','Your Gaia today'],
-    ['Entre para ver plano, quota, pedidos e projetos reais da sua conta.','Sign in to view your real plan, quota, orders and projects.'],
-    ['Portal digital contínuo e auditado','Continuous audited digital portal'],
-    ['Assinaturas','Subscriptions'],
-    ['Privacidade (LGPD)','Privacy (LGPD)'],
-    ['Privacidade e LGPD','Privacy and LGPD'],
-    ['Planos','Plans'],
-    ['Continuar com Google','Continue with Google'],
-    ['— ou —','— or —'],
-    ['Sair da conta','Sign out'],
-    ['Atualizar dados','Refresh details'],
-    ['Resumo da sua conta','Account summary']
-  ];
-  function run(){
-    if(document.title==='GAIA NEMISIS | Portal do cliente')document.title='GAIA NEMISIS | Client Portal';
-    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;
-    while((n=w.nextNode())){
-      var p=n.parentElement;
-      if(!p||/SCRIPT|STYLE|TEXTAREA/.test(p.tagName)||p.closest('#gaia-inline-lang'))continue;
-      var v=n.nodeValue;
-      for(var i=0;i<D.length;i++){if(v.indexOf(D[i][0])!==-1)v=v.split(D[i][0]).join(D[i][1]);}
-      if(v!==n.nodeValue)n.nodeValue=v;
-    }
-    document.querySelectorAll('a[href*="lang=pt"]').forEach(function(a){
-      if(a.closest('#gaia-inline-lang'))return;
-      a.setAttribute('href',a.getAttribute('href').replace('lang=pt','lang=en'));
-    });
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});
-  else run();
-})();</script></body>
+</body>
 </html>

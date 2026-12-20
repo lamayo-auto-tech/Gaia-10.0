@@ -2979,129 +2979,55 @@ def handler(event, context):
         pass
     return resp
 
-# --- gaia-onda2-final-wrapper (2026-12-20) ---
+# --- gaia-onda2-final-wrapper (v2.1 2026-12-20 strict CSP 'self') ---
 import re as _o2_re
 import base64 as _o2_b64
 
 _O2_LANG_PREF_B64 = "LyogR0FJQS0xMC4wIENhbm9uaWNhbCBpMThuICYgSW5saW5lIEhlYWRlciBTZWxlY3RvciAoT25kYSAyIC0gMjAyNi0xMi0yMCkgKi8KKGZ1bmN0aW9uIChnbG9iYWwpIHsKICAndXNlIHN0cmljdCc7CiAgaWYgKGdsb2JhbC5fX0dBSUFfQ0FOT05JQ0FMX0xPQURFRF9fKSByZXR1cm47CiAgZ2xvYmFsLl9fR0FJQV9DQU5PTklDQUxfTE9BREVEX18gPSB0cnVlOwoKICB2YXIgQVNTRVRfUkUgPSAvXC4oPzpjc3N8anN8bWpzfG1hcHxwbmd8anBlP2d8d2VicHxnaWZ8c3ZnfGljb3x3b2ZmMj98dHRmfGVvdHx3ZWJtYW5pZmVzdHxqc29ufHhtbHx0eHR8cGRmfHppcHxtcDN8d2F2KSQvaTsKCiAgZnVuY3Rpb24gbm9ybWFsaXplTGFuZyh2KSB7CiAgICB2YXIgcyA9IFN0cmluZyh2IHx8ICcnKS50cmltKCkudG9Mb3dlckNhc2UoKTsKICAgIHJldHVybiBzLmluZGV4T2YoJ2VuJykgPT09IDAgPyAnZW4nIDogJ3B0JzsKICB9CgogIGZ1bmN0aW9uIHJlYWRDb29raWUobmFtZSkgewogICAgdHJ5IHsKICAgICAgdmFyIG0gPSBkb2N1bWVudC5jb29raWUubWF0Y2gobmV3IFJlZ0V4cCgnKD86Xnw7XHMqKScgKyBuYW1lICsgJz0oW147XSspJykpOwogICAgICByZXR1cm4gbSA/IGRlY29kZVVSSUNvbXBvbmVudChtWzFdKSA6ICcnOwogICAgfSBjYXRjaCAoXykgeyByZXR1cm4gJyc7IH0KICB9CgogIGZ1bmN0aW9uIGRldGVjdExhbmcoKSB7CiAgICB0cnkgewogICAgICB2YXIgcSA9IG5ldyBVUkxTZWFyY2hQYXJhbXMoZ2xvYmFsLmxvY2F0aW9uLnNlYXJjaCkuZ2V0KCdsYW5nJyk7CiAgICAgIGlmIChxID09PSAnZW4nIHx8IHEgPT09ICdwdCcpIHJldHVybiBxOwogICAgfSBjYXRjaCAoXykge30KICAgIHZhciBjayA9IHJlYWRDb29raWUoJ2dhaWFfbGFuZycpOwogICAgaWYgKGNrID09PSAnZW4nIHx8IGNrID09PSAncHQnKSByZXR1cm4gY2s7CiAgICB0cnkgewogICAgICB2YXIgc3QgPSBnbG9iYWwubG9jYWxTdG9yYWdlLmdldEl0ZW0oJ2dhaWFfbGFuZycpIHx8IGdsb2JhbC5sb2NhbFN0b3JhZ2UuZ2V0SXRlbSgnZ2FpYS1sYW5nLXYxJykgfHwgZ2xvYmFsLmxvY2FsU3RvcmFnZS5nZXRJdGVtKCdnYWlhLWxhbmcnKTsKICAgICAgaWYgKHN0ID09PSAnZW4nIHx8IHN0ID09PSAncHQnKSByZXR1cm4gc3Q7CiAgICB9IGNhdGNoIChfKSB7fQogICAgdHJ5IHsKICAgICAgdmFyIG5hdiA9IChuYXZpZ2F0b3IubGFuZ3VhZ2UgfHwgJycpLnRvTG93ZXJDYXNlKCk7CiAgICAgIGlmIChuYXYuaW5kZXhPZignZW4nKSA9PT0gMCkgcmV0dXJuICdlbic7CiAgICB9IGNhdGNoIChfKSB7fQogICAgcmV0dXJuIG5vcm1hbGl6ZUxhbmcoZG9jdW1lbnQuZG9jdW1lbnRFbGVtZW50LmxhbmcpOwogIH0KCiAgZnVuY3Rpb24gcGVyc2lzdExhbmcobGFuZykgewogICAgdmFyIG5vcm0gPSBub3JtYWxpemVMYW5nKGxhbmcpOwogICAgdHJ5IHsKICAgICAgZ2xvYmFsLmxvY2FsU3RvcmFnZS5zZXRJdGVtKCdnYWlhX2xhbmcnLCBub3JtKTsKICAgICAgZ2xvYmFsLmxvY2FsU3RvcmFnZS5zZXRJdGVtKCdnYWlhLWxhbmcnLCBub3JtKTsKICAgICAgZ2xvYmFsLmxvY2FsU3RvcmFnZS5zZXRJdGVtKCdnYWlhLWxhbmctdjEnLCBub3JtKTsKICAgIH0gY2F0Y2ggKF8pIHt9CiAgICB0cnkgeyBkb2N1bWVudC5jb29raWUgPSAnZ2FpYV9sYW5nPScgKyBub3JtICsgJztwYXRoPS87bWF4LWFnZT0zMTUzNjAwMDtTYW1lU2l0ZT1MYXgnOyB9IGNhdGNoIChfKSB7fQogICAgZG9jdW1lbnQuZG9jdW1lbnRFbGVtZW50LmxhbmcgPSBub3JtID09PSAnZW4nID8gJ2VuJyA6ICdwdC1CUic7CiAgICByZXR1cm4gbm9ybTsKICB9CgogIGZ1bmN0aW9uIGlzQXNzZXRVcmwoaHJlZikgewogICAgaWYgKCFocmVmKSByZXR1cm4gZmFsc2U7CiAgICB0cnkgewogICAgICB2YXIgdSA9IG5ldyBVUkwoaHJlZiwgZ2xvYmFsLmxvY2F0aW9uLm9yaWdpbik7CiAgICAgIGlmICh1LnBhdGhuYW1lLmluZGV4T2YoJy9hcGkvJykgPT09IDApIHJldHVybiB0cnVlOwogICAgICByZXR1cm4gQVNTRVRfUkUudGVzdCh1LnBhdGhuYW1lKTsKICAgIH0gY2F0Y2ggKF8pIHsKICAgICAgcmV0dXJuIEFTU0VUX1JFLnRlc3QoaHJlZi5zcGxpdCgnPycpWzBdLnNwbGl0KCcjJylbMF0pOwogICAgfQogIH0KCiAgZnVuY3Rpb24gc3RyaXBMYW5nRnJvbUFzc2V0KGhyZWYpIHsKICAgIGlmICghaHJlZikgcmV0dXJuIGhyZWY7CiAgICB0cnkgewogICAgICB2YXIgdSA9IG5ldyBVUkwoaHJlZiwgZ2xvYmFsLmxvY2F0aW9uLm9yaWdpbik7CiAgICAgIGlmICghdS5zZWFyY2hQYXJhbXMuaGFzKCdsYW5nJykpIHJldHVybiBocmVmOwogICAgICB1LnNlYXJjaFBhcmFtcy5kZWxldGUoJ2xhbmcnKTsKICAgICAgcmV0dXJuIHUub3JpZ2luID09PSBnbG9iYWwubG9jYXRpb24ub3JpZ2luID8gKHUucGF0aG5hbWUgKyB1LnNlYXJjaCArIHUuaGFzaCkgOiB1LnRvU3RyaW5nKCk7CiAgICB9IGNhdGNoIChfKSB7IHJldHVybiBocmVmOyB9CiAgfQoKICBmdW5jdGlvbiB3aXRoTGFuZyhocmVmLCBsYW5nKSB7CiAgICBpZiAoIWhyZWYgfHwgL14oPzojfG1haWx0bzp8dGVsOnxqYXZhc2NyaXB0OikvaS50ZXN0KGhyZWYpKSByZXR1cm4gaHJlZjsKICAgIGlmIChpc0Fzc2V0VXJsKGhyZWYpKSByZXR1cm4gc3RyaXBMYW5nRnJvbUFzc2V0KGhyZWYpOwogICAgdHJ5IHsKICAgICAgdmFyIHUgPSBuZXcgVVJMKGhyZWYsIGdsb2JhbC5sb2NhdGlvbi5vcmlnaW4pOwogICAgICBpZiAodS5vcmlnaW4gIT09IGdsb2JhbC5sb2NhdGlvbi5vcmlnaW4gJiYgdS5ob3N0bmFtZSAhPT0gJ2dhaWEubGFtYXlvYWkuY29tJykgcmV0dXJuIGhyZWY7CiAgICAgIHUuc2VhcmNoUGFyYW1zLnNldCgnbGFuZycsIG5vcm1hbGl6ZUxhbmcobGFuZykpOwogICAgICByZXR1cm4gdS5vcmlnaW4gPT09IGdsb2JhbC5sb2NhdGlvbi5vcmlnaW4gPyAodS5wYXRobmFtZSArIHUuc2VhcmNoICsgdS5oYXNoKSA6IHUudG9TdHJpbmcoKTsKICAgIH0gY2F0Y2ggKF8pIHsgcmV0dXJuIGhyZWY7IH0KICB9CgogIHZhciBhY3RpdmVMYW5nID0gcGVyc2lzdExhbmcoZGV0ZWN0TGFuZygpKTsKICBnbG9iYWwuR0FJQV9DQU5PTklDQUwgPSB7CiAgICB2ZXJzaW9uOiAnMjAyNi0xMi0yMC4yJywKICAgIHdpdGhMYW5nOiB3aXRoTGFuZywKICAgIGlzQXNzZXRVcmw6IGlzQXNzZXRVcmwsCiAgICBnZXRMYW5nOiBmdW5jdGlvbiAoKSB7IHJldHVybiBhY3RpdmVMYW5nOyB9LAogICAgc2V0TGFuZzogZnVuY3Rpb24gKG5leHQpIHsKICAgICAgdmFyIGwgPSBwZXJzaXN0TGFuZyhuZXh0KTsKICAgICAgdHJ5IHsKICAgICAgICB2YXIgdSA9IG5ldyBVUkwoZ2xvYmFsLmxvY2F0aW9uLmhyZWYpOwogICAgICAgIHUuc2VhcmNoUGFyYW1zLnNldCgnbGFuZycsIGwpOwogICAgICAgIGdsb2JhbC5sb2NhdGlvbi5hc3NpZ24odS50b1N0cmluZygpKTsKICAgICAgfSBjYXRjaCAoXykge30KICAgIH0KICB9OwoKICBmdW5jdGlvbiBmaW5kSGVhZGVyU2xvdCgpIHsKICAgIHZhciBzZWxlY3RvcnMgPSBbCiAgICAgICcudG9wYmFyLWFjdGlvbnMnLAogICAgICAnLnRvcGJhci1yaWdodCcsCiAgICAgICdoZWFkZXIgLnR4LW5hdicsCiAgICAgICdoZWFkZXIgbmF2ID4gZGl2Omxhc3QtY2hpbGQnLAogICAgICAnaGVhZGVyIG5hdicsCiAgICAgICcubngtdG9wYmFyJywKICAgICAgJ2hlYWRlcicKICAgIF07CiAgICBmb3IgKHZhciBpID0gMDsgaSA8IHNlbGVjdG9ycy5sZW5ndGg7IGkrKykgewogICAgICB2YXIgZWwgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKHNlbGVjdG9yc1tpXSk7CiAgICAgIGlmIChlbCAmJiBlbC5vZmZzZXRQYXJlbnQgIT09IG51bGwpIHJldHVybiBlbDsKICAgIH0KICAgIHJldHVybiBudWxsOwogIH0KCiAgZnVuY3Rpb24gcmVtb3ZlRHVwbGljYXRlcygpIHsKICAgIHZhciBkdXBzID0gZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnI2dhaWEtc2VsZXRvci11bmljbywgLmdhaWEtbGFuZy1zZWxlY3RvciwgI2dhaWEtbGFuZy10b2dnbGUsICNnYWlhLWxhbmctbGlua3MsICNnYWlhLWxhbmctZml4MTcsICNnYWlhLWhvbWUtbGFuZy10b2dnbGUsIC5neC1sYW5nLWdyb3VwJyk7CiAgICBmb3IgKHZhciBpID0gMDsgaSA8IGR1cHMubGVuZ3RoOyBpKyspIHsKICAgICAgZHVwc1tpXS5yZW1vdmUoKTsKICAgIH0KICB9CgogIGZ1bmN0aW9uIGJ1aWxkU2VsZWN0b3IoKSB7CiAgICB2YXIgbmF2ID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7CiAgICBuYXYuaWQgPSAnZ2FpYS1pbmxpbmUtbGFuZyc7CiAgICBuYXYuY2xhc3NOYW1lID0gJ2dhaWEtdG9wYmFyLWxhbmcnOwogICAgbmF2LnNldEF0dHJpYnV0ZSgncm9sZScsICduYXZpZ2F0aW9uJyk7CiAgICBuYXYuc2V0QXR0cmlidXRlKCdhcmlhLWxhYmVsJywgYWN0aXZlTGFuZyA9PT0gJ2VuJyA/ICdMYW5ndWFnZSBzZWxlY3RvcicgOiAnU2VsZXRvciBkZSBpZGlvbWEnKTsKICAgIG5hdi5zdHlsZS5jc3NUZXh0ID0gJ2Rpc3BsYXk6aW5saW5lLWZsZXg7YWxpZ24taXRlbXM6Y2VudGVyO2dhcDoycHg7ZmxleC1zaHJpbms6MDt3aGl0ZS1zcGFjZTpub3dyYXA7YmFja2dyb3VuZDpyZ2JhKDEwLDE0LDI0LDAuOTIpO2NvbG9yOiNmOGZhZmM7Ym9yZGVyOjFweCBzb2xpZCByZ2JhKDI1NSwyNTUsMjU1LDAuMjQpO2JvcmRlci1yYWRpdXM6OTk5cHg7cGFkZGluZzozcHggNHB4O2ZvbnQ6NzAwIDExcHgvMSBzeXN0ZW0tdWksLWFwcGxlLXN5c3RlbSxzYW5zLXNlcmlmO3BvaW50ZXItZXZlbnRzOmF1dG87Ym94LXNpemluZzpib3JkZXItYm94O21pbi1oZWlnaHQ6MzBweDsnOwoKICAgIHZhciBwdEhyZWYgPSB3aXRoTGFuZyhnbG9iYWwubG9jYXRpb24ucGF0aG5hbWUgKyBnbG9iYWwubG9jYXRpb24uc2VhcmNoLCAncHQnKTsKICAgIHZhciBlbkhyZWYgPSB3aXRoTGFuZyhnbG9iYWwubG9jYXRpb24ucGF0aG5hbWUgKyBnbG9iYWwubG9jYXRpb24uc2VhcmNoLCAnZW4nKTsKICAgIHZhciBtayA9IGZ1bmN0aW9uIChjb2RlLCBocmVmLCBhY3RpdmUpIHsKICAgICAgcmV0dXJuICc8YSBocmVmPSInICsgaHJlZiArICciIGRhdGEtbGFuZz0iJyArIGNvZGUgKyAnIicgKyAoYWN0aXZlID8gJyBhcmlhLWN1cnJlbnQ9InRydWUiJyA6ICcnKSArCiAgICAgICAgJyBzdHlsZT0iZGlzcGxheTppbmxpbmUtZmxleDthbGlnbi1pdGVtczpjZW50ZXI7anVzdGlmeS1jb250ZW50OmNlbnRlcjttaW4td2lkdGg6MjhweDttaW4taGVpZ2h0OjIycHg7cGFkZGluZzowIDdweDtib3JkZXItcmFkaXVzOjk5OXB4O3RleHQtZGVjb3JhdGlvbjpub25lO2ZvbnQtd2VpZ2h0OjcwMDtmb250LXNpemU6MTFweDtsaW5lLWhlaWdodDoxO3RyYW5zaXRpb246YmFja2dyb3VuZCAuMTVzLGNvbG9yIC4xNXM7JyArCiAgICAgICAgKGFjdGl2ZSA/ICdiYWNrZ3JvdW5kOiNmNTllMGI7Y29sb3I6IzBmMTcyYTsnIDogJ2JhY2tncm91bmQ6dHJhbnNwYXJlbnQ7Y29sb3I6I2UyZThmMDsnKSArCiAgICAgICAgJyI+JyArIGNvZGUudG9VcHBlckNhc2UoKSArICc8L2E+JzsKICAgIH07CiAgICBuYXYuaW5uZXJIVE1MID0gbWsoJ3B0JywgcHRIcmVmLCBhY3RpdmVMYW5nID09PSAncHQnKSArICc8c3BhbiBhcmlhLWhpZGRlbj0idHJ1ZSIgc3R5bGU9Im9wYWNpdHk6LjQ1O3BhZGRpbmc6MCAxcHg7Ij58PC9zcGFuPicgKyBtaygnZW4nLCBlbkhyZWYsIGFjdGl2ZUxhbmcgPT09ICdlbicpOwogICAgbmF2LnF1ZXJ5U2VsZWN0b3JBbGwoJ2FbZGF0YS1sYW5nXScpLmZvckVhY2goZnVuY3Rpb24gKGEpIHsKICAgICAgYS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIGZ1bmN0aW9uIChldikgewogICAgICAgIGV2LnByZXZlbnREZWZhdWx0KCk7CiAgICAgICAgZ2xvYmFsLkdBSUFfQ0FOT05JQ0FMLnNldExhbmcodGhpcy5nZXRBdHRyaWJ1dGUoJ2RhdGEtbGFuZycpKTsKICAgICAgfSk7CiAgICB9KTsKICAgIHJldHVybiBuYXY7CiAgfQoKICBmdW5jdGlvbiBtb3VudFNlbGVjdG9yKCkgewogICAgaWYgKCFkb2N1bWVudC5ib2R5KSByZXR1cm47CiAgICBpZiAoZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2dhaWEtaW5saW5lLWxhbmcnKSkgewogICAgICAvLyBFbnN1cmUgbm8gZHVwbGljYXRlIGZpeGVkIHNlbGVjdG9ycyByZWFwcGVhcmVkCiAgICAgIHZhciBmaXhlZCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJyNnYWlhLXNlbGV0b3ItdW5pY28sIC5nYWlhLWxhbmctc2VsZWN0b3InKTsKICAgICAgZm9yICh2YXIgayA9IDA7IGsgPCBmaXhlZC5sZW5ndGg7IGsrKykgZml4ZWRba10ucmVtb3ZlKCk7CiAgICAgIHJldHVybjsKICAgIH0KICAgIHJlbW92ZUR1cGxpY2F0ZXMoKTsKICAgIHZhciBuYXYgPSBidWlsZFNlbGVjdG9yKCk7CiAgICB2YXIgc2xvdCA9IGZpbmRIZWFkZXJTbG90KCk7CiAgICBpZiAoc2xvdCkgewogICAgICB2YXIgY3MgPSBnbG9iYWwuZ2V0Q29tcHV0ZWRTdHlsZShzbG90KTsKICAgICAgaWYgKGNzLmRpc3BsYXkuaW5kZXhPZignZmxleCcpID09PSAtMSkgewogICAgICAgIHNsb3Quc3R5bGUuZGlzcGxheSA9ICdmbGV4JzsKICAgICAgICBzbG90LnN0eWxlLmFsaWduSXRlbXMgPSAnY2VudGVyJzsKICAgICAgICBzbG90LnN0eWxlLmdhcCA9ICcwLjc1cmVtJzsKICAgICAgICBzbG90LnN0eWxlLmZsZXhXcmFwID0gJ3dyYXAnOwogICAgICB9CiAgICAgIHZhciBtZW51QnRuID0gc2xvdC5xdWVyeVNlbGVjdG9yKCcjbW9iaWxlLW1lbnUtYnRuLCAuaGFtYnVyZ2VyLWJ0bicpOwogICAgICBpZiAobWVudUJ0bikgc2xvdC5pbnNlcnRCZWZvcmUobmF2LCBtZW51QnRuKTsKICAgICAgZWxzZSBzbG90LmFwcGVuZENoaWxkKG5hdik7CiAgICAgIGRvY3VtZW50LmJvZHkuY2xhc3NMaXN0LmFkZCgnaGFzLWlubGluZS1sYW5nJyk7CiAgICB9IGVsc2UgewogICAgICAvLyBGYWxsYmFjayBvbmx5IGZvciBzdGFuZGFsb25lIHBhZ2VzIHdpdGhvdXQgYSBoZWFkZXIgYmFyCiAgICAgIG5hdi5zdHlsZS5wb3NpdGlvbiA9ICdmaXhlZCc7CiAgICAgIG5hdi5zdHlsZS50b3AgPSAnMTJweCc7CiAgICAgIG5hdi5zdHlsZS5yaWdodCA9ICcxNHB4JzsKICAgICAgbmF2LnN0eWxlLnpJbmRleCA9ICc5OTk5JzsKICAgICAgZG9jdW1lbnQuYm9keS5hcHBlbmRDaGlsZChuYXYpOwogICAgfQogIH0KCiAgZnVuY3Rpb24gcHJlc2VydmVQYWdlTGlua0xhbmcoKSB7CiAgICB2YXIgYW5jaG9ycyA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJ2FbaHJlZl0nKTsKICAgIGZvciAodmFyIGkgPSAwOyBpIDwgYW5jaG9ycy5sZW5ndGg7IGkrKykgewogICAgICB2YXIgYSA9IGFuY2hvcnNbaV07CiAgICAgIGlmIChhLmNsb3Nlc3QoJyNnYWlhLWlubGluZS1sYW5nJykpIGNvbnRpbnVlOwogICAgICB2YXIgaHJlZiA9IGEuZ2V0QXR0cmlidXRlKCdocmVmJyk7CiAgICAgIGlmICghaHJlZiB8fCBpc0Fzc2V0VXJsKGhyZWYpKSBjb250aW51ZTsKICAgICAgaWYgKC9eXC8oPzpwbGFub3N8YXNzaW5hdHVyYXN8Y29udHJhdGFyfGNoZWNrb3V0fHRheHxjbGllbnRlfHBhbmRvcmEtb25lfGNhZGFzdHJvfGxvZ2lufGFkbWlufHRlcm1vc3xwcml2YWNpZGFkZXxmb250ZXMtZS1saW1pdGVzfHJlY3VwZXJhcnxjb25maXJtYXItZW1haWwpL2kudGVzdChocmVmKSB8fCBocmVmID09PSAnLycpIHsKICAgICAgICBhLnNldEF0dHJpYnV0ZSgnaHJlZicsIHdpdGhMYW5nKGhyZWYsIGFjdGl2ZUxhbmcpKTsKICAgICAgfQogICAgfQogIH0KCiAgZnVuY3Rpb24gaW5pdCgpIHsKICAgIG1vdW50U2VsZWN0b3IoKTsKICAgIHByZXNlcnZlUGFnZUxpbmtMYW5nKCk7CiAgICAvLyBSZS1jaGVjayBvbmNlIGFmdGVyIFNQQS8zRCBtb3VudCBmb3IgLnRvcGJhci1hY3Rpb25zCiAgICBzZXRUaW1lb3V0KGZ1bmN0aW9uICgpIHsKICAgICAgdmFyIGV4aXN0aW5nID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2dhaWEtaW5saW5lLWxhbmcnKTsKICAgICAgdmFyIHNsb3QgPSBmaW5kSGVhZGVyU2xvdCgpOwogICAgICBpZiAoc2xvdCAmJiAoIWV4aXN0aW5nIHx8IGV4aXN0aW5nLnN0eWxlLnBvc2l0aW9uID09PSAnZml4ZWQnKSkgewogICAgICAgIGlmIChleGlzdGluZykgZXhpc3RpbmcucmVtb3ZlKCk7CiAgICAgICAgbW91bnRTZWxlY3RvcigpOwogICAgICB9CiAgICB9LCA2MDApOwogIH0KCiAgaWYgKGRvY3VtZW50LnJlYWR5U3RhdGUgPT09ICdsb2FkaW5nJykgewogICAgZG9jdW1lbnQuYWRkRXZlbnRMaXN0ZW5lcignRE9NQ29udGVudExvYWRlZCcsIGluaXQsIHsgb25jZTogdHJ1ZSB9KTsKICB9IGVsc2UgewogICAgaW5pdCgpOwogIH0KfSkod2luZG93KTsK"
+_O2_ONDA2_JS_B64 = "LyogR0FJQSBPbmRhIDIuMSBFeHRlcm5hbCBVSS9pMThuL0ExMXkgU2NyaXB0IChzdHJpY3QgQ1NQICdzZWxmJyBjb21wYXRpYmxlKSAqLwooZnVuY3Rpb24gKCkgewogICd1c2Ugc3RyaWN0JzsKICBpZiAod2luZG93Ll9fR0FJQV9PTkRBMl9KU19fKSByZXR1cm47CiAgd2luZG93Ll9fR0FJQV9PTkRBMl9KU19fID0gdHJ1ZTsKCiAgZnVuY3Rpb24gaXNFbigpIHsKICAgIHRyeSB7CiAgICAgIHZhciBxID0gbmV3IFVSTFNlYXJjaFBhcmFtcyhsb2NhdGlvbi5zZWFyY2gpLmdldCgnbGFuZycpOwogICAgICBpZiAocSA9PT0gJ2VuJykgcmV0dXJuIHRydWU7CiAgICAgIGlmIChxID09PSAncHQnKSByZXR1cm4gZmFsc2U7CiAgICB9IGNhdGNoIChfKSB7fQogICAgcmV0dXJuIChkb2N1bWVudC5kb2N1bWVudEVsZW1lbnQubGFuZyB8fCAnJykudG9Mb3dlckNhc2UoKS5pbmRleE9mKCdlbicpID09PSAwOwogIH0KCiAgZnVuY3Rpb24gYXBwbHlGZWF0dXJlZEJhZGdlKCkgewogICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnYXJ0aWNsZVtkYXRhLXNrdT0icHJvIl0sIC5ncmlkLnBsYW5zID4gYXJ0aWNsZSwgLmdyaWQucGxhbnMgPiAuY2FyZCcpLmZvckVhY2goZnVuY3Rpb24gKGNhcmQpIHsKICAgICAgdmFyIG5vZGVzID0gY2FyZC5xdWVyeVNlbGVjdG9yQWxsKCdzcGFuLCBkaXYsIHAnKTsKICAgICAgZm9yICh2YXIgaSA9IDA7IGkgPCBub2Rlcy5sZW5ndGg7IGkrKykgewogICAgICAgIHZhciBlbCA9IG5vZGVzW2ldOwogICAgICAgIGlmIChlbC5jaGlsZHJlbi5sZW5ndGggPiAwKSBjb250aW51ZTsKICAgICAgICB2YXIgdCA9IChlbC50ZXh0Q29udGVudCB8fCAnJykudHJpbSgpOwogICAgICAgIGlmICgvXihGRUFUVVJFRCBQTEFOfFBMQU5PIEVNIERFU1RBUVVFKSQvaS50ZXN0KHQpKSB7CiAgICAgICAgICBlbC5jbGFzc0xpc3QuYWRkKCdnYWlhLWZlYXR1cmVkLWJhZGdlJyk7CiAgICAgICAgICBjYXJkLnN0eWxlLnBvc2l0aW9uID0gJ3JlbGF0aXZlJzsKICAgICAgICAgIGNhcmQuc3R5bGUub3ZlcmZsb3cgPSAndmlzaWJsZSc7CiAgICAgICAgICBjYXJkLnN0eWxlLmJveFNoYWRvdyA9ICcwIDAgMjRweCByZ2JhKDI1MCwgMjA0LCAyMSwgMC4xNCknOwogICAgICAgIH0KICAgICAgfQogICAgfSk7CiAgfQoKICBmdW5jdGlvbiBhcHBseVNlcnZpY2VUYWJzKCkgewogICAgdmFyIHN2Y1NlYyA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdzZXJ2aWNvcycpOwogICAgaWYgKCFzdmNTZWMgfHwgc3ZjU2VjLnF1ZXJ5U2VsZWN0b3IoJy5nYWlhLXN2Yy10YWJzJykpIHJldHVybjsKICAgIHZhciBncmlkID0gc3ZjU2VjLnF1ZXJ5U2VsZWN0b3IoJy5ncmlkJyk7CiAgICBpZiAoIWdyaWQpIHJldHVybjsKICAgIHZhciBjYXJkcyA9IEFycmF5LnByb3RvdHlwZS5zbGljZS5jYWxsKGdyaWQuY2hpbGRyZW4pLmZpbHRlcihmdW5jdGlvbiAoYykgewogICAgICByZXR1cm4gYy50YWdOYW1lID09PSAnQVJUSUNMRScgfHwgYy5jbGFzc0xpc3QuY29udGFpbnMoJ2NhcmQnKSB8fCBjLmhhc0F0dHJpYnV0ZSgnZGF0YS1za3UnKTsKICAgIH0pOwogICAgaWYgKGNhcmRzLmxlbmd0aCA8IDYpIHJldHVybjsKICAgIHZhciBlbiA9IGlzRW4oKTsKICAgIHZhciB0YWJzID0gWwogICAgICBbJ2FsbCcsIGVuID8gJ0FsbCcgOiAnVG9kb3MnXSwKICAgICAgWydtYXJrZXRpbmcnLCBlbiA/ICdNYXJrZXRpbmcgJiBDb250ZW50JyA6ICdNYXJrZXRpbmcgJiBDb250ZcO6ZG8nXSwKICAgICAgWydkZXNpZ24nLCBlbiA/ICdEZXNpZ24gJiBEb2NzJyA6ICdEZXNpZ24gJiBEb2NzJ10sCiAgICAgIFsnd2ViJywgZW4gPyAnV2ViICYgU3lzdGVtcycgOiAnV2ViICYgU2lzdGVtYXMnXQogICAgXTsKICAgIGZ1bmN0aW9uIGNsYXNzaWZ5KGVsKSB7CiAgICAgIHZhciB0ID0gKGVsLnRleHRDb250ZW50IHx8ICcnKS50b0xvd2VyQ2FzZSgpOwogICAgICBpZiAoL3NpdGV8bGFuZGluZ3xsb2phfHN0b3JlfGUtP2NvbW1lcmNlfHNpc3RlbWF8d2ViIHN5c3RlbXxhdXRvbWF8d29ya2Zsb3cvLnRlc3QodCkpIHJldHVybiAnd2ViJzsKICAgICAgaWYgKC9kZXNpZ258aWRlbnRpZGFkZXx2aXN1YWx8cGRmfGUtP2Jvb2t8cGxhbmlsaGF8c3ByZWFkc2hlZXR8ZG9jfGRvY3gvLnRlc3QodCkpIHJldHVybiAnZGVzaWduJzsKICAgICAgcmV0dXJuICdtYXJrZXRpbmcnOwogICAgfQogICAgdmFyIGJhciA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpOwogICAgYmFyLmNsYXNzTmFtZSA9ICdnYWlhLXN2Yy10YWJzJzsKICAgIGJhci5zZXRBdHRyaWJ1dGUoJ3JvbGUnLCAndGFibGlzdCcpOwogICAgdGFicy5mb3JFYWNoKGZ1bmN0aW9uIChwYWlyLCBpZHgpIHsKICAgICAgdmFyIGIgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCdidXR0b24nKTsKICAgICAgYi50eXBlID0gJ2J1dHRvbic7CiAgICAgIGIuY2xhc3NOYW1lID0gJ2dhaWEtc3ZjLXRhYicgKyAoaWR4ID09PSAwID8gJyBpcy1hY3RpdmUnIDogJycpOwogICAgICBiLnRleHRDb250ZW50ID0gcGFpclsxXTsKICAgICAgYi5zZXRBdHRyaWJ1dGUoJ2FyaWEtc2VsZWN0ZWQnLCBpZHggPT09IDAgPyAndHJ1ZScgOiAnZmFsc2UnKTsKICAgICAgYi5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIGZ1bmN0aW9uICgpIHsKICAgICAgICBiYXIucXVlcnlTZWxlY3RvckFsbCgnLmdhaWEtc3ZjLXRhYicpLmZvckVhY2goZnVuY3Rpb24gKHgpIHsKICAgICAgICAgIHguY2xhc3NMaXN0LnJlbW92ZSgnaXMtYWN0aXZlJyk7CiAgICAgICAgICB4LnNldEF0dHJpYnV0ZSgnYXJpYS1zZWxlY3RlZCcsICdmYWxzZScpOwogICAgICAgIH0pOwogICAgICAgIGIuY2xhc3NMaXN0LmFkZCgnaXMtYWN0aXZlJyk7CiAgICAgICAgYi5zZXRBdHRyaWJ1dGUoJ2FyaWEtc2VsZWN0ZWQnLCAndHJ1ZScpOwogICAgICAgIGNhcmRzLmZvckVhY2goZnVuY3Rpb24gKGMpIHsKICAgICAgICAgIGMuc3R5bGUuZGlzcGxheSA9IChwYWlyWzBdID09PSAnYWxsJyB8fCBjbGFzc2lmeShjKSA9PT0gcGFpclswXSkgPyAnJyA6ICdub25lJzsKICAgICAgICB9KTsKICAgICAgfSk7CiAgICAgIGJhci5hcHBlbmRDaGlsZChiKTsKICAgIH0pOwogICAgZ3JpZC5wYXJlbnROb2RlLmluc2VydEJlZm9yZShiYXIsIGdyaWQpOwogIH0KCiAgZnVuY3Rpb24gdHJhbnNsYXRlRW5QYXNzKCkgewogICAgaWYgKCFpc0VuKCkpIHJldHVybjsKICAgIHZhciBEID0gWwogICAgICBbJ0FCUklORE8gQ0FJWEEgREUgUEFORE9SQScsICdPUEVOSU5HIFBBTkRPUkEgQk9YJ10sCiAgICAgIFsnUHVsYXIgaW50cm9kdcOnw6NvJywgJ1NraXAgaW50cm8nXSwKICAgICAgWycwMSDCtyBFQ09TU0lTVEVNQSBBVVTDlE5PTU8nLCAnMDEgwrcgQVVUT05PTU9VUyBFQ09TWVNURU0nXSwKICAgICAgWycwNCDCtyBTSU1QTEVTL1JFR1VMQVInLCAnMDQgwrcgU0lNUExFUy9SRUdVTEFSJ10sCiAgICAgIFsnQ3JpYXIgQ29udGEnLCAnQ3JlYXRlIEFjY291bnQnXSwKICAgICAgWydDcmlhciBjb250YSBncmF0dWl0YScsICdDcmVhdGUgZnJlZSBhY2NvdW50J10sCiAgICAgIFsnRXhwbG9yYXIgQXNzaW5hdHVyYXMnLCAnRXhwbG9yZSBTdWJzY3JpcHRpb25zJ10sCiAgICAgIFsnRXhwbG9yYXIgbGl2cmVtZW50ZScsICdFeHBsb3JlIGZyZWVseSddLAogICAgICBbJ1ZvbHRhciDDoCBuYXJyYXRpdmEnLCAnQmFjayB0byBzdG9yeSddLAogICAgICBbJ1Rlc3RhciBQYW5kb3JhIE9uZSAoMTAgY2hhbWFkYXMgZ3LDoXRpcyknLCAnVHJ5IFBhbmRvcmEgT25lICgxMCBmcmVlIGNhbGxzKSddLAogICAgICBbJ01vZG8gQ2xhcm8nLCAnTGlnaHQgTW9kZSddLAogICAgICBbJ01vZG8gRXNjdXJvJywgJ0RhcmsgTW9kZSddLAogICAgICBbJ1BvcnRhbCBHQUlBIE5FTUlTSVMnLCAnR0FJQSBORU1JU0lTIFBvcnRhbCddLAogICAgICBbJ0luY2x1aSBQYW5kb3JhIE9uZSAoMzAwIGNoYW1hZGFzL2RpYSknLCAnSW5jbHVkZXMgUGFuZG9yYSBPbmUgKDMwMCBjYWxscy9kYXkpJ10sCiAgICAgIFsnSW5jbHVpIFBhbmRvcmEgT25lICgzMDAgY2FsbHMvZGF5KScsICdJbmNsdWRlcyBQYW5kb3JhIE9uZSAoMzAwIGNhbGxzL2RheSknXSwKICAgICAgWydJbmNsdWkgUGFuZG9yYSBPbmUnLCAnSW5jbHVkZXMgUGFuZG9yYSBPbmUnXSwKICAgICAgWydSZWdpbWUgUmVndWxhciDCtyBTaW1wbGVzIE5hY2lvbmFsIMK3IERBTkZTZScsICdSZWd1bGFyIFJlZ2ltZSDCtyBTaW1wbGVzIE5hY2lvbmFsIMK3IERBTkZTZSddLAogICAgICBbJ0VudHJlIGNvbSBzdWEgY29udGEgR0FJQSBwYXJhIGNvbmNsdWlyIGEgYXNzaW5hdHVyYSBlIGFicmlyIG8gV29ya3NwYWNlLicsICdTaWduIGluIHdpdGggeW91ciBHQUlBIGFjY291bnQgdG8gY29tcGxldGUgeW91ciBzdWJzY3JpcHRpb24gYW5kIG9wZW4gdGhlIFdvcmtzcGFjZS4nXSwKICAgICAgWydFbnRyZSBuYSBzdWEgY29udGEgR0FJQSBwYXJhIGFzc2luYXIgZSBhY2Vzc2FyIG8gV29ya3NwYWNlJywgJ1NpZ24gaW4gd2l0aCB5b3VyIEdBSUEgYWNjb3VudCB0byBjb21wbGV0ZSB5b3VyIHN1YnNjcmlwdGlvbiBhbmQgb3BlbiB0aGUgV29ya3NwYWNlJ10sCiAgICAgIFsnQ29udGludWFyIGNvbSBvIEdvb2dsZScsICdDb250aW51ZSB3aXRoIEdvb2dsZSddLAogICAgICBbJ0NvbnRpbnVhciBjb20gR29vZ2xlJywgJ0NvbnRpbnVlIHdpdGggR29vZ2xlJ10sCiAgICAgIFsn4oCUIG91IOKAlCcsICfigJQgb3Ig4oCUJ10sCiAgICAgIFsnU3VhIEdhaWEgaG9qZScsICdZb3VyIEdhaWEgdG9kYXknXSwKICAgICAgWydFbnRyZSBwYXJhIHZlciBwbGFubywgcXVvdGEsIHBlZGlkb3MgZSBwcm9qZXRvcyByZWFpcyBkYSBzdWEgY29udGEuJywgJ1NpZ24gaW4gdG8gdmlldyB5b3VyIHJlYWwgcGxhbiwgcXVvdGEsIG9yZGVycyBhbmQgcHJvamVjdHMuJ10sCiAgICAgIFsnUG9ydGFsIGRpZ2l0YWwgY29udMOtbnVvIGUgYXVkaXRhZG8nLCAnQ29udGludW91cyBhdWRpdGVkIGRpZ2l0YWwgcG9ydGFsJ10sCiAgICAgIFsnUHJpdmFjaWRhZGUgKExHUEQpJywgJ1ByaXZhY3kgKExHUEQpJ10sCiAgICAgIFsnUHJpdmFjaWRhZGUgZSBMR1BEJywgJ1ByaXZhY3kgYW5kIExHUEQnXSwKICAgICAgWydBc3NpbmF0dXJhcycsICdTdWJzY3JpcHRpb25zJ10sCiAgICAgIFsnTWFpcycsICdNb3JlJ10sCiAgICAgIFsnUGxhbm9zJywgJ1BsYW5zJ10sCiAgICAgIFsnU29tIGRlc2F0aXZhZG8nLCAnU291bmQgb2ZmJ10sCiAgICAgIFsnU29tIGF0aXZvJywgJ1NvdW5kIG9uJ10sCiAgICAgIFsnQmFpeGFyIEFwcCcsICdEb3dubG9hZCBBcHAnXSwKICAgICAgWyfDgXJlYSBkbyBDbGllbnRlJywgJ0NsaWVudCBBcmVhJ10sCiAgICAgIFsnw4FyZWEgZG8gY2xpZW50ZScsICdDbGllbnQgQXJlYSddLAogICAgICBbJ0VzcXVlY2kgbWluaGEgc2VuaGEnLCAnRm9yZ290IG15IHBhc3N3b3JkJ10sCiAgICAgIFsnRW50cmFyIG5hIG1pbmhhIGNvbnRhJywgJ1NpZ24gaW4gdG8gbXkgYWNjb3VudCddLAogICAgICBbJ0NhdMOhbG9nbyBlIGNvbnRyYXRhw6fDo28nLCAnQ2F0YWxvZyAmIHBsYW5zJ10sCiAgICAgIFsnQ29uZmlybWFyIGUtbWFpbCcsICdDb25maXJtIGVtYWlsJ10KICAgIF07CiAgICB2YXIgd2Fsa2VyID0gZG9jdW1lbnQuY3JlYXRlVHJlZVdhbGtlcihkb2N1bWVudC5ib2R5LCBOb2RlRmlsdGVyLlNIT1dfVEVYVCk7CiAgICB2YXIgbjsKICAgIHdoaWxlICgobiA9IHdhbGtlci5uZXh0Tm9kZSgpKSkgewogICAgICB2YXIgcCA9IG4ucGFyZW50RWxlbWVudDsKICAgICAgaWYgKCFwIHx8IC9TQ1JJUFR8U1RZTEV8VEVYVEFSRUEvLnRlc3QocC50YWdOYW1lKSB8fCBwLmNsb3Nlc3QoJyNnYWlhLWlubGluZS1sYW5nJykpIGNvbnRpbnVlOwogICAgICB2YXIgdiA9IG4ubm9kZVZhbHVlOwogICAgICBmb3IgKHZhciBpID0gMDsgaSA8IEQubGVuZ3RoOyBpKyspIHsKICAgICAgICBpZiAodi5pbmRleE9mKERbaV1bMF0pICE9PSAtMSkgdiA9IHYuc3BsaXQoRFtpXVswXSkuam9pbihEW2ldWzFdKTsKICAgICAgfQogICAgICBpZiAodiAhPT0gbi5ub2RlVmFsdWUpIG4ubm9kZVZhbHVlID0gdjsKICAgIH0KICAgIC8vIFNpbmdsZSAnb3UnIGluc2lkZSBkaXZpZGVyIHNwYW4KICAgIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJy50eC1hdXRoLWRpdmlkZXIgc3BhbiwgLmdhaWEtYXV0aC1kaXZpZGVyIHNwYW4nKS5mb3JFYWNoKGZ1bmN0aW9uIChlbCkgewogICAgICBpZiAoKGVsLnRleHRDb250ZW50IHx8ICcnKS50cmltKCkgPT09ICdvdScpIGVsLnRleHRDb250ZW50ID0gJ29yJzsKICAgIH0pOwogICAgLy8gUmV3cml0ZSBhbnkgc3RyYXkgP2xhbmc9cHQgaW50ZXJuYWwgbGlua3MgdG8gP2xhbmc9ZW4KICAgIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJ2FbaHJlZio9Imxhbmc9cHQiXScpLmZvckVhY2goZnVuY3Rpb24gKGEpIHsKICAgICAgaWYgKGEuY2xvc2VzdCgnI2dhaWEtaW5saW5lLWxhbmcnKSkgcmV0dXJuOwogICAgICBhLnNldEF0dHJpYnV0ZSgnaHJlZicsIGEuZ2V0QXR0cmlidXRlKCdocmVmJykucmVwbGFjZSgnbGFuZz1wdCcsICdsYW5nPWVuJykpOwogICAgfSk7CiAgICAvLyBEZWR1cGxpY2F0ZSBleHRyYSBsZWZ0LWNvbHVtbiBHb29nbGUgYnV0dG9uIG9uIGNsaWVudGUuaHRtbCBpZiBsb2dpbiBmb3JtIGFscmVhZHkgaGFzIG9uZQogICAgdmFyIGZvcm1Hb29nbGUgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKCcjbG9naW4gLmdhaWEtZ29vZ2xlLWJ0bicpOwogICAgaWYgKGZvcm1Hb29nbGUpIHsKICAgICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnYVtocmVmKj0iZ29vZ2xlIl0sIGJ1dHRvbicpLmZvckVhY2goZnVuY3Rpb24gKGVsKSB7CiAgICAgICAgaWYgKGVsLmNsb3Nlc3QoJyNsb2dpbicpKSByZXR1cm47CiAgICAgICAgaWYgKC9jb250aW51ZSB3aXRoIGdvb2dsZXxjb250aW51YXIgY29tL2kudGVzdCgoZWwudGV4dENvbnRlbnQgfHwgJycpLnRyaW0oKSkpIHsKICAgICAgICAgIGVsLnN0eWxlLmRpc3BsYXkgPSAnbm9uZSc7CiAgICAgICAgfQogICAgICB9KTsKICAgIH0KICB9CgogIGZ1bmN0aW9uIHJ1bigpIHsKICAgIGFwcGx5RmVhdHVyZWRCYWRnZSgpOwogICAgYXBwbHlTZXJ2aWNlVGFicygpOwogICAgdHJhbnNsYXRlRW5QYXNzKCk7CiAgfQoKICBpZiAoZG9jdW1lbnQucmVhZHlTdGF0ZSA9PT0gJ2xvYWRpbmcnKSBkb2N1bWVudC5hZGRFdmVudExpc3RlbmVyKCdET01Db250ZW50TG9hZGVkJywgcnVuLCB7IG9uY2U6IHRydWUgfSk7CiAgZWxzZSBydW4oKTsKICAvLyBPbmUgZGVsYXllZCBwYXNzIGZvciBXZWJHTC8zRCBET00gbW91bnQgb24gSG9tZQogIHNldFRpbWVvdXQocnVuLCA4MDApOwogIHNldFRpbWVvdXQocnVuLCAxODAwKTsKfSkoKTsK"
 _O2_STYLE = """<style id="gaia-onda2-global">
 body.has-inline-lang #gaia-seletor-unico,
 body.has-inline-lang .gaia-lang-selector,
 .gaia-lang-selector { display: none !important; }
 header nav, .topbar-actions, .topbar-right, .tx-nav { display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0; }
 header nav a, header nav button, .topbar-actions > *, .tx-nav > * { white-space: nowrap; flex-shrink: 0; }
-main { padding-bottom: 100px; }
-/* Planos & Assinaturas card alignment */
-.hero { padding-top: 28px !important; padding-bottom: 22px !important; }
-.grid.plans { align-items: stretch !important; padding-top: 18px !important; }
+main { padding-bottom: 108px !important; }
+.hero { padding-top: 26px !important; padding-bottom: 20px !important; }
+.grid.plans { align-items: stretch !important; padding-top: 20px !important; }
 .grid.plans > article, .grid.plans > .card { position: relative !important; overflow: visible !important; display: flex !important; flex-direction: column !important; }
-article[data-sku="pro"], .card.featured, .tx-card-featured { border-color: rgba(250, 204, 21, 0.72) !important; box-shadow: 0 0 24px rgba(250, 204, 21, 0.12) !important; }
+article[data-sku="pro"], .card.featured, .tx-card-featured { border-color: rgba(250, 204, 21, 0.76) !important; box-shadow: 0 0 24px rgba(250, 204, 21, 0.14) !important; }
 article[data-sku="pro"] .badge, .card.featured .badge, .gaia-featured-badge {
   position: absolute !important; top: -12px !important; left: 50% !important; transform: translateX(-50%) !important;
-  white-space: nowrap !important; z-index: 3 !important; margin: 0 !important;
+  white-space: nowrap !important; z-index: 4 !important; margin: 0 !important;
 }
-/* Secondary & Quote buttons contrast */
-.gaia-quote-cta, a.gaia-quote-cta {
-  background: transparent !important; color: #f1f5f9 !important;
-  border: 1px solid rgba(245, 158, 11, 0.65) !important;
-}
-.gaia-stripe-cta, a.gaia-stripe-cta {
-  background: #f59e0b !important; color: #0f172a !important;
-  border: 1px solid #f59e0b !important;
-}
-/* Category tabs for One-Time Services */
+.gaia-quote-cta, a.gaia-quote-cta { background: transparent !important; color: #f1f5f9 !important; border: 1px solid rgba(245, 158, 11, 0.72) !important; }
+.gaia-stripe-cta, a.gaia-stripe-cta { background: #f59e0b !important; color: #0f172a !important; border: 1px solid #f59e0b !important; }
+.tx-btn, .tx-card-footer a.tx-btn { background: #f59e0b !important; color: #0f172a !important; border-color: #f59e0b !important; font-weight: 800 !important; }
+.tx-btn.tx-btn-secondary, a.tx-btn-secondary, button.secondary { background: #1e293b !important; color: #f1f5f9 !important; border: 1px solid rgba(255, 255, 255, 0.32) !important; }
+html[data-theme="light"] .tx-btn.tx-btn-secondary, html[data-theme="light"] a.tx-btn-secondary, html[data-theme="light"] button.secondary { background: #f1f5f9 !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; }
 .gaia-svc-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 20px; }
-.gaia-svc-tab {
-  padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; cursor: pointer;
-  background: rgba(15, 23, 42, 0.85); color: #f1f5f9; border: 1px solid rgba(255, 255, 255, 0.22);
-}
+.gaia-svc-tab { padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; cursor: pointer; background: #0f172a; color: #f1f5f9; border: 1px solid rgba(255, 255, 255, 0.24); }
 .gaia-svc-tab.is-active { background: #f59e0b; color: #0f172a; border-color: #f59e0b; }
-.tx-btn-secondary, button.secondary { color: #f1f5f9 !important; border: 1px solid rgba(255,255,255,0.22) !important; }
-html[data-theme="light"] .tx-btn-secondary, html[data-theme="light"] button.secondary { color: #0f172a !important; border-color: #cbd5e1 !important; }
+#lgpd-section { clear: both !important; position: relative !important; z-index: 1 !important; margin-top: 28px !important; }
+a[href*="wa.me"], .whatsapp-float, #gaia-whatsapp-float { bottom: 14px !important; right: 14px !important; }
+@media (max-width: 720px) {
+  .tx-header { position: static !important; }
+  table { display: block !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; }
+  table th, table td { white-space: nowrap !important; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 </style>"""
 
-_O2_SCRIPT = """<script id="gaia-onda2-ui">(function(){
-  function run(){
-    // 1. Align FEATURED PLAN badge floating above Pro card
-    document.querySelectorAll('article[data-sku="pro"], .grid.plans > article').forEach(function(card){
-      card.querySelectorAll('span,div').forEach(function(el){
-        if(el.children.length===0 && /^(FEATURED PLAN|PLANO EM DESTAQUE)$/i.test((el.textContent||'').trim())){
-          el.classList.add('gaia-featured-badge');
-          card.style.position='relative';
-          card.style.overflow='visible';
-        }
-      });
-    });
-    // 2. Category tabs on One-Time Services section
-    var svcSec=document.getElementById('servicos');
-    if(svcSec && !svcSec.querySelector('.gaia-svc-tabs')){
-      var grid=svcSec.querySelector('.grid');
-      if(grid){
-        var cards=Array.prototype.slice.call(grid.children);
-        if(cards.length>=6){
-          var en=(document.documentElement.lang||'').toLowerCase().indexOf('en')===0||/[?&]lang=en/.test(location.search);
-          var tabs=[
-            ['all', en?'All':'Todos'],
-            ['marketing', en?'Marketing & Content':'Marketing & Conteúdo'],
-            ['design', en?'Design & Docs':'Design & Docs'],
-            ['web', en?'Web & Systems':'Web & Sistemas']
-          ];
-          var classify=function(el){
-            var t=(el.textContent||'').toLowerCase();
-            if(/site|landing|loja|store|e-?commerce|sistema|web system|automa/.test(t)) return 'web';
-            if(/design|identidade|visual|pdf|e-?book|planilha|spreadsheet|doc/.test(t)) return 'design';
-            return 'marketing';
-          };
-          var bar=document.createElement('div');
-          bar.className='gaia-svc-tabs';
-          bar.setAttribute('role','tablist');
-          tabs.forEach(function(pair,idx){
-            var b=document.createElement('button');
-            b.type='button';
-            b.className='gaia-svc-tab'+(idx===0?' is-active':'');
-            b.textContent=pair[1];
-            b.addEventListener('click',function(){
-              bar.querySelectorAll('.gaia-svc-tab').forEach(function(x){x.classList.remove('is-active');});
-              b.classList.add('is-active');
-              cards.forEach(function(c){
-                c.style.display=(pair[0]==='all'||classify(c)===pair[0])?'':'none';
-              });
-            });
-            bar.appendChild(b);
-          });
-          grid.parentNode.insertBefore(bar, grid);
-        }
-      }
-    }
-    // 3. Guarantee PT/EN consistency on visible labels
-    var isEn=(document.documentElement.lang||'').toLowerCase().indexOf('en')===0||/[?&]lang=en/.test(location.search);
-    if(isEn){
-      document.querySelectorAll('a,button,span,p').forEach(function(el){
-        if(el.children.length>0||el.closest('#gaia-inline-lang'))return;
-        var t=(el.textContent||'').trim();
-        if(t==='Modo Claro')el.textContent='Light Mode';
-        else if(t==='Portal GAIA NEMISIS')el.textContent='GAIA NEMISIS Portal';
-        else if(t==='Mais')el.textContent='More';
-        else if(t==='Planos')el.textContent='Plans';
-        else if(t==='Assinaturas')el.textContent='Subscriptions';
-        else if(t==='Privacidade (LGPD)')el.textContent='Privacy (LGPD)';
-        else if(t==='Sua Gaia hoje')el.textContent='Your Gaia today';
-        else if(t==='Portal digital contínuo e auditado')el.textContent='Continuous audited digital portal';
-        else if(t==='Regime Regular · Simples Nacional · DANFSe')el.textContent='Regular Regime · Simples Nacional · DANFSe';
-        else if(t.indexOf('solutions\nprofessional services')!==-1)el.textContent='Automation, marketing, development, and professional services on a single platform.';
-      });
-      document.querySelectorAll('a[href*="lang=pt"]').forEach(function(a){
-        if(a.closest('#gaia-inline-lang'))return;
-        a.setAttribute('href',a.getAttribute('href').replace('lang=pt','lang=en'));
-      });
-    }
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});
-  else run();
-})();</script>"""
+def _o2_ensure_csp_self(headers):
+    for k in list(headers.keys()):
+        if str(k).lower() == "content-security-policy":
+            val = str(headers[k])
+            if "script-src " in val and "script-src 'self'" not in val and "'self'" not in val.split("script-src ", 1)[1].split(";", 1)[0]:
+                val = val.replace("script-src ", "script-src 'self' ", 1)
+                headers[k] = val
+    return headers
 
 _o2_prev_handler = handler
 def handler(event, context):
@@ -3110,11 +3036,15 @@ def handler(event, context):
     if _p == "/gaia-lang-pref.js":
         return {
             "statusCode": 200,
-            "headers": {
-                "content-type": "application/javascript; charset=utf-8",
-                "cache-control": "no-store, no-cache, must-revalidate",
-            },
+            "headers": {"content-type": "application/javascript; charset=utf-8", "cache-control": "no-store, no-cache, must-revalidate"},
             "body": _o2_b64.b64decode(_O2_LANG_PREF_B64).decode("utf-8"),
+            "isBase64Encoded": False,
+        }
+    if _p == "/gaia-onda2.js":
+        return {
+            "statusCode": 200,
+            "headers": {"content-type": "application/javascript; charset=utf-8", "cache-control": "no-store, no-cache, must-revalidate"},
+            "body": _o2_b64.b64decode(_O2_ONDA2_JS_B64).decode("utf-8"),
             "isBase64Encoded": False,
         }
     resp = _o2_prev_handler(event, context)
@@ -3128,53 +3058,72 @@ def handler(event, context):
         qp = ev.get("queryStringParameters") or {}
         lang = "en" if ("lang=en" in q or str(qp.get("lang") or "").lower() == "en") else "pt"
 
-        # 1. Remove injected fixed #gaia-seletor-unico & duplicate .gaia-lang-selector divs
+        # 1. Strip injected fixed #gaia-seletor-unico & duplicate .gaia-lang-selector divs
         body = _o2_re.sub(r'<div[^>]*id="gaia-seletor-unico"[^>]*>.*?</div>', "", body, flags=_o2_re.S | _o2_re.I)
         body = _o2_re.sub(r'<div[^>]*class="[^"]*gaia-lang-selector[^"]*"[^>]*>.*?</div>', "", body, flags=_o2_re.S | _o2_re.I)
 
-        # 2. Ensure clean /gaia-lang-pref.js cache-buster
-        body = _o2_re.sub(r'gaia-lang-pref\.js\?v=[^"\']+', "gaia-lang-pref.js?v=20261220ui2", body)
+        # 2. Bump /gaia-lang-pref.js cache buster
+        body = _o2_re.sub(r'gaia-lang-pref\.js\?v=[^"\']+', "gaia-lang-pref.js?v=20261220v3", body)
 
-        # 3. NEVER leak Stripe checkout URLs in PT HTML (scripts or anchors)
+        # 3. NEVER leak Stripe checkout URLs in PT HTML
         if lang == "pt" and _p in ("/planos", "/planos/", "/assinaturas", "/assinaturas/", "/contratar", "/contratar/", "/tax/app", "/tax/app/"):
             body = _o2_re.sub(r'var\s+stripe\s*=\s*\{[^}]*\}\s*;', "var stripe={};", body, flags=_o2_re.S)
             body = _o2_re.sub(r'var\s+STRIPE\s*=\s*\{[^}]*\}\s*;', "var STRIPE={};", body, flags=_o2_re.S)
             body = _o2_re.sub(r'https://buy\.stripe\.com/[A-Za-z0-9]+(?:\?[^"\'\s<>]*)?', "/planos?lang=pt", body)
 
-        # 4. EN polish fixes
+        # 4. Complete server-side EN translations (zero JS dependency!)
         if lang == "en":
-            body = body.replace(
-                "Automation, marketing, development and solutions\nprofessional services on a single platform.",
-                "Automation, marketing, development, and professional services on a single platform.",
-            )
-            body = body.replace(
-                "Automation, marketing, development and solutions professional services on a single platform.",
-                "Automation, marketing, development, and professional services on a single platform.",
-            )
-            body = body.replace("Automation, marketing, development and professional solutions in one platform.", "Automation, marketing, development, and professional services on a single platform.")
-            body = body.replace(">Modo Claro<", ">Light Mode<")
-            body = body.replace(">Portal GAIA NEMISIS<", ">GAIA NEMISIS Portal<")
-            body = body.replace(">Regime Regular · Simples Nacional · DANFSe<", ">Regular Regime · Simples Nacional · DANFSe<")
-            body = body.replace(">Criar conta gratuita<", ">Create free account<")
-            body = body.replace("Entre com sua conta GAIA para concluir a assinatura e abrir o Workspace.", "Sign in with your GAIA account to complete your subscription and open the Workspace.")
-            body = body.replace("Entre na sua conta GAIA para assinar e acessar o Workspace", "Sign in with your GAIA account to complete your subscription and open the Workspace")
+            _reps = [
+                ("Automation, marketing, development and solutions\nprofessional services on a single platform.", "Automation, marketing, development, and professional services on a single platform."),
+                ("Automation, marketing, development and solutions professional services on a single platform.", "Automation, marketing, development, and professional services on a single platform."),
+                ("Automation, marketing, development and professional solutions in one platform.", "Automation, marketing, development, and professional services on a single platform."),
+                (">Modo Claro<", ">Light Mode<"),
+                (">Mais<", ">More<"),
+                (">ou<", ">or<"),
+                ("— ou —", "— or —"),
+                (">Portal GAIA NEMISIS<", ">GAIA NEMISIS Portal<"),
+                ("Inclui Pandora One (300 chamadas/dia)", "Includes Pandora One (300 calls/day)"),
+                ("Inclui Pandora One (300 calls/day)", "Includes Pandora One (300 calls/day)"),
+                ("Inclui Pandora One", "Includes Pandora One"),
+                ("Regime Regular · Simples Nacional · DANFSe", "Regular Regime · Simples Nacional · DANFSe"),
+                ("Regime Regular (CBS, IBS e IS + XML NF-e modelo 55), Simples Nacional (CBS/IBS) e DANFSe PDF Generator", "Regular Regime (CBS, IBS and IS + NF-e model 55 XML), Simples Nacional (CBS/IBS) and DANFSe PDF Generator"),
+                ("Regime Regular (CBS, IBS e IS + XML NF-e modelo 55), Simples Nacional (CBS/IBS) e Gerador DANFSe PDF", "Regular Regime (CBS, IBS and IS + NF-e model 55 XML), Simples Nacional (CBS/IBS) and DANFSe PDF Generator"),
+                ("Entre com sua conta GAIA para concluir a assinatura e abrir o Workspace.", "Sign in with your GAIA account to complete your subscription and open the Workspace."),
+                ("Entre na sua conta GAIA para assinar e acessar o Workspace", "Sign in with your GAIA account to complete your subscription and open the Workspace"),
+                (">Criar conta gratuita<", ">Create free account<"),
+                (">Continuar com o Google<", ">Continue with Google<"),
+                (">Continuar com Google<", ">Continue with Google<"),
+                ("Sua Gaia hoje", "Your Gaia today"),
+                ("Entre para ver plano, quota, pedidos e projetos reais da sua conta.", "Sign in to view your real plan, quota, orders and projects."),
+                ("Portal digital contínuo e auditado", "Continuous audited digital portal"),
+                (">Assinaturas<", ">Subscriptions<"),
+                (">Privacidade (LGPD)<", ">Privacy (LGPD)<"),
+                (">Planos<", ">Plans<"),
+                ("/planos?lang=pt", "/planos?lang=en"),
+                ("ABRINDO CAIXA DE PANDORA", "OPENING PANDORA BOX"),
+                ("Pular introdução", "Skip intro"),
+                (">Criar Conta<", ">Create Account<"),
+                ("Catalog and contracting", "Catalog & plans"),
+            ]
+            for a, b in _reps:
+                body = body.replace(a, b)
 
-        # 5. Inject global Onda 2 style & UI script once
+        # 5. Inject global style + EXTERNAL /gaia-onda2.js (CSP 'self' clean!)
         if 'id="gaia-onda2-global"' not in body and "</head>" in body:
             body = body.replace("</head>", _O2_STYLE + "</head>", 1)
-        if 'id="gaia-onda2-ui"' not in body and "</body>" in body:
-            body = body.replace("</body>", _O2_SCRIPT + "</body>", 1)
+        if 'src="/gaia-onda2.js' not in body and "</body>" in body:
+            body = body.replace("</body>", '<script src="/gaia-onda2.js?v=20261220v3" defer></script></body>', 1)
 
-        if body != resp["body"]:
-            resp = dict(resp)
-            resp["body"] = body
-            resp["isBase64Encoded"] = False
-            hd = dict(resp.get("headers") or {})
-            for k in list(hd):
-                if str(k).lower() in ("content-length", "content-encoding"):
-                    hd.pop(k, None)
-            hd["cache-control"] = "no-store, no-cache, must-revalidate"
-            resp["headers"] = hd
+        hd = dict(resp.get("headers") or {})
+        hd = _o2_ensure_csp_self(hd)
+        for k in list(hd):
+            if str(k).lower() in ("content-length", "content-encoding"):
+                hd.pop(k, None)
+        hd["cache-control"] = "no-store, no-cache, must-revalidate"
+        resp = dict(resp)
+        resp["body"] = body
+        resp["isBase64Encoded"] = False
+        resp["headers"] = hd
     except Exception:
         pass
     return resp

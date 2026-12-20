@@ -1300,3 +1300,35 @@ body.has-inline-lang #gaia-seletor-unico, body.has-inline-lang .gaia-lang-select
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* GAIA-ONDA21-TAX */
+.tx-btn, button {
+  background: #f59e0b !important;
+  color: #0f172a !important;
+  border-color: #f59e0b !important;
+  font-weight: 800 !important;
+}
+.tx-btn.tx-btn-secondary, a.tx-btn-secondary, button.secondary, .tx-theme-toggle {
+  background: #1e293b !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(255, 255, 255, 0.32) !important;
+}
+html[data-theme="light"] .tx-btn.tx-btn-secondary,
+html[data-theme="light"] a.tx-btn-secondary,
+html[data-theme="light"] button.secondary,
+html[data-theme="light"] .tx-theme-toggle {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+}
+.tx-cta-nav {
+  background: transparent !important;
+  color: #fbbf24 !important;
+  border: 1px solid rgba(245, 158, 11, 0.65) !important;
+}
+@media (max-width: 720px) {
+  .tx-header { position: static !important; }
+  .tx-nav { gap: 0.4rem !important; }
+  .txm-table-wrap, table { display: block !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; max-width: 100% !important; }
+  table th, table td { white-space: nowrap !important; }
+}
