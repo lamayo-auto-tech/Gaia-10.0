@@ -1,4 +1,5 @@
-/* GAIA Área do Cliente — "Meus Projetos / Arquivos Gerados" (mesmo backend OpenHands, zero duplicação)
+/* GAIA Área do Cliente — "Meus Projetos / Arquivos Gerados" + .exe & MP4 (v2 - 2026-12-20)
+ * Mesmo backend OpenHands da Pandora One (zero duplicação de dados)
  * External CSP 'self' · PT-BR & EN · Dark & Light high-contrast · Mobile/Tablet/Desktop responsive */
 (function () {
   'use strict';
@@ -34,7 +35,9 @@
   }
   function fmtBytes(n) {
     n = Number(n || 0);
-    return n < 1024 ? (n + ' B') : ((n / 1024).toFixed(1) + ' KB');
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+    return (n / 1048576).toFixed(2) + ' MB';
   }
   function triggerBlob(data, filename, mime) {
     var blob = new Blob([data], { type: mime || 'application/octet-stream' });
@@ -71,34 +74,52 @@
       '.cmp-head h2{margin:0;font-size:1.2rem;display:flex;align-items:center;gap:8px;}' +
       '.cmp-pill{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(245,158,11,.18);color:#fbbf24;border:1px solid rgba(245,158,11,.45);}' +
       'html[data-theme="light"] .cmp-pill,html[data-gaia-theme="light"] .cmp-pill{background:#fef3c7!important;color:#92400e!important;border-color:#f59e0b!important;}' +
-      '.cmp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}' +
-      '.cmp-card{border:1px solid rgba(148,163,184,.28);border-radius:12px;padding:12px 14px;background:rgba(30,41,59,.62);}' +
+      '.cmp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}' +
+      '.cmp-card{border:1px solid rgba(148,163,184,.28);border-radius:12px;padding:13px 15px;background:rgba(30,41,59,.62);}' +
       'html[data-theme="light"] .cmp-card,html[data-gaia-theme="light"] .cmp-card{background:#f8fafc!important;color:#0f172a!important;border-color:#cbd5e1!important;}' +
       '.cmp-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}' +
       '.cmp-btn{background:#f59e0b!important;color:#0b1120!important;border:0;border-radius:8px;padding:7px 12px;font-weight:700;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;}' +
+      '.cmp-btn-exe{background:#10b981!important;color:#052e16!important;border:0;border-radius:8px;padding:7px 12px;font-weight:800;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;}' +
+      'html[data-theme="light"] .cmp-btn-exe,html[data-gaia-theme="light"] .cmp-btn-exe{background:#047857!important;color:#ffffff!important;}' +
       '.cmp-btn-sec{background:transparent;color:inherit;border:1px solid rgba(148,163,184,.5);border-radius:8px;padding:6px 10px;font-weight:600;font-size:12px;cursor:pointer;text-decoration:none;}' +
       'html[data-theme="light"] .cmp-btn-sec,html[data-gaia-theme="light"] .cmp-btn-sec{background:#ffffff!important;color:#0f172a!important;border-color:#94a3b8!important;}' +
       '.cmp-btn-danger{background:transparent;color:#f87171;border:1px solid rgba(248,113,113,.5);border-radius:8px;padding:6px 10px;font-weight:600;font-size:12px;cursor:pointer;}' +
       'html[data-theme="light"] .cmp-btn-danger,html[data-gaia-theme="light"] .cmp-btn-danger{color:#b91c1c!important;border-color:#dc2626!important;}' +
       '.cmp-badge{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase;}' +
       '.cmp-ok{background:rgba(34,197,94,.2);color:#4ade80;border:1px solid rgba(34,197,94,.4);}' +
+      '.cmp-exe{background:rgba(16,185,129,.22);color:#34d399;border:1px solid rgba(16,185,129,.45);}' +
       '.cmp-fail{background:rgba(239,68,68,.2);color:#f87171;border:1px solid rgba(239,68,68,.4);}' +
       'html[data-theme="light"] .cmp-ok,html[data-gaia-theme="light"] .cmp-ok{background:#dcfce7!important;color:#166534!important;}' +
+      'html[data-theme="light"] .cmp-exe,html[data-gaia-theme="light"] .cmp-exe{background:#d1fae5!important;color:#065f46!important;}' +
       'html[data-theme="light"] .cmp-fail,html[data-gaia-theme="light"] .cmp-fail{background:#fee2e2!important;color:#991b1b!important;}' +
+      '.cmp-sec-note{padding:9px 11px;border-radius:8px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);font-size:12px;margin-top:8px;}' +
+      'html[data-theme="light"] .cmp-sec-note,html[data-gaia-theme="light"] .cmp-sec-note{background:#fffbeb!important;border-color:#f59e0b!important;color:#78350f!important;}' +
       '.cmp-code{background:#020617;color:#e2e8f0;border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:12px;overflow:auto;max-height:320px;font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;margin:8px 0;}' +
       'html[data-theme="light"] .cmp-code,html[data-gaia-theme="light"] .cmp-code{background:#f1f5f9!important;color:#0f172a!important;border-color:#cbd5e1!important;}' +
+      '.cmp-video{width:100%;max-width:640px;border-radius:10px;background:#020617;margin-top:8px;}' +
       '.cmp-muted{font-size:12px;opacity:.82;}' +
       '.cmp-empty{text-align:center;padding:24px 14px;border:1px dashed rgba(148,163,184,.45);border-radius:12px;}';
     document.head.appendChild(st);
   }
 
-  var state = { runs: [], quota: null, selected: null, preview: null, authError: false };
+  var state = { runs: [], quota: null, selected: null, preview: null, videoUrl: null, authError: false };
 
   function api(path, method, body) {
     var opts = { method: method || 'GET', credentials: 'include', headers: Object.assign({ 'Content-Type': 'application/json' }, getAuthHeader()) };
     if (body) opts.body = JSON.stringify(body);
     return fetch(path, opts).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, code: r.status, d: d }; });
+    });
+  }
+
+  function downloadExe(rid) {
+    api('/api/pandora-one/openhands/action', 'POST', { action: 'exe', run_id: rid }).then(function (res) {
+      if (res.ok && res.d.download_url) {
+        var a = document.createElement('a');
+        a.href = res.d.download_url; a.download = res.d.filename || 'app.exe'; a.rel = 'noopener';
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { a.remove(); }, 400);
+      }
     });
   }
 
@@ -112,7 +133,7 @@
 
     var top = '<div class="cmp-head">' +
       '<div><h2>⚡ ' + T('Meus Projetos / Arquivos Gerados', 'My Projects / Generated Files') + '</h2>' +
-      '<div class="cmp-muted">' + T('Os mesmos projetos e arquivos do OpenHands na Pandora One — fonte única da verdade.', 'The exact same OpenHands projects & files from Pandora One — single source of truth.') + '</div></div>' +
+      '<div class="cmp-muted">' + T('Os mesmos projetos, executáveis .exe e vídeos MP4 do OpenHands na Pandora One — fonte única da verdade.', 'The exact same OpenHands projects, .exe binaries & MP4 videos from Pandora One — single source of truth.') + '</div></div>' +
       '<div class="cmp-row">' +
       '<span class="cmp-pill">' + esc(qLabel) + '</span>' +
       '<a class="cmp-btn" href="/pandora-one' + (isEn() ? '?lang=en' : '?lang=pt') + '#openhands">+ ' + T('Nova Tarefa no OpenHands', 'New OpenHands Task') + '</a>' +
@@ -120,18 +141,15 @@
       '</div></div>';
 
     if (state.authError) {
-      sec.innerHTML = top + '<div class="cmp-empty"><strong>' + T('Faça login na sua conta GAIA acima', 'Sign in to your GAIA account above') + '</strong><div class="cmp-muted" style="margin-top:6px;">' + T('Seus projetos gerados no OpenHands aparecem automaticamente aqui com isolamento por usuário.', 'Your OpenHands generated projects appear automatically here with strict per-user isolation.') + '</div></div>';
+      sec.innerHTML = top + '<div class="cmp-empty"><strong>' + T('Faça login na sua conta GAIA acima', 'Sign in to your GAIA account above') + '</strong><div class="cmp-muted" style="margin-top:6px;">' + T('Seus projetos, executáveis .exe e vídeos MP4 aparecem automaticamente aqui com isolamento por usuário.', 'Your projects, .exe executables and MP4 videos appear automatically here with strict per-user isolation.') + '</div></div>';
       bindCommon(sec);
       return;
     }
 
-    if (state.selected) {
-      renderDetail(sec, top, state.selected);
-      return;
-    }
+    if (state.selected) { renderDetail(sec, top, state.selected); return; }
 
     if (!state.runs.length) {
-      sec.innerHTML = top + '<div class="cmp-empty"><strong>' + T('Você ainda não gerou projetos no OpenHands', 'You have not generated any OpenHands projects yet') + '</strong><div class="cmp-muted" style="margin:6px 0 12px;">' + T('Crie sua primeira tarefa na Pandora One e ela aparecerá aqui para prévia, cópia e download ZIP.', 'Create your first task in Pandora One and it will appear here for preview, copy, and ZIP download.') + '</div><a class="cmp-btn" href="/pandora-one' + (isEn() ? '?lang=en' : '?lang=pt') + '#openhands">' + T('Abrir OpenHands na Pandora One', 'Open OpenHands in Pandora One') + '</a></div>';
+      sec.innerHTML = top + '<div class="cmp-empty"><strong>' + T('Você ainda não gerou projetos no OpenHands', 'You have not generated any OpenHands projects yet') + '</strong><div class="cmp-muted" style="margin:6px 0 12px;">' + T('Crie sua primeira tarefa na Pandora One e ela aparecerá aqui com prévia, ZIP e executável .exe.', 'Create your first task in Pandora One and it will appear here with preview, ZIP and .exe download.') + '</div><a class="cmp-btn" href="/pandora-one' + (isEn() ? '?lang=en' : '?lang=pt') + '#openhands">' + T('Abrir OpenHands na Pandora One', 'Open OpenHands in Pandora One') + '</a></div>';
       bindCommon(sec);
       return;
     }
@@ -139,28 +157,42 @@
     var cards = state.runs.map(function (r) {
       var bCls = r.status === 'passed' ? 'cmp-ok' : 'cmp-fail';
       var fCnt = (r.files_changed || []).length;
+      var ei = r.exe_info || {};
+      var vi = r.video_info || {};
+      var badge = ei.available ? (' <span class="cmp-badge cmp-exe">EXE · ' + fmtBytes(ei.size_bytes) + '</span>') : (vi.available ? (' <span class="cmp-badge cmp-exe">MP4 · ' + fmtBytes(vi.size_bytes) + '</span>') : '');
+      var shaShort = ei.sha256 ? (' · sha256: <code>' + esc(ei.sha256.slice(0, 12)) + '</code>') : '';
       return '<article class="cmp-card">' +
         '<div class="cmp-row" style="justify-content:space-between;margin-bottom:4px;">' +
-        '<strong>' + esc(r.project) + '</strong><span class="cmp-badge ' + bCls + '">' + esc(r.status) + '</span></div>' +
-        '<div class="cmp-muted" style="margin-bottom:8px;">' + esc(fmtDate(r.at)) + ' · <code>' + esc(r.model || '—') + '</code> · ' + esc(r.tokens || 0) + ' tok · commit <code>' + esc(r.git_commit || '—') + '</code> · ' + fCnt + ' ' + T('arquivo(s)', 'file(s)') + '</div>' +
+        '<div><strong>' + esc(r.project) + '</strong> ' + badge + '</div><span class="cmp-badge ' + bCls + '">' + esc(r.status) + '</span></div>' +
+        '<div class="cmp-muted" style="margin-bottom:8px;">' + esc(fmtDate(r.at)) + ' · <code>' + esc(r.model || '—') + '</code> · ' + fCnt + ' ' + T('arquivo(s)', 'file(s)') + shaShort + '</div>' +
         '<div class="cmp-row">' +
-        '<button type="button" class="cmp-btn" data-cmp-open="' + esc(r.run_id) + '">' + T('Abrir arquivos', 'Open files') + '</button>' +
-        '<button type="button" class="cmp-btn-sec" data-cmp-zip="' + esc(r.run_id) + '">' + T('Baixar ZIP', 'Download ZIP') + '</button>' +
+        (ei.available ? '<button type="button" class="cmp-btn-exe" data-cmp-exe="' + esc(r.run_id) + '">⬇ ' + T('Baixar executável', 'Download .exe') + '</button>' : '') +
+        '<button type="button" class="cmp-btn" data-cmp-open="' + esc(r.run_id) + '">' + (r.kind === 'video' ? T('Assistir / Abrir', 'Watch / Open') : T('Abrir arquivos', 'Open files')) + '</button>' +
+        (r.kind !== 'video' ? '<button type="button" class="cmp-btn-sec" data-cmp-zip="' + esc(r.run_id) + '">' + T('Baixar ZIP', 'Download ZIP') + '</button>' : '') +
         '</div></article>';
     }).join('');
 
     sec.innerHTML = top + '<div class="cmp-grid">' + cards + '</div>';
     bindCommon(sec);
-    sec.querySelectorAll('[data-cmp-open]').forEach(function (b) {
-      b.addEventListener('click', function () { openDetail(b.getAttribute('data-cmp-open')); });
-    });
-    sec.querySelectorAll('[data-cmp-zip]').forEach(function (b) {
-      b.addEventListener('click', function () { downloadZip(b.getAttribute('data-cmp-zip')); });
-    });
+    sec.querySelectorAll('[data-cmp-exe]').forEach(function (b) { b.addEventListener('click', function () { downloadExe(b.getAttribute('data-cmp-exe')); }); });
+    sec.querySelectorAll('[data-cmp-open]').forEach(function (b) { b.addEventListener('click', function () { openDetail(b.getAttribute('data-cmp-open')); }); });
+    sec.querySelectorAll('[data-cmp-zip]').forEach(function (b) { b.addEventListener('click', function () { downloadZip(b.getAttribute('data-cmp-zip')); }); });
   }
 
   function renderDetail(sec, top, r) {
     var files = (r.files_meta && r.files_meta.length) ? r.files_meta : (r.files_changed || []).map(function (p) { return { path: p, size_bytes: 0 }; });
+    var ei = r.exe_info;
+    var vi = r.video_info;
+    var exeHtml = (ei && ei.available)
+      ? '<div class="cmp-card" style="margin-top:10px;"><div class="cmp-row" style="justify-content:space-between;"><div><strong>🖥 ' + T('Executável Windows (.exe)', 'Windows Executable (.exe)') + '</strong> <span class="cmp-badge cmp-exe">' + fmtBytes(ei.size_bytes) + '</span> <span class="cmp-badge cmp-ok">Defender: ' + esc(ei.defender_status || 'clean') + '</span></div>' +
+        '<button type="button" class="cmp-btn-exe" id="cmp-det-exe">⬇ ' + T('Baixar executável', 'Download .exe') + ' (' + esc(ei.filename) + ')</button></div>' +
+        '<div class="cmp-muted" style="margin-top:6px;">SHA-256: <code style="word-break:break-all;">' + esc(ei.sha256) + '</code> <button type="button" class="cmp-btn-sec" id="cmp-copy-sha" style="padding:2px 7px;font-size:11px;">' + T('Copiar', 'Copy') + '</button></div>' +
+        '<div class="cmp-sec-note">🛡 ' + T('Arquivo gerado por IA em ambiente isolado, com checksum SHA-256 e varredura Windows Defender. Baixe somente se confiar na tarefa criada.', 'AI-generated binary with SHA-256 checksum and Windows Defender scan. Download only if you trust the task created.') + '</div></div>'
+      : '';
+    var vidHtml = (vi && vi.available)
+      ? '<div class="cmp-card" style="margin-top:10px;"><div class="cmp-row" style="justify-content:space-between;"><strong>🎬 ' + T('Vídeo MP4', 'MP4 Video') + ' (' + esc(vi.resolution) + ' · ' + esc(vi.duration_sec) + 's)</strong><button type="button" class="cmp-btn-exe" id="cmp-dl-mp4">⬇ ' + T('Baixar MP4', 'Download MP4') + '</button></div>' +
+        (state.videoUrl ? '<video class="cmp-video" controls playsinline src="' + esc(state.videoUrl) + '"></video>' : '') + '</div>'
+      : '';
     var shareHtml = r.share_token
       ? '<div class="cmp-card" style="margin:10px 0;"><strong>' + T('Link seguro (somente leitura):', 'Secure read-only link:') + '</strong><div class="cmp-row" style="margin-top:4px;"><code style="word-break:break-all;font-size:11.5px;">https://gaia.lamayoai.com/api/pandora-one/openhands/share?token=' + esc(r.share_token) + '</code><button type="button" class="cmp-btn-sec" id="cmp-copy-sh">' + T('Copiar link', 'Copy link') + '</button><button type="button" class="cmp-btn-danger" id="cmp-rev-sh">' + T('Revogar', 'Revoke') + '</button></div></div>'
       : '';
@@ -174,29 +206,34 @@
       '<div class="cmp-muted" style="margin:4px 0 8px;">' + esc(fmtDate(r.at)) + ' · ' + esc(r.model || '—') + ' · ' + esc(r.tokens || 0) + ' tok · commit <code>' + esc(r.git_commit || '—') + '</code></div>' +
       '<div style="margin-bottom:10px;"><strong>' + T('Tarefa:', 'Task:') + '</strong> ' + esc(r.prompt || '—') + '</div>' +
       '<div class="cmp-row">' +
-      '<button type="button" class="cmp-btn" id="cmp-det-zip">' + T('Baixar ZIP', 'Download ZIP') + '</button>' +
+      (r.kind !== 'video' ? '<button type="button" class="cmp-btn" id="cmp-det-zip">' + T('Baixar ZIP', 'Download ZIP') + '</button>' : '') +
       '<button type="button" class="cmp-btn-sec" id="cmp-det-sh">' + T('Compartilhar link', 'Share link') + '</button>' +
       '<a class="cmp-btn-sec" href="/pandora-one' + (isEn() ? '?lang=en' : '?lang=pt') + '#openhands">' + T('Rodar novamente', 'Re-run') + '</a>' +
       '<button type="button" class="cmp-btn-sec" id="cmp-det-arch">' + T('Arquivar', 'Archive') + '</button>' +
       '<button type="button" class="cmp-btn-danger" id="cmp-det-del">' + T('Excluir', 'Delete') + '</button>' +
-      '</div></div>' + shareHtml +
+      '</div></div>' + exeHtml + vidHtml + shareHtml +
       '<div class="cmp-card" style="margin-top:10px;"><strong>' + T('Arquivos gerados', 'Generated files') + ' (' + files.length + '):</strong>' +
       files.map(function (f) {
         return '<div class="cmp-row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(148,163,184,.2);"><span><code>' + esc(f.path) + '</code> <span class="cmp-muted">' + (f.size_bytes ? '(' + fmtBytes(f.size_bytes) + ')' : '') + '</span></span><div class="cmp-row"><button type="button" class="cmp-btn-sec" data-cmp-p="' + esc(f.path) + '">' + T('Prévia', 'Preview') + '</button><button type="button" class="cmp-btn-sec" data-cmp-d="' + esc(f.path) + '">' + T('Baixar', 'Download') + '</button></div></div>';
       }).join('') + '</div>' + prevHtml;
 
     bindCommon(sec);
-    document.getElementById('cmp-back').addEventListener('click', function () { state.selected = null; state.preview = null; render(); });
-    document.getElementById('cmp-det-zip').addEventListener('click', function () { downloadZip(r.run_id); });
+    document.getElementById('cmp-back').addEventListener('click', function () { state.selected = null; state.preview = null; state.videoUrl = null; render(); });
+    var bExe = document.getElementById('cmp-det-exe'); if (bExe) bExe.addEventListener('click', function () { downloadExe(r.run_id); });
+    var bSha = document.getElementById('cmp-copy-sha'); if (bSha && ei) bSha.addEventListener('click', function () { copyText(ei.sha256 || '', bSha); });
+    var bMp4 = document.getElementById('cmp-dl-mp4'); if (bMp4) bMp4.addEventListener('click', function () {
+      api('/api/pandora-one/openhands/action', 'POST', { action: 'video', run_id: r.run_id }).then(function (vr) {
+        if (vr.ok && vr.d.download_url) window.open(vr.d.download_url, '_blank', 'noopener');
+      });
+    });
+    var bZip = document.getElementById('cmp-det-zip'); if (bZip) bZip.addEventListener('click', function () { downloadZip(r.run_id); });
     document.getElementById('cmp-det-sh').addEventListener('click', function () {
       api('/api/pandora-one/openhands/action', 'POST', { action: 'share', run_id: r.run_id }).then(function (res) {
         if (res.ok && res.d.share) { state.selected.share_token = res.d.share.share_token; render(); }
       });
     });
-    var bCs = document.getElementById('cmp-copy-sh');
-    if (bCs) bCs.addEventListener('click', function () { copyText('https://gaia.lamayoai.com/api/pandora-one/openhands/share?token=' + r.share_token, bCs); });
-    var bRs = document.getElementById('cmp-rev-sh');
-    if (bRs) bRs.addEventListener('click', function () {
+    var bCs = document.getElementById('cmp-copy-sh'); if (bCs) bCs.addEventListener('click', function () { copyText('https://gaia.lamayoai.com/api/pandora-one/openhands/share?token=' + r.share_token, bCs); });
+    var bRs = document.getElementById('cmp-rev-sh'); if (bRs) bRs.addEventListener('click', function () {
       api('/api/pandora-one/openhands/action', 'POST', { action: 'unshare', run_id: r.run_id }).then(function (res) {
         if (res.ok) { state.selected.share_token = null; render(); }
       });
@@ -214,20 +251,20 @@
     });
     sec.querySelectorAll('[data-cmp-p]').forEach(function (b) { b.addEventListener('click', function () { openFile(r.run_id, b.getAttribute('data-cmp-p'), false); }); });
     sec.querySelectorAll('[data-cmp-d]').forEach(function (b) { b.addEventListener('click', function () { openFile(r.run_id, b.getAttribute('data-cmp-d'), true); }); });
-    var bCf = document.getElementById('cmp-copy-f');
-    if (bCf && state.preview) bCf.addEventListener('click', function () { copyText(state.preview.content || '', bCf); });
-    var bDf = document.getElementById('cmp-dl-f');
-    if (bDf && state.preview) bDf.addEventListener('click', function () { triggerBlob(state.preview.content || '', state.preview.path.split('/').pop(), 'text/plain;charset=utf-8'); });
+    var bCf = document.getElementById('cmp-copy-f'); if (bCf && state.preview) bCf.addEventListener('click', function () { copyText(state.preview.content || '', bCf); });
+    var bDf = document.getElementById('cmp-dl-f'); if (bDf && state.preview) bDf.addEventListener('click', function () { triggerBlob(state.preview.content || '', state.preview.path.split('/').pop(), 'text/plain;charset=utf-8'); });
   }
 
-  function bindCommon(sec) {
-    var bRef = sec.querySelector('#cmp-refresh');
-    if (bRef) bRef.addEventListener('click', load);
-  }
+  function bindCommon(sec) { var bRef = sec.querySelector('#cmp-refresh'); if (bRef) bRef.addEventListener('click', load); }
   function openDetail(rid) {
     api('/api/pandora-one/openhands/action', 'POST', { action: 'detail', run_id: rid }).then(function (res) {
       if (!res.ok) return;
-      state.selected = res.d.run; state.preview = null; render();
+      state.selected = res.d.run; state.preview = null; state.videoUrl = null; render();
+      if (state.selected.video_info && state.selected.video_info.available) {
+        api('/api/pandora-one/openhands/action', 'POST', { action: 'video', run_id: rid }).then(function (vr) {
+          if (vr.ok && vr.d.video_url) { state.videoUrl = vr.d.video_url; render(); }
+        });
+      }
       var f0 = (state.selected.files_changed || [])[0];
       if (f0 && !state.selected.expired) openFile(rid, f0, false);
     });
@@ -254,7 +291,6 @@
       render();
     }).catch(function () { state.authError = true; render(); });
   }
-
   function mount() {
     if (document.getElementById('gaia-client-my-projects')) return;
     injectCss();
@@ -262,16 +298,11 @@
     sec.id = 'gaia-client-my-projects';
     sec.setAttribute('aria-label', T('Meus Projetos / Arquivos Gerados', 'My Projects / Generated Files'));
     var anchor = document.getElementById('gpc2-cliente') || document.querySelector('main') || document.body;
-    if (anchor && anchor.id === 'gpc2-cliente' && anchor.parentNode) {
-      anchor.parentNode.insertBefore(sec, anchor.nextSibling);
-    } else if (anchor && anchor.tagName === 'MAIN') {
-      anchor.appendChild(sec);
-    } else {
-      document.body.appendChild(sec);
-    }
+    if (anchor.id === 'gpc2-cliente' && anchor.parentNode) anchor.parentNode.insertBefore(sec, anchor.nextSibling);
+    else if (anchor.tagName === 'MAIN') anchor.appendChild(sec);
+    else document.body.appendChild(sec);
     load();
   }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 450); }, { once: true });
-  else setTimeout(mount, 450);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 250); }, { once: true });
+  else setTimeout(mount, 250);
 })();

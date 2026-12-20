@@ -287,6 +287,9 @@
 
   var _obsTimer = null;
   function startEnObserver() {
+    var p = (location.pathname || '').toLowerCase();
+    // Skip heavy MutationObserver on /assinaturas where server-side + inline scripts already translate EN
+    if (p.indexOf('/assinaturas') === 0) return;
     if (!isEn() || !window.MutationObserver || !document.body || window.__GAIA_EN_OBS__) return;
     window.__GAIA_EN_OBS__ = true;
     var obs = new MutationObserver(function () {
