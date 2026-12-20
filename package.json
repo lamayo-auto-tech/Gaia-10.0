@@ -23,6 +23,9 @@
   "devDependencies": {
     "prettier": "^3.6.2"
   },
+  "overrides": {
+    "postcss-selector-parser": "6.1.5"
+  },
   "engines": {
     "node": ">=20.0.0",
     "npm": ">=10.0.0"
