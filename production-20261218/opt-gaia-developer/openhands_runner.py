@@ -1144,7 +1144,22 @@ def run_task(
         local_fallback=lambda m, o: json.dumps({"plan": "fallback", "files": []}),
         max_tokens=2400,
     )
-    parsed = _extract_json(res["text"])
+    try:
+        parsed = _extract_json(res["text"])
+    except Exception:
+        res = router.route_chat(
+            user_id=user_id,
+            plan=norm_plan,
+            module="openhands",
+            requested_mode="openhands",
+            messages=[
+                {"role": "system", "content": sys_msg + " IMPORTANTE: produza codigo ULTRA-COMPACTO em 1 unico arquivo .py curto (<45 linhas) para caber no JSON completo sem cortar."},
+                {"role": "user", "content": prompt},
+            ],
+            local_fallback=lambda m, o: json.dumps({"plan": "fallback", "files": []}),
+            max_tokens=2400,
+        )
+        parsed = _extract_json(res["text"])
     changed: list[str] = []
     files_meta: list[dict[str, Any]] = []
     total_bytes = 0
