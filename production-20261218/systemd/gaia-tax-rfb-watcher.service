@@ -1,0 +1,7 @@
+[Unit]
+Description=GAIA TAX Read-Only Watcher for 3 Official RFB GitHub Repos
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/gaia-tax/app/tax/workers/rfb_watcher.py

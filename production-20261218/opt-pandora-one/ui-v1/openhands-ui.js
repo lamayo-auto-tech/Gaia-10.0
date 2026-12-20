@@ -131,3 +131,41 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildUI, { once: true });
   else buildUI();
 })();
+
+/* GAIA-QA4-PANDORA-FIX: Dark sidebar nav-item contrast ('Cadastro') + bare URL PT pill sync */
+(function () {
+  if (!document.getElementById('gaia-qa4-pandora-css')) {
+    var st = document.createElement('style');
+    st.id = 'gaia-qa4-pandora-css';
+    st.textContent =
+      'html:not([data-theme="light"]):not([data-gaia-theme="light"]) .sidebar .nav-item, ' +
+      'html:not([data-theme="light"]):not([data-gaia-theme="light"]) .sidebar .nav-item span, ' +
+      'html:not([data-theme="light"]):not([data-gaia-theme="light"]) .sidebar a[href="/cadastro.html"], ' +
+      'html:not([data-theme="light"]):not([data-gaia-theme="light"]) .sidebar a[href="/cadastro.html"] span { color: #e2e8f0 !important; opacity: 1 !important; }' +
+      'html:not([data-theme="light"]):not([data-gaia-theme="light"]) .sidebar .nav-item:hover { background: rgba(148,163,184,.15) !important; color: #ffffff !important; }' +
+      'html .gaia-lang-btn.is-active, html [data-gaia-lang].is-active, html [aria-current="true"] { color: #0b1120 !important; background: #f59e0b !important; }';
+    document.head.appendChild(st);
+  }
+  function syncLangPill() {
+    var q = new URLSearchParams(location.search).get('lang');
+    var target = (q === 'en' || q === 'pt') ? q : 'pt';
+    document.querySelectorAll('button, a').forEach(function (el) {
+      var t = (el.textContent || '').trim().toUpperCase();
+      if (t !== 'PT' && t !== 'EN') return;
+      var par = el.parentElement;
+      if (!par || !/PT/.test(par.textContent) || !/EN/.test(par.textContent)) return;
+      var isOn = (t.toLowerCase() === target);
+      if (isOn) {
+        el.style.setProperty('background', '#f59e0b', 'important');
+        el.style.setProperty('color', '#0b1120', 'important');
+        el.setAttribute('aria-pressed', 'true');
+      } else {
+        el.style.setProperty('background', 'transparent', 'important');
+        el.style.setProperty('color', (document.documentElement.getAttribute('data-theme') === 'light') ? '#0f172a' : '#e2e8f0', 'important');
+        el.setAttribute('aria-pressed', 'false');
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(syncLangPill, 150); }, { once: true });
+  else setTimeout(syncLangPill, 150);
+})();

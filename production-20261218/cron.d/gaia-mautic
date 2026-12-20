@@ -1,0 +1,5 @@
+# GAIA Mautic 5.2.12 isolated crons (Azure Email mail.lamayoai.com pacing <=25/min, <=80/hr)
+*/10 * * * * mautic /usr/bin/php /opt/gaia-mautic/web/bin/console mautic:segments:update --no-interaction >/var/log/gaia-mautic-segments.log 2>&1
+*/10 * * * * mautic /usr/bin/php /opt/gaia-mautic/web/bin/console mautic:campaigns:update --no-interaction >/var/log/gaia-mautic-campaigns.log 2>&1
+*/5  * * * * mautic /usr/bin/php /opt/gaia-mautic/web/bin/console mautic:campaigns:trigger --no-interaction >/var/log/gaia-mautic-trigger.log 2>&1
+*/2  * * * * mautic /usr/bin/php /opt/gaia-mautic/web/bin/console mautic:emails:send --message-limit=40 --no-interaction >/var/log/gaia-mautic-send.log 2>&1

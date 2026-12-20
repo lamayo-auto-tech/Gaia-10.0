@@ -16,7 +16,7 @@ STATIC = {'/assets/gaia-inline-1.js','/assets/gaia-inline-2.js','/gaia-mobile-li
 PRIVATE_GET = {
     '/auth/me', '/api/portal/resumo', '/api/portal/detalhes',
     '/api/portal/entregas', '/api/portal/pedidos', '/api/portal/assinatura',
-    '/api/admin/overview', '/api/admin/users', '/api/client/admin/users', '/api/portal/lgpd/export',
+    '/api/admin/overview','/api/admin/expansion','/api/admin/expansion.csv', '/api/admin/users', '/api/client/admin/users', '/api/portal/lgpd/export',
 }
 POST_ROUTES = {
     '/auth/google',
@@ -50,6 +50,7 @@ PANDORA_STATIC = {
     '/pandora-one/': '/',
     '/pandora-one/style.css': '/style.css',
     '/pandora-one/app.js': '/app.js',
+    '/pandora-one/openhands-ui.js': '/openhands-ui.js',
 }
 PANDORA_API = {
     '/api/pandora-one/session': ('GET', '/v1/session'),
@@ -78,6 +79,9 @@ PANDORA_API = {
     '/api/pandora-one/files/upload': ('POST', '/v1/files/upload'),
     '/api/pandora-one/creative/generate': ('POST', '/v1/creative/generate'),
     '/api/pandora-one/creative/status': ('POST', '/v1/creative/status'),
+    '/api/pandora-one/openhands/run': ('POST', '/v1/openhands/run'),
+    '/api/pandora-one/openhands/runs': ('GET', '/v1/openhands/runs'),
+    '/api/pandora-one/video/queue': ('POST', '/v1/video/queue'),
 }
 PANDORA_GET = {p for p, (m, _) in PANDORA_API.items() if m == 'GET'}
 PANDORA_POST = {p for p, (m, _) in PANDORA_API.items() if m == 'POST'}
@@ -288,7 +292,7 @@ class Handler(BaseHTTPRequestHandler):
         elif pandora_route:
             upstream_port = 18741
             upstream_path = pandora_route[1]
-        elif path.path in ('/api/admin/users','/api/client/admin/users','/api/admin/users/delete','/api/portal/lgpd/export','/api/portal/lgpd/delete'):
+        elif path.path in ('/api/admin/users','/api/client/admin/users','/api/admin/users/delete','/api/admin/expansion','/api/admin/expansion.csv','/api/portal/lgpd/export','/api/portal/lgpd/delete'):
             upstream_port = 8093
             upstream_path = path.path + ('?' + path.query if path.query else '')
         else:
@@ -299,7 +303,7 @@ class Handler(BaseHTTPRequestHandler):
         if origin:
             headers['Origin'] = f'http://127.0.0.1:{upstream_port}'
 
-        upstream_timeout = 1000 if path.path == '/api/pandora-one/chat' else 130 if path.path == '/api/pandora-one/voice/transcribe' else 65 if path.path == '/api/pandora-one/voice/tts' else 95 if path.path == '/api/pandora-one/developer/desktop' else 70 if path.path == '/api/pandora-one/files/upload' else 45 if path.path == '/api/pandora-one/developer/admin-run' else 25
+        upstream_timeout = 1000 if path.path == '/api/pandora-one/chat' else 130 if path.path == '/api/pandora-one/voice/transcribe' else 65 if path.path == '/api/pandora-one/voice/tts' else 95 if path.path == '/api/pandora-one/developer/desktop' else 70 if path.path == '/api/pandora-one/files/upload' else 90 if path.path == '/api/pandora-one/openhands/run' else 45 if path.path == '/api/pandora-one/developer/admin-run' else 25
         conn = http.client.HTTPConnection('127.0.0.1', upstream_port, timeout=upstream_timeout)
         try:
             upstream_method = 'GET' if method == 'HEAD' else method
@@ -312,12 +316,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.fail(503)
             mime = r.getheader('Content-Type', 'application/octet-stream')
             base_mime = mime.split(';')[0].lower().strip()
-            allowed = {'text/html', 'text/css', 'application/javascript', 'text/javascript', 'application/json', 'application/manifest+json', 'image/png', 'image/x-icon', 'image/vnd.microsoft.icon', 'image/svg+xml'}
+            allowed = {'text/html', 'text/css', 'text/csv', 'application/javascript', 'text/javascript', 'application/json', 'application/manifest+json', 'image/png', 'image/x-icon', 'image/vnd.microsoft.icon', 'image/svg+xml'}
             if is_download_file and r.status == 200:
                 allowed = {'application/zip'}
             if base_mime not in allowed:
                 return self.fail(502)
-            if path.path not in STATIC and not is_pandora_static and not is_download_file and not mime.lower().startswith('application/json'):
+            if path.path not in STATIC and not is_pandora_static and not is_download_file and not mime.lower().startswith('application/json') and not (path.path == '/api/admin/expansion.csv' and base_mime == 'text/csv'):
                 return self.fail(502)
 
             # Canonical cache & security headers (no runtime HTML/JS overlay injection)

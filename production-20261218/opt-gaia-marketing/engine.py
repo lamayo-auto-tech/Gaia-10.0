@@ -156,7 +156,7 @@ def collect_metrics() -> dict[str, Any]:
 
     smtp_keys = _load_env_keys(SMTP_ENV_FILE)
     azure_ready = bool(smtp_keys.get("AZURE_COMM_ENDPOINT") or smtp_keys.get("SMTP_USER") or smtp_keys.get("ACS_CONNECTION_STRING"))
-    mautic_ready = Path("/opt/gaia-mautic/app/autoload.php").exists() or Path("/opt/gaia-mautic/docroot/index.php").exists()
+    mautic_ready = Path("/opt/gaia-mautic/app/autoload.php").exists() or Path("/opt/gaia-mautic/web/config/local.php").exists()
 
     suppression_count = 0
     try:

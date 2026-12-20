@@ -424,6 +424,45 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/admin/overview":
             return self._handle_admin_overview()
 
+        if self.path == "/api/admin/expansion" or self.path == "/api/admin/expansion.csv":
+            # Reuse strict admin authentication from _handle_admin_overview by verifying session
+            if not self._is_authorized_admin():
+                return self.reply(403, {"success": False, "error": "admin_required"})
+            import json as _j, csv as _csv, io as _io
+            def _rj(fp):
+                try:
+                    return _j.loads(Path(fp).read_text(encoding="utf-8"))
+                except Exception:
+                    return {}
+            from pathlib import Path as _P
+            Path = _P
+            mk = _rj("/var/lib/gaia-marketing/status.json")
+            az = _rj("/var/lib/gaia-azure/status.json")
+            if self.path == "/api/admin/expansion.csv":
+                buf = _io.StringIO()
+                w = _csv.writer(buf)
+                w.writerow(["arm", "locale", "target_captured", "target_qualified", "target_mautic_synced", "target_emails_sent", "bottleneck_code", "bottleneck_detail"])
+                bn = mk.get("bottleneck") or {}
+                for t in (mk.get("daily_targets") or []):
+                    w.writerow([t.get("arm"), t.get("locale"), t.get("target_captured"), t.get("target_qualified"), t.get("target_mautic_synced"), t.get("target_emails_sent"), bn.get("code", ""), bn.get("detail", "")])
+                raw = buf.getvalue().encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/csv; charset=utf-8")
+                self.send_header("Content-Disposition", "attachment; filename=gaia-expansion-daily.csv")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+                return
+            oh_runs = []
+            try:
+                for fp in sorted(_P("/var/lib/gaia-openhands/runs").glob("*.json"), reverse=True):
+                    if fp.name == "latest.json": continue
+                    oh_runs.append(_j.loads(fp.read_text(encoding="utf-8")))
+                    if len(oh_runs) >= 10: break
+            except Exception:
+                pass
+            return self.reply(200, {"success": True, "azure": az, "marketing": mk, "openhands_runs": oh_runs})
+
         if self.path == "/api/portal/pedidos":
             subject = self.authenticate()
             if not subject:
@@ -482,6 +521,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(503, {"success": False})
 
         return self.reply(404, {"success": False})
+
+    def _is_authorized_admin(self):
+        subject, _info = self._require_admin()
+        return bool(subject)
 
     def _handle_admin_overview(self):
         subject, info = self._require_admin()

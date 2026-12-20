@@ -1,0 +1,16 @@
+<?php
+// Template de restauração. Não preencher nem commitar valores reais.
+$parameters = [
+    'db_driver' => 'pdo_mysql',
+    'db_host' => '127.0.0.1',
+    'db_port' => '3306',
+    'db_name' => '',
+    'db_user' => '',
+    'db_password' => '',
+    'db_table_prefix' => '',
+    'secret_key' => '',
+    'site_url' => '',
+    'mailer_dsn' => '',
+    'mailer_from_name' => '',
+    'mailer_from_email' => '',
+];

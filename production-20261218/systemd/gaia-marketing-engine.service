@@ -1,0 +1,9 @@
+[Unit]
+Description=GAIA Marketing Expansion Engine (Azure Email + Mautic + Multi-Arm)
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/gaia-marketing/engine.py
+StandardOutput=journal
+StandardError=journal

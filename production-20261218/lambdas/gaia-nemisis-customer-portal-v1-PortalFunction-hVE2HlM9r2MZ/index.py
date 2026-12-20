@@ -3,7 +3,8 @@ EXTRA_ROUTES={
     'GET /auth/google/callback','POST /auth/google','GET /auth-app.js','GET /gaia-planos-cliente-20261215.js','GET /manifest.webmanifest','GET /sw.js','GET /favicon.ico',
     'GET /gaia-experience.js?v=20261217v6','GET /gaia-experience.css','GET /gaia-experience-worker.js',
     'GET /apple-touch-icon.png','GET /pandora-one/icon-maskable-512.png',
-    'GET /api/admin/users','POST /api/admin/users/delete','GET /api/admin/expansion','GET /api/admin/expansion.csv','GET /api/portal/lgpd/export','POST /api/portal/lgpd/delete','GET /planos.html','GET /cliente'
+    'GET /api/admin/users','POST /api/admin/users/delete','GET /api/admin/expansion','GET /api/admin/expansion.csv','GET /api/portal/lgpd/export','POST /api/portal/lgpd/delete','GET /planos.html','GET /cliente',
+    'GET /pandora-one/openhands-ui.js','GET /api/pandora-one/openhands/runs','POST /api/pandora-one/openhands/run','POST /api/pandora-one/video/queue'
 }
 ROUTES=set(json.loads(os.environ['ROUTES']))|EXTRA_ROUTES
 BODY_LIMITS={'/api/pandora-one/files/upload':8000000,'/api/pandora-one/voice/transcribe':2100000}
@@ -2948,6 +2949,33 @@ html[data-gaia-theme="light"] :is(.gaia-auth-divider,.tx-auth-divider),
 html[data-theme="light"] :is(.gaia-auth-divider,.tx-auth-divider) { color: #475569 !important; }
 html[data-gaia-theme="light"] :is(.tx-badge,.pill),
 html[data-theme="light"] :is(.tx-badge,.pill) { background: #e2e8f0 !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+/* === GAIA-QA4-VISUAL-FIXES (2026-12-20): WCAG AA active pill, WhatsApp contrast, Mobile header wrap & clearance === */
+html #gaia-inline-lang a[aria-current="true"],
+html #gaia-inline-lang a.is-active,
+html #gaia-inline-lang button[aria-pressed="true"],
+html .gaia-lang-btn.is-active,
+html .gaia-lang-btn[aria-pressed="true"],
+html [data-gaia-lang].is-active,
+html .lang-switch [aria-current="true"] {
+  background: #f59e0b !important; color: #0b1120 !important; font-weight: 700 !important; border-color: #d97706 !important;
+}
+html a[href*="wa.me"], html a[href*="whatsapp.com"], html .whatsapp-float, html .gx-wa-float, html #gaia-whatsapp-float, html .gaia-wa-fab {
+  color: #ffffff !important; background-color: #15803d !important; border-color: #166534 !important;
+}
+html a[href*="wa.me"] *, html a[href*="whatsapp.com"] *, html .whatsapp-float *, html .gx-wa-float *, html #gaia-whatsapp-float * {
+  color: #ffffff !important;
+}
+@media (max-width: 640px) {
+  header nav, .tx-nav, .nx-nav, .portal-nav, .gaia-header-nav {
+    flex-wrap: wrap !important; row-gap: 6px !important; column-gap: 8px !important; overflow: visible !important; max-width: 100% !important;
+  }
+  .nx-header, .tx-header, header { overflow: visible !important; }
+  header nav a, .tx-nav a, .nx-nav a, .portal-nav a { white-space: nowrap !important; }
+  body { padding-bottom: 120px !important; }
+  a[href*="wa.me"], .whatsapp-float, .gx-wa-float, #gaia-whatsapp-float {
+    bottom: 6px !important; right: 6px !important; padding: 5px 10px !important; font-size: 11px !important; z-index: 80 !important;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }

@@ -1,0 +1,6 @@
+[Unit]
+Description=GAIA Azure 24/7 Read-Only Telemetry
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/gaia-azure/status.py
