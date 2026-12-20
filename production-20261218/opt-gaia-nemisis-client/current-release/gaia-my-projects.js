@@ -1,0 +1,277 @@
+/* GAIA Área do Cliente — "Meus Projetos / Arquivos Gerados" (mesmo backend OpenHands, zero duplicação)
+ * External CSP 'self' · PT-BR & EN · Dark & Light high-contrast · Mobile/Tablet/Desktop responsive */
+(function () {
+  'use strict';
+  if (window.__GAIA_CLIENT_MY_PROJECTS__) return;
+  if ((location.pathname || '').indexOf('/cliente') !== 0) return;
+  window.__GAIA_CLIENT_MY_PROJECTS__ = true;
+
+  function isEn() {
+    try {
+      var q = new URLSearchParams(location.search).get('lang');
+      if (q === 'en') return true;
+      if (q === 'pt') return false;
+    } catch (_) {}
+    return (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
+  }
+  function T(pt, en) { return isEn() ? en : pt; }
+
+  function getAuthHeader() {
+    try {
+      var tok = localStorage.getItem('gaia_token') || localStorage.getItem('gaia_session') || localStorage.getItem('token') || '';
+      return tok ? { 'Authorization': 'Bearer ' + tok } : {};
+    } catch (_) { return {}; }
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    try { return new Date(iso).toLocaleString(isEn() ? 'en-US' : 'pt-BR', { dateStyle: 'short', timeStyle: 'short' }); }
+    catch (_) { return String(iso).slice(0, 16); }
+  }
+  function fmtBytes(n) {
+    n = Number(n || 0);
+    return n < 1024 ? (n + ' B') : ((n / 1024).toFixed(1) + ' KB');
+  }
+  function triggerBlob(data, filename, mime) {
+    var blob = new Blob([data], { type: mime || 'application/octet-stream' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename || 'download.txt';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 400);
+  }
+  function b64ToBytes(b64) {
+    var bin = atob(b64), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function copyText(text, btn) {
+    var ok = function () {
+      if (!btn) return;
+      var o = btn.textContent; btn.textContent = T('Copiado!', 'Copied!');
+      setTimeout(function () { btn.textContent = o; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok).catch(function () {});
+  }
+
+  function injectCss() {
+    if (document.getElementById('gaia-cmp-css')) return;
+    var st = document.createElement('style');
+    st.id = 'gaia-cmp-css';
+    st.textContent =
+      '#gaia-client-my-projects{margin:24px auto;max-width:1120px;border-radius:16px;padding:20px 22px;' +
+      'background:rgba(15,23,42,.92);color:#f1f5f9;border:1px solid rgba(56,189,248,.35);box-shadow:0 12px 32px rgba(0,0,0,.28);}' +
+      'html[data-theme="light"] #gaia-client-my-projects,html[data-gaia-theme="light"] #gaia-client-my-projects{' +
+      'background:#ffffff!important;color:#0f172a!important;border:1px solid #cbd5e1!important;box-shadow:0 8px 24px rgba(15,23,42,.08)!important;}' +
+      '.cmp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;}' +
+      '.cmp-head h2{margin:0;font-size:1.2rem;display:flex;align-items:center;gap:8px;}' +
+      '.cmp-pill{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(245,158,11,.18);color:#fbbf24;border:1px solid rgba(245,158,11,.45);}' +
+      'html[data-theme="light"] .cmp-pill,html[data-gaia-theme="light"] .cmp-pill{background:#fef3c7!important;color:#92400e!important;border-color:#f59e0b!important;}' +
+      '.cmp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}' +
+      '.cmp-card{border:1px solid rgba(148,163,184,.28);border-radius:12px;padding:12px 14px;background:rgba(30,41,59,.62);}' +
+      'html[data-theme="light"] .cmp-card,html[data-gaia-theme="light"] .cmp-card{background:#f8fafc!important;color:#0f172a!important;border-color:#cbd5e1!important;}' +
+      '.cmp-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}' +
+      '.cmp-btn{background:#f59e0b!important;color:#0b1120!important;border:0;border-radius:8px;padding:7px 12px;font-weight:700;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;}' +
+      '.cmp-btn-sec{background:transparent;color:inherit;border:1px solid rgba(148,163,184,.5);border-radius:8px;padding:6px 10px;font-weight:600;font-size:12px;cursor:pointer;text-decoration:none;}' +
+      'html[data-theme="light"] .cmp-btn-sec,html[data-gaia-theme="light"] .cmp-btn-sec{background:#ffffff!important;color:#0f172a!important;border-color:#94a3b8!important;}' +
+      '.cmp-btn-danger{background:transparent;color:#f87171;border:1px solid rgba(248,113,113,.5);border-radius:8px;padding:6px 10px;font-weight:600;font-size:12px;cursor:pointer;}' +
+      'html[data-theme="light"] .cmp-btn-danger,html[data-gaia-theme="light"] .cmp-btn-danger{color:#b91c1c!important;border-color:#dc2626!important;}' +
+      '.cmp-badge{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase;}' +
+      '.cmp-ok{background:rgba(34,197,94,.2);color:#4ade80;border:1px solid rgba(34,197,94,.4);}' +
+      '.cmp-fail{background:rgba(239,68,68,.2);color:#f87171;border:1px solid rgba(239,68,68,.4);}' +
+      'html[data-theme="light"] .cmp-ok,html[data-gaia-theme="light"] .cmp-ok{background:#dcfce7!important;color:#166534!important;}' +
+      'html[data-theme="light"] .cmp-fail,html[data-gaia-theme="light"] .cmp-fail{background:#fee2e2!important;color:#991b1b!important;}' +
+      '.cmp-code{background:#020617;color:#e2e8f0;border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:12px;overflow:auto;max-height:320px;font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;margin:8px 0;}' +
+      'html[data-theme="light"] .cmp-code,html[data-gaia-theme="light"] .cmp-code{background:#f1f5f9!important;color:#0f172a!important;border-color:#cbd5e1!important;}' +
+      '.cmp-muted{font-size:12px;opacity:.82;}' +
+      '.cmp-empty{text-align:center;padding:24px 14px;border:1px dashed rgba(148,163,184,.45);border-radius:12px;}';
+    document.head.appendChild(st);
+  }
+
+  var state = { runs: [], quota: null, selected: null, preview: null, authError: false };
+
+  function api(path, method, body) {
+    var opts = { method: method || 'GET', credentials: 'include', headers: Object.assign({ 'Content-Type': 'application/json' }, getAuthHeader()) };
+    if (body) opts.body = JSON.stringify(body);
+    return fetch(path, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, code: r.status, d: d }; });
+    });
+  }
+
+  function render() {
+    var sec = document.getElementById('gaia-client-my-projects');
+    if (!sec) return;
+    var q = state.quota;
+    var qLabel = q
+      ? (String(q.plan || 'free').toUpperCase() + ' · ' + q.used + '/' + q.limit + ' ' + (q.period === 'total' ? T('total', 'total') : T('/dia', '/day')) + ' (' + T('restam ', 'left ') + q.remaining + ')')
+      : T('Sincronizado com Pandora One', 'Synced with Pandora One');
+
+    var top = '<div class="cmp-head">' +
+      '<div><h2>⚡ ' + T('Meus Projetos / Arquivos Gerados', 'My Projects / Generated Files') + '</h2>' +
+      '<div class="cmp-muted">' + T('Os mesmos projetos e arquivos do OpenHands na Pandora One — fonte única da verdade.', 'The exact same OpenHands projects & files from Pandora One — single source of truth.') + '</div></div>' +
+      '<div class="cmp-row">' +
+      '<span class="cmp-pill">' + esc(qLabel) + '</span>' +
+      '<a class="cmp-btn" href="/pandora-one' + (isEn() ? '?lang=en' : '?lang=pt') + '#openhands">+ ' + T('Nova Tarefa no OpenHands', 'New OpenHands Task') + '</a>' +
+      '<button type="button" class="cmp-btn-sec" id="cmp-refresh">' + T('Atualizar', 'Refresh') + '</button>' +
+      '</div></div>';
+
+    if (state.authError) {
+      sec.innerHTML = top + '<div class="cmp-empty"><strong>' + T('Faça login na sua conta GAIA acima', 'Sign in to your GAIA account above') + '</strong><div class="cmp-muted" style="margin-top:6px;">' + T('Seus projetos gerados no OpenHands aparecem automaticamente aqui com isolamento por usuário.', 'Your OpenHands generated projects appear automatically here with strict per-user isolation.') + '</div></div>';
+      bindCommon(sec);
+      return;
+    }
+
+    if (state.selected) {
+      renderDetail(sec, top, state.selected);
+      return;
+    }
+
+    if (!state.runs.length) {
+      sec.innerHTML = top + '<div class="cmp-empty"><strong>' + T('Você ainda não gerou projetos no OpenHands', 'You have not generated any OpenHands projects yet') + '</strong><div class="cmp-muted" style="margin:6px 0 12px;">' + T('Crie sua primeira tarefa na Pandora One e ela aparecerá aqui para prévia, cópia e download ZIP.', 'Create your first task in Pandora One and it will appear here for preview, copy, and ZIP download.') + '</div><a class="cmp-btn" href="/pandora-one' + (isEn() ? '?lang=en' : '?lang=pt') + '#openhands">' + T('Abrir OpenHands na Pandora One', 'Open OpenHands in Pandora One') + '</a></div>';
+      bindCommon(sec);
+      return;
+    }
+
+    var cards = state.runs.map(function (r) {
+      var bCls = r.status === 'passed' ? 'cmp-ok' : 'cmp-fail';
+      var fCnt = (r.files_changed || []).length;
+      return '<article class="cmp-card">' +
+        '<div class="cmp-row" style="justify-content:space-between;margin-bottom:4px;">' +
+        '<strong>' + esc(r.project) + '</strong><span class="cmp-badge ' + bCls + '">' + esc(r.status) + '</span></div>' +
+        '<div class="cmp-muted" style="margin-bottom:8px;">' + esc(fmtDate(r.at)) + ' · <code>' + esc(r.model || '—') + '</code> · ' + esc(r.tokens || 0) + ' tok · commit <code>' + esc(r.git_commit || '—') + '</code> · ' + fCnt + ' ' + T('arquivo(s)', 'file(s)') + '</div>' +
+        '<div class="cmp-row">' +
+        '<button type="button" class="cmp-btn" data-cmp-open="' + esc(r.run_id) + '">' + T('Abrir arquivos', 'Open files') + '</button>' +
+        '<button type="button" class="cmp-btn-sec" data-cmp-zip="' + esc(r.run_id) + '">' + T('Baixar ZIP', 'Download ZIP') + '</button>' +
+        '</div></article>';
+    }).join('');
+
+    sec.innerHTML = top + '<div class="cmp-grid">' + cards + '</div>';
+    bindCommon(sec);
+    sec.querySelectorAll('[data-cmp-open]').forEach(function (b) {
+      b.addEventListener('click', function () { openDetail(b.getAttribute('data-cmp-open')); });
+    });
+    sec.querySelectorAll('[data-cmp-zip]').forEach(function (b) {
+      b.addEventListener('click', function () { downloadZip(b.getAttribute('data-cmp-zip')); });
+    });
+  }
+
+  function renderDetail(sec, top, r) {
+    var files = (r.files_meta && r.files_meta.length) ? r.files_meta : (r.files_changed || []).map(function (p) { return { path: p, size_bytes: 0 }; });
+    var shareHtml = r.share_token
+      ? '<div class="cmp-card" style="margin:10px 0;"><strong>' + T('Link seguro (somente leitura):', 'Secure read-only link:') + '</strong><div class="cmp-row" style="margin-top:4px;"><code style="word-break:break-all;font-size:11.5px;">https://gaia.lamayoai.com/api/pandora-one/openhands/share?token=' + esc(r.share_token) + '</code><button type="button" class="cmp-btn-sec" id="cmp-copy-sh">' + T('Copiar link', 'Copy link') + '</button><button type="button" class="cmp-btn-danger" id="cmp-rev-sh">' + T('Revogar', 'Revoke') + '</button></div></div>'
+      : '';
+    var prevHtml = state.preview
+      ? '<div class="cmp-card" style="margin-top:10px;"><div class="cmp-row" style="justify-content:space-between;"><strong>' + esc(state.preview.path) + ' <span class="cmp-muted">(' + fmtBytes(state.preview.size_bytes) + ')</span></strong><div class="cmp-row"><button type="button" class="cmp-btn-sec" id="cmp-copy-f">' + T('Copiar', 'Copy') + '</button><button type="button" class="cmp-btn" id="cmp-dl-f">' + T('Baixar arquivo', 'Download file') + '</button></div></div><pre class="cmp-code"><code>' + esc(state.preview.content || '') + '</code></pre></div>'
+      : '';
+
+    sec.innerHTML = top +
+      '<div class="cmp-row" style="justify-content:space-between;margin-bottom:10px;"><button type="button" class="cmp-btn-sec" id="cmp-back">← ' + T('Voltar para Meus Projetos', 'Back to My Projects') + '</button><span class="cmp-badge ' + (r.status === 'passed' ? 'cmp-ok' : 'cmp-fail') + '">' + esc(r.status) + '</span></div>' +
+      '<div class="cmp-card"><div style="font-weight:700;font-size:15px;">' + esc(r.project) + '</div>' +
+      '<div class="cmp-muted" style="margin:4px 0 8px;">' + esc(fmtDate(r.at)) + ' · ' + esc(r.model || '—') + ' · ' + esc(r.tokens || 0) + ' tok · commit <code>' + esc(r.git_commit || '—') + '</code></div>' +
+      '<div style="margin-bottom:10px;"><strong>' + T('Tarefa:', 'Task:') + '</strong> ' + esc(r.prompt || '—') + '</div>' +
+      '<div class="cmp-row">' +
+      '<button type="button" class="cmp-btn" id="cmp-det-zip">' + T('Baixar ZIP', 'Download ZIP') + '</button>' +
+      '<button type="button" class="cmp-btn-sec" id="cmp-det-sh">' + T('Compartilhar link', 'Share link') + '</button>' +
+      '<a class="cmp-btn-sec" href="/pandora-one' + (isEn() ? '?lang=en' : '?lang=pt') + '#openhands">' + T('Rodar novamente', 'Re-run') + '</a>' +
+      '<button type="button" class="cmp-btn-sec" id="cmp-det-arch">' + T('Arquivar', 'Archive') + '</button>' +
+      '<button type="button" class="cmp-btn-danger" id="cmp-det-del">' + T('Excluir', 'Delete') + '</button>' +
+      '</div></div>' + shareHtml +
+      '<div class="cmp-card" style="margin-top:10px;"><strong>' + T('Arquivos gerados', 'Generated files') + ' (' + files.length + '):</strong>' +
+      files.map(function (f) {
+        return '<div class="cmp-row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(148,163,184,.2);"><span><code>' + esc(f.path) + '</code> <span class="cmp-muted">' + (f.size_bytes ? '(' + fmtBytes(f.size_bytes) + ')' : '') + '</span></span><div class="cmp-row"><button type="button" class="cmp-btn-sec" data-cmp-p="' + esc(f.path) + '">' + T('Prévia', 'Preview') + '</button><button type="button" class="cmp-btn-sec" data-cmp-d="' + esc(f.path) + '">' + T('Baixar', 'Download') + '</button></div></div>';
+      }).join('') + '</div>' + prevHtml;
+
+    bindCommon(sec);
+    document.getElementById('cmp-back').addEventListener('click', function () { state.selected = null; state.preview = null; render(); });
+    document.getElementById('cmp-det-zip').addEventListener('click', function () { downloadZip(r.run_id); });
+    document.getElementById('cmp-det-sh').addEventListener('click', function () {
+      api('/api/pandora-one/openhands/action', 'POST', { action: 'share', run_id: r.run_id }).then(function (res) {
+        if (res.ok && res.d.share) { state.selected.share_token = res.d.share.share_token; render(); }
+      });
+    });
+    var bCs = document.getElementById('cmp-copy-sh');
+    if (bCs) bCs.addEventListener('click', function () { copyText('https://gaia.lamayoai.com/api/pandora-one/openhands/share?token=' + r.share_token, bCs); });
+    var bRs = document.getElementById('cmp-rev-sh');
+    if (bRs) bRs.addEventListener('click', function () {
+      api('/api/pandora-one/openhands/action', 'POST', { action: 'unshare', run_id: r.run_id }).then(function (res) {
+        if (res.ok) { state.selected.share_token = null; render(); }
+      });
+    });
+    document.getElementById('cmp-det-arch').addEventListener('click', function () {
+      api('/api/pandora-one/openhands/action', 'POST', { action: 'archive', run_id: r.run_id }).then(function (res) {
+        if (res.ok) { state.selected = null; state.preview = null; load(); }
+      });
+    });
+    document.getElementById('cmp-det-del').addEventListener('click', function () {
+      if (!confirm(T('Excluir este projeto permanentemente?', 'Delete this project permanently?'))) return;
+      api('/api/pandora-one/openhands/action', 'POST', { action: 'delete', run_id: r.run_id }).then(function (res) {
+        if (res.ok) { state.selected = null; state.preview = null; load(); }
+      });
+    });
+    sec.querySelectorAll('[data-cmp-p]').forEach(function (b) { b.addEventListener('click', function () { openFile(r.run_id, b.getAttribute('data-cmp-p'), false); }); });
+    sec.querySelectorAll('[data-cmp-d]').forEach(function (b) { b.addEventListener('click', function () { openFile(r.run_id, b.getAttribute('data-cmp-d'), true); }); });
+    var bCf = document.getElementById('cmp-copy-f');
+    if (bCf && state.preview) bCf.addEventListener('click', function () { copyText(state.preview.content || '', bCf); });
+    var bDf = document.getElementById('cmp-dl-f');
+    if (bDf && state.preview) bDf.addEventListener('click', function () { triggerBlob(state.preview.content || '', state.preview.path.split('/').pop(), 'text/plain;charset=utf-8'); });
+  }
+
+  function bindCommon(sec) {
+    var bRef = sec.querySelector('#cmp-refresh');
+    if (bRef) bRef.addEventListener('click', load);
+  }
+  function openDetail(rid) {
+    api('/api/pandora-one/openhands/action', 'POST', { action: 'detail', run_id: rid }).then(function (res) {
+      if (!res.ok) return;
+      state.selected = res.d.run; state.preview = null; render();
+      var f0 = (state.selected.files_changed || [])[0];
+      if (f0 && !state.selected.expired) openFile(rid, f0, false);
+    });
+  }
+  function openFile(rid, p, dl) {
+    api('/api/pandora-one/openhands/action', 'POST', { action: 'file', run_id: rid, path: p }).then(function (res) {
+      if (!res.ok) return;
+      state.preview = res.d.file;
+      if (dl) triggerBlob(state.preview.content || '', p.split('/').pop(), 'text/plain;charset=utf-8');
+      render();
+    });
+  }
+  function downloadZip(rid) {
+    api('/api/pandora-one/openhands/action', 'POST', { action: 'zip', run_id: rid }).then(function (res) {
+      if (res.ok && res.d.zip_b64) triggerBlob(b64ToBytes(res.d.zip_b64), res.d.filename || 'projeto.zip', 'application/zip');
+    });
+  }
+  function load() {
+    api('/api/pandora-one/openhands/runs', 'GET').then(function (res) {
+      if (!res.ok) { state.authError = true; render(); return; }
+      state.authError = false;
+      state.runs = (res.d && res.d.runs) || [];
+      state.quota = (res.d && res.d.quota) || null;
+      render();
+    }).catch(function () { state.authError = true; render(); });
+  }
+
+  function mount() {
+    if (document.getElementById('gaia-client-my-projects')) return;
+    injectCss();
+    var sec = document.createElement('section');
+    sec.id = 'gaia-client-my-projects';
+    sec.setAttribute('aria-label', T('Meus Projetos / Arquivos Gerados', 'My Projects / Generated Files'));
+    var anchor = document.getElementById('gpc2-cliente') || document.querySelector('main') || document.body;
+    if (anchor && anchor.id === 'gpc2-cliente' && anchor.parentNode) {
+      anchor.parentNode.insertBefore(sec, anchor.nextSibling);
+    } else if (anchor && anchor.tagName === 'MAIN') {
+      anchor.appendChild(sec);
+    } else {
+      document.body.appendChild(sec);
+    }
+    load();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 450); }, { once: true });
+  else setTimeout(mount, 450);
+})();

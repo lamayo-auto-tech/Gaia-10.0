@@ -301,10 +301,64 @@
     obs.observe(document.body, { childList: true, subtree: true });
   }
 
+  function deduplicateLangSwitches() {
+    var canonical = document.getElementById('gaia-inline-lang');
+    if (!canonical) return;
+    // Remove/hide any second PT|EN switcher rendered in header or fixed overlays
+    document.querySelectorAll('#gaia-seletor-unico, .gaia-lang-selector, #gaia-lang-static, #gaia-lang-fix17, .gx-lang-group').forEach(function (el) {
+      if (el !== canonical) el.remove();
+    });
+    var candidates = document.querySelectorAll('header div, header nav, header span, .topbar div, .topbar-right div');
+    candidates.forEach(function (el) {
+      if (el === canonical || el.contains(canonical) || canonical.contains(el)) return;
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim().toUpperCase();
+      if (txt === 'PT EN' || txt === 'PT | EN' || txt === 'PT|EN') {
+        var btns = el.querySelectorAll('a, button');
+        if (btns.length === 2) {
+          el.style.display = 'none';
+          el.setAttribute('data-gaia-dup-lang-hidden', '1');
+        }
+      }
+    });
+  }
+
+  function ensureAssinaturasCtas() {
+    var p = (location.pathname || '').toLowerCase();
+    if (p.indexOf('/assinaturas') !== 0) return;
+    var en = isEn();
+    var cards = document.querySelectorAll('article.card[data-sku]');
+    cards.forEach(function (card) {
+      var sku = (card.getAttribute('data-sku') || '').toLowerCase();
+      if (!sku) return;
+      // Do NOT touch cards that already have a form, submit button, Stripe CTA, or our CTA
+      if (card.querySelector('form, button, a.gaia-stripe-cta, a.gaia-buy, a.gaia-mp-cta, a.cta')) return;
+      var isPlan = (sku === 'free' || sku === 'starter' || sku === 'pro' || sku === 'studio');
+      var a = document.createElement('a');
+      if (sku === 'free') {
+        a.className = 'cta gaia-mp-cta';
+        a.href = en ? '/cadastro.html?lang=en' : '/cadastro.html?lang=pt';
+        a.textContent = en ? 'Start Free →' : 'Começar grátis →';
+      } else if (en) {
+        a.className = 'cta gaia-stripe-cta gaia-mp-cta';
+        a.href = isPlan ? '/planos?lang=en#planos' : '/planos?lang=en#servicos';
+        a.textContent = isPlan ? 'Subscribe with Stripe →' : 'Order with Stripe →';
+      } else {
+        a.className = 'cta gaia-mp-cta';
+        a.href = isPlan ? '/planos?lang=pt#planos' : '/planos?lang=pt#servicos';
+        a.textContent = isPlan ? 'Assinar via Mercado Pago →' : 'Contratar via Mercado Pago →';
+      }
+      a.style.marginTop = 'auto';
+      a.style.width = '100%';
+      card.appendChild(a);
+    });
+  }
+
   function run() {
     applyTaxEnBanner();
     applyFeaturedBadge();
     applyServiceTabs();
+    deduplicateLangSwitches();
+    ensureAssinaturasCtas();
     translateEnPass();
     clampNodeTags();
     bindHamburgerA11y();
