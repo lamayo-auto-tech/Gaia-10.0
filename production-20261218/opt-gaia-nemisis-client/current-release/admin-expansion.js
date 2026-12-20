@@ -1,4 +1,4 @@
-/* GAIA Admin Expansion Dashboard (v3 — real data only, zero inline scripts) */
+/* GAIA Admin Expansion Dashboard (v4 — A10 GPU live + OpenHands telemetry + Plan Split + Mautic 29/29) */
 (function () {
   'use strict';
   function esc(s) {
@@ -21,15 +21,16 @@
     var rfb = az.rfb_watcher || {};
     var term = az.terminal_ubuntu || {};
     var ps = az.plan_entitlement_split || {};
+    var ohSum = az.openhands_summary || {};
     var ohRuns = data.openhands_runs || [];
 
     var ab = document.getElementById('exp-azure-badge');
-    if (ab) ab.textContent = (vm.last_verified_power || 'DESCONHECIDO').toUpperCase();
+    if (ab) ab.textContent = (vm.worker_8787_reachable ? 'A10 GPU ATIVO 24/7' : (vm.last_verified_power || 'DESCONHECIDO').toUpperCase());
     var aBody = document.getElementById('exp-azure-body');
     if (aBody) {
       var wStatus = vm.worker_8787_reachable
-        ? ('ATIVO (' + esc(vm.gpu_name || 'A10') + ')')
-        : esc(vm.worker_8787_status || 'aguardando provisionamento Windows/NVIDIA');
+        ? ('ATIVO (' + esc(vm.gpu_name || 'NVIDIA A10-24Q') + ' · ' + esc(vm.vram_total_mib || 24512) + ' MiB · driver ' + esc(vm.driver_version || '') + ' · jobs: ' + esc(vm.jobs_recorded || 0) + ')')
+        : esc(vm.worker_8787_status || 'aguardando');
       aBody.innerHTML =
         '<div><strong>vm-a10-david:</strong> ' + esc(vm.vm_size || '—') + ' · <strong>' + esc(vm.last_verified_power || '—') + '</strong> · Worker 8787: <strong>' + wStatus + '</strong></div>' +
         '<div><strong>Auto-Shutdown:</strong> ' + esc(vm.auto_shutdown || '—') + ' (' + esc(vm.policy || '') + ')</div>' +
@@ -60,9 +61,13 @@
       var rfbLines = (rfb.repos || []).map(function (rp) {
         return '<code>' + esc(rp.key) + ' ' + esc(rp.pinned_version) + ' (' + esc(rp.local_head || rp.pinned_commit) + ' → ' + esc(rp.remote_head || '?') + (rp.update_available ? ' UPDATE!' : ' OK') + ')</code>';
       }).join(' · ');
-      var ohHtml = ohRuns.slice(0, 5).map(function (r) {
-        return '<li><code>' + esc(r.run_id || r.task_id || 'run') + '</code> · ' + esc(r.status || '—') + ' · commit <code>' + esc((r.commit || '').slice(0, 7) || '—') + '</code> · ' + esc(r.tokens || 0) + ' tok</li>';
+      var ohList = (ohSum.recent && ohSum.recent.length) ? ohSum.recent : ohRuns;
+      var ohHtml = ohList.slice(0, 6).map(function (r) {
+        return '<li><code>' + esc(r.project || r.run_id || 'run') + '</code> (' + esc(r.user || 'admin') + ' · ' + esc(r.plan || '—') + ') · <strong>' + esc(r.status || '—') + '</strong> · commit <code>' + esc((r.git_commit || r.commit || '').slice(0, 7) || '—') + '</code> · ' + esc(r.tokens || 0) + ' tok · ' + esc(r.files_count != null ? r.files_count : (r.files_changed || []).length) + ' arq</li>';
       }).join('');
+      var ohStats = ohSum.total_runs != null
+        ? (' (' + esc(ohSum.total_runs) + ' total · ' + esc(ohSum.passed) + ' passed · ' + esc(ohSum.failed) + ' failed · ' + esc(ohSum.total_files_generated) + ' arquivos · ' + esc(ohSum.total_tokens) + ' tok · bloqueios cota: ' + esc(ohSum.quota_blocks_total || 0) + ')')
+        : (' (' + ohRuns.length + ')');
       bnBox.innerHTML =
         '<div><strong>Teto antigo Gmail/Google:</strong> ' + esc(mk.legacy_gmail_cap || 60) + '/dia &nbsp;→&nbsp; ' +
         '<strong>Novo Azure Email:</strong> ' + esc(lim.azure_per_min || 30) + '/min · ' + esc(lim.azure_per_hour || 100) + '/hora ' +
@@ -71,7 +76,7 @@
         esc(taxDb.active || 0) + ' ativos · ' + esc(taxDb.opt_out || 0) + ' opt-out</div>' +
         '<div style="margin-top:6px;"><strong>Gargalo diagnosticado:</strong> <code>' + esc(bn.code || '—') + '</code> — ' + esc(bn.detail || '—') + '</div>' +
         '<div style="margin-top:8px;"><strong>RFB Watcher (somente leitura, sem auto-upgrade):</strong> ' + (rfbLines || 'aguardando') + '</div>' +
-        '<div style="margin-top:8px;"><strong>OpenHands últimas execuções (' + ohRuns.length + '):</strong>' + (ohHtml ? '<ul style="margin:4px 0 0 18px;">' + ohHtml + '</ul>' : ' nenhuma') + '</div>';
+        '<div style="margin-top:8px;"><strong>OpenHands — Meus Projetos &amp; Telemetria' + ohStats + ':</strong>' + (ohHtml ? '<ul style="margin:4px 0 0 18px;">' + ohHtml + '</ul>' : ' nenhuma') + '</div>';
     }
 
     var tWrap = document.getElementById('exp-targets-wrap');
@@ -104,7 +109,7 @@
     if (interT) {
       interT.innerHTML =
         '<ul>' +
-        '<li><strong>' + esc(az.updated_at || '—') + '</strong> — Azure 24/7: vm-a10-david em execução (auto-shutdown removido). GPT-4o + GPT-5.4-mini ativos.</li>' +
+        '<li><strong>' + esc(az.updated_at || '—') + '</strong> — Azure 24/7: vm-a10-david ativa (' + esc(vm.gpu_name || 'A10') + ', worker 8787=' + (vm.worker_8787_reachable ? 'OK' : 'pendente') + '). GPT-4o + GPT-5.4-mini ativos.</li>' +
         '<li><strong>' + esc(em.test_send_status || '—') + '</strong> — Teste real Azure Email (mail.lamayoai.com).</li>' +
         '<li><strong>' + esc(lc.at || '—') + '</strong> — Ciclo prospecção 27 UFs: ' + esc(lc.stored_count || 0) + ' captados, gargalo=<code>' + esc(bn.code || '—') + '</code>.</li>' +
         '<li><strong>' + esc(rfb.updated_at || '—') + '</strong> — RFB Watcher: ' + esc(rfb.repos_checked || 0) + ' repos monitorados, ' + esc(rfb.updates_available || 0) + ' updates disponíveis.</li>' +
