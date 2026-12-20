@@ -1,0 +1,32 @@
+{
+  "generated_at": "2026-12-20T22:43:22.382Z",
+  "archive_name": "gaia-dr-backup-20261220.tar.gz.enc",
+  "encryption": "AES-256-CBC (PBKDF2-HMAC-SHA256, 100000 iterations, salted)",
+  "key_location_host_only": "/root/.gaia-dr-backup.key (chmod 0600, NEVER in Git or chat)",
+  "contents": [
+    "PostgreSQL gaia_nemisis (GAIA TAX + gaia_marketing + Portal)",
+    "PostgreSQL gaia_nemisis_auth (Auth users & sessions)",
+    "MariaDB gaia_mautic (Mautic 5.2.12 — 5 segments, 5 templates, 5 campaigns, leads)",
+    "SQLite /var/lib/pandora-one/azure_usage.sqlite3 (Quota & Azure usage ledger)",
+    "OpenHands /var/lib/gaia-openhands (runs metadata, isolated workspaces, shares)"
+  ],
+  "plaintext_bytes": 5576465,
+  "encrypted_bytes": 5576496,
+  "sha256_encrypted": "5e710b2df9b7e82b387340c5a7c9cce666d353150b0a197718bfb529d6f2f6af",
+  "replicas": [
+    {
+      "provider": "AWS S3",
+      "uri": "s3://gaia-nemisis-backups-495331822182-us-east-1/dr-encrypted/gaia-dr-backup-20261220.tar.gz.enc",
+      "sse": "AES256",
+      "sha256_verified": true
+    },
+    {
+      "provider": "Microsoft Azure VM (vm-a10-david 24/7)",
+      "path": "D:\\GaiaDRBackups\\gaia-dr-backup-20261220.tar.gz.enc",
+      "bytes": 5576496,
+      "sha256": "5e710b2df9b7e82b387340c5a7c9cce666d353150b0a197718bfb529d6f2f6af",
+      "sha256_matches_s3": true
+    }
+  ],
+  "restore_drill_status": "PENDING_RECOMMENDED — Encrypted backup & dual-cloud replication (AWS S3 + Azure VM) verified by SHA-256; isolated clean-VM restore drill not yet executed."
+}

@@ -1,0 +1,2092 @@
+{
+  "generated_at": "2026-12-20T22:40:00.160Z",
+  "repository": "lamayo-auto-tech/Gaia-10.0",
+  "branch": "feat/gaia-lote-execucao-20261220",
+  "total_files_hashed": 416,
+  "total_bytes": 11006036,
+  "secrets_policy": "ZERO secrets, keys, tokens or raw passwords stored in repository.",
+  "backup_sha256": "5e710b2df9b7e82b387340c5a7c9cce666d353150b0a197718bfb529d6f2f6af",
+  "backup_azure_replica_match": true,
+  "files": [
+    {
+      "path": "production-20261218/AUDIT-111-20261218.md",
+      "bytes": 136392,
+      "sha256": "d8b451d284b346abcf3b3f79769944f788a126c2db35a8b7108abeae71814389"
+    },
+    {
+      "path": "production-20261218/azure-a10-worker/worker_v2.py",
+      "bytes": 43057,
+      "sha256": "a1642b61dd719a38485e18c6491f91a09cb3c0da586197b9d0489747aebb556e"
+    },
+    {
+      "path": "production-20261218/BINARY-EXCLUDED.md",
+      "bytes": 1252,
+      "sha256": "76fb7dcbadd4adae8876c61c65879e9d9e564a53910ea200efaf738abbc53c0a"
+    },
+    {
+      "path": "production-20261218/cron.d/gaia-mautic",
+      "bytes": 696,
+      "sha256": "6691d52fef7dbc8c6babebc74a7594c4262f4e7eff6d634e97d1b58e16cbad06"
+    },
+    {
+      "path": "production-20261218/DEPLOY-HOME3D-CTA-CONTRAST-20261219.sh",
+      "bytes": 11138,
+      "sha256": "33004279cc5b52413fadd05fdcd932d02698f15fb50df75126c0af540b9572bc"
+    },
+    {
+      "path": "production-20261218/DEPLOY-HOME3D-PWA-CTA-20261219.sh",
+      "bytes": 8239,
+      "sha256": "66c7fa09a9c99f4b4c4ae1a10ada7114740295abd8c26a3b3b2390b893669cb0"
+    },
+    {
+      "path": "production-20261218/DEPLOY-LAMBDA-V28-LANGPREF-20261219.sh",
+      "bytes": 9359,
+      "sha256": "666c6fef1b52d7676fe421460d308c0441f89ba98df78b000b72bc494e99071d"
+    },
+    {
+      "path": "production-20261218/DEPLOY-UI-FINALIZATION-20261219.sh",
+      "bytes": 6211,
+      "sha256": "661ec09e560fb83b0df86aa1e95ec16a7d95e9b8a3b40f55694e5c739c63e343"
+    },
+    {
+      "path": "production-20261218/EXECUTION-REPORT-20261219.md",
+      "bytes": 13794,
+      "sha256": "348dee8940e08c530339f7487373d58cd7b50aae9d65bc9cbe8dc3f3d383335a"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/agent-registry.mjs",
+      "bytes": 24693,
+      "sha256": "449256bc03b71958039a5dc81e375276f3d5d382f1e4662b30b940e0a4426355"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/central.mjs",
+      "bytes": 26987,
+      "sha256": "74cb884b57b7b63a5e10a01f91dfea6417f77444ebcf51d422ddf716db36ae41"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/commercial.mjs",
+      "bytes": 2384,
+      "sha256": "9a9f450bb1d58c5bbb9b7221f6c2c346e7c5a1acb40a3ec1254a0cab112ac593"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/connect-intake.mjs",
+      "bytes": 3363,
+      "sha256": "9ae14e9a768f0ea4df99dceabf026d4b3b3de174d3a8f54d272c109e798bac4f"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/connect-test.py",
+      "bytes": 2619,
+      "sha256": "ede4be738a168c5335576bd54263b1fbf8df2576225c3b517ce62c907209bec2"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/crawler.mjs",
+      "bytes": 4562,
+      "sha256": "71e1b49a45aa2b07feac3e931c53005c8f4f372365e3f9165ef96c10c18fbf07"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/developer-v2-regression.test.mjs",
+      "bytes": 1007,
+      "sha256": "a6b5c89c46f6bf4688cc657eb7a16f08b1a694afcb771fb7b1a3c9c2fd4b6917"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/draft-recovery.mjs",
+      "bytes": 4451,
+      "sha256": "1702aacbe7bea7302aacc94a5899d1d3848c76063d8597edcaf47c174074d0a9"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/draft-recovery.test.mjs",
+      "bytes": 5025,
+      "sha256": "d54cba05d8e76c7df947abde87becc1add913c5466b86ab3cb953323ab8e537c"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/forecast-integration.test.mjs",
+      "bytes": 810,
+      "sha256": "ef3f05f85b7bebebcbf7c34e81cb7b95464948ee1a2fc9e56bdaa6fd12c122fe"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/global-policy.mjs",
+      "bytes": 2436,
+      "sha256": "3ae4ccbe7058109edf339e2af73dfc92053c182ce3e65488bb99f7754a860569"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/guardian-quality.test.mjs",
+      "bytes": 3024,
+      "sha256": "d5a74afc6061930a21dfa17dee5bf97f137f375f54d989c76d6f2b221bd51bc6"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/guardian.mjs",
+      "bytes": 4790,
+      "sha256": "acffd70e5c5c3c0cde3b6c2ae6695a4b442aaaa7fe8b763a25407d49de3ec433"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/history.mjs",
+      "bytes": 3488,
+      "sha256": "d5b393021f00531867b3e1e3f3983b68d096810fa2abec9fb42c2aecb9121c52"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/installed-memory.test.mjs",
+      "bytes": 3005,
+      "sha256": "b5bcb3be2fb9b290b639ce33c950748e37c265d25c1e2e66d6608449fa51e004"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/intake.mjs",
+      "bytes": 2487,
+      "sha256": "a3be43eee70ba34b034a316dd6802291823454575ad449408b55a89b0d7d10eb"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/locale-www.test.mjs",
+      "bytes": 1193,
+      "sha256": "676651723832d9bb7009077a0e683c8844ac7c7bd8cb5655da35c12a6de57b9b"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/locale.mjs",
+      "bytes": 1754,
+      "sha256": "8853057b4ab696be5189f15ca5a7fe65bbd72b18291c8556d1c06445df302948"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/locale.test.mjs",
+      "bytes": 1089,
+      "sha256": "6a11e1149304d19b1485bba9ff99c73ccd0a6a479ce1f9b9b63daa2320a4f776"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/MAIL-STUDIO-PLAN.md",
+      "bytes": 969,
+      "sha256": "9255fb8a968cf407e64a2d37ccba0aaa98390f28dbd08b8f33fffbc457f9c960"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/operational-memory.mjs",
+      "bytes": 6488,
+      "sha256": "e21d784d74d4fb3107d5142fa78a33c9f5c6fc2eb433a08e7683c81ab341e8cc"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/operational-memory.test.mjs",
+      "bytes": 4579,
+      "sha256": "31d1866fafb9368f6087878f0efeb7df415f08e09a2f7d248bf1e53ade358233"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/orchestrator.mjs",
+      "bytes": 13834,
+      "sha256": "1c2a7420ccaa1a7ff42186280a8e7442af3041d8f92eca8dcb3cb879ed723798"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/private-intake.mjs",
+      "bytes": 8204,
+      "sha256": "d9952cd24e3fb12b22780c31c5cf547748b025837aceb9844b79407c86ed18b2"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/product-memory.test.mjs",
+      "bytes": 2921,
+      "sha256": "e33f45fdf75a0a21793947b7c001cdc03611f15d7670311a4e00c0027ac1144a"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/public-readiness.py",
+      "bytes": 4288,
+      "sha256": "e29c3d08211ca32e9e5e7b63d10b04f98c5d1704a4abcf4815a6e891878217ea"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/quality-math.mjs",
+      "bytes": 575,
+      "sha256": "ddfee8c3632d675a39a1ef417774ed391e7b5a25a6721aeda9b245dbdd840a19"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/quality-math.test.mjs",
+      "bytes": 828,
+      "sha256": "739af51b6af6182bbc231665814e2db2c5fd4adf234087c00110e924b0aa24df"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/queue_attempts.sql",
+      "bytes": 703,
+      "sha256": "6641b0c39a70bd4a5750f88954ce3f300a8ee5d6ea85403b40a6390c0622fbfb"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/research-intake.mjs",
+      "bytes": 3542,
+      "sha256": "ddd993c47f39e916924a3d13b63cae6545f891e4f8607297d7b490ee21c320a6"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/review-loop.mjs",
+      "bytes": 21457,
+      "sha256": "d34de2728c300faebca985d7c26256ca020e71ec8dab05229b051f3436a9ca58"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/review-triage.mjs",
+      "bytes": 1728,
+      "sha256": "1fb945b5cd5244898aa7e9db1e08cf8efcdcd14f33f775c36398a2a6e457faa5"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/review-triage.test.mjs",
+      "bytes": 1031,
+      "sha256": "8ee39a0e9057e62a6f0cdfe21de971940d2e2dafaea2e9771dcea09453df694b"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/sources/demo.json",
+      "bytes": 266,
+      "sha256": "569d3f9b643f0fd5327da1926f2f30ec79a978c57ab8457f28166415d1fbde59"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/support-handoff.mjs",
+      "bytes": 1384,
+      "sha256": "a2a145aa9a0c4266261960d059cd9a3c1bd624ecb65e2f3286c93c46cc7a44dc"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/support-handoff.test.mjs",
+      "bytes": 1245,
+      "sha256": "60a7e1fdc05b9e9557ab9ce83071b15cd0cd5e4f6c1b189f03fe67e4582c2dc2"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/support-intake.mjs",
+      "bytes": 1704,
+      "sha256": "30d6a6476a1c412a217189a1ddf27487b8b3d2d5010aa830b38627dcbf120e94"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/task-context.mjs",
+      "bytes": 3729,
+      "sha256": "4f0f137b4399045b665569e2a831b6b1ef2854af517c8ed2751f718f9f13c574"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/task-context.test.mjs",
+      "bytes": 2022,
+      "sha256": "d83c358a3615c4a9404902344af66f129a6acc1fade6598d44ee9cd85fd75103"
+    },
+    {
+      "path": "production-20261218/home-gaia-nemisis-lab/worker.sh",
+      "bytes": 450,
+      "sha256": "fdffe019c807f490314a8a3b9faca6b5850254f85112e254bc7e64f1ddfdda02"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-nemisis-customer-portal-v1-PortalFunction-hVE2HlM9r2MZ/fix17.js",
+      "bytes": 126,
+      "sha256": "024b8f5a2ed886c60ebb8b784fb6a3ba053bb382f15ff0c99dbf924686fcdaf9"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-nemisis-customer-portal-v1-PortalFunction-hVE2HlM9r2MZ/fix18.js",
+      "bytes": 126,
+      "sha256": "024b8f5a2ed886c60ebb8b784fb6a3ba053bb382f15ff0c99dbf924686fcdaf9"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-nemisis-customer-portal-v1-PortalFunction-hVE2HlM9r2MZ/fix19.js",
+      "bytes": 126,
+      "sha256": "024b8f5a2ed886c60ebb8b784fb6a3ba053bb382f15ff0c99dbf924686fcdaf9"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-nemisis-customer-portal-v1-PortalFunction-hVE2HlM9r2MZ/index.py",
+      "bytes": 556660,
+      "sha256": "e47a0b5d7db52af19a1b0ff7137a94b913749d6587d47dcf7ca59a179adfc09c"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-nemisis-customer-portal-v1-PortalFunction-hVE2HlM9r2MZ/patch_v28_langpref_proxy.py",
+      "bytes": 4540,
+      "sha256": "6dd1479ecebaceccd4f2b9e56366b9f6f20ca4d4a4e09a76926e5d29b20ea4b4"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-nemisis-customer-portal-v1-PortalFunction-hVE2HlM9r2MZ/response_encoding_test.py",
+      "bytes": 2634,
+      "sha256": "238b4070bd93a67ec90609351d918b8b901b2da6432604f6c7ffdf1ee5c9a545"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-nemisis-payment-ingress/index.py",
+      "bytes": 14603,
+      "sha256": "d9d4b36d3a263e397efc339154593d9ba835ec4c2dbf04891c679570ae9f8aee"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-nemisis-public-catalog/fix17.js",
+      "bytes": 126,
+      "sha256": "024b8f5a2ed886c60ebb8b784fb6a3ba053bb382f15ff0c99dbf924686fcdaf9"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-nemisis-public-catalog/fix18.js",
+      "bytes": 126,
+      "sha256": "024b8f5a2ed886c60ebb8b784fb6a3ba053bb382f15ff0c99dbf924686fcdaf9"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-nemisis-public-catalog/fix19.js",
+      "bytes": 126,
+      "sha256": "024b8f5a2ed886c60ebb8b784fb6a3ba053bb382f15ff0c99dbf924686fcdaf9"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-nemisis-public-catalog/index.py",
+      "bytes": 647393,
+      "sha256": "5a2de3cedfbc5d88b5b5ee36568f23f1376f5f30615ba6c8480aca25110d216c"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-nemisis-public-checkout/fix17.js",
+      "bytes": 126,
+      "sha256": "024b8f5a2ed886c60ebb8b784fb6a3ba053bb382f15ff0c99dbf924686fcdaf9"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-nemisis-public-checkout/fix18.js",
+      "bytes": 126,
+      "sha256": "024b8f5a2ed886c60ebb8b784fb6a3ba053bb382f15ff0c99dbf924686fcdaf9"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-nemisis-public-checkout/fix19.js",
+      "bytes": 126,
+      "sha256": "024b8f5a2ed886c60ebb8b784fb6a3ba053bb382f15ff0c99dbf924686fcdaf9"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-nemisis-public-checkout/index.py",
+      "bytes": 644361,
+      "sha256": "98da1b353767af97bf0f35decd3a690f93ee0669c3492ff7ec80f7adcadd1de4"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-nemisis-stripe-ingress-live/index.py",
+      "bytes": 3536,
+      "sha256": "16906e2db8e966e1a51985dc7b695c6ef717427b59671b3cf285537983d3368d"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-nemisis-stripe-ingress-test/index.py",
+      "bytes": 3532,
+      "sha256": "17da11493189b29b22636826d273e0b73bdbdf04af2f7d95299b395aeace31a9"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-nemisis-whatsapp-webhook/index.py",
+      "bytes": 19388,
+      "sha256": "cac0a5117c130a72a44257fa128a8c496aaff4b2006558fd663e278cda0f4554"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-tax-edge-proxy/fix17.js",
+      "bytes": 126,
+      "sha256": "024b8f5a2ed886c60ebb8b784fb6a3ba053bb382f15ff0c99dbf924686fcdaf9"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-tax-edge-proxy/fix18.js",
+      "bytes": 126,
+      "sha256": "024b8f5a2ed886c60ebb8b784fb6a3ba053bb382f15ff0c99dbf924686fcdaf9"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-tax-edge-proxy/fix19.js",
+      "bytes": 126,
+      "sha256": "024b8f5a2ed886c60ebb8b784fb6a3ba053bb382f15ff0c99dbf924686fcdaf9"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-tax-edge-proxy/index.py",
+      "bytes": 456705,
+      "sha256": "a70ea7de4cb7fb86e8efca42e51b1b703fd859340a2b3a5ffaefb403c3bb70f0"
+    },
+    {
+      "path": "production-20261218/lambdas/gaia-tax-edge-proxy/response_encoding_test.py",
+      "bytes": 2120,
+      "sha256": "6acea516cf357b133b8157e3e41b81db6202b0f6fa2f39bbf49bb7df3640a51c"
+    },
+    {
+      "path": "production-20261218/nginx/default",
+      "bytes": 2503,
+      "sha256": "dbcb2b04591c0c50c3e53724037f4606f18b3f662ce0123555fbff95ba693870"
+    },
+    {
+      "path": "production-20261218/nginx/gaia-mautic-loopback",
+      "bytes": 428,
+      "sha256": "0c532cca1b841170b7228801ff900f95efccf8e44bb10d21752f36f20ab27b2d"
+    },
+    {
+      "path": "production-20261218/nginx/gaia-stripe-live-webhook",
+      "bytes": 1556,
+      "sha256": "11055e8d22f28593c6b5a672ea2d0f5bb5265505b2d0520a9fb25a284c262c51"
+    },
+    {
+      "path": "production-20261218/opt-gaia-azure/status.py",
+      "bytes": 3545,
+      "sha256": "bc8707d8f9d5605058ccb38d36d96f434e0321185de272ab4d09337032cc76e1"
+    },
+    {
+      "path": "production-20261218/opt-gaia-developer/openhands_runner.py",
+      "bytes": 57756,
+      "sha256": "a60f3ca2431dddbacea72da449b619b1a52030b7eb88a1f0a1eb6fe092280c35"
+    },
+    {
+      "path": "production-20261218/opt-gaia-developer/review.py",
+      "bytes": 6975,
+      "sha256": "b1583957062b42ee76ea017d947b3ed13117594e7334462cc15de9ee40813516"
+    },
+    {
+      "path": "production-20261218/opt-gaia-download/policy.py",
+      "bytes": 15473,
+      "sha256": "0347453d6f097542d39b503634c1422e3700ad7903eff0e6dbff2820714df449"
+    },
+    {
+      "path": "production-20261218/opt-gaia-download/server.py",
+      "bytes": 5435,
+      "sha256": "0c43a7bdd0fa76f860b044f36e9a4d25282a4680cf37f5d08edbaba6ed9d0af4"
+    },
+    {
+      "path": "production-20261218/opt-gaia-marketing/acs_smtp_bridge.py",
+      "bytes": 10486,
+      "sha256": "8930f52dd6701a10e9099bc05d75da2e5aa6572ff7b27f82fd702ef5ea4898ca"
+    },
+    {
+      "path": "production-20261218/opt-gaia-marketing/engine.py",
+      "bytes": 12536,
+      "sha256": "a33f882dc29e5c190bf5698ec500072939f41e6b1d31459274623f8f856ce4a3"
+    },
+    {
+      "path": "production-20261218/opt-gaia-marketing/gaia_mautic_daily_feeder.py",
+      "bytes": 31371,
+      "sha256": "7f2cd8af40137caa77f4fe1eeae1aec8da03bd1767279ce7fc8deee2199eaed5"
+    },
+    {
+      "path": "production-20261218/opt-gaia-marketing/schema.sql",
+      "bytes": 4950,
+      "sha256": "78aad575dffc6c94fd9621590ad124b7e7e49c36a5d9ea6d24597d84130b0712"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-auth/google-certs.json",
+      "bytes": 1053,
+      "sha256": "ffbe39e330aeb68d708e319a95614434d2ef77c7b9e0fea1300965fb0562aba8"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-auth/package.json",
+      "bytes": 767,
+      "sha256": "dfbb2baa3ee004ce001b004302aa8f8e026a1de40f6fe84ca0fb589b176d915a"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/admin-expansion.js",
+      "bytes": 12952,
+      "sha256": "01bd8a942f29325259ee4c6523e257c2fda1e3f8e96459179cb76ca6752c8c61"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/admin.css",
+      "bytes": 8794,
+      "sha256": "3f63279d5cb90f9ab66a5ea67e96043987aa576c9870a3ac92dd65429aa35799"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/admin.html",
+      "bytes": 30626,
+      "sha256": "60fcc2c49b8ad80c3e534ad5653464cfc188ec0b2b1d84f09f810c7581ffb416"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/admin.js",
+      "bytes": 31135,
+      "sha256": "cfd265e51988c66683d9bd0adb4442ac70e8f730193bbfe470259f6881f9433b"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/assets/gaia-inline-1.js",
+      "bytes": 577,
+      "sha256": "3f0d9b2a9a9b0c0172cbb05c4f9c7bbc269a3d6019565c2f050e58b61b27528c"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/assets/gaia-inline-2.js",
+      "bytes": 217,
+      "sha256": "c03680f24a421087b10b6dc3e380d86182279b398fe1ccdf888fa8be331cf913"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/assets/index-BKx4-C4F.css",
+      "bytes": 130467,
+      "sha256": "233bc423e4318972dd1966d0984a4276d06f1e8087fd9f4a4ee15778407eba37"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/assets/index-DYuQTR4L.js",
+      "bytes": 381199,
+      "sha256": "e77102460ae6169dc7531ed0dc77be65b0ccd5c5deac095ac8c512d17c7b5b4f"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/auth/google/callback.html",
+      "bytes": 345,
+      "sha256": "2e3063eafe913a26e5628cc23537c495d1780321bf52aaf77e2156a3ef9cb7ed"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/auth-app.js",
+      "bytes": 42102,
+      "sha256": "aa426afa3ab7e960ccd666733e42b36f06aed470e2b9e5e5de7e722321345df7"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/backups/gpc6-20261217-183533/auth-app.js",
+      "bytes": 38855,
+      "sha256": "5a744f2ccc91aab8fbdaf1c9d291aab26a082a3b07ad21778060cb2f7092ef73"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/backups/gpc6-20261217-183533/gaia-experience.js.pre-gpc6",
+      "bytes": 134268,
+      "sha256": "b83007466f8d65f7424313e9b055616894508a48fad7f32cf36ca726b2dae9f3"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/backups/gpc6-20261217-183533/gaia-inline-1.js",
+      "bytes": 507,
+      "sha256": "533a04ec515d07fd7fa5c60ab3d23bc6a98be1344977dcfe244de700d1402a6d"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/backups/gpc6-20261217-183533/gaia-inline-1.js.pre-inline-gpc6",
+      "bytes": 513,
+      "sha256": "07defbb997cefe982b7907a2d36347a2e5de3c635a8548e29b05bc175741b259"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/backups/gpc6-20261217-183533/gaia-inline-1.js.pre-mobile",
+      "bytes": 510,
+      "sha256": "a7141ffce1a9352872c33fba0f84dca7f08f1fc739722cdcb2d1b689b6536198"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/backups/gpc6-20261217-183533/gaia-inline-1.js.pre-texto",
+      "bytes": 513,
+      "sha256": "07defbb997cefe982b7907a2d36347a2e5de3c635a8548e29b05bc175741b259"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/backups/gpc6-20261217-183533/gaia-inline-2.js",
+      "bytes": 14307,
+      "sha256": "2cda2297b9da39a2bad9b4d3bdff64334abf07d0213e9f17a7ec7cc1f600d1f7"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/backups/gpc6-20261217-183533/gaia-inline-2.js.pre-inline-gpc6",
+      "bytes": 14307,
+      "sha256": "2cda2297b9da39a2bad9b4d3bdff64334abf07d0213e9f17a7ec7cc1f600d1f7"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/backups/gpc6-20261217-183533/gaia-inline-2.js.pre-mobile",
+      "bytes": 14307,
+      "sha256": "2cda2297b9da39a2bad9b4d3bdff64334abf07d0213e9f17a7ec7cc1f600d1f7"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/backups/gpc6-20261217-183533/gaia-inline-2.js.pre-texto",
+      "bytes": 14307,
+      "sha256": "2cda2297b9da39a2bad9b4d3bdff64334abf07d0213e9f17a7ec7cc1f600d1f7"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/backups/gpc6-20261217-183533/gaia-lang-pref.js",
+      "bytes": 113,
+      "sha256": "aa9b64f0307294c5b8a55f3eb043ddb7abe7ae0cfe4949de8f928e808daca6cf"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/backups/gpc6-20261217-183533/gaia-mobile-lite.js.pre-mobile",
+      "bytes": 1472,
+      "sha256": "a10dd1b5a47e24263250ae8f31ecf288a48e1745f2ac23ffb9c2440fb1a06bcc"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/backups/gpc6-20261217-183533/sw.js.pre-gpc6",
+      "bytes": 745,
+      "sha256": "9e7fed8f9221fa58b93a7651f6d5911130e7d658f64f717cc6508f1968f52c1a"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/backups/precos-canonicos-20261217-205206/AUDITORIA.txt",
+      "bytes": 496,
+      "sha256": "46354a834b75e073632ba189dd5b7586d341087a2257b68d2b5c016d0884e879"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/backups/precos-canonicos-20261217-205206/auth-app.js",
+      "bytes": 42102,
+      "sha256": "aa426afa3ab7e960ccd666733e42b36f06aed470e2b9e5e5de7e722321345df7"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/backups/precos-canonicos-20261217-205206/gaia-planos-cliente-20261215.js",
+      "bytes": 104247,
+      "sha256": "155019c5f6b7fe5e40b57603845279f6c759682fd601d83707a53b1526801d9a"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/backups/precos-canonicos-20261217-205206/gaia_tax_price_tables.sql",
+      "bytes": 3345,
+      "sha256": "23917dd232f266e0d3ddc22e943db18fb6367ae6152f48bcb325ec38c5fc2bb9"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/backups/precos-canonicos-20261217-205206/index.html",
+      "bytes": 1154,
+      "sha256": "2160efeb25bdd3c04a13c836bdbe08b9d49e34bd2f2dd4406d4cadbd0b5ce2b9"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/backups/precos-canonicos-20261217-205206/SHA256SUMS.txt",
+      "bytes": 430,
+      "sha256": "d7199bd071b931f933571b784bd32f300b222c2e16c4ea2dfd5a1a3199c32d79"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/cadastro.css",
+      "bytes": 1295,
+      "sha256": "78893a7ab55cd2898a7c3bcb1c3364d6e11e7dc181252780c66559391d196aa6"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/cadastro.html",
+      "bytes": 4868,
+      "sha256": "8bb7c07fcd3b0296ef973e3058b75851ab60d309370c31feb53b9a6d0e47d700"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/cadastro.js",
+      "bytes": 5441,
+      "sha256": "8b24c09be4c8bcb88f28deeb57b71f2bd2220d4be6f08d1017f08dba7171da33"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/client-chat-contract.test.mjs",
+      "bytes": 5362,
+      "sha256": "b905cbc88753f20d5eef9ad7d645797887147e96d7adabeb276023dd0707f64a"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/cliente.css",
+      "bytes": 2167,
+      "sha256": "9c56fd9f2be51aa1e9f3cad416cf4687044bcee7711f58782f409f60f1ec7315"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/cliente.html",
+      "bytes": 19577,
+      "sha256": "3cc7dd2ad4bd214282907f9ab872b30c2e569bfee9022eec9f80cc4d26c19c0a"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/cliente.js",
+      "bytes": 36949,
+      "sha256": "6e6a32cf8cd912f51e0d1c8657d0a0e8360b112ea417a10e3bd44ff3ca3acc75"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/confirmar-email.html",
+      "bytes": 2123,
+      "sha256": "15631a8761ef178b19f48d3dcfc373ba3fa36e5717a8292af047516943c2bf64"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/confirmar-email.js",
+      "bytes": 3419,
+      "sha256": "e41b550da7cba6c94a3691b56cee54e80bcea4c174407c194e4705926cb5c7b4"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/gaia-canonical-v6.js",
+      "bytes": 12323,
+      "sha256": "82c0dde6c16b7e1c0af48470dcd662a38225971048a156c3a1a3b4c093d7f5a0"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/gaia-experience-worker.js",
+      "bytes": 977,
+      "sha256": "84d59e0d9022d1b470167799ce5b70562ea9e03def5d5be3ae575213c061adb8"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/gaia-experience.css",
+      "bytes": 7600,
+      "sha256": "5efd67a4f84dff1264830d0a22bad0018245a1a8c5c3279893ebe9f4059f00e8"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/gaia-experience.js",
+      "bytes": 140178,
+      "sha256": "409e180cf4e25c15066b2c7c72515bfa448ffde9e434587434ad70537a22d9e9"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/gaia-home-i18n-20261215.js",
+      "bytes": 5632,
+      "sha256": "0b54b2494af7b40d81c5687cd7790a05bd8ee1123a49f3258c8b3f6ad63fbbf7"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/gaia-lang-pref.js",
+      "bytes": 8256,
+      "sha256": "9685aba155500260d21a10314d6ae0a21268e58197c7d9fb83440774ece470b9"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/gaia-live-bg.js",
+      "bytes": 5811,
+      "sha256": "7b73e7e335c5b11b997a47b7b0ee7f18a6440a8d2c5452f8bf41644b5b20879c"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/gaia-mobile-lite.js",
+      "bytes": 216,
+      "sha256": "633393f36ff3ff9397c0ff252b950991f1476e802b3ead1818815fdd454efdbe"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/gaia-my-projects.js",
+      "bytes": 28871,
+      "sha256": "cc4d762cb459600ac8fe52613d4624b7398d176e79863c12739e1c49fb12d8c6"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/gaia-nexus.css",
+      "bytes": 55528,
+      "sha256": "f1e4f2955f06744dc6b06d530a9d69169fc108e2a6c5e70c5005853444690b7a"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/gaia-nexus.js",
+      "bytes": 94620,
+      "sha256": "8e02b81916d727a0b07025af17c39ea0727a94ac8f18b554a5aff79bc43d43f1"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/gaia-onda2.js",
+      "bytes": 18971,
+      "sha256": "de35092357705292f3cf708ab1131a44f94cace2ec3b16985b4296e7b99da7be"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/gaia-planos-cliente-20261215.js",
+      "bytes": 292,
+      "sha256": "0e04ac22ee2407aaffd4dd9759badbfb141bdb1bd99761366c7587d3fb2192e3"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/index.html",
+      "bytes": 1730,
+      "sha256": "ab265e23fbce91fbfc518b27bebef9869dced457e100ab9fa94d5e8c8e9a0d1f"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/manifest.webmanifest",
+      "bytes": 850,
+      "sha256": "3eb651a8c4c5637013e57197a098ac5ff5e1fde7955103bc99d52fcbb8474479"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/mobile.html",
+      "bytes": 16426,
+      "sha256": "695e937b7cfec0c69db9081f39d83c8a4dbb6ce4a8598eb18c3022ebabe66a5f"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/pandora-design-system.css",
+      "bytes": 4428,
+      "sha256": "b3ace8a6f5d2a1835f5fede6f9d1d3aa48164ac3c92fc291565944d3753d7018"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/pandora-mobile.html",
+      "bytes": 16425,
+      "sha256": "34ae8b5196de704d0f69c58fa89b02da1e69098d17893fd3f5f955f6e0e7851d"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/privacidade.html",
+      "bytes": 5674,
+      "sha256": "051309ce16d7936fbdabb5350041e1c27a7c2154785205c2b69465e37b61f1ee"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/qa-mobile-20261215.html",
+      "bytes": 354,
+      "sha256": "d171d7f6e01ab01b43e5f143b38eba5136708ee9a98310cc45a2ea2dbfd3694c"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/recuperar.html",
+      "bytes": 2788,
+      "sha256": "9847a1e52654e62e078932f9d6ad942434e0069051e57a245cbef1819875d516"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/recuperar.js",
+      "bytes": 4101,
+      "sha256": "0b03e76e4d7fa85874ab8595f7f961d08e0876c731151dd40b6b546214158777"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/sw.js",
+      "bytes": 843,
+      "sha256": "bf20f639836aacb9c9d3e0097b8ca38f5ed0037003d4dcf05671478a99c29548"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/current-release/termos.html",
+      "bytes": 6512,
+      "sha256": "effeaf38d86866515796e01065772008c72fcb29221475ef9beea9d607f824b1"
+    },
+    {
+      "path": "production-20261218/opt-gaia-nemisis-client/preview/server.py",
+      "bytes": 15752,
+      "sha256": "c2dc5394498b77f99052224148150c471cfd2c338af13875567c6c1e905a8efe"
+    },
+    {
+      "path": "production-20261218/opt-gaia-portal-api/server.py",
+      "bytes": 47399,
+      "sha256": "95214c2bb28266bdb690e777608520094a1d3d2b782e39bb0a8ed6d8f60c49d6"
+    },
+    {
+      "path": "production-20261218/opt-gaia-public-portal/gateway.py",
+      "bytes": 21911,
+      "sha256": "e47a240c9ec795cb48362a55270939a4e31aaf80fa1a5206c6c896477da6df24"
+    },
+    {
+      "path": "production-20261218/opt-gaia-public-portal/private_tls.py",
+      "bytes": 560,
+      "sha256": "7fd8dff398df4fb93f725ea400fbe7e90beb72f13eb696972b27ee2a8116d09a"
+    },
+    {
+      "path": "production-20261218/opt-gaia-public-portal/staging/gateway.py.candidate",
+      "bytes": 12197,
+      "sha256": "df0851d48b5043c339fca537ac64890c07ee3f39abdb8e33aba7262f2ecf0f3c"
+    },
+    {
+      "path": "production-20261218/opt-gaia-public-portal/staging/gateway_candidate.py",
+      "bytes": 12197,
+      "sha256": "df0851d48b5043c339fca537ac64890c07ee3f39abdb8e33aba7262f2ecf0f3c"
+    },
+    {
+      "path": "production-20261218/opt-gaia-public-portal/tls_gateway.py",
+      "bytes": 634,
+      "sha256": "d73c9ab8e6c684f5c892bcb060bb8fb07c79c2f3f3847e511fd8994d5a1cc2a5"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/baseline.json",
+      "bytes": 2830,
+      "sha256": "bde7d13c12f20bb37d73c4d563433b1e975d3fb39ec818abb5969d39b1f1c0e6"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/agents/capabilities.json",
+      "bytes": 3495,
+      "sha256": "28078cf6f4ba31565e1ad16ab6e0b8c6360f74a198abce0b4eda4f53d5bc1533"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/agents/capabilities.py",
+      "bytes": 4954,
+      "sha256": "308db231adc57e951d55e5876becac448bc900e4538238d06d8f3863f0885cd2"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/agents/__init__.py",
+      "bytes": 93,
+      "sha256": "015aec75d1ed341fab5ef855d8a3d8e8c44c1e86e97841bdb56bf19b2a0c3a3f"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/billing/mp_reconciler.py",
+      "bytes": 31345,
+      "sha256": "b1a79f92c5c475092a0285b3908ff48707564a6f43be54b9b82db523ac5c1f50"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/billing/price_service.py",
+      "bytes": 18924,
+      "sha256": "f43fa9a0a089472cfa47eea85e6ccb1b2ad09974d75e40b02cec48845a3ff867"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/billing/quota.py",
+      "bytes": 8389,
+      "sha256": "89610f00751f1e231d62e91b28f9514d831c15e6ed6b452ada54daa23969bccd"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/billing/__init__.py",
+      "bytes": 92,
+      "sha256": "23753bc332156e29e6dacb744b7fc13380051c99f1718e274665a74071074031"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/docs/baseline.json",
+      "bytes": 2830,
+      "sha256": "bde7d13c12f20bb37d73c4d563433b1e975d3fb39ec818abb5969d39b1f1c0e6"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/docs/generate_openapi.py",
+      "bytes": 5093,
+      "sha256": "ac49d9b32f2d55e1c2843987501af092f89b1996de7560eea7c9e4d244b924fa"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/docs/openapi-gaia-tax-v1.json",
+      "bytes": 6385,
+      "sha256": "f55f7dabf11f4b3302713f87d9b2a5bb3773604eee9ba956dd99da91835fd402"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/docs/rtc-regular-1.7.3-openapi.json",
+      "bytes": 170058,
+      "sha256": "a27d8ecbd22037e3246b4679c0450599ddb7c7f3d888d6cceb8677fd5dd45123"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/docs/RUNBOOK-ROLLBACK.md",
+      "bytes": 2595,
+      "sha256": "5f6af2f9c271904598e5ab6b15d3259f7ec2c4a42a2b44d76a8741b473c98b50"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/docs/upstream-manifest.json",
+      "bytes": 2580,
+      "sha256": "d9051eb5ddf01f64e6fb314e4f7e62fb92861838362983bc336d4970dd18c578"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/domain/db.py",
+      "bytes": 2680,
+      "sha256": "fc9bee3c7bc07842969e6ea9ec633da3b466c215e30d8cd69f321f2df0593c51"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/domain/flags.py",
+      "bytes": 2894,
+      "sha256": "77bdc9df0490ee2434a5170aaab908ff2ee07ea78a89711f919da7bf1ac91d41"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/domain/types.py",
+      "bytes": 5040,
+      "sha256": "5604c739495df7f69c5e6fa79b2fe7783d55e42603ab84086bf5b1e8a5a69ed4"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/domain/__init__.py",
+      "bytes": 52,
+      "sha256": "4309eb632898c99ca5e57a44584f8b9541f20e0832e232e994dc74b299819612"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/app.js",
+      "bytes": 82766,
+      "sha256": "c56a240829ac1fd68fbf8d52fc3f7c5d5565f089e5b57eed5213bea43899994b"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/chat_reply.py",
+      "bytes": 850,
+      "sha256": "e478cc362265b3fd338af218ced26796ee8d6c9548634d20b79733d698d0f31a"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/experiencia/assets/gaia-exp-inline-1.js",
+      "bytes": 14008,
+      "sha256": "16d7b6b5b813222e05c8f74fe9857bf46c4bef3064feb95bcf383ddce8e9f3c1"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/experiencia/assets/gaia-orb3d.js",
+      "bytes": 1692,
+      "sha256": "41e019aceb8633d519de905e03d6eebff918cb3677711d9ea83ded138674d8cb"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/experiencia/assets/gaia-scene.js",
+      "bytes": 3539,
+      "sha256": "cdbb8ddb30edd7aeb20c2bcbef31c79d208d25802e8bafe2c9ba3ce302df481c"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/experiencia/assets/gaia-scene2.js",
+      "bytes": 3539,
+      "sha256": "cdbb8ddb30edd7aeb20c2bcbef31c79d208d25802e8bafe2c9ba3ce302df481c"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/experiencia/assets/gaia-scene3.js",
+      "bytes": 3678,
+      "sha256": "2489a4909a71ee6e40d0c37ee2316f9290760c6ecfcccec63ca631d39e9b69c1"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/experiencia/assets/gaia-scene4.js",
+      "bytes": 3911,
+      "sha256": "1a124c5fe941b66ac6398af90ba8815d2acd02ead42daf19f5e8dc47114fd894"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/experiencia/assets/gaia-webgl-responsive.js",
+      "bytes": 937,
+      "sha256": "fc66e223519c4cae95471c408bddf943c2b4ae39080102a2093fa3959fc9f1f5"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/experiencia/assets/index-BetyPpOO.js",
+      "bytes": 748984,
+      "sha256": "9481e74bd406c238791b54d9538aaeee3f5ff31a3a45dc854ac811c4fd2cbf58"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/experiencia/assets/index-BhmdBAUQ.js",
+      "bytes": 704122,
+      "sha256": "f3a41fa4e7fce1a39865a639b4c9ae739530899853c1a05c1d9242eaa70a5bda"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/experiencia/assets/index-BY14k4tY.css",
+      "bytes": 14959,
+      "sha256": "5ed49c37f03bee83e8e9de287c4acd43ac15adc929c23d2d8d724ce5a27f8595"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/experiencia/assets/index-BYXaCvpe.css",
+      "bytes": 10920,
+      "sha256": "62c2ba299822d1f22b8b4a2469d474e12c2cbd1e7c6bfac5ee35c2a5d09177de"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/experiencia/assets/index-CHxsUWz4.js",
+      "bytes": 681742,
+      "sha256": "9faac31865ffec223a120067e9ba0d3e0d15028e2992ce1486cf07f77aa4b2d8"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/experiencia/assets/index-X6_n47QB.css",
+      "bytes": 18629,
+      "sha256": "d605f10468ec882dda5bdedc54196e19dc23d53b3e75d019e35cef260a5c3776"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/experiencia/assets/telemetryWorker-D_CzwTxQ.js",
+      "bytes": 858,
+      "sha256": "4f78821746ce119539644a9aa08136c0c588e100ee8a73a2f8b3625c678e6ce7"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/experiencia/index.html",
+      "bytes": 24446,
+      "sha256": "420ae1d3aaa9155998f02c02674c65bda49bf5ce08b426a5603d9c4559cae222"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/gaia-experience-worker.js",
+      "bytes": 977,
+      "sha256": "84d59e0d9022d1b470167799ce5b70562ea9e03def5d5be3ae575213c061adb8"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/gaia-experience.css",
+      "bytes": 7600,
+      "sha256": "5efd67a4f84dff1264830d0a22bad0018245a1a8c5c3279893ebe9f4059f00e8"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/gaia-experience.js",
+      "bytes": 6905,
+      "sha256": "b2dc4c694b76707ff018dd9977a9fad4195d7fa6e3ec6424449f3546a5e5f0ec"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/mockup.js",
+      "bytes": 12944,
+      "sha256": "663cf6d6bbec7745c8f193b8bc40eb05eeb28da9850f955926c0efd0661da15c"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/server.py",
+      "bytes": 124652,
+      "sha256": "970998ebfc21518bdd7a05d2ed583392fbd4126c519f04c130cdf4ff07d7b16a"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/styles.css",
+      "bytes": 44237,
+      "sha256": "4003d47fe087b4948bee466863e99605c67b4daca12ed71da47027775471bf64"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/theme.js",
+      "bytes": 5265,
+      "sha256": "9c479e01fb1965fe46fbdc130f9f7f456c674242968af81e645aeea422ba4235"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/tls_proxy.py",
+      "bytes": 4069,
+      "sha256": "9e258886824f4e1a663b1bee8328421af3870b44edce67980e2054630223ef8b"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/views.py",
+      "bytes": 80396,
+      "sha256": "25cce79902e34a14fcbb9d55e603577d107edc3b47135f7a3109d4c59f3e16e9"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/http/__init__.py",
+      "bytes": 66,
+      "sha256": "8fdbc9504a4dabc6012c7d815b8e38afa56663bb7626300686664d6564db9aaf"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/import_xml/nfe55.py",
+      "bytes": 14123,
+      "sha256": "5c294491349033a514854478896c3bb21bd35c97f1c3e924906bdeb81d06db0c"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/import_xml/__init__.py",
+      "bytes": 42,
+      "sha256": "f140f61d463fda67a3feca61236f1d3818fc1eb09e82d498bbfde5046db41d13"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/migrations/001_gaia_tax_schema.sql",
+      "bytes": 22385,
+      "sha256": "1c17a8dab155011d08cf698ec9f391da4553ed6a6ab29e1dad53450cecfe647b"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/migrations/002_gaia_tax_seed_drafts.sql",
+      "bytes": 2215,
+      "sha256": "ce3409f0353fe0c5fb2eab67d22c05a0ad34d4f81cfeb3c3a302e9ce02a95754"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/migrations/003_gaia_tax_rls_helpers.sql",
+      "bytes": 2349,
+      "sha256": "fd5ae4d8fc70b906c8851f2b369d53e1223ee622cc7915f961bc87b862652b34"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/migrations/004_gaia_tax_live_outreach.sql",
+      "bytes": 6133,
+      "sha256": "0b78d1955982660043dcecc581e98489767b9f3766e8f775ea0cd4c01408752c"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/prospecting/national_catalog.py",
+      "bytes": 11066,
+      "sha256": "322a5d4a040a29a9110e62e2de1f24ceb7aca711ae9bae707aab4d87b49fafa2"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/prospecting/outreach.py",
+      "bytes": 6748,
+      "sha256": "2c2e6a3271569df935172c6027f217ec1d6b7bd07edcd7fab8f6a242bc2f75cd"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/prospecting/personalizer.py",
+      "bytes": 11304,
+      "sha256": "ae788126c7d50aa95b0e646b1fa3b8dd50ff9dd456c8367367f42fc41625c132"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/prospecting/qualifier.py",
+      "bytes": 9033,
+      "sha256": "36cad67e895e259362b1166db76d5b2df67f1b052d2c1410681c9cede1ace432"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/prospecting/sources.py",
+      "bytes": 40325,
+      "sha256": "83d850ec0509d4cc99e6368dd75f8f3a02e9590059967f7dada4ae459d53874f"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/prospecting/__init__.py",
+      "bytes": 87,
+      "sha256": "0f51bc139595b3b306306fa98b187926d56f5662291ac73232c9e5c5cf0e7d10"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/reports/pdf_gen.py",
+      "bytes": 13070,
+      "sha256": "06db56bb9bf32199bf7a3e7dbd3b6bb67363e89a2e35b0778d6ce428a4284d1c"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/reports/__init__.py",
+      "bytes": 87,
+      "sha256": "d5ef77cff248b20d2af738b63e752736becb3917f7f70417eab7053a0fa0ad95"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/rtc/adapter.py",
+      "bytes": 21425,
+      "sha256": "78b0e38e6d8df71cc9570aceb18c475a21e911e1ded1bef212e5a241c23bd902"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/rtc/danfse_adapter.py",
+      "bytes": 3662,
+      "sha256": "8981013457de111392752202d4bac2288bfa227ea580122c2573a9422e166fe7"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/rtc/simples_adapter.py",
+      "bytes": 4658,
+      "sha256": "9a8a015440f171cc2732266ac5728eea0b0966a377f2c31680a3e711cdee9ba3"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/rtc/__init__.py",
+      "bytes": 70,
+      "sha256": "d39ebe1f797556ce478cde86960dfef0939e8e7b9773ff200179c262a26fe1e6"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/tests/client_chat_sanitization_test.py",
+      "bytes": 1479,
+      "sha256": "a3882096a579e095e90af70cb89e08c0f9129b91cd10d4b709b564bd213b4ae5"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/tests/run_homologation.py",
+      "bytes": 48369,
+      "sha256": "46297c563ad1993f6b43b7fc85fddfe6ad098da3a58564ce7741d786fa11aa5e"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/tests/__init__.py",
+      "bytes": 72,
+      "sha256": "f89bd206c0dc2aeeb852273554981c74bf4e4b1389f725cb34c9fed961ed4a09"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/workers/batch_worker.py",
+      "bytes": 17769,
+      "sha256": "f524081e665a80bd84bcbfc395a5320255dfb93115c97c2b0b1d7e6b6d6c1d80"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/workers/mp_sync.py",
+      "bytes": 4638,
+      "sha256": "33700f3805be9ac9af1a208263f5f4de8414b6a5d1a161a783deb200f62b8dfe"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/workers/outreach_dispatcher.py",
+      "bytes": 26884,
+      "sha256": "b1150c6207fe58aaf3d9f30f62380dd0e620e79460635f125bd7006560d2a1dc"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/workers/prospecting_daemon.py",
+      "bytes": 5036,
+      "sha256": "e7805c2cfeff18b1743b3485aeace87ebc1a84baa42b842896eed5c6550ce08b"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/workers/rfb_watcher.py",
+      "bytes": 4099,
+      "sha256": "0a77b520dda03592ac0f0ac9c34003125f6b7fb5df723a051d3220f6d65e2605"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/workers/__init__.py",
+      "bytes": 55,
+      "sha256": "68d9dc3ae33fb1ffec067a523938596a2028782bed4be43fd0a91c44e51b0f78"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tax/__init__.py",
+      "bytes": 140,
+      "sha256": "e47ff281b26760689ffb206523868eb80aa81154f47cc7bbd6517caa2fe0f1f7"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/tests/test_chat_reply.py",
+      "bytes": 1697,
+      "sha256": "45ee03c28cfac67968925d429ede204d6e94303ca72616acc750f5d17f004602"
+    },
+    {
+      "path": "production-20261218/opt-gaia-tax-app/upstream-manifest.json",
+      "bytes": 3270,
+      "sha256": "647370f36837006a2e72836cee4300d21f62bd080ef5b29b83ad6f350b45ecfb"
+    },
+    {
+      "path": "production-20261218/opt-gaia-telegram/ai_consultor.py",
+      "bytes": 8007,
+      "sha256": "0b7f72c22b8c3b8dd07a5d45e48cbaa377d848c78d0f5c7383e6ad98e0f22491"
+    },
+    {
+      "path": "production-20261218/opt-gaia-telegram/bot.py",
+      "bytes": 58311,
+      "sha256": "cb366cd8fa44975dc38d7534d452a571e276c0e444b203a2bdae5bbcae1337b2"
+    },
+    {
+      "path": "production-20261218/opt-gaia-telegram/sales_relay.py",
+      "bytes": 10899,
+      "sha256": "011c7829efa372825778f82091d7fca709523f89469ed075b81d1adf96fbe6b5"
+    },
+    {
+      "path": "production-20261218/opt-gaia-transactional-mailer/server.py",
+      "bytes": 14740,
+      "sha256": "4bbd20ead38a1ebe1ed3b4f75b484b8b5174d93d971c119a95ed6a7fadb46d0f"
+    },
+    {
+      "path": "production-20261218/opt-gaia-whatsapp-bridge/config.json",
+      "bytes": 386,
+      "sha256": "084f6d8fcc2addba361c314fd062e05328eedfa8d9ffbff6cd0d819a384f9dd4"
+    },
+    {
+      "path": "production-20261218/opt-gaia-whatsapp-bridge/server.py",
+      "bytes": 26834,
+      "sha256": "f214136877655a939f6f22cec398eb4ab8fd66c6122025e5ee2b9b56bc64f768"
+    },
+    {
+      "path": "production-20261218/opt-pandora-one/ui-v1/index.html",
+      "bytes": 18776,
+      "sha256": "0af67a3151e9324fe033140cda55df95fe269bda9263f746a93674b2eba714c1"
+    },
+    {
+      "path": "production-20261218/opt-pandora-one/ui-v1/openhands-ui.js",
+      "bytes": 69434,
+      "sha256": "b0e75610fa022d30b9b202f1d9959035a0dd25c57d61ea815ab91ec45f358177"
+    },
+    {
+      "path": "production-20261218/opt-pandora-one-creative/image_server.py",
+      "bytes": 10334,
+      "sha256": "aebf2cb7ed5eb90a0e2256db53c8c86f0a5bc9ab6b4fa8e2180fefdd2351c2e7"
+    },
+    {
+      "path": "production-20261218/opt-pandora-one-current/app.py",
+      "bytes": 156727,
+      "sha256": "45e4db80b124ff019323c4c49853261ae2f9afef57dce39f0c13ede15c1724e9"
+    },
+    {
+      "path": "production-20261218/opt-pandora-one-current/test_app.py",
+      "bytes": 1675,
+      "sha256": "0bfabfc5886738d6f55d89e044471b6220cbe2831def6ce8e11de84fae54e9b3"
+    },
+    {
+      "path": "production-20261218/opt-pandora-one-ui-v1/app.js",
+      "bytes": 178179,
+      "sha256": "52ab469296626039963a35718eeefc76f18bea785a94da7d025ff6e5f9388dc1"
+    },
+    {
+      "path": "production-20261218/opt-pandora-one-ui-v1/index.html",
+      "bytes": 18130,
+      "sha256": "b02897e710228c5f7421cc410b23692f209757ebbb346d59573b3cff234c09f1"
+    },
+    {
+      "path": "production-20261218/opt-pandora-one-ui-v1/manifest.webmanifest",
+      "bytes": 850,
+      "sha256": "3eb651a8c4c5637013e57197a098ac5ff5e1fde7955103bc99d52fcbb8474479"
+    },
+    {
+      "path": "production-20261218/opt-pandora-one-ui-v1/style.css",
+      "bytes": 40653,
+      "sha256": "fe46c3f12961cc5c505d1ec66bf14d28f1f87782e383828641e04f9a46208022"
+    },
+    {
+      "path": "production-20261218/opt-pandora-one-ui-v1/styles.css",
+      "bytes": 174,
+      "sha256": "b851000f4135086963e677ad8bfd47a6f3e2208ec230f043985e1d40369aa1e4"
+    },
+    {
+      "path": "production-20261218/opt-pandora-one-ui-v1/sw.js",
+      "bytes": 855,
+      "sha256": "22d047a6c4685c13643de8cd7e9b6aed7418e29e3813267ecbd89c765728a896"
+    },
+    {
+      "path": "production-20261218/opt-pandora-one-voice/voice_server.py",
+      "bytes": 18299,
+      "sha256": "913bdcd4fa47fa7ce8a91871c1c1d7e11db6e1b22595b367cb0c90b789415b63"
+    },
+    {
+      "path": "production-20261218/pandora-one/azure-router/gaia_model_router.py",
+      "bytes": 7657,
+      "sha256": "5170e06edadd9cc2f896997c3faebbbaff7bf2b2ac7d506014c0f6324fefcf71"
+    },
+    {
+      "path": "production-20261218/pandora-one/azure-router/README.md",
+      "bytes": 1817,
+      "sha256": "b3c94b3916846ff241766d610fe2207dd6a05f1424d8ea0c8894b39edfa55ef3"
+    },
+    {
+      "path": "production-20261218/pandora-one/azure-router/test_gaia_model_router.py",
+      "bytes": 3347,
+      "sha256": "0648b718cfa897d0a2dcd49283df85c371b36bb277b46be9440d1e6cfd8a0b8f"
+    },
+    {
+      "path": "production-20261218/PATCH-TAX-CHAT-EMPTY-RESPONSE-20261219.py",
+      "bytes": 7714,
+      "sha256": "0849aaa6d40346c086b2f5508b26a7a3f9a5fb048be91d6181082e6e3245cc12"
+    },
+    {
+      "path": "production-20261218/PATCH-TAX-LIGHT-THEME-20261219.py",
+      "bytes": 4597,
+      "sha256": "7ecb6abd0111035e3af49d0c18355b4828e929227d183c08310b2b860783c302"
+    },
+    {
+      "path": "production-20261218/SYNC-PRODUCTION-README.md",
+      "bytes": 764,
+      "sha256": "aa62e19d3b12394d4e2ad027cd66c343c92291a6558b7f38a55e0400272d6b63"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-99freelas-public-intake-v1.service",
+      "bytes": 679,
+      "sha256": "d944c7ad891715e4a2dbd3e549daa9b6cfe8d3010d16a89c8ee42f82043a877b"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-active-prospecting-v6.service",
+      "bytes": 252,
+      "sha256": "fd3be0beb9be025377640c28e898a2a4e33c3699d4dda44cc5e04e2792efcbc1"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-admin-telemetry.service",
+      "bytes": 256,
+      "sha256": "f1b97429c4dd1c8c6ecdd1aff1f9edbcd45bd059aaa6feaa5885eb5b001df928"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-agent-memory-sync.service",
+      "bytes": 292,
+      "sha256": "e7a6e513357905f97e91feb60cabd765a95ec0d138e40b4dd8b60bfe0f237496"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-aprovador-autonomo.service",
+      "bytes": 305,
+      "sha256": "87aa23a9270c5cb03c909cb387c179815cd65410d80a43ee1497008c5eaa416d"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-authorizer-frontend-code-v1.service",
+      "bytes": 583,
+      "sha256": "94d92350805d0e8538026c479ae9be7d865ae622999d2368beb79e9a67be70a8"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-authorizer-order-evidence-v1-portal.service",
+      "bytes": 752,
+      "sha256": "6509d748b115a823254112430388a80b9443fb3b8a79863ce5b993e96f01625e"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-authorizer-order-evidence-v1.service",
+      "bytes": 819,
+      "sha256": "1bf8ee6f903c2e8f59006b85ecf99e860a040eb5e6c9f745b0123103ff7dee55"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-authorizer-outbound-v1.service",
+      "bytes": 629,
+      "sha256": "cfa9bf41699d132896455155b2f20da1a36249bd00f3b43b7b3437cc88636e8e"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-authorizer-projected-report-v1.service",
+      "bytes": 636,
+      "sha256": "c6fd4b6cb0e796df073d834a2e9b08ba7149530dd9e8de517552011341f7ddda"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-authorizer-replies.service",
+      "bytes": 355,
+      "sha256": "0517d2d82888a8ff1c91d7c79b23a88f92e6eff5ad81b58d931998c22b51e310"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-authorizer-report-code-v1.service",
+      "bytes": 573,
+      "sha256": "e72c25b1684b483682ce1d4ca59817ff2978e0cab1cad60cbddffa42b01b6837"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-authorizer-support.service",
+      "bytes": 291,
+      "sha256": "f666baba897a5c52825fb67bde45517b34236079dd35d754e293a6fa924406c5"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-authorizer-watch.service",
+      "bytes": 254,
+      "sha256": "75a0d28443f561ea255b56897ccab68f09a32e4b93599a2842e4fffcafd4c9f5"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-authorizer.service",
+      "bytes": 363,
+      "sha256": "5958404264feb1db2e9bb1d3941392d28629f4aa5eed43e30234453d4799d78f"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-autonomous-production.service",
+      "bytes": 446,
+      "sha256": "5bf1ddb0571426b22627b6b2359ac282b2dce2326287b3578b076d6197fa6d19"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-autorrevisao.service",
+      "bytes": 293,
+      "sha256": "497fe9fa7aab55300a3f7004e61881f3a87d8e80efa9947a0851186390206b61"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-azure-status.service",
+      "bytes": 138,
+      "sha256": "501af405394e6300af4a03ab0100f92001333aa29d568a135be297ac13973a6e"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-azure-status.timer",
+      "bytes": 173,
+      "sha256": "e86822f2e17204c789cc99b59ace619ab589a4bdb607508f5dcb472490607b72"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-backup-evidence-v1.service",
+      "bytes": 675,
+      "sha256": "904fe472e8d084106f7c01da272f6001c7ea17cf3d4c957ed5ea1af1b06045e0"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-backup-offsite-s3.service",
+      "bytes": 418,
+      "sha256": "0935e372a691bafefd8758b649ac9c963ecc0c38236932fd3b005b13bd26d61f"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-ciclo-comercial.service",
+      "bytes": 294,
+      "sha256": "399c51125a16c0c41a0755b17fa9d86158bf48fcf2449c46500f29d1d6f49ff4"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-commercial-production.service",
+      "bytes": 272,
+      "sha256": "ce4d3d318262a70993640c7bb806a56fca892010e24493742d1605c34555d7bc"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-corretor-privado.service",
+      "bytes": 355,
+      "sha256": "fda55a8d0e039646e4ebddf90022616c01f30d7ce584538216e9b33712a158f2"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-daily-digest.service",
+      "bytes": 255,
+      "sha256": "cc6caa81de1e16fd1819b3931208ce920ca4d15ac575eb5e2da2e6ad7705645b"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-developer-core.service",
+      "bytes": 493,
+      "sha256": "0c441bfc08115ac8c9ba2ff9bb74f951bb174442160b042cbb802a18ad62cc8a"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-developer-executor.service",
+      "bytes": 692,
+      "sha256": "a8a97ff1ff6cbd91cc6f13af7d1c42f9a423147b1e92027875ec4f6401a29681"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-developer-frontend-candidate-v1.service",
+      "bytes": 876,
+      "sha256": "9c5cc9eb40cc57a1e71831b54cb5a59f423a179d0666368da328e070b344c2d0"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-developer-frontend-code-release-v1.service",
+      "bytes": 556,
+      "sha256": "449de7b508fe4d5d827a2b41bedc1d1741c6622298029296c9bf9996f30cd54d"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-developer-frontend-observer-v1.service",
+      "bytes": 610,
+      "sha256": "3ee3f80090eee83b98ec182d1362b031aab35a04eeaa49edb8fe1909b95cea8c"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-developer-frontend-review-v1.service",
+      "bytes": 930,
+      "sha256": "695bfc9ccfda7c6ba5dd2e56edd126f86c6ac3c4f8be7814dd209117b01a9e93"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-developer-independent-report-review-v1.service",
+      "bytes": 971,
+      "sha256": "28981d4b39e7a66b88fbdd6e58817c6f348a659c606aed3ef99ee90ec188ca12"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-developer-module-v2.service",
+      "bytes": 672,
+      "sha256": "4f1234b9ebcd83537159d90a32a88ddd32733f77588de640db963835cfa3b301"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-developer-projected-report-release-v1.service",
+      "bytes": 629,
+      "sha256": "0712f9e0fff762ae2341f62e0964d541a01367a2b626825f23c02f6437489b4d"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-developer-report-candidate-v1.service",
+      "bytes": 1052,
+      "sha256": "3618dbf7ea8c4fa5300670af7dac03cfcae618b1a7f1e3ea67f89e2936a14033"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-developer-report-code-link-v1.service",
+      "bytes": 635,
+      "sha256": "549b63e6fe0b824a1233efe9adc60bfd923497b9c15cd515fd08ad96028abcaf"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-developer-report-code-postcheck-v1.service",
+      "bytes": 583,
+      "sha256": "c02ebd6941026e6ebf83d57fc68233c0501f2d715ba23ad2d0dfeffde737daff"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-developer-report-code-release-v1.service",
+      "bytes": 760,
+      "sha256": "ab2ac175b5c252aa71b0f7903a8e11cedca3b4c99c197a9edc8a067a21534523"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-developer-report-projection-v1.service",
+      "bytes": 1093,
+      "sha256": "b278b4f66ba539965bb989d2c98dc52c2788c6a9fdef0414b05e38fa82dfe29d"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-developer-report-publisher-v1.service",
+      "bytes": 918,
+      "sha256": "e065fba5ed3a68ead8fe3170dd537f5dc7894dceba647fbe0ba013292d07841f"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-developer-review.service",
+      "bytes": 472,
+      "sha256": "fa1202bb9c8bbe02760b089ba07ce9328759aeb5ed8c3f5ace0491d46b439ba1"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-developer-self-deploy.service",
+      "bytes": 493,
+      "sha256": "7c5b4b9a33057be84f0c1cd17b140d07122cc1c3f348e0c07f3b33ad0f535c1b"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-download.service",
+      "bytes": 663,
+      "sha256": "682a176e3bdd316dc83739e7d88828f79795b404cd3a2e791530ac9540729d20"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-first-party-outreach-forward-v1.service",
+      "bytes": 736,
+      "sha256": "ccdd1f6c18bd5e061df4a087b4b645e7af1d3be8ed7a43b6ac96938ace389888"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-first-party-outreach-probe-v1.service",
+      "bytes": 788,
+      "sha256": "a287495acbf9b8562375bf08adcbe97f12e938e358b4fefdc54bcb357f79bcf7"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-gmail-leads-v5.service",
+      "bytes": 261,
+      "sha256": "0cf25c99c7a332faeda132c74294545206cfe570f37c533fa9212c4a8e2f9350"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-historico24.service",
+      "bytes": 209,
+      "sha256": "257dacd80048157b45c9c379f82bcff6dc6ad578230bf86bd968a4cda69aac53"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-intelligent-review.service",
+      "bytes": 288,
+      "sha256": "d8a8c1eea68481f51d6cbd5f48775e1dbb526cf8ede4d15ef44e0d1ec79a1965"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-invite-approval-bridge-v1.service",
+      "bytes": 747,
+      "sha256": "f45212f36f955549db7abe1b010e3fe903bfe89c0f1ebcc1b93021cce1ab03d4"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-ispn-hunter-handoff-v1.service",
+      "bytes": 732,
+      "sha256": "2e7b44141caa51648c45efcd8ceeba7d93cb3c138ef0c5a908b76b5c17d25a81"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-liberar-entrega-autonoma.service",
+      "bytes": 328,
+      "sha256": "fdd2ca953dc8c31a53107ea202d05f3caf93ea19e02109cdd3e7b6d96bec2e8c"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-mail-comercial.service",
+      "bytes": 515,
+      "sha256": "0badc6ac7acf315243cf5c88f954ff78c74e22d70a8374e1364d18c97853119e"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-mail-inbound.service",
+      "bytes": 263,
+      "sha256": "2734eab405a1d8d259630460f57150a2ef892aa6896c52d946c32f833d68acae"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-marketing-engine.service",
+      "bytes": 261,
+      "sha256": "b00a04b8783ebccf319adc85a08c1b708d1ef42b872e746a200ad0ae6952d383"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-marketing-engine.timer",
+      "bytes": 178,
+      "sha256": "abac57fd49ac90b7489253816bcd36a29540e4b439225e2d5d50d2e365a36bf1"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-marketplace-mail-intake-v1.service",
+      "bytes": 610,
+      "sha256": "93bb788758f48a4503a247db6b599cee80304615133cb313bf5c19d4a4bbf5b9"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-monitor24.service",
+      "bytes": 283,
+      "sha256": "bae3b8a129195db119366cd32492d648bf6c2ef3d2d913e3900ebd293287ddb2"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-multichannel-v7.service",
+      "bytes": 231,
+      "sha256": "3bf93fb2fe75c75c07fb0b30abed151e6b36ea7364844395d957787a97b5ce68"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-native-multisource-presales-v1.service",
+      "bytes": 929,
+      "sha256": "14988ce4377b69241ef5220e911e02fc5db7f31851c438006b696ce8c051dd92"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-native-prospect-commercial-view-v1.service",
+      "bytes": 1199,
+      "sha256": "336db0ff88894b1e916b67e212f14c8869ddec7e04159d8cd03dce96cc9a1dff"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-native-prospect-hunter-v1.service",
+      "bytes": 764,
+      "sha256": "63c7707fe92627e517b98d138c1a91583c944be12e9a7b3924675a7bcaa490bf"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-native-prospect-market-snapshot.service",
+      "bytes": 812,
+      "sha256": "5bed7e49386c2e2e72323ae1a85eaeb6bdb5520f59bf107dafbc265f873f346f"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-native-prospect-sources.service",
+      "bytes": 1172,
+      "sha256": "0242601814bac509b21903df3cc491fce5b1d788278b65f1faad6540a0ce7036"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-nemisis-auth-backup.service",
+      "bytes": 220,
+      "sha256": "050ee14bd4a1467e82d124e9fccd3de1c3a749c708192691d86e18851271b313"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-nemisis-auth.service",
+      "bytes": 633,
+      "sha256": "85b0efe9d18c0b371dc47d3628c46e6d52252b9732230a60ec8065eb15071a45"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-nemisis-backup.service",
+      "bytes": 274,
+      "sha256": "d830373719dd8d23a3c74e56c40e132ef9589e679f3653dab97fdbe1319a0578"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-nemisis-central.service",
+      "bytes": 621,
+      "sha256": "067014ca96d936806d4ead001b5b2e2d365014eebe9f787d75207471e698cb4e"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-nemisis-crawler.service",
+      "bytes": 508,
+      "sha256": "66e7f55df2f5eb7c6db575bfac0880a6c1983c1f266d9671d04e22340df35c6a"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-nemisis-payments.service",
+      "bytes": 341,
+      "sha256": "dd9812b7b969dbef29739ed901be0e4b58eec201a6ea7ded02533947c78faab8"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-nemisis-preview.service",
+      "bytes": 522,
+      "sha256": "558cab21f905bf7bc2a971772346741a08beb07301462d7c39042f156922702a"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-nemisis-research-intake.service",
+      "bytes": 578,
+      "sha256": "796018baaec782a800d2c33144818612ad35721594431147e0124f2021aac638"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-nemisis-security.service",
+      "bytes": 417,
+      "sha256": "13a57513359c35f3b3b4c560cbb380cca08da477ceb733d2d87eb1fdcfc67bf4"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-nemisis-support-intake.service",
+      "bytes": 530,
+      "sha256": "d6537c864c6a0c6458a8541d5a64748fc95a4758a924dde705e9a4f39f0c34c7"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-nemisis-watchdog.service",
+      "bytes": 440,
+      "sha256": "742fac20c169cb90efd30e285622606fc72da4a3b8ac8536aba9bf01642c3b8e"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-nemisis-worker.service",
+      "bytes": 633,
+      "sha256": "adaefee29e712842ab17c19eb6dd1632d0b2dbb86ea35a6e8a5f6ff3ac74ad82"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-oferta.service",
+      "bytes": 372,
+      "sha256": "6a2c1d88b08fc1015843df329738814aae295358d2c0557501354534b1c07a18"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-oferta@.service",
+      "bytes": 315,
+      "sha256": "cc26588d716a50c9a2ae069adb547393e8b5c2dcce62c689489914794bdf40d5"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-official-buyer-autodiscovery-v1.service",
+      "bytes": 663,
+      "sha256": "6538ebcb9bbe3c02216a0e688e4c5c77d38148b1b027b45bdcdf274ccc23ef3c"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-ollama-warmup.service",
+      "bytes": 412,
+      "sha256": "5b2cdb067ffa479746e5e6013b9e154cc6b91e6ae130d2947d8f81c2d4b24c18"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-outreach-ai.service",
+      "bytes": 283,
+      "sha256": "badb689ba5853f4b095ef17729c4446b0f526c9d7049edda67695e3d908f668c"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-pncp-dossie.service",
+      "bytes": 330,
+      "sha256": "12dcf322e3c655a989c9c94536a54dba72653f47bc4d935e675c1a21bb413f00"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-pncp-edital-review-v1.service",
+      "bytes": 665,
+      "sha256": "82c0723104af6520230ca2666e1f5b71949f87e5e8bb4435702dec622ccd90ad"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-portal-api.service",
+      "bytes": 501,
+      "sha256": "2c17d8808fd95d2ffcfde65d108d8a7f2f44c62734c9117ef6b159e46d92465a"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-portal-private-tls.service",
+      "bytes": 711,
+      "sha256": "fd10002dc659f4207f457355ec1903193cdb34ff17a011cf49785560bcf3ff53"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-portal-sync.service",
+      "bytes": 268,
+      "sha256": "6f3ebaba8675a109388e21fad634868f568141e0ac5a2ff287c584a70de2535f"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-private-intake.service",
+      "bytes": 575,
+      "sha256": "b52e9bf55287b6d5b1ba5fe19b02b025c90fc16d2bfbac9d85cfeb5199d764c7"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-production-queue.service",
+      "bytes": 267,
+      "sha256": "d119a4c0b621932d434f47b1c43648ff8da2f94101285336d860d47dc8dbab47"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-projected-report-verify-v1.service",
+      "bytes": 922,
+      "sha256": "5a54d68c22422416c2f73b31df83b45d1e7e5aedb96fc42eca1591631c27eecd"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-proposal-catalog-v8.service",
+      "bytes": 372,
+      "sha256": "13e52c609ce7eb3f0256d0f24c88e2c0aaeaba6852e32daa4e3b56022336a7ad"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-prospect-b2b-promoter.service",
+      "bytes": 280,
+      "sha256": "ee842588c4629e75d12e9c602530aa37181b003300adbe67c1912b87452d2b18"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-prospect-deadline-release-v1-authorizer.service",
+      "bytes": 1105,
+      "sha256": "a49392b62b312bac189295e7afa15ffc9f07f0a9855bbb127b2d9deea5942dec"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-prospect-deadline-release-v1-producer.service",
+      "bytes": 852,
+      "sha256": "84160cc77fd9926af3ec634166ba3cab65723464568bc4b22fc0bbfd2d2eb4dc"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-prospect-deadline-release-v1-publisher.service",
+      "bytes": 1105,
+      "sha256": "29fb5d6912c6a9d1e46b552a3ed9dfdeaf8c50dccc675b2a723f41df28e39e80"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-prospect-deadline-release-v1-reviewer.service",
+      "bytes": 999,
+      "sha256": "975732ce7b46516f1157ff1f33394cd19dfb5480fd54eef405876bcb90e08285"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-prospect-email-enricher.service",
+      "bytes": 281,
+      "sha256": "69c73f145e33f5a6eea08c086aef33e8c9cf0e485582c8dc8620a3129b5a30a9"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-prospect-freelance-radar.service",
+      "bytes": 296,
+      "sha256": "cb92c1e87208f6e88407246405909e83e67134e904ea52fd5149e2f9188841a8"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-prospect-global-radar.service",
+      "bytes": 369,
+      "sha256": "36cb1cf66fbfc4ee77b1cc9b59540c57ddabee2c5e506e9550686e3dd41acce6"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-prospect-osm-audit.service",
+      "bytes": 292,
+      "sha256": "82239d2538d06bf99ab4d1c48023f8b61ca5b68cd1687f83e542964468c25fb4"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-prospect-pncp-dispensa.service",
+      "bytes": 304,
+      "sha256": "10772326d29d1033705a05862458d3931182977ae51e80233fe63b500c67d1a0"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-public-buyer-ispn-v1.service",
+      "bytes": 605,
+      "sha256": "3b2d740ae71703d7b185441130c27cbb5f67974b2f1c237cb95a91f1e30f3146"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-public-invite-optouts-v1.service",
+      "bytes": 514,
+      "sha256": "5ce70c9917f5f0dbb921b884cef22bd1164c90a4e1f96eddaf20d15fe12e1c02"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-public-portal.service",
+      "bytes": 614,
+      "sha256": "094501cfd9296bda875680dbfa834def5ab6edc2b85625d2d02c63b57e21da59"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-restore-cleanup-v1.service",
+      "bytes": 475,
+      "sha256": "92d714fd825b1e4138d032b30069e374ef95907baa1653a9fce2dbad621d3e55"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-restore-isolated-worker-v1.service",
+      "bytes": 927,
+      "sha256": "8655496a003da07dfa5570249aa0a520928abd5b2373b619c6762a00ddeef777"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-restore-stage-v1.service",
+      "bytes": 549,
+      "sha256": "812402eec38ce8c2e2cab51655c721fb13370d5446771ac8d2f1617d001efe18"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-review-observer-rc1.service",
+      "bytes": 1184,
+      "sha256": "a52da2851fa3211e63a4f14aca57c86c96e3e512c600bece0df2cdc868895f99"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-self-heal.service",
+      "bytes": 242,
+      "sha256": "d266f55fa96b28e57a4eaae54becd844feb117c0fd259f9036cddd44745ec2f5"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-ses-dispatcher.service",
+      "bytes": 550,
+      "sha256": "86544b123927991993779c75a735383d579c2eec69d3a06c3e17c77d7f2a6426"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-ses-events-sync.service",
+      "bytes": 455,
+      "sha256": "862a939d4c2bb46ada186c1a4e4eaf046f64a9a50d3ff6bdd57afdd64940e6d1"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-stripe-intl-live-webhook.service",
+      "bytes": 506,
+      "sha256": "36928342355db941ea199d92b59ad2d689323aa5ac1243a49e6f8e04ef7316e4"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-stripe-intl-live.service",
+      "bytes": 234,
+      "sha256": "c66ffe75988eb94e84fbb4cd189c49378cf4b36ba160b6ff5e4387415e617a9f"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-stripe-intl.service",
+      "bytes": 200,
+      "sha256": "18c409e8a363ae7ceb2f32c2433821177ddb92b33441f638a9680d751909038e"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-support-ai.service",
+      "bytes": 280,
+      "sha256": "53d1832a1d365117e70c1738b0c99922ad5a9301bf964da3a9eec4c95036777b"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-tax-api.service",
+      "bytes": 823,
+      "sha256": "b1d492eaa205c8aaeb92f4f7865e5fd0bc5de12959e1a6b40594b2704b48c9c3"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-tax-danfse.service",
+      "bytes": 813,
+      "sha256": "0a972e5eae3fdceb8ca5be39b5e2a8454626767b42c3f5cff5f64585f8958db2"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-tax-outreach.service",
+      "bytes": 721,
+      "sha256": "13c513827cec63f11c0ff9ebfe1e64a96450c4b85ce4e582249aaac705d77075"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-tax-prospecting.service",
+      "bytes": 705,
+      "sha256": "a491298813dc5dd14370343281f0daa9995f093c577bd1dafa2496725e21a9d9"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-tax-reconcile.service",
+      "bytes": 607,
+      "sha256": "1a653ad5304b3329970decf5e6dacbe8fc2657b54cae11298ad29f2fe9499144"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-tax-rfb-version-sync.service",
+      "bytes": 269,
+      "sha256": "3c6eca93cdfb4445aaf2d0a446f1e5923dd1791985b37c7af35f02d418a40bd1"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-tax-rfb-watcher.service",
+      "bytes": 209,
+      "sha256": "8d160d09627c47a840962756fca7b53d5a5de04235f9518834dac02249093f03"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-tax-rfb-watcher.timer",
+      "bytes": 168,
+      "sha256": "60d35da9a7815b4bdd08c651ee2e622883e20feab1b8089369125ddcd11e1d11"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-tax-rtc-regular.service",
+      "bytes": 878,
+      "sha256": "ce860612b01624bed4f38085439dfe365f20274a7bbf3ab95fb4da0c3032252e"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-tax-rtc-simples.service",
+      "bytes": 1034,
+      "sha256": "9d757ef21ef510dc51c904f8b3d3d04ebd2bb1058b523fd8538c5aa83a6e7ee5"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-tax-tls-proxy.service",
+      "bytes": 824,
+      "sha256": "6f887079a2763893e5e393fad01cd6247bb46a94e73652279d613ec87563e436"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-tax-worker.service",
+      "bytes": 817,
+      "sha256": "19e459f8e093dc6ecfdbc76431bfa109bba7971e3584cbb87ca716dffa106ea9"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-telegram-sales.service",
+      "bytes": 355,
+      "sha256": "df2656bda6b3b96bcc645496293a048f91dd4b663ef6da1321872a22f467b5c5"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-telegram.service",
+      "bytes": 722,
+      "sha256": "46889de0e7fbcf55d0c7401bc14514fea6a6379a35f43fd9b633b868793c837a"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-transactional-mailer.service",
+      "bytes": 858,
+      "sha256": "e30f5dfbaed0aa074618f3e9688b5774757085ddbe9c574354db206839559c4f"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-vintepila-public-intake-v1.service",
+      "bytes": 787,
+      "sha256": "2b94330783cc6ac66586d589708dede18711f5255f05a7add561fc4dde71357a"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-whatsapp.service",
+      "bytes": 521,
+      "sha256": "916631f3efe4cd0196388f1b2e7f7b32737d2630282f5dd6259e1579ec7913b7"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-wordpress-alert-observer-v1.service",
+      "bytes": 408,
+      "sha256": "c64d85099c4a6afbf2fb3b6f7728c1201cc5270f83e043cc812d5e03b46307cc"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-wordpress-index-triage-v1.service",
+      "bytes": 610,
+      "sha256": "891b56300f89540e1fe50d6ddee88a35f57235f3b51295412cd7fab30ecc3a63"
+    },
+    {
+      "path": "production-20261218/systemd/gaia-wordpress-source-verify-v1.service",
+      "bytes": 761,
+      "sha256": "a58ab2da7c98aafd751a3dd65a6dd47dc03066c365c946fcc58c3b6cb8cfeeae"
+    },
+    {
+      "path": "production-20261218/systemd/pandora-one-antigravity-ollama.service",
+      "bytes": 631,
+      "sha256": "822eb269984d988f3834efb9a0ce0b95fa46fedad1e644ae09e49c9f1eb3210c"
+    },
+    {
+      "path": "production-20261218/systemd/pandora-one-developer-ollama.service",
+      "bytes": 635,
+      "sha256": "db6ec43ba316cc3cd9bd91d0995984ef4dc75fe2e40c5c34a45c0584f1bad9d9"
+    },
+    {
+      "path": "production-20261218/systemd/pandora-one-image.service",
+      "bytes": 890,
+      "sha256": "28f591f01e339ac620e4606839b6821339955e6f32951abae8e9addb8269cda0"
+    },
+    {
+      "path": "production-20261218/systemd/pandora-one-ollama.service",
+      "bytes": 626,
+      "sha256": "6fb254b61f06eaf4e2da81075ad34087d8cc73353612ae99c1b628004f763a43"
+    },
+    {
+      "path": "production-20261218/systemd/pandora-one-promote.service",
+      "bytes": 186,
+      "sha256": "072c0737e13c17e6bebc0fe7084f5e5ac74924a028961e907116526efe9f5d5c"
+    },
+    {
+      "path": "production-20261218/systemd/pandora-one-ui.service",
+      "bytes": 541,
+      "sha256": "899903a6c065a1192a6a9166952b2f8be73fd72ed98b094675a1c8e16573e823"
+    },
+    {
+      "path": "production-20261218/systemd/pandora-one-voice.service",
+      "bytes": 775,
+      "sha256": "1cd058d7483fb6d7318d178c54bf1a452acb4479482cbb15bd5394476ae2704d"
+    },
+    {
+      "path": "production-20261218/systemd/pandora-one.service",
+      "bytes": 593,
+      "sha256": "82fbd35bfc572f1c5a7e2ab69960b5451f92d4481e5f3b016dcbcddc9a9a6a1e"
+    },
+    {
+      "path": "production-20261218/systemd/pandora-one.service.d/openhands.conf",
+      "bytes": 51,
+      "sha256": "7d9cc4be56c748482d6daf8b88c996cf161e08f2b413bc9fad57a8d8ae203ff5"
+    },
+    {
+      "path": "production-20261218/systemd/pandora-one.service.d/zz-azure-gpt4o.conf",
+      "bytes": 206,
+      "sha256": "4cdcf9011c134ef43bda15f4cb729ec336aefd44ac8b30db6d2001bb9589a1cb"
+    },
+    {
+      "path": "production-20261218/usr-local-gaia-stripe-intl-live/endpoint.py",
+      "bytes": 7556,
+      "sha256": "9a831e2de57f425b0a9b289f55e431cbbdb843ccfd051737fd454b4040a2f100"
+    },
+    {
+      "path": "production-20261218/usr-local-gaia-stripe-intl-live/processor.py",
+      "bytes": 19317,
+      "sha256": "a3b9b6cad77f59033c6d1204a88d461ef20494c2e5122350ca0fd5b88871cb91"
+    },
+    {
+      "path": "production-20261218/usr-local-gaia-stripe-intl-live/test_synthetic.py",
+      "bytes": 6971,
+      "sha256": "0986b80fcc6ed21c1d7f31bbcedd92730e10229589f6379125e86e3df02850db"
+    },
+    {
+      "path": "dr-azure-replica/AWS_COMPLETE_INVENTORY.md",
+      "bytes": 4185,
+      "sha256": "ae74d04f8667da5623d5fbef71c5d17c9841baf4be5c9add6cead6ace622fceb"
+    },
+    {
+      "path": "dr-azure-replica/AWS_TO_AZURE_MAP.md",
+      "bytes": 3192,
+      "sha256": "2b6b6d312b67a56ac97021d113651ce76b1c49cdba40af556828e1587bb3b1c2"
+    },
+    {
+      "path": "dr-azure-replica/AZURE_COMPLETE_INVENTORY.md",
+      "bytes": 2992,
+      "sha256": "d47d990bb2541a723d185d57566ea1d12bb46809ac35adbee2a8bcb762ab8b3a"
+    },
+    {
+      "path": "dr-azure-replica/AZURE_RESTORE_RUNBOOK.md",
+      "bytes": 3296,
+      "sha256": "dc3011890896e5cca52016c6ed0f7264f3d1454b5f13880f2f3cdb244ec9d220"
+    },
+    {
+      "path": "dr-azure-replica/BACKUP_MANIFEST.json",
+      "bytes": 1531,
+      "sha256": "8a7fd9ebd82ae5f790bdc5561b034ab9daf2f6550d4691e8bef676b1efff34f9"
+    },
+    {
+      "path": "dr-azure-replica/iac/azure-replica.bicep",
+      "bytes": 4416,
+      "sha256": "fbe207425aef1e59db7c8b8dcbfe69b0451f7c6765bb0e96ce249a3e4b75a171"
+    },
+    {
+      "path": "dr-azure-replica/iac/bootstrap_azure_replica.sh",
+      "bytes": 2670,
+      "sha256": "e8be055a3463118c0bdc98c784aef93474f441d2160f9e6128161c069bbe68ac"
+    },
+    {
+      "path": "dr-azure-replica/iac/docker-compose.replica.yml",
+      "bytes": 869,
+      "sha256": "652170f103d9ff8e85364e283143707e52d90da1b0b6f2ef51da018d5d5ca88d"
+    },
+    {
+      "path": "dr-azure-replica/PAYMENTS_AND_INTEGRATIONS_DR.md",
+      "bytes": 3057,
+      "sha256": "040e7c59b0f6fd39e66ebbe393d5f03460b555c5d41fcd0ef447ea38bb121c27"
+    },
+    {
+      "path": "dr-azure-replica/POST_RESTORE_CHECKLIST.md",
+      "bytes": 2045,
+      "sha256": "a01d72adc9d7dd97443b43dd96dc936e08a3e9db9bb52c7d719493d1fa008ba7"
+    },
+    {
+      "path": "dr-azure-replica/snapshots/lambdas/gaia-nemisis-public-catalog.py",
+      "bytes": 670219,
+      "sha256": "a8ad335c4c344cef7085d0b53dfb16d477ea9e06f384c3c98786c42f581df464"
+    },
+    {
+      "path": "dr-azure-replica/snapshots/lambdas/gaia-nemisis-public-checkout.py",
+      "bytes": 667157,
+      "sha256": "3d257e87e355811d3534cd5b75d7610d0bad22e6b32d97ad74e51510c3d284f4"
+    },
+    {
+      "path": "dr-azure-replica/snapshots/lambdas/gaia-tax-edge-proxy.py",
+      "bytes": 479013,
+      "sha256": "cb80b2f66abc7549a1dc88e8238a65bf1abc7654914ba4227f284ea4adb45162"
+    },
+    {
+      "path": "dr-azure-replica/snapshots/lambdas/PortalFunction.py",
+      "bytes": 635052,
+      "sha256": "2702719fb1ec25af797464f186b0f1ec72c7bf6de3868b595d77969ffcdf8638"
+    },
+    {
+      "path": "dr-azure-replica/snapshots/pandora3_services_and_crons.txt",
+      "bytes": 16482,
+      "sha256": "47382eedaaf04c67a05fcc2b2b100a8705dce2031389712ae0d3f260f02c8464"
+    }
+  ]
+}

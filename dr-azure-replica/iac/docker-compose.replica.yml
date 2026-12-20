@@ -1,0 +1,31 @@
+# GAIA NEMISIS — Local/Azure DR Replica Compose (Databases + Mautic + Reverse Proxy)
+# All passwords MUST be injected via .env (never committed to Git).
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${GAIA_PG_PASSWORD:?set in .env}
+      POSTGRES_DB: gaia_nemisis
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  mariadb:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${GAIA_MARIA_ROOT_PASSWORD:?set in .env}
+      MARIADB_DATABASE: gaia_mautic
+      MARIADB_USER: mautic
+      MARIADB_PASSWORD: ${GAIA_MAUTIC_DB_PASSWORD:?set in .env}
+    volumes:
+      - maria_data:/var/lib/mysql
+    ports:
+      - "127.0.0.1:3306:3306"
+
+volumes:
+  pg_data:
+  maria_data:
