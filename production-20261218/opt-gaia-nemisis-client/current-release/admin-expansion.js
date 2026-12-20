@@ -1,4 +1,4 @@
-/* GAIA Admin Expansion Dashboard (Onda 5 - real data only, zero inline scripts) */
+/* GAIA Admin Expansion Dashboard (Onda 5+ — real data only, zero inline scripts) */
 (function () {
   'use strict';
   function esc(s) {
@@ -11,11 +11,16 @@
     var mk = data.marketing || {};
     var vm = az.vm_a10_david || {};
     var gpt = az.gpt4o || {};
+    var g54 = az.gpt5_4_mini || {};
     var em = az.email_acs || {};
     var lim = mk.new_azure_limits || {};
     var bn = mk.bottleneck || {};
     var taxDb = mk.tax_prospecting_db || {};
     var lc = mk.tax_last_cycle || {};
+    var qs = gpt.quota_summary || {};
+    var rfb = az.rfb_watcher || {};
+    var term = az.terminal_ubuntu || {};
+    var ohRuns = data.openhands_runs || [];
 
     var ab = document.getElementById('exp-azure-badge');
     if (ab) ab.textContent = (vm.last_verified_power || 'DESCONHECIDO').toUpperCase();
@@ -25,7 +30,10 @@
         '<div><strong>vm-a10-david:</strong> ' + esc(vm.vm_size || '—') + ' · <strong>' + esc(vm.last_verified_power || '—') + '</strong></div>' +
         '<div><strong>Auto-Shutdown:</strong> ' + esc(vm.auto_shutdown || '—') + ' (' + esc(vm.policy || '') + ')</div>' +
         '<div><strong>GPT-4o (' + esc(gpt.region || '—') + '):</strong> ' + (gpt.env_configured ? 'Configurado (ATIVO)' : 'Pendente') + ' · Bloqueio por custo: <strong>' + (gpt.cost_blocking ? 'Sim' : 'NÃO (monitor/alerta)') + '</strong></div>' +
-        '<div><strong>Ledger real:</strong> ' + esc(gpt.ledger_calls || 0) + ' chamadas · ' + esc(gpt.ledger_total_tokens || 0) + ' tokens · US$ ' + esc(gpt.ledger_estimated_cost_usd || 0) + ' · Alertas: ' + esc(gpt.ledger_cost_alerts || 0) + '</div>';
+        '<div><strong>GPT-5.4-mini (' + esc(g54.region || '—') + '):</strong> ' + esc(g54.status || '—') + ' · ' + esc(g54.sku || '') + ' ' + esc(g54.capacity_tpm_k || 0) + 'K TPM · <em>Nunca disfarçado de Astra</em></div>' +
+        '<div><strong>Astra 6.3:</strong> ' + esc(qs.astra_6_3_status || 'bloqueado externo') + '</div>' +
+        '<div><strong>Ledger real (Azure):</strong> ' + esc(gpt.ledger_calls || 0) + ' chamadas · ' + esc(gpt.ledger_total_tokens || 0) + ' tokens · US$ ' + esc(gpt.ledger_estimated_cost_usd || 0) + ' · Bloqueios cota: ' + esc(qs.quota_blocks || 0) + ' · Alertas custo: ' + esc(gpt.ledger_cost_alerts || 0) + '</div>' +
+        '<div style="margin-top:6px;"><strong>Terminal Ubuntu:</strong> ' + esc(term.mode || 'aws_ssm_session_manager_audited') + ' · Shell web público: <strong>' + (term.public_web_shell_exposed ? 'EXPOSTO' : 'BLOQUEADO') + '</strong></div>';
     }
 
     var mb = document.getElementById('exp-mautic-badge');
@@ -44,13 +52,21 @@
 
     var bnBox = document.getElementById('exp-bottleneck-box');
     if (bnBox) {
+      var rfbLines = (rfb.repos || []).map(function (rp) {
+        return '<code>' + esc(rp.key) + ' ' + esc(rp.pinned_version) + ' (' + esc(rp.local_head || rp.pinned_commit) + ' → ' + esc(rp.remote_head || '?') + (rp.update_available ? ' UPDATE!' : ' OK') + ')</code>';
+      }).join(' · ');
+      var ohHtml = ohRuns.slice(0, 5).map(function (r) {
+        return '<li><code>' + esc(r.run_id || r.task_id || 'run') + '</code> · ' + esc(r.status || '—') + ' · commit <code>' + esc((r.commit || '').slice(0, 7) || '—') + '</code> · ' + esc(r.tokens || 0) + ' tok</li>';
+      }).join('');
       bnBox.innerHTML =
         '<div><strong>Teto antigo Gmail/Google:</strong> ' + esc(mk.legacy_gmail_cap || 60) + '/dia &nbsp;→&nbsp; ' +
         '<strong>Novo Azure Email:</strong> ' + esc(lim.azure_per_min || 30) + '/min · ' + esc(lim.azure_per_hour || 100) + '/hora ' +
         '(uso hora atual: <strong>' + esc(lim.hour_utilization_pct || 0) + '%</strong> · pedido aumento cota: <strong>' + (lim.quota_upgrade_recommended ? 'SIM' : 'NÃO') + '</strong>)</div>' +
         '<div style="margin-top:6px;"><strong>Base GAIA TAX (PostgreSQL):</strong> ' + esc(taxDb.total || 0) + ' leads em ' + esc(taxDb.ufs || 0) + ' UFs · ' +
         esc(taxDb.active || 0) + ' ativos · ' + esc(taxDb.opt_out || 0) + ' opt-out</div>' +
-        '<div style="margin-top:6px;"><strong>Gargalo diagnosticado:</strong> <code>' + esc(bn.code || '—') + '</code> — ' + esc(bn.detail || '—') + '</div>';
+        '<div style="margin-top:6px;"><strong>Gargalo diagnosticado:</strong> <code>' + esc(bn.code || '—') + '</code> — ' + esc(bn.detail || '—') + '</div>' +
+        '<div style="margin-top:8px;"><strong>RFB Watcher (somente leitura, sem auto-upgrade):</strong> ' + (rfbLines || 'aguardando') + '</div>' +
+        '<div style="margin-top:8px;"><strong>OpenHands últimas execuções (' + ohRuns.length + '):</strong>' + (ohHtml ? '<ul style="margin:4px 0 0 18px;">' + ohHtml + '</ul>' : ' nenhuma') + '</div>';
     }
 
     var tWrap = document.getElementById('exp-targets-wrap');
@@ -58,7 +74,16 @@
       var rows = (mk.daily_targets || []).map(function (t) {
         return '<tr><td>' + esc(t.arm) + '</td><td>' + esc(t.locale) + '</td><td>' + esc(t.target_captured) + '</td><td>' + esc(t.target_qualified) + '</td><td>' + esc(t.target_mautic_synced) + '</td><td>' + esc(t.target_emails_sent) + '</td></tr>';
       }).join('');
-      tWrap.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:0.86rem;"><thead><tr><th align="left">Ferramenta</th><th align="left">Idioma</th><th align="left">Meta Captação/dia</th><th align="left">Meta Qualif./dia</th><th align="left">Meta Mautic/dia</th><th align="left">Meta Envios/dia</th></tr></thead><tbody>' + rows + '</tbody></table>';
+      var qByPlan = (qs.by_plan || []).map(function (p) {
+        return '<tr><td>' + esc(p.plan) + '</td><td>' + esc(p.calls) + '</td><td>' + esc(p.blocks) + '</td><td>' + esc(p.tokens) + '</td><td>US$ ' + esc(p.cost_usd) + '</td></tr>';
+      }).join('');
+      var qByModel = (qs.by_model || []).map(function (m) {
+        return '<code>' + esc(m.provider) + ':' + esc(m.model) + ' (' + esc(m.calls) + ' calls, ' + esc(m.tokens) + ' tok)</code>';
+      }).join(' · ');
+      tWrap.innerHTML =
+        '<div class="table-scroll"><table style="width:100%;border-collapse:collapse;font-size:0.86rem;"><thead><tr><th align="left">Ferramenta</th><th align="left">Idioma</th><th align="left">Meta Captação/dia</th><th align="left">Meta Qualif./dia</th><th align="left">Meta Mautic/dia</th><th align="left">Meta Envios/dia</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        (qByPlan ? '<div style="margin-top:12px;"><strong>Cotas &amp; Uso por Plano (backend enforcement):</strong><div class="table-scroll"><table style="width:100%;border-collapse:collapse;font-size:0.84rem;margin-top:4px;"><thead><tr><th align="left">Plano</th><th align="left">Chamadas</th><th align="left">Bloqueios Cota</th><th align="left">Tokens</th><th align="left">Custo Monit.</th></tr></thead><tbody>' + qByPlan + '</tbody></table></div></div>' : '') +
+        (qByModel ? '<div style="margin-top:8px;"><strong>Modelos reais que responderam:</strong> ' + qByModel + '</div>' : '');
     }
 
     var sWrap = document.getElementById('exp-sources-wrap');
@@ -74,9 +99,10 @@
     if (interT) {
       interT.innerHTML =
         '<ul>' +
-        '<li><strong>' + esc(az.updated_at || '—') + '</strong> — Azure 24/7: vm-a10-david em execução (auto-shutdown removido).</li>' +
+        '<li><strong>' + esc(az.updated_at || '—') + '</strong> — Azure 24/7: vm-a10-david em execução (auto-shutdown removido). GPT-4o + GPT-5.4-mini ativos.</li>' +
         '<li><strong>' + esc(em.test_send_status || '—') + '</strong> — Teste real Azure Email (mail.lamayoai.com).</li>' +
         '<li><strong>' + esc(lc.at || '—') + '</strong> — Ciclo prospecção 27 UFs: ' + esc(lc.stored_count || 0) + ' captados, gargalo=<code>' + esc(bn.code || '—') + '</code>.</li>' +
+        '<li><strong>' + esc(rfb.updated_at || '—') + '</strong> — RFB Watcher: ' + esc(rfb.repos_checked || 0) + ' repos monitorados, ' + esc(rfb.updates_available || 0) + ' updates disponíveis.</li>' +
         '</ul>';
     }
   }
