@@ -62,6 +62,8 @@
         <button type="button" class="tab" data-tab="agents">13 Agentes &amp; Console IA</button>
         <button type="button" class="tab" data-tab="commercial">Catálogo 10/10 &amp; Financeiro</button>
         <button type="button" class="tab" data-tab="prospecting">Prospecção, CRM &amp; PNCP</button>
+        <button type="button" class="tab" data-tab="expansion">Azure 24/7, Mautic &amp; Expansão</button>
+        <button type="button" class="tab" data-tab="interaction">Interação</button>
         <button type="button" class="tab" data-tab="governance">Backups, Release &amp; Auditoria</button>
       </nav>
 
@@ -276,6 +278,51 @@
         </article>
       </section>
 
+      
+      <section id="panel-expansion" class="tab-panel">
+        <div class="grid-2">
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Azure 24/7 — vm-a10-david &amp; GPT-4o (Sem Travas de Custo)</h2>
+              <span class="pill" id="exp-azure-badge">CARREGANDO</span>
+            </div>
+            <div id="exp-azure-body" class="muted" style="font-size:0.9rem;line-height:1.6;">Carregando telemetria real...</div>
+          </article>
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Azure Email (mail.lamayoai.com) &amp; Mautic 5.2.12</h2>
+              <span class="pill" id="exp-mautic-badge">CARREGANDO</span>
+            </div>
+            <div id="exp-mautic-body" class="muted" style="font-size:0.9rem;line-height:1.6;">Carregando estado real...</div>
+          </article>
+        </div>
+        <article class="panel" style="margin-top:16px;">
+          <div class="panel-head">
+            <h2>Expansão de Prospecção vs Teto Antigo (Google Cloud/Gmail) &amp; Gargalo do Dia</h2>
+            <a href="/api/admin/expansion.csv" class="btn-ghost" style="text-decoration:none;">Exportar CSV</a>
+          </div>
+          <div id="exp-bottleneck-box" style="margin-bottom:12px;"></div>
+          <div id="exp-targets-wrap" style="overflow-x:auto;"></div>
+          <div id="exp-sources-wrap" style="margin-top:14px;"></div>
+        </article>
+        <article class="panel" style="margin-top:16px;">
+          <div class="panel-head">
+            <h2>Terminal Ubuntu Auditado (Acesso Seguro)</h2>
+          </div>
+          <p class="muted" style="font-size:0.9rem;margin:0;">Nenhuma porta de shell fica exposta em <code>0.0.0.0/0</code>. O acesso administrativo auditado opera via AWS SSM Session Manager na instância <code>i-0a3d43cb64412c57a</code> (Pandora 3, 24/7) com trilha de auditoria completa.</p>
+        </article>
+      </section>
+
+      <section id="panel-interaction" class="tab-panel">
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Linha do Tempo — Interações &amp; Eventos Recentes</h2>
+            <span class="mono muted" id="inter-updated">—</span>
+          </div>
+          <div id="inter-timeline" class="muted" style="font-size:0.9rem;line-height:1.6;">Carregando eventos reais de prospecção, e-mail e Azure...</div>
+        </article>
+      </section>
+
       <section id="panel-governance" class="tab-panel">
         <div class="grid-2">
           <article class="panel">
@@ -433,5 +480,5 @@
   guardTimer = setInterval(applyGuard, 1500);
 })();
 </script>
-</body>
+<script src="/admin-expansion.js?v=20261220v1" defer></script></body>
 </html>

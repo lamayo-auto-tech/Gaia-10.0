@@ -1332,3 +1332,11 @@ html[data-theme="light"] .tx-theme-toggle {
   .txm-table-wrap, table { display: block !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; max-width: 100% !important; }
   table th, table td { white-space: nowrap !important; }
 }
+
+/* GAIA-ONDA22-TABLE */
+@media (max-width: 720px) {
+  .txm-panel, .txm-table-wrap, .txm-card { overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; max-width: 100% !important; }
+  table { display: block !important; width: 100% !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch !important; }
+  table thead, table tbody { display: table !important; width: 100% !important; min-width: 520px !important; }
+  table th, table td { white-space: nowrap !important; padding: 8px 10px !important; }
+}

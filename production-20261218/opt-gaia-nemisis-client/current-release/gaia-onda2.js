@@ -1,4 +1,4 @@
-/* GAIA Onda 2.1 External UI/i18n/A11y Script (strict CSP 'self' compatible) */
+/* GAIA Onda 2.2 External UI/i18n/A11y Script (strict CSP 'self' compatible) */
 (function () {
   'use strict';
   if (window.__GAIA_ONDA2_JS__) return;
@@ -77,15 +77,42 @@
     grid.parentNode.insertBefore(bar, grid);
   }
 
+  function clampNodeTags() {
+    var vw = window.innerWidth || 1440;
+    document.querySelectorAll('.node-micro-tag').forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.right > vw - 12 && r.width > 0) {
+        el.style.left = Math.max(12, vw - r.width - 14) + 'px';
+      }
+      if (r.left < 12 && r.width > 0) {
+        el.style.left = '12px';
+      }
+    });
+  }
+
   function translateEnPass() {
     if (!isEn()) return;
     var D = [
       ['ABRINDO CAIXA DE PANDORA', 'OPENING PANDORA BOX'],
       ['Pular introdução', 'Skip intro'],
       ['01 · ECOSSISTEMA AUTÔNOMO', '01 · AUTONOMOUS ECOSYSTEM'],
-      ['04 · SIMPLES/REGULAR', '04 · SIMPLES/REGULAR'],
+      ['02 · AUDITORIA XML', '02 · XML AUDIT'],
+      ['AUDITORIA XML', 'XML AUDIT'],
+      ['03 · AGENTES IA', '03 · AI AGENTS'],
+      ['AGENTES IA', 'AI AGENTS'],
+      ['Inteligência corporativa moldada em precisão e execução.', 'Corporate intelligence shaped by precision and execution.'],
+      ['Inteligência corporativa moldada em', 'Corporate intelligence shaped by'],
+      ['precisão e execução.', 'precision and execution.'],
+      ['Assinar GAIA TAX', 'Subscribe to GAIA TAX'],
+      ['Create Account e Testar Agora', 'Create Account & Try Now'],
+      ['e Testar Agora', '& Try Now'],
+      ['Política de Privacy (LGPD)', 'Privacy Policy (LGPD)'],
+      ['Política de Privacidade (LGPD)', 'Privacy Policy (LGPD)'],
       ['Criar Conta', 'Create Account'],
       ['Criar conta gratuita', 'Create free account'],
+      ['Criar conta', 'Create account'],
+      ['+ Novo pedido', '+ New order'],
+      ['Novo pedido', 'New order'],
       ['Explorar Assinaturas', 'Explore Subscriptions'],
       ['Explorar livremente', 'Explore freely'],
       ['Voltar à narrativa', 'Back to story'],
@@ -105,9 +132,9 @@
       ['Sua Gaia hoje', 'Your Gaia today'],
       ['Entre para ver plano, quota, pedidos e projetos reais da sua conta.', 'Sign in to view your real plan, quota, orders and projects.'],
       ['Portal digital contínuo e auditado', 'Continuous audited digital portal'],
+      ['Assinaturas', 'Subscriptions'],
       ['Privacidade (LGPD)', 'Privacy (LGPD)'],
       ['Privacidade e LGPD', 'Privacy and LGPD'],
-      ['Assinaturas', 'Subscriptions'],
       ['Mais', 'More'],
       ['Planos', 'Plans'],
       ['Som desativado', 'Sound off'],
@@ -135,17 +162,25 @@
     document.querySelectorAll('.tx-auth-divider span, .gaia-auth-divider span').forEach(function (el) {
       if ((el.textContent || '').trim() === 'ou') el.textContent = 'or';
     });
-    // Rewrite any stray ?lang=pt internal links to ?lang=en
+    // Rewrite stray ?lang=pt links
     document.querySelectorAll('a[href*="lang=pt"]').forEach(function (a) {
       if (a.closest('#gaia-inline-lang')) return;
       a.setAttribute('href', a.getAttribute('href').replace('lang=pt', 'lang=en'));
     });
-    // Deduplicate extra left-column Google button on cliente.html if login form already has one
+    // Force light/dark toggle text on /tax/app
+    var tBtn = document.getElementById('tx-theme-toggle');
+    if (tBtn) {
+      var tt = (tBtn.textContent || '').trim();
+      if (tt === 'Modo Claro') tBtn.textContent = 'Light Mode';
+      else if (tt === 'Modo Escuro') tBtn.textContent = 'Dark Mode';
+    }
+    // Deduplicate left-column Google button on cliente.html
     var formGoogle = document.querySelector('#login .gaia-google-btn');
     if (formGoogle) {
-      document.querySelectorAll('a[href*="google"], button').forEach(function (el) {
+      document.querySelectorAll('header.nx-intro a, header.nx-intro button, header.nx-intro [id*="google"], .g_id_signin').forEach(function (el) {
         if (el.closest('#login')) return;
-        if (/continue with google|continuar com/i.test((el.textContent || '').trim())) {
+        var txt = (el.textContent || '').trim();
+        if (el.classList.contains('g_id_signin') || /google/i.test(txt) || /google/i.test(el.id || '')) {
           el.style.display = 'none';
         }
       });
@@ -156,11 +191,13 @@
     applyFeaturedBadge();
     applyServiceTabs();
     translateEnPass();
+    clampNodeTags();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, { once: true });
   else run();
-  // One delayed pass for WebGL/3D DOM mount on Home
-  setTimeout(run, 800);
-  setTimeout(run, 1800);
+  setTimeout(run, 400);
+  setTimeout(run, 1000);
+  setTimeout(run, 2000);
+  window.addEventListener('resize', clampNodeTags);
 })();
