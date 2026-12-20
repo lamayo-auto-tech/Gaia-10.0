@@ -18,7 +18,7 @@
 
   function getAuthHeader() {
     try {
-      var tok = localStorage.getItem('gaia_token') || localStorage.getItem('gaia_session') || localStorage.getItem('token') || '';
+      var tok = sessionStorage.getItem('gaia_session_token') || localStorage.getItem('gaia_token') || localStorage.getItem('gaia_session') || localStorage.getItem('token') || '';
       return tok ? { 'Authorization': 'Bearer ' + tok } : {};
     } catch (_) { return {}; }
   }

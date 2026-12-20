@@ -19,7 +19,7 @@
 
   function getAuthHeader() {
     try {
-      var tok = localStorage.getItem('gaia_token') || localStorage.getItem('gaia_session') || localStorage.getItem('token') || '';
+      var tok = sessionStorage.getItem('gaia_session_token') || localStorage.getItem('gaia_token') || localStorage.getItem('gaia_session') || localStorage.getItem('token') || '';
       return tok ? { 'Authorization': 'Bearer ' + tok } : {};
     } catch (_) { return {}; }
   }
@@ -346,6 +346,12 @@
     else if (anchor.tagName === 'MAIN') anchor.appendChild(sec);
     else document.body.appendChild(sec);
     load();
+    var dash = document.getElementById('dashboard');
+    if (dash && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function () {
+        if (!dash.hidden && state.authError) load();
+      }).observe(dash, { attributes: true, attributeFilter: ['hidden'] });
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(mount, 250); }, { once: true });
   else setTimeout(mount, 250);
