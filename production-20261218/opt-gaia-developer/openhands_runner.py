@@ -1161,6 +1161,32 @@ def run_task(
             max_tokens=2400,
         )
         parsed = _extract_json(res["text"])
+
+    if want_exe:
+        _cand_files = [{"path": str(f.get("path") or ""), "content": str(f.get("content") or "")} for f in (parsed.get("files") or [])]
+        _ok_sec, _sec_find = _scan_sources_for_exe(_cand_files)
+        if not _ok_sec and any("dynamic_code_exec_blocked" in x for x in _sec_find):
+            _fix_res = router.route_chat(
+                user_id=user_id,
+                plan=norm_plan,
+                module="openhands",
+                requested_mode="openhands",
+                messages=[
+                    {"role": "system", "content": sys_msg},
+                    {"role": "user", "content": prompt},
+                    {"role": "assistant", "content": json.dumps(parsed, ensure_ascii=False)[:3200]},
+                    {"role": "user", "content": "ERRO DE SEGURANÇA: você usou eval() ou exec(), que são bloqueados no build .exe. Reescreva o código substituindo eval()/exec() por um avaliador aritmético seguro usando ast.parse + módulo operator (apenas Add, Sub, Mult, Div, USub) sem NENHUMA chamada a eval ou exec. Retorne SOMENTE o JSON completo no mesmo formato."},
+                ],
+                local_fallback=lambda m, o: json.dumps(parsed, ensure_ascii=False),
+                max_tokens=2400,
+            )
+            try:
+                parsed = _extract_json(_fix_res["text"])
+                res["tokens_in"] += _fix_res["tokens_in"]
+                res["tokens_out"] += _fix_res["tokens_out"]
+                res["cost_usd"] += _fix_res["cost_usd"]
+            except Exception:
+                pass
     changed: list[str] = []
     files_meta: list[dict[str, Any]] = []
     total_bytes = 0
