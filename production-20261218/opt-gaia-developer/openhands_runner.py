@@ -1123,6 +1123,7 @@ def run_task(
 
     exe_hint = (
         " Suporte `--smoke` em `if __name__ == '__main__':` imprimindo OK e saindo com 0; use apenas biblioteca padrão Python."
+        " PROIBIDO usar eval(), exec(), compile(), __import__(), subprocess, os.system ou ctypes (o scanner de segurança bloqueia; em calculadoras use lógica aritmética direta ou ast.parse seguro)."
         if want_exe else ""
     )
     compact_hint = (
