@@ -9,6 +9,7 @@
       if (q === 'en') return true;
       if (q === 'pt') return false;
     } catch (_) {}
+    if (location.pathname.indexOf('/pandora-one') === 0) return false;
     return (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
   }
 
@@ -517,6 +518,7 @@
       'html:not([data-theme="light"]):not([data-gaia-theme="light"]) .sidebar a[href="/cadastro.html"], ' +
       'html:not([data-theme="light"]):not([data-gaia-theme="light"]) .sidebar a[href="/cadastro.html"] span { color: #e2e8f0 !important; opacity: 1 !important; }' +
       'html:not([data-theme="light"]):not([data-gaia-theme="light"]) .sidebar .nav-item:hover { background: rgba(148,163,184,.15) !important; color: #ffffff !important; }' +
+      'html, body { overflow-x: hidden !important; max-width: 100vw !important; }' +
       'html .gaia-lang-btn.is-active, html [data-gaia-lang].is-active, html [aria-current="true"] { color: #0b1120 !important; background: #f59e0b !important; }';
     document.head.appendChild(st);
   }
