@@ -267,12 +267,19 @@ def _handle_build_exe(body: dict) -> tuple[int, dict]:
             dst.write_text(content, encoding="utf-8")
 
         entry_file = (src_dir / entry_point).resolve()
-        # Scrubbed build environment (zero secrets, no user tokens)
+        # Scrubbed build environment (zero secrets, isolated home dir for PyInstaller)
         build_env = {
             "SystemRoot": os.environ.get("SystemRoot", r"C:\Windows"),
             "WINDIR": os.environ.get("WINDIR", r"C:\Windows"),
             "TEMP": str(work_dir),
             "TMP": str(work_dir),
+            "USERPROFILE": str(work_dir),
+            "HOME": str(work_dir),
+            "HOMEDRIVE": "C:",
+            "HOMEPATH": str(work_dir)[2:],
+            "APPDATA": str(work_dir),
+            "LOCALAPPDATA": str(work_dir),
+            "PYINSTALLER_CONFIG_DIR": str(work_dir),
             "PATH": r"C:\Python312;C:\Python312\Scripts;C:\Windows\System32;C:\Windows",
             "PYTHONUTF8": "1",
         }
