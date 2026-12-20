@@ -1,4 +1,4 @@
-/* GAIA-10.0 Canonical i18n, Price/Provider Single Source & Selector (Single-pass DOM init) */
+/* GAIA-10.0 Canonical i18n & Inline Header Selector (Onda 2 - 2026-12-20) */
 (function (global) {
   'use strict';
   if (global.__GAIA_CANONICAL_LOADED__) return;
@@ -11,21 +11,38 @@
     return s.indexOf('en') === 0 ? 'en' : 'pt';
   }
 
+  function readCookie(name) {
+    try {
+      var m = document.cookie.match(new RegExp('(?:^|;\s*)' + name + '=([^;]+)'));
+      return m ? decodeURIComponent(m[1]) : '';
+    } catch (_) { return ''; }
+  }
+
   function detectLang() {
     try {
       var q = new URLSearchParams(global.location.search).get('lang');
       if (q === 'en' || q === 'pt') return q;
     } catch (_) {}
+    var ck = readCookie('gaia_lang');
+    if (ck === 'en' || ck === 'pt') return ck;
     try {
-      var st = global.localStorage.getItem('gaia_lang');
+      var st = global.localStorage.getItem('gaia_lang') || global.localStorage.getItem('gaia-lang-v1') || global.localStorage.getItem('gaia-lang');
       if (st === 'en' || st === 'pt') return st;
+    } catch (_) {}
+    try {
+      var nav = (navigator.language || '').toLowerCase();
+      if (nav.indexOf('en') === 0) return 'en';
     } catch (_) {}
     return normalizeLang(document.documentElement.lang);
   }
 
   function persistLang(lang) {
     var norm = normalizeLang(lang);
-    try { global.localStorage.setItem('gaia_lang', norm); } catch (_) {}
+    try {
+      global.localStorage.setItem('gaia_lang', norm);
+      global.localStorage.setItem('gaia-lang', norm);
+      global.localStorage.setItem('gaia-lang-v1', norm);
+    } catch (_) {}
     try { document.cookie = 'gaia_lang=' + norm + ';path=/;max-age=31536000;SameSite=Lax'; } catch (_) {}
     document.documentElement.lang = norm === 'en' ? 'en' : 'pt-BR';
     return norm;
@@ -49,9 +66,7 @@
       if (!u.searchParams.has('lang')) return href;
       u.searchParams.delete('lang');
       return u.origin === global.location.origin ? (u.pathname + u.search + u.hash) : u.toString();
-    } catch (_) {
-      return href;
-    }
+    } catch (_) { return href; }
   }
 
   function withLang(href, lang) {
@@ -62,33 +77,14 @@
       if (u.origin !== global.location.origin && u.hostname !== 'gaia.lamayoai.com') return href;
       u.searchParams.set('lang', normalizeLang(lang));
       return u.origin === global.location.origin ? (u.pathname + u.search + u.hash) : u.toString();
-    } catch (_) {
-      return href;
-    }
+    } catch (_) { return href; }
   }
 
-  var CANONICAL = {
-    version: '2026-12-18.1',
-    providers: {
-      pt: { currency: 'BRL', symbol: 'R$', provider: 'mercadopago', label: 'Mercado Pago' },
-      en: { currency: 'USD', symbol: 'US$', provider: 'stripe', label: 'Stripe' }
-    },
-    nemesis: {
-      free:    { brl: 0.00,   usd: 0.00,  quota_pt: '10 chamadas no total', quota_en: '10 total calls' },
-      starter: { brl: 39.90,  usd: 9.90,  quota_pt: '50 chamadas/dia',      quota_en: '50 calls/day',  stripe: 'https://buy.stripe.com/fZu7sN4Oa8iNbNN22EgnK0N' },
-      pro:     { brl: 79.90,  usd: 29.90, quota_pt: '150 chamadas/dia',     quota_en: '150 calls/day', stripe: 'https://buy.stripe.com/9B6dRb3K66aF0555eQgnK0O' },
-      studio:  { brl: 149.90, usd: 79.90, quota_pt: '400 chamadas/dia',     quota_en: '400 calls/day', stripe: 'https://buy.stripe.com/00w9AV4OaeHb199cHignK0P' }
-    },
-    tax: {
-      'tax-individual':  { brl: 49.90,  usd: 9.90,   quota_pt: '300 chamadas/dia', quota_en: '300 calls/day', stripe: 'https://buy.stripe.com/bJe6oJa8u8iN6ttePqgnK0U' },
-      'tax-contador':    { brl: 99.90,  usd: 19.90,  quota_pt: '300 chamadas/dia', quota_en: '300 calls/day', stripe: 'https://buy.stripe.com/28EcN7bcy9mR6tt22EgnK0V' },
-      'tax-advocacia':   { brl: 149.90, usd: 29.90,  quota_pt: '300 chamadas/dia', quota_en: '300 calls/day', stripe: 'https://buy.stripe.com/3cI5kF94qbuZ3hh6iUgnK0W' },
-      'tax-escritorio':  { brl: 299.90, usd: 59.90,  quota_pt: '300 chamadas/dia', quota_en: '300 calls/day', stripe: 'https://buy.stripe.com/dRm7sN6Wi56B8BB36IgnK0X' },
-      'tax-empresarial': { brl: 599.90, usd: 119.90, quota_pt: '300 chamadas/dia', quota_en: '300 calls/day', stripe: 'https://buy.stripe.com/dRm7sNbcy7eJcRRbDegnK0Y' }
-    },
+  var activeLang = persistLang(detectLang());
+  global.GAIA_CANONICAL = {
+    version: '2026-12-20.2',
     withLang: withLang,
     isAssetUrl: isAssetUrl,
-    stripLangFromAsset: stripLangFromAsset,
     getLang: function () { return activeLang; },
     setLang: function (next) {
       var l = persistLang(next);
@@ -100,51 +96,86 @@
     }
   };
 
-  var activeLang = persistLang(detectLang());
-  global.GAIA_CANONICAL = CANONICAL;
-
-  function renderSingleSelector() {
-    if (!document.body) return;
-    // Remove legacy duplicate selectors if any exist in static templates
-    var legacy = document.querySelectorAll('#gaia-lang-toggle, #gaia-lang-links, #gaia-lang-fix17, #gaia-home-lang-toggle');
-    for (var i = 0; i < legacy.length; i++) {
-      if (legacy[i].id !== 'gaia-seletor-unico') legacy[i].remove();
+  function findHeaderSlot() {
+    var selectors = [
+      '.topbar-actions',
+      '.topbar-right',
+      'header .tx-nav',
+      'header nav > div:last-child',
+      'header nav',
+      '.nx-topbar',
+      'header'
+    ];
+    for (var i = 0; i < selectors.length; i++) {
+      var el = document.querySelector(selectors[i]);
+      if (el && el.offsetParent !== null) return el;
     }
+    return null;
+  }
 
-    var el = document.getElementById('gaia-seletor-unico');
-    if (!el) {
-      el = document.createElement('nav');
-      el.id = 'gaia-seletor-unico';
-      document.body.appendChild(el);
+  function removeDuplicates() {
+    var dups = document.querySelectorAll('#gaia-seletor-unico, .gaia-lang-selector, #gaia-lang-toggle, #gaia-lang-links, #gaia-lang-fix17, #gaia-home-lang-toggle, .gx-lang-group');
+    for (var i = 0; i < dups.length; i++) {
+      dups[i].remove();
     }
-    el.setAttribute('aria-label', activeLang === 'en' ? 'Language selector' : 'Seletor de idioma');
-    el.style.cssText =
-      'position:fixed;top:12px;right:12px;z-index:2147483000;display:inline-flex;align-items:center;gap:2px;' +
-      'background:rgba(10,14,24,0.96);color:#f8fafc;border:1px solid rgba(255,255,255,0.38);' +
-      'border-radius:999px;padding:2px 4px;font:600 11px/1 system-ui,-apple-system,sans-serif;' +
-      'white-space:nowrap;min-width:76px;min-height:30px;box-sizing:border-box;justify-content:center;';
+  }
+
+  function buildSelector() {
+    var nav = document.createElement('div');
+    nav.id = 'gaia-inline-lang';
+    nav.className = 'gaia-topbar-lang';
+    nav.setAttribute('role', 'navigation');
+    nav.setAttribute('aria-label', activeLang === 'en' ? 'Language selector' : 'Seletor de idioma');
+    nav.style.cssText = 'display:inline-flex;align-items:center;gap:2px;flex-shrink:0;white-space:nowrap;background:rgba(10,14,24,0.92);color:#f8fafc;border:1px solid rgba(255,255,255,0.24);border-radius:999px;padding:3px 4px;font:700 11px/1 system-ui,-apple-system,sans-serif;pointer-events:auto;box-sizing:border-box;min-height:30px;';
 
     var ptHref = withLang(global.location.pathname + global.location.search, 'pt');
     var enHref = withLang(global.location.pathname + global.location.search, 'en');
-    var ptActive = activeLang === 'pt';
-    var enActive = activeLang === 'en';
-
-    el.innerHTML =
-      '<a href="' + ptHref + '" data-lang="pt"' + (ptActive ? ' aria-current="true"' : '') +
-      ' style="display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:26px;padding:0 4px;border-radius:999px;text-decoration:none;' +
-      (ptActive ? 'background:#ffffff;color:#0f172a;font-weight:800;' : 'background:transparent;color:#f8fafc;') +
-      '">PT</a><span aria-hidden="true" style="opacity:.5">|</span>' +
-      '<a href="' + enHref + '" data-lang="en"' + (enActive ? ' aria-current="true"' : '') +
-      ' style="display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:26px;padding:0 4px;border-radius:999px;text-decoration:none;' +
-      (enActive ? 'background:#ffffff;color:#0f172a;font-weight:800;' : 'background:transparent;color:#f8fafc;') +
-      '">EN</a>';
-
-    var links = el.querySelectorAll('a[data-lang]');
-    for (var j = 0; j < links.length; j++) {
-      links[j].addEventListener('click', function (ev) {
+    var mk = function (code, href, active) {
+      return '<a href="' + href + '" data-lang="' + code + '"' + (active ? ' aria-current="true"' : '') +
+        ' style="display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:22px;padding:0 7px;border-radius:999px;text-decoration:none;font-weight:700;font-size:11px;line-height:1;transition:background .15s,color .15s;' +
+        (active ? 'background:#f59e0b;color:#0f172a;' : 'background:transparent;color:#e2e8f0;') +
+        '">' + code.toUpperCase() + '</a>';
+    };
+    nav.innerHTML = mk('pt', ptHref, activeLang === 'pt') + '<span aria-hidden="true" style="opacity:.45;padding:0 1px;">|</span>' + mk('en', enHref, activeLang === 'en');
+    nav.querySelectorAll('a[data-lang]').forEach(function (a) {
+      a.addEventListener('click', function (ev) {
         ev.preventDefault();
-        CANONICAL.setLang(this.getAttribute('data-lang'));
+        global.GAIA_CANONICAL.setLang(this.getAttribute('data-lang'));
       });
+    });
+    return nav;
+  }
+
+  function mountSelector() {
+    if (!document.body) return;
+    if (document.getElementById('gaia-inline-lang')) {
+      // Ensure no duplicate fixed selectors reappeared
+      var fixed = document.querySelectorAll('#gaia-seletor-unico, .gaia-lang-selector');
+      for (var k = 0; k < fixed.length; k++) fixed[k].remove();
+      return;
+    }
+    removeDuplicates();
+    var nav = buildSelector();
+    var slot = findHeaderSlot();
+    if (slot) {
+      var cs = global.getComputedStyle(slot);
+      if (cs.display.indexOf('flex') === -1) {
+        slot.style.display = 'flex';
+        slot.style.alignItems = 'center';
+        slot.style.gap = '0.75rem';
+        slot.style.flexWrap = 'wrap';
+      }
+      var menuBtn = slot.querySelector('#mobile-menu-btn, .hamburger-btn');
+      if (menuBtn) slot.insertBefore(nav, menuBtn);
+      else slot.appendChild(nav);
+      document.body.classList.add('has-inline-lang');
+    } else {
+      // Fallback only for standalone pages without a header bar
+      nav.style.position = 'fixed';
+      nav.style.top = '12px';
+      nav.style.right = '14px';
+      nav.style.zIndex = '9999';
+      document.body.appendChild(nav);
     }
   }
 
@@ -152,7 +183,7 @@
     var anchors = document.querySelectorAll('a[href]');
     for (var i = 0; i < anchors.length; i++) {
       var a = anchors[i];
-      if (a.closest('#gaia-seletor-unico')) continue;
+      if (a.closest('#gaia-inline-lang')) continue;
       var href = a.getAttribute('href');
       if (!href || isAssetUrl(href)) continue;
       if (/^\/(?:planos|assinaturas|contratar|checkout|tax|cliente|pandora-one|cadastro|login|admin|termos|privacidade|fontes-e-limites|recuperar|confirmar-email)/i.test(href) || href === '/') {
@@ -162,8 +193,17 @@
   }
 
   function init() {
-    renderSingleSelector();
+    mountSelector();
     preservePageLinkLang();
+    // Re-check once after SPA/3D mount for .topbar-actions
+    setTimeout(function () {
+      var existing = document.getElementById('gaia-inline-lang');
+      var slot = findHeaderSlot();
+      if (slot && (!existing || existing.style.position === 'fixed')) {
+        if (existing) existing.remove();
+        mountSelector();
+      }
+    }, 600);
   }
 
   if (document.readyState === 'loading') {

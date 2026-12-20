@@ -40,16 +40,23 @@ def render_shell(
         ("/", "GAIA NEMISIS", "home"),
         ("/tax", "GAIA TAX", "tax"),
         ("/tax/planos", "Planos", "planos"),
-        ("/tax/experiencia/", "Experiência 3D", "exp"),
-        ("/tax/fontes-e-limites", "Fontes &amp; Limites", "fontes"),
         ("/cliente.html", "Área do Cliente", "cliente"),
         ("/tax/app", "Workspace", "app"),
     ]
+    more_active = " active" if active_nav in ("exp", "fontes") else ""
+    more_menu = (
+        f'<details class="tx-nav-more{more_active}"><summary>Mais</summary>'
+        '<div class="tx-nav-more-menu">'
+        '<a href="/tax/experiencia/">Experiência 3D</a>'
+        '<a href="/tax/fontes-e-limites">Fontes &amp; Limites</a>'
+        '</div></details>'
+    )
     nav_html = (
         "".join(
             f'<a href="{href}" class="{"tx-cta-nav " if key == "app" else ""}{"active" if key == active_nav else ""}">{label}</a>'
             for href, label, key in nav_links
         )
+        + more_menu
         + '<button id="tx-pwa-install-btn" type="button" class="tx-theme-toggle tx-pwa-nav-btn">Baixar App</button>'
         + '<button id="tx-theme-toggle" type="button" class="tx-theme-toggle" aria-pressed="false">Modo Claro</button>'
     )
@@ -132,14 +139,15 @@ def render_public_home(plans: list[dict[str, Any]], sales_enabled: bool, *, acti
         else:
             lim_items.append("Simulador CBS / IBS / IS e auditoria XML NF-e 55")
         if buyable:
-            lim_items.append("Pandora One: Developer Core & Antigravity (300 chamadas/dia, contexto ampliado e projetos robustos — sem acesso admin)")
+            lim_items.append("Inclui Pandora One (300 chamadas/dia)")
         lis = "".join(f"<li>{_esc(x)}</li>" for x in lim_items)
         cta = (
             f'<a class="tx-btn" href="/tax/app?sku={_esc(sku)}">Assinar no Workspace</a>'
             if buyable
             else '<span class="tx-badge">Venda ainda não habilitada</span>'
         )
-        badge = '<span class="tx-badge tx-badge-ok">Disponível agora</span>' if buyable else f'<span class="tx-badge">{_esc(p.get("availability_label"))}</span>'
+        is_feat = is_feat or (sku == "tax_contador")
+        badge = '<span class="tx-badge tx-badge-ok">Recomendado</span>' if sku == "tax_contador" else ('<span class="tx-badge tx-badge-ok">Disponível agora</span>' if buyable else f'<span class="tx-badge">{_esc(p.get("availability_label"))}</span>')
         cards.append(
             f'<article class="tx-card {"tx-card-featured" if is_feat else ""}" data-sku="{_esc(sku)}">'
             f'{badge}'
@@ -368,7 +376,6 @@ def render_workspace_shell(org_name: str = "Workspace GAIA TAX") -> str:
         </div>
         <div class="tx-actions">
           <a href="/tax/planos" class="tx-btn tx-btn-secondary">Ver Planos</a>
-          <a href="/cliente.html" class="tx-btn tx-btn-secondary">Área do Cliente</a>
         </div>
       </div>
     </section>
@@ -382,10 +389,17 @@ def render_workspace_shell(org_name: str = "Workspace GAIA TAX") -> str:
         <div><label for="tx-login-pass">Senha (12+ caracteres)</label><input id="tx-login-pass" type="password" autocomplete="current-password" required minlength="12" placeholder="••••••••••••" /></div>
       </form>
       <p id="tx-login-status" class="tx-muted" role="status" aria-live="polite" style="margin-top:8px;"></p>
-      <div class="tx-actions" style="justify-content:flex-start;margin-top:12px;">
+      <div class="tx-actions" style="justify-content:flex-start;margin-top:12px;flex-wrap:wrap;gap:10px;">
         <button id="tx-login-btn" type="submit" form="tx-inline-login-form">Entrar e Continuar para Assinatura</button>
         <a href="/cadastro.html" class="tx-btn tx-btn-secondary">Criar conta gratuita</a>
-        <a href="/cliente.html" class="tx-btn tx-btn-secondary">Área do Cliente</a>
+      </div>
+      <div class="tx-auth-divider" style="display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--tx-muted);font-size:0.84rem;">
+        <span style="flex:1;height:1px;background:var(--tx-border);"></span><span>ou</span><span style="flex:1;height:1px;background:var(--tx-border);"></span>
+      </div>
+      <div class="tx-actions" style="justify-content:flex-start;gap:12px;flex-wrap:wrap;align-items:center;">
+        <a href="/api/auth/google/start?next=/tax/app" class="tx-btn tx-btn-secondary" style="gap:8px;">Continuar com Google</a>
+        <a href="/recuperar.html" style="font-size:0.88rem;">Esqueci minha senha</a>
+        <a href="/cliente.html" style="font-size:0.88rem;opacity:0.85;">Área do Cliente</a>
       </div>
     </section>
 
@@ -1019,6 +1033,18 @@ def translate_en(document: str) -> str:
         ("Escopo ativo:", "Active scope:"),
         ("Gerador DANFSe PDF", "DANFSe PDF Generator"),
         ("sobre motores oficiais open-source MIT da RFB.", "using official Brazilian Federal Revenue MIT open-source engines."),
+                ("Portal GAIA NEMISIS", "GAIA NEMISIS Portal"),
+        ("Regime Regular · Simples Nacional · DANFSe", "Regular Regime · Simples Nacional · DANFSe"),
+        ("Entre na sua conta GAIA para assinar e acessar o Workspace", "Sign in with your GAIA account to complete your subscription and open the Workspace"),
+        ("Entrar e Continuar para Assinatura", "Sign in and Continue to Subscription"),
+        ("Criar conta gratuita", "Create free account"),
+        ("Continuar com Google", "Continue with Google"),
+        ("Esqueci minha senha", "Forgot my password"),
+        ("Inclui Pandora One (300 chamadas/dia)", "Includes Pandora One (300 calls/day)"),
+        ("Recomendado", "Recommended"),
+        ("<summary>Mais</summary>", "<summary>More</summary>"),
+        ("Ver Planos", "View Plans"),
+        ("<span>ou</span>", "<span>or</span>"),
         ("Assinaturas", "Subscriptions"),
         ("Workspace", "Workspace"),
     ])
