@@ -891,15 +891,18 @@ def run_task(
     _init_repo(ws)
 
     exe_hint = (
-        " Inclua suporte opcional ao argumento `--smoke` em `if __name__ == '__main__':` que imprime OK e encerra com código 0 (para teste automatizado do executável), "
-        "use apenas biblioteca padrão Python (ex: tkinter para GUI desktop ou CLI padrão), e gere também um `README.md` simples de uso."
+        " Suporte `--smoke` em `if __name__ == '__main__':` imprimindo OK e saindo com 0; use apenas biblioteca padrão Python."
         if want_exe else ""
+    )
+    compact_hint = (
+        " Seja muito conciso e compacto (código curto sem comentários longos; NÃO gere README.md pois o sistema gera automaticamente)."
+        if norm_plan == "free" else " NÃO gere README.md pois o sistema gera automaticamente."
     )
     sys_msg = (
         "Você é o executor OpenHands da GAIA NEMISIS. Retorne SOMENTE um JSON válido no formato: "
         '{"plan": "resumo curto", "files": [{"path": "caminho/relativo.py", "content": "codigo completo"}]}. '
         "Sem markdown, sem texto fora do JSON. Nunca gere arquivos binários, subprocessos de sistema ou scripts perigosos."
-        + exe_hint
+        + exe_hint + compact_hint
     )
     res = router.route_chat(
         user_id=user_id,
