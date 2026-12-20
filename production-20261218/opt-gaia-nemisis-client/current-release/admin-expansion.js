@@ -66,11 +66,16 @@
         return '<li><code>' + esc(r.project || r.run_id || 'run') + '</code> (' + esc(r.user || 'admin') + ' · ' + esc(r.plan || '—') + ') · <strong>' + esc(r.status || '—') + '</strong> · commit <code>' + esc((r.git_commit || r.commit || '').slice(0, 7) || '—') + '</code> · ' + esc(r.tokens || 0) + ' tok · ' + esc(r.files_count != null ? r.files_count : (r.files_changed || []).length) + ' arq</li>';
       }).join('');
       var ohStats = ohSum.total_runs != null
-        ? (' (' + esc(ohSum.total_runs) + ' total · ' + esc(ohSum.passed) + ' passed · ' + esc(ohSum.failed) + ' failed · ' + esc(ohSum.total_files_generated) + ' arquivos · ' + esc(ohSum.total_tokens) + ' tok · EXE builds: ' + esc(ohSum.exe_builds_passed || 0) + '/' + esc(ohSum.exe_builds_total || 0) + ' (falhas: ' + esc(ohSum.exe_builds_failed || 0) + ', downloads: ' + esc(ohSum.exe_downloads_total || 0) + ') · vídeos MP4: ' + esc(ohSum.video_projects_total || 0) + ' · bloqueios cota: ' + esc(ohSum.quota_blocks_total || 0) + ')')
+        ? (' (' + esc(ohSum.total_runs) + ' total · ' + esc(ohSum.passed) + ' passed · ' + esc(ohSum.failed) + ' failed · ' + esc(ohSum.total_files_generated) + ' arquivos · ' + esc(ohSum.total_tokens) + ' tok · EXE builds: ' + esc(ohSum.exe_builds_passed || 0) + '/' + esc(ohSum.exe_builds_total || 0) + ' (falhas: ' + esc(ohSum.exe_builds_failed || 0) + ', downloads: ' + esc(ohSum.exe_downloads_total || 0) + ') · Vídeos Avatar MP4: ' + esc(ohSum.video_builds_passed || 0) + '/' + esc(ohSum.video_projects_total || 0) + ' (falhas: ' + esc(ohSum.video_builds_failed || 0) + ', downloads: ' + esc(ohSum.video_downloads_total || 0) + ') · bloqueios cota: ' + esc(ohSum.quota_blocks_total || 0) + ')')
         : (' (' + ohRuns.length + ')');
       var exeBuildsHtml = (ohSum.recent_builds && ohSum.recent_builds.length)
         ? ('<div style="margin-top:8px;"><strong>Builds Executáveis (.exe) Recentes:</strong><ul style="margin:4px 0 0 18px;">' + ohSum.recent_builds.slice(0, 6).map(function (b) {
             return '<li><code>' + esc(b.filename || b.project) + '</code> (' + esc(b.user) + ' · ' + esc(b.plan) + ') · <strong>' + esc(b.status) + '</strong> · ' + esc(Math.round((b.size_bytes || 0) / 1024)) + ' KB · sha256:<code>' + esc(b.sha256 || '—') + '</code> · Defender:' + esc(b.defender || '—') + ' · ' + esc(b.duration_ms || 0) + 'ms · downloads:' + esc(b.downloads || 0) + '</li>';
+          }).join('') + '</ul></div>')
+        : '';
+      var vidBuildsHtml = (ohSum.recent_videos && ohSum.recent_videos.length)
+        ? ('<div style="margin-top:8px;"><strong>Vídeos com Avatar &amp; Voz Neural (Azure A10):</strong><ul style="margin:4px 0 0 18px;">' + ohSum.recent_videos.slice(0, 6).map(function (v) {
+            return '<li><code>' + esc(v.project) + '</code> (' + esc(v.user) + ' · ' + esc(v.plan) + ') · <strong>' + esc(v.status) + '</strong> · ' + esc(v.aspect) + ' (' + esc(v.resolution || '—') + ', ' + esc(v.duration_sec || 0) + 's, ' + esc(Math.round((v.size_bytes || 0) / 1024)) + ' KB) · voz:' + esc(v.voice || '—') + ' · render:' + esc(v.render_ms || 0) + 'ms · downloads:' + esc(v.downloads || 0) + (v.error ? (' · erro:' + esc(v.error)) : '') + '</li>';
           }).join('') + '</ul></div>')
         : '';
       bnBox.innerHTML =
@@ -82,7 +87,7 @@
         '<div style="margin-top:6px;"><strong>Gargalo diagnosticado:</strong> <code>' + esc(bn.code || '—') + '</code> — ' + esc(bn.detail || '—') + '</div>' +
         '<div style="margin-top:8px;"><strong>RFB Watcher (somente leitura, sem auto-upgrade):</strong> ' + (rfbLines || 'aguardando') + '</div>' +
         '<div style="margin-top:8px;"><strong>OpenHands — Meus Projetos &amp; Telemetria' + ohStats + ':</strong>' + (ohHtml ? '<ul style="margin:4px 0 0 18px;">' + ohHtml + '</ul>' : ' nenhuma') + '</div>' +
-        exeBuildsHtml;
+        exeBuildsHtml + vidBuildsHtml;
     }
 
     var tWrap = document.getElementById('exp-targets-wrap');

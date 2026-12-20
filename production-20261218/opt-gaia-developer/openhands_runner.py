@@ -313,16 +313,32 @@ def _public_exe_view(exe_info: dict[str, Any] | None) -> dict[str, Any] | None:
 def _public_video_view(vid_info: dict[str, Any] | None) -> dict[str, Any] | None:
     if not vid_info:
         return None
+    thumb_url = ""
+    if vid_info.get("thumb_s3_key"):
+        try:
+            thumb_url = _s3_presign(vid_info["thumb_s3_key"], vid_info.get("thumb_filename") or "thumb.jpg", inline=True, expires=300)
+        except Exception:
+            thumb_url = ""
     return {
+        "status": vid_info.get("status") or ("ready" if vid_info.get("available") else "failed"),
         "available": bool(vid_info.get("available", False)),
         "filename": vid_info.get("filename") or "",
+        "thumb_filename": vid_info.get("thumb_filename") or "",
+        "thumb_url": thumb_url,
         "format": vid_info.get("format") or "mp4",
+        "codec": vid_info.get("codec") or "h264+aac",
+        "aspect": vid_info.get("aspect") or "9:16",
         "size_bytes": int(vid_info.get("size_bytes") or 0),
         "sha256": vid_info.get("sha256") or "",
-        "duration_sec": int(vid_info.get("duration_sec") or 0),
+        "duration_sec": float(vid_info.get("duration_sec") or 0),
         "resolution": vid_info.get("resolution") or "",
+        "voice": vid_info.get("voice") or "",
+        "avatar": vid_info.get("avatar") or "",
+        "captions": bool(vid_info.get("captions", True)),
         "render_ms": int(vid_info.get("render_ms") or 0),
-        "engine": vid_info.get("engine") or "azure-a10-ffmpeg-mp4",
+        "downloads": int(vid_info.get("downloads") or 0),
+        "error": vid_info.get("error") or "",
+        "engine": vid_info.get("engine") or "azure-a10-avatar-tts-ffmpeg",
     }
 
 
@@ -648,7 +664,7 @@ def get_exe_download(user_id: str, run_id: str) -> dict[str, Any]:
     }
 
 
-def get_video_download(user_id: str, run_id: str, inline: bool = True) -> dict[str, Any]:
+def get_video_download(user_id: str, run_id: str, inline: bool = True, count_download: bool = False) -> dict[str, Any]:
     rec = _load_run_raw(run_id)
     if not rec or rec.get("deleted"):
         raise FileNotFoundError("project_not_found")
@@ -659,17 +675,231 @@ def get_video_download(user_id: str, run_id: str, inline: bool = True) -> dict[s
     vi = rec.get("video_info") or {}
     if not vi.get("available") or not vi.get("s3_key"):
         raise FileNotFoundError("video_not_available")
+    if count_download:
+        vi["downloads"] = int(vi.get("downloads") or 0) + 1
+        rec["video_info"] = vi
+        _save_run(rec)
+    thumb_url = _s3_presign(vi["thumb_s3_key"], vi.get("thumb_filename") or "cover.jpg", inline=True, expires=300) if vi.get("thumb_s3_key") else ""
+    thumb_dl = _s3_presign(vi["thumb_s3_key"], vi.get("thumb_filename") or "cover.jpg", inline=False, expires=300) if vi.get("thumb_s3_key") else ""
     return {
         "run_id": run_id,
         "filename": vi["filename"],
         "size_bytes": vi["size_bytes"],
         "sha256": vi["sha256"],
         "duration_sec": vi.get("duration_sec") or 4,
-        "resolution": vi.get("resolution") or "640x360",
+        "resolution": vi.get("resolution") or "1080x1920",
+        "aspect": vi.get("aspect") or "9:16",
+        "codec": vi.get("codec") or "h264+aac",
+        "voice": vi.get("voice") or "",
+        "avatar": vi.get("avatar") or "",
+        "downloads": int(vi.get("downloads") or 0),
         "expires_in_sec": 300,
         "video_url": _s3_presign(vi["s3_key"], vi["filename"], inline=inline, expires=300),
         "download_url": _s3_presign(vi["s3_key"], vi["filename"], inline=False, expires=300),
+        "thumb_url": thumb_url,
+        "thumb_download_url": thumb_dl,
     }
+
+
+def _execute_video_render_bg(run_id: str, params: dict[str, Any]) -> None:
+    rec = _load_run_raw(run_id)
+    if not rec or rec.get("deleted"):
+        return
+    try:
+        prompt = str(params.get("prompt") or rec.get("prompt_full") or "").strip()
+        voice_lang = "en" if str(params.get("voice_lang") or "pt").lower().startswith("en") else "pt"
+        # 1. Structure concise natural spoken narration (keeps video punchy & crisp)
+        spoken = prompt
+        if len(prompt.split()) < 14 or params.get("auto_script", True):
+            try:
+                _load_azure_env()
+                sys_m = (
+                    "Você é roteirista de vídeo comercial curto. Escreva APENAS o texto falado pelo apresentador (sem marcações, sem colchetes, sem emojis, 25 a 45 palavras) "
+                    + ("em inglês natural." if voice_lang == "en" else "em português do Brasil natural e persuasivo.")
+                )
+                r_sc = router.route_chat(
+                    user_id=params.get("user_id") or "video-script",
+                    plan=rec.get("plan") or "pro",
+                    module="video_script",
+                    requested_mode="chat",
+                    messages=[{"role": "system", "content": sys_m}, {"role": "user", "content": prompt}],
+                    local_fallback=lambda m, o: prompt,
+                    max_tokens=160,
+                )
+                cand = (r_sc.get("text") or "").strip().strip('"')
+                if len(cand) >= 18:
+                    spoken = cand
+            except Exception:
+                spoken = prompt
+
+        ws = _workspace_for_run(rec)
+        ws.mkdir(parents=True, exist_ok=True)
+        (ws / "roteiro.txt").write_text(spoken + "\n", encoding="utf-8")
+
+        rec["stage"] = "rendering"
+        rec["video_info"]["status"] = "rendering"
+        _save_run(rec)
+
+        payload = {
+            "job_id": run_id,
+            "prompt": prompt,
+            "script": spoken,
+            "aspect": params.get("aspect") or "9:16",
+            "avatar": params.get("avatar") or "female",
+            "avatar_b64": params.get("avatar_b64") or "",
+            "voice_lang": voice_lang,
+            "captions": bool(params.get("captions", True)),
+            "style": params.get("style") or "executive",
+            "on_screen_text": params.get("on_screen_text") or "",
+            "cta_text": params.get("cta_text") or "",
+            "cta_link": params.get("cta_link") or "gaia.lamayoai.com",
+            "music_bed": bool(params.get("music_bed", True)),
+            "plan": rec.get("plan") or "pro",
+        }
+        code, resp = _call_a10("/video/render", payload, timeout=220)
+        if code != 200 or not resp.get("ok") or not resp.get("video_b64"):
+            rec["stage"] = "failed"
+            rec["status"] = "failed"
+            rec["error"] = str(resp.get("message") or resp.get("error") or f"render_http_{code}")[:280]
+            rec["video_info"]["status"] = "failed"
+            rec["video_info"]["available"] = False
+            rec["video_info"]["error"] = rec["error"]
+            _save_run(rec)
+            return
+
+        mp4_bytes = base64.b64decode(resp["video_b64"])
+        thumb_bytes = base64.b64decode(resp["thumb_b64"]) if resp.get("thumb_b64") else b""
+        sha = hashlib.sha256(mp4_bytes).hexdigest()
+        fname = f"video-{run_id}.mp4"
+        tfname = f"cover-{run_id}.jpg"
+        s3_key = f"{S3_PREFIX}/{rec['owner_key']}/{run_id}/{fname}"
+        _s3_upload(s3_key, mp4_bytes, "video/mp4")
+        ts3_key = ""
+        if thumb_bytes:
+            ts3_key = f"{S3_PREFIX}/{rec['owner_key']}/{run_id}/{tfname}"
+            _s3_upload(ts3_key, thumb_bytes, "image/jpeg")
+
+        readme_txt = (
+            f"# Vídeo com Avatar & Voz Neural — GAIA Pandora One (Azure A10)\n\n"
+            f"- **Tema:** {prompt}\n"
+            f"- **Formato / Resolução:** `{resp.get('aspect', '9:16')}` (`{resp.get('resolution', '1080x1920')}`)\n"
+            f"- **Duração:** `{resp.get('duration_sec', 0)}s` · Codec: `{resp.get('codec', 'h264+aac')}`\n"
+            f"- **Voz:** `{resp.get('voice', '')}` · **Avatar:** `{resp.get('avatar', '')}`\n"
+            f"- **Tamanho:** `{len(mp4_bytes)} bytes`\n"
+            f"- **SHA-256:** `{sha}`\n"
+            f"- **Motor:** `{resp.get('engine', 'azure-a10-avatar-tts-ffmpeg')}`\n\n"
+            f"## Roteiro Narrado\n{spoken}\n"
+        )
+        (ws / "README.md").write_text(readme_txt, encoding="utf-8")
+        rec["files_changed"] = ["roteiro.txt", "README.md"]
+        rec["files_meta"] = [
+            {"path": "roteiro.txt", "size_bytes": len(spoken.encode("utf-8")), "sha256": hashlib.sha256(spoken.encode("utf-8")).hexdigest()[:16]},
+            {"path": "README.md", "size_bytes": len(readme_txt.encode("utf-8")), "sha256": hashlib.sha256(readme_txt.encode("utf-8")).hexdigest()[:16]},
+        ]
+        rec["total_bytes"] = len(mp4_bytes)
+        rec["stage"] = "ready"
+        rec["status"] = "passed"
+        rec["model"] = resp.get("engine", "azure-a10-avatar-tts-ffmpeg")
+        rec["plan_summary"] = f"Vídeo {resp.get('aspect','9:16')} ({resp.get('resolution','')}, {resp.get('duration_sec',0)}s, voz {resp.get('voice','')}) renderizado na Azure A10."
+        rec["video_info"] = {
+            "status": "ready",
+            "available": True,
+            "filename": fname,
+            "s3_key": s3_key,
+            "thumb_filename": tfname if ts3_key else "",
+            "thumb_s3_key": ts3_key,
+            "format": "mp4",
+            "codec": resp.get("codec") or "h264+aac",
+            "aspect": resp.get("aspect") or "9:16",
+            "size_bytes": len(mp4_bytes),
+            "sha256": sha,
+            "duration_sec": float(resp.get("duration_sec") or 0),
+            "resolution": str(resp.get("resolution") or "1080x1920"),
+            "voice": str(resp.get("voice") or ""),
+            "avatar": str(resp.get("avatar") or "female"),
+            "captions": bool(resp.get("captions", True)),
+            "render_ms": int(resp.get("render_ms") or 0),
+            "downloads": 0,
+            "error": "",
+            "engine": str(resp.get("engine") or "azure-a10-avatar-tts-ffmpeg"),
+        }
+        _save_run(rec)
+    except Exception as exc:
+        rec["stage"] = "failed"
+        rec["status"] = "failed"
+        rec["error"] = str(exc)[:260]
+        rec["video_info"]["status"] = "failed"
+        rec["video_info"]["available"] = False
+        rec["video_info"]["error"] = rec["error"]
+        _save_run(rec)
+
+
+def start_video_project(user_id: str, plan: str, params: dict[str, Any]) -> dict[str, Any]:
+    _load_azure_env()
+    norm_plan = router.normalize_plan(plan)
+    lim = PLAN_STORAGE_LIMITS.get(norm_plan, PLAN_STORAGE_LIMITS["free"])
+    quota_before = _quota_snapshot(user_id, norm_plan)
+    if quota_before["remaining"] <= 0:
+        router._log(user_id, norm_plan, "video_a10", "azure-a10-24q", "video-avatar", 0, 0, 0.0, "quota_blocked")
+        raise router.QuotaExceeded(f"quota_exceeded: Cota do plano {norm_plan} atingida ({quota_before['used']}/{quota_before['limit']}).")
+    router._log(user_id, norm_plan, "video_a10", "azure-a10-24q", "video-avatar", 0, 0, 0.0, "ok")
+
+    prompt = str(params.get("prompt") or "").strip()
+    okey = owner_key_for(user_id)
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + "-vid-" + uuid.uuid4().hex[:5]
+    ws_rel = f"{okey}/video-{run_id}"
+    ws = WS_ROOT / ws_rel
+    ws.mkdir(parents=True, exist_ok=True)
+    now_dt = datetime.now(timezone.utc)
+    exp_dt = now_dt + timedelta(days=lim["retention_days"])
+    q_after = _quota_snapshot(user_id, norm_plan)
+
+    record = {
+        "run_id": run_id,
+        "kind": "video",
+        "stage": "generating_script",
+        "at": now_dt.isoformat(),
+        "owner_key": okey,
+        "user_masked": mask_user(user_id),
+        "plan": norm_plan,
+        "project": f"video-{sanitize_project_name(prompt[:26])}",
+        "workspace_rel": ws_rel,
+        "prompt": prompt[:200],
+        "prompt_full": prompt[:900],
+        "plan_summary": "Na fila da Azure A10 (roteiro → voz neural → avatar/lip-sync → render MP4)...",
+        "provider": "azure-a10-24q",
+        "model": "azure-a10-avatar-tts-ffmpeg",
+        "tokens": 0,
+        "cost_usd": 0.0,
+        "quota_before": quota_before,
+        "quota_after": q_after,
+        "files_changed": [],
+        "files_meta": [],
+        "total_bytes": 0,
+        "test_exit_code": 0,
+        "git_commit": "",
+        "status": "running",
+        "video_info": {
+            "status": "generating_script",
+            "available": False,
+            "aspect": params.get("aspect") or "9:16",
+            "avatar": params.get("avatar") or "female",
+            "captions": bool(params.get("captions", True)),
+            "downloads": 0,
+            "error": "",
+            "engine": "azure-a10-avatar-tts-ffmpeg",
+        },
+        "archived": False,
+        "deleted": False,
+        "share_token": None,
+        "expires_at": exp_dt.isoformat(),
+    }
+    _save_run(record)
+    p_copy = dict(params)
+    p_copy["user_id"] = user_id
+    th = threading.Thread(target=_execute_video_render_bg, args=(run_id, p_copy), daemon=True)
+    th.start()
+    return _public_run_view(record)
 
 
 def save_video_project(user_id: str, plan: str, prompt: str, mp4_bytes: bytes, meta: dict[str, Any]) -> dict[str, Any]:
@@ -841,6 +1071,7 @@ def archive_or_delete_run(user_id: str, run_id: str, mode: str = "archive") -> d
                 sp.unlink()
         _s3_delete((rec.get("exe_info") or {}).get("s3_key"))
         _s3_delete((rec.get("video_info") or {}).get("s3_key"))
+        _s3_delete((rec.get("video_info") or {}).get("thumb_s3_key"))
         rec["deleted"] = True
         rec["archived"] = True
         rec["share_token"] = None
@@ -964,7 +1195,9 @@ def run_task(
     quota_after = _quota_snapshot(user_id, norm_plan)
 
     passed_tests = (test_proc.returncode == 0)
-    will_build_exe = want_exe and passed_tests
+    has_py_files = any(p.lower().endswith(".py") for p in changed)
+    # Always build portable Windows .exe when requested & Python files exist (do NOT skip GUI tkinter apps when headless Linux lacks $DISPLAY!)
+    will_build_exe = want_exe and has_py_files
     record = {
         "run_id": run_id,
         "kind": "code",
@@ -1020,11 +1253,13 @@ def run_task(
 def get_admin_summary() -> dict[str, Any]:
     _load_azure_env()
     total = passed = failed = total_tokens = total_files = 0
-    exe_total = exe_passed = exe_failed = exe_downloads = video_total = 0
+    exe_total = exe_passed = exe_failed = exe_downloads = 0
+    video_total = video_passed = video_failed = video_downloads = 0
     by_plan: dict[str, dict[str, int]] = {}
     users_seen: set[str] = set()
     recent = []
     recent_builds = []
+    recent_videos = []
     if RUNS_DIR.exists():
         for fp in sorted(RUNS_DIR.glob("*.json"), reverse=True):
             if fp.name == "latest.json":
@@ -1034,8 +1269,6 @@ def get_admin_summary() -> dict[str, Any]:
             except Exception:
                 continue
             total += 1
-            if rec.get("kind") == "video":
-                video_total += 1
             st = rec.get("status")
             if st == "passed":
                 passed += 1
@@ -1046,11 +1279,38 @@ def get_admin_summary() -> dict[str, Any]:
             total_tokens += toks
             total_files += fc
             pl = str(rec.get("plan") or "legacy")
-            bp = by_plan.setdefault(pl, {"runs": 0, "passed": 0, "failed": 0, "tokens": 0, "files": 0, "exe_builds": 0})
+            bp = by_plan.setdefault(pl, {"runs": 0, "passed": 0, "failed": 0, "tokens": 0, "files": 0, "exe_builds": 0, "videos": 0})
             bp["runs"] += 1
             bp["passed" if st == "passed" else "failed"] += 1
             bp["tokens"] += toks
             bp["files"] += fc
+            if rec.get("kind") == "video":
+                video_total += 1
+                bp["videos"] += 1
+                vi = rec.get("video_info") or {}
+                if vi.get("available"):
+                    video_passed += 1
+                elif vi.get("status") == "failed" or st == "failed":
+                    video_failed += 1
+                video_downloads += int(vi.get("downloads") or 0)
+                if len(recent_videos) < 10:
+                    recent_videos.append({
+                        "run_id": rec.get("run_id"),
+                        "at": rec.get("at"),
+                        "user": rec.get("user_masked") or "admin",
+                        "plan": pl,
+                        "project": rec.get("project"),
+                        "status": vi.get("status") or st,
+                        "aspect": vi.get("aspect") or "9:16",
+                        "resolution": vi.get("resolution") or "",
+                        "duration_sec": float(vi.get("duration_sec") or 0),
+                        "size_bytes": int(vi.get("size_bytes") or 0),
+                        "voice": vi.get("voice") or "",
+                        "avatar": vi.get("avatar") or "",
+                        "render_ms": int(vi.get("render_ms") or 0),
+                        "downloads": int(vi.get("downloads") or 0),
+                        "error": str(vi.get("error") or "")[:120],
+                    })
             ei = rec.get("exe_info")
             if ei and ei.get("status") not in (None, "none"):
                 exe_total += 1
@@ -1110,8 +1370,12 @@ def get_admin_summary() -> dict[str, Any]:
         "exe_builds_failed": exe_failed,
         "exe_downloads_total": exe_downloads,
         "video_projects_total": video_total,
+        "video_builds_passed": video_passed,
+        "video_builds_failed": video_failed,
+        "video_downloads_total": video_downloads,
         "quota_blocks_total": oh_blocks,
         "by_plan": by_plan,
         "recent": recent,
         "recent_builds": recent_builds,
+        "recent_videos": recent_videos,
     }
