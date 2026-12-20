@@ -339,12 +339,12 @@ def _update_templates_and_campaigns() -> dict[str, Any]:
                     {"sourceId": "lists", "targetId": f"new_{eid}", "anchors": {"source": "leadsource", "target": "top"}}
                 ],
             })
-            _mysql(
+            cid = int(_mysql(
                 f"INSERT INTO campaigns (is_published, date_added, created_by, created_by_user, name, description, canvas_settings, allow_restart, version) "
                 f"VALUES (1, '{now_s}', 1, 'Admin', '{_sql_esc(t['camp_name'])}', "
-                f"'{_sql_esc('Campanha ativa aquecida via Azure Email mail.lamayoai.com')}', '{_sql_esc(canvas)}', 0, 1);"
-            )
-            cid = int(_mysql("SELECT LAST_INSERT_ID();"))
+                f"'{_sql_esc('Campanha ativa aquecida via Azure Email mail.lamayoai.com')}', '{_sql_esc(canvas)}', 0, 1); "
+                f"SELECT LAST_INSERT_ID();"
+            ).splitlines()[-1])
 
         _mysql(f"INSERT IGNORE INTO campaign_leadlist_xref (campaign_id, leadlist_id) VALUES ({cid}, {t['segment_id']});")
 
@@ -476,12 +476,12 @@ def _upsert_mautic_lead(
         lid = int(lid_raw)
     else:
         mautic_loc = "pt_BR" if locale == "pt-BR" else "en_US"
-        _mysql(
+        lid = int(_mysql(
             f"INSERT INTO leads (is_published, date_added, created_by, created_by_user, points, email, firstname, company, country, preferred_locale, last_active) "
             f"VALUES (1, '{now_s}', 1, 'Admin', 10, '{_sql_esc(email)}', '{_sql_esc(firstname[:60] or 'Contato')}', "
-            f"'{_sql_esc(company[:120])}', '{_sql_esc(country)}', '{mautic_loc}', '{now_s}');"
-        )
-        lid = int(_mysql("SELECT LAST_INSERT_ID();"))
+            f"'{_sql_esc(company[:120])}', '{_sql_esc(country)}', '{mautic_loc}', '{now_s}'); "
+            f"SELECT LAST_INSERT_ID();"
+        ).splitlines()[-1])
 
     # 3. Link to Mautic segment (lead_lists_leads)
     _mysql(
