@@ -1,4 +1,4 @@
-/* GAIA Onda 2.2 External UI/i18n/A11y Script (strict CSP 'self' compatible) */
+/* GAIA Onda 2.4 External UI/i18n/A11y Script (strict CSP 'self' compatible - 2026-12-20) */
 (function () {
   'use strict';
   if (window.__GAIA_ONDA2_JS__) return;
@@ -11,6 +11,12 @@
       if (q === 'pt') return false;
     } catch (_) {}
     return (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
+  }
+
+  function applyTaxEnBanner() {
+    if (!isEn()) return;
+    var b = document.getElementById('tx-en-workspace-banner');
+    if (b) b.style.display = 'block';
   }
 
   function applyFeaturedBadge() {
@@ -42,7 +48,7 @@
     var en = isEn();
     var tabs = [
       ['all', en ? 'All' : 'Todos'],
-      ['marketing', en ? 'Marketing & Content' : 'Marketing & Conteúdo'],
+      ['marketing', en ? 'Marketing & Content' : 'Marketing & Conte\u00fado'],
       ['design', en ? 'Design & Docs' : 'Design & Docs'],
       ['web', en ? 'Web & Systems' : 'Web & Sistemas']
     ];
@@ -90,91 +96,183 @@
     });
   }
 
+  function bindHamburgerA11y() {
+    var en = isEn();
+    var btns = document.querySelectorAll('#mobile-menu-btn, .hamburger-btn, .nx-burger, .gpc2-burger');
+    btns.forEach(function (btn) {
+      if (!btn.hasAttribute('aria-expanded')) {
+        btn.setAttribute('aria-expanded', 'false');
+      }
+      var syncLabel = function () {
+        var expanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-label', en ? (expanded ? 'Close menu' : 'Open menu') : (expanded ? 'Fechar menu' : 'Abrir menu'));
+      };
+      syncLabel();
+      if (!btn.dataset.gaiaA11yBound) {
+        btn.dataset.gaiaA11yBound = '1';
+        btn.addEventListener('click', function () {
+          setTimeout(function () {
+            var drawer = document.getElementById('mobile-drawer') || document.querySelector('.mobile-drawer');
+            if (drawer) {
+              var isOpen = !drawer.hidden && drawer.style.display !== 'none';
+              btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            }
+            syncLabel();
+          }, 30);
+        });
+      }
+    });
+  }
+
+  var EN_PAIRS = [
+    // Home 3D Intro & 3D Node Cards
+    ['ABRINDO CAIXA DE PANDORA', 'OPENING PANDORA BOX'],
+    ['Pular introdu\u00e7\u00e3o', 'Skip intro'],
+    ['[ 01 \u00b7 CBS/IBS ]', '[ 01 \u00b7 CBS/IBS ]'],
+    ['[ 02 \u00b7 AUDITORIA XML ]', '[ 02 \u00b7 XML AUDIT ]'],
+    ['[ 03 \u00b7 AGENTES IA ]', '[ 03 \u00b7 AI AGENTS ]'],
+    ['[ 04 \u00b7 SIMPLES/REGULAR ]', '[ 04 \u00b7 SIMPLES/REGULAR ]'],
+    ['MOTOR CBS/IBS', 'CBS/IBS ENGINE'],
+    ['C\u00e1lculo automatizado da Reforma Tribut\u00e1ria (LC 214/2025).', 'Automated Brazilian Tax Reform calculation (LC 214/2025).'],
+    ['AUDITORIA XML', 'XML AUDIT'],
+    ['Valida\u00e7\u00e3o em lote de NF-e 55 e DANFSe em milissegundos.', 'Batch NF-e 55 and DANFSe validation in milliseconds.'],
+    ['13 AGENTES IA', '13 AI AGENTS'],
+    ['Orquestra\u00e7\u00e3o aut\u00f4noma via Pandora One em loopback.', 'Autonomous orchestration via Pandora One in isolated loopback.'],
+    ['SIMPLES & REGULAR', 'SIMPLES & REGULAR'],
+    ['Motores fiscais isolados com rastreabilidade jur\u00eddica.', 'Isolated tax engines with legal traceability.'],
+
+    // Home 3D Section 01
+    ['01 \u00b7 Ecossistema Aut\u00f4nomo em Escala Real', '01 \u00b7 Autonomous Ecosystem at Real Scale'],
+    ['01 \u00b7 ECOSSISTEMA AUT\u00d4NOMO', '01 \u00b7 AUTONOMOUS ECOSYSTEM'],
+    ['Intelig\u00eancia corporativa moldada em precis\u00e3o e execu\u00e7\u00e3o.', 'Corporate intelligence shaped by precision and execution.'],
+    ['Intelig\u00eancia corporativa moldada em', 'Corporate intelligence shaped by'],
+    ['precis\u00e3o e execu\u00e7\u00e3o.', 'precision and execution.'],
+    ['GAIA-NEMISIS orquestra 13 agentes especializados, GAIA TAX calcula a Reforma Tribut\u00e1ria', 'GAIA-NEMISIS orchestrates 13 specialized agents, GAIA TAX calculates the Tax Reform'],
+    ['com motores oficiais RFB em tempo real e Pandora One unifica cria\u00e7\u00e3o, c\u00f3digo e opera\u00e7\u00e3o.', 'with official RFB open-source engines in real time and Pandora One unifies creation, code and operations.'],
+    ['Agentes Operacionais', 'Operational Agents'],
+    ['Motores Fiscais (Regular \u00b7 Simples \u00b7 DANFSe)', 'Tax Engines (Regular \u00b7 Simples \u00b7 DANFSe)'],
+    ['Testar Pandora One (10 chamadas gr\u00e1tis)', 'Try Pandora One (10 free calls)'],
+    ['Explorar Assinaturas', 'Explore Subscriptions'],
+    ['Explorar Subscriptions', 'Explore Subscriptions'],
+    ['Pandora One (Chat \u00b7 Dev \u00b7 Voz)', 'Pandora One (Chat \u00b7 Dev \u00b7 Voice)'],
+    ['Baixar Aplicativo (PWA)', 'Download App (PWA)'],
+    ['Menu de navega\u00e7\u00e3o m\u00f3vel', 'Mobile navigation menu'],
+    ['Fechar', 'Close'],
+
+    // Home 3D Section 02
+    ['02 \u00b7 Tecnologia & Engenharia Fiscal', '02 \u00b7 Technology & Tax Engineering'],
+    ['Motores CBS, IBS e IS audit\u00e1veis em loopback isolado.', 'Auditable CBS, IBS and IS engines in isolated loopback.'],
+    ['Simule o Regime Regular 1.7.3, o Simples Nacional 1.0.2 e gere PDFs oficiais DANFSe 1.0.0', 'Simulate Regular Regime 1.7.3, Simples Nacional 1.0.2 and generate official DANFSe 1.0.0 PDFs'],
+    ['em milissegundos, com valida\u00e7\u00e3o XXE, dossi\u00eas SHA-256 e base local sincronizada \u00e0 Receita Federal (Licen\u00e7a MIT).', 'in milliseconds, with XXE validation, SHA-256 dossiers and local reference data synced to RFB open-source repositories (MIT License).'],
+    ['em lote', 'in batch'],
+    ['300 req/dia Dev + Antigravity', '300 calls/day Dev + Antigravity'],
+    ['Assinar GAIA TAX', 'Subscribe to GAIA TAX'],
+    ['Abrir Workspace Tribut\u00e1rio', 'Open Tax Workspace'],
+
+    // Home 3D Section 03
+    ['03 \u00b7 Experi\u00eancia Interativa & Colabora\u00e7\u00e3o', '03 \u00b7 Interactive Experience & Collaboration'],
+    ['WebGL, OffscreenCanvas e presen\u00e7a em tempo real no navegador.', 'WebGL, OffscreenCanvas and real-time presence in the browser.'],
+    ['Desbloqueie Developer Core e Antigravity para seus projetos: visitantes come\u00e7am com 10 chamadas gratuitas', 'Unlock Developer Core and Antigravity for your projects: visitors start with 10 free calls'],
+    ['e assinantes Studio ou GAIA TAX evoluem para fluxos robustos, maior contexto e 300 execu\u00e7\u00f5es di\u00e1rias.', 'and Studio or GAIA TAX subscribers scale to robust workflows, extended context and high daily quotas.'],
+    ['Presen\u00e7a', 'Presence'],
+    ['Sincronia instant\u00e2nea', 'Instant sync'],
+    ['Isolamento', 'Isolation'],
+    ['zero impacto na infra', 'zero impact on infrastructure'],
+    ['Criar Conta e Testar Agora', 'Create Account & Try Now'],
+    ['Create Account e Testar Agora', 'Create Account & Try Now'],
+    ['e Testar Agora', '& Try Now'],
+
+    // Home 3D Section 04
+    ['04 \u00b7 Contato & Ativa\u00e7\u00e3o Imediata', '04 \u00b7 Contact & Instant Activation'],
+    ['Pronto para operar do rascunho \u00e0 entrega assinada.', 'Ready to operate from draft to signed delivery.'],
+    ['Assinatura sem fidelidade, ativa\u00e7\u00e3o imediata p\u00f3s-pagamento e suporte conversacional natural 24/7 em portugu\u00eas,', 'No lock-in subscription, instant activation after payment and natural 24/7 conversational support,'],
+    ['com total transpar\u00eancia sob a LGPD, Marco Civil da Internet e C\u00f3digo de Defesa do Consumidor.', 'with full transparency under LGPD and digital consumer protection standards.'],
+    ['Contratar Plano Agora', 'Subscribe to a Plan Now'],
+    ['Comparar Benef\u00edcios', 'Compare Benefits'],
+    ['Conformidade Legal Brasil:', 'Legal Compliance:'],
+    ['Termos de Uso', 'Terms of Use'],
+    ['Pol\u00edtica de Privacidade (LGPD)', 'Privacy Policy (LGPD)'],
+    ['Pol\u00edtica de Privacy (LGPD)', 'Privacy Policy (LGPD)'],
+
+    // Shared UI labels across pages
+    ['Explorar livremente', 'Explore freely'],
+    ['Voltar \u00e0 narrativa', 'Back to story'],
+    ['Modo Claro', 'Light Mode'],
+    ['Modo Escuro', 'Dark Mode'],
+    ['Portal GAIA NEMISIS', 'GAIA NEMISIS Portal'],
+    ['Inclui Pandora One (300 chamadas/dia)', 'Includes Pandora One (300 calls/day)'],
+    ['Inclui Pandora One (300 calls/day)', 'Includes Pandora One (300 calls/day)'],
+    ['Inclui Pandora One', 'Includes Pandora One'],
+    ['Regime Regular \u00b7 Simples Nacional \u00b7 DANFSe', 'Regular Regime \u00b7 Simples Nacional \u00b7 DANFSe'],
+    ['Entre com sua conta GAIA para concluir a assinatura e abrir o Workspace.', 'Sign in with your GAIA account to complete your subscription and open the Workspace.'],
+    ['Entre na sua conta GAIA para assinar e acessar o Workspace', 'Sign in with your GAIA account to complete your subscription and open the Workspace'],
+    ['Continuar com o Google', 'Continue with Google'],
+    ['Continuar com Google', 'Continue with Google'],
+    ['\u2014 ou \u2014', '\u2014 or \u2014'],
+    ['Sua Gaia hoje', 'Your Gaia today'],
+    ['Entre para ver plano, quota, pedidos e projetos reais da sua conta.', 'Sign in to view your real plan, quota, orders and projects.'],
+    ['Portal digital cont\u00ednuo e auditado', 'Continuous audited digital portal'],
+    ['Criar Conta', 'Create Account'],
+    ['Criar conta gratuita', 'Create free account'],
+    ['Criar conta', 'Create account'],
+    ['+ Novo pedido', '+ New order'],
+    ['Novo pedido', 'New order'],
+    ['Assinaturas', 'Subscriptions'],
+    ['Privacidade (LGPD)', 'Privacy (LGPD)'],
+    ['Privacidade e LGPD', 'Privacy and LGPD'],
+    ['Mais', 'More'],
+    ['Planos', 'Plans'],
+    ['Som desativado', 'Sound off'],
+    ['Som ativo', 'Sound on'],
+    ['Baixar App', 'Download App'],
+    ['\u00c1rea do Cliente', 'Client Area'],
+    ['\u00c1rea do cliente', 'Client Area'],
+    ['Esqueci minha senha', 'Forgot my password'],
+    ['Entrar na minha conta', 'Sign in to my account'],
+    ['Cat\u00e1logo e contrata\u00e7\u00e3o', 'Catalog & plans'],
+    ['Confirmar e-mail', 'Confirm email']
+  ];
+
   function translateEnPass() {
     if (!isEn()) return;
-    var D = [
-      ['ABRINDO CAIXA DE PANDORA', 'OPENING PANDORA BOX'],
-      ['Pular introdução', 'Skip intro'],
-      ['01 · ECOSSISTEMA AUTÔNOMO', '01 · AUTONOMOUS ECOSYSTEM'],
-      ['02 · AUDITORIA XML', '02 · XML AUDIT'],
-      ['AUDITORIA XML', 'XML AUDIT'],
-      ['03 · AGENTES IA', '03 · AI AGENTS'],
-      ['AGENTES IA', 'AI AGENTS'],
-      ['Inteligência corporativa moldada em precisão e execução.', 'Corporate intelligence shaped by precision and execution.'],
-      ['Inteligência corporativa moldada em', 'Corporate intelligence shaped by'],
-      ['precisão e execução.', 'precision and execution.'],
-      ['Assinar GAIA TAX', 'Subscribe to GAIA TAX'],
-      ['Create Account e Testar Agora', 'Create Account & Try Now'],
-      ['e Testar Agora', '& Try Now'],
-      ['Política de Privacy (LGPD)', 'Privacy Policy (LGPD)'],
-      ['Política de Privacidade (LGPD)', 'Privacy Policy (LGPD)'],
-      ['Criar Conta', 'Create Account'],
-      ['Criar conta gratuita', 'Create free account'],
-      ['Criar conta', 'Create account'],
-      ['+ Novo pedido', '+ New order'],
-      ['Novo pedido', 'New order'],
-      ['Explorar Assinaturas', 'Explore Subscriptions'],
-      ['Explorar livremente', 'Explore freely'],
-      ['Voltar à narrativa', 'Back to story'],
-      ['Testar Pandora One (10 chamadas grátis)', 'Try Pandora One (10 free calls)'],
-      ['Modo Claro', 'Light Mode'],
-      ['Modo Escuro', 'Dark Mode'],
-      ['Portal GAIA NEMISIS', 'GAIA NEMISIS Portal'],
-      ['Inclui Pandora One (300 chamadas/dia)', 'Includes Pandora One (300 calls/day)'],
-      ['Inclui Pandora One (300 calls/day)', 'Includes Pandora One (300 calls/day)'],
-      ['Inclui Pandora One', 'Includes Pandora One'],
-      ['Regime Regular · Simples Nacional · DANFSe', 'Regular Regime · Simples Nacional · DANFSe'],
-      ['Entre com sua conta GAIA para concluir a assinatura e abrir o Workspace.', 'Sign in with your GAIA account to complete your subscription and open the Workspace.'],
-      ['Entre na sua conta GAIA para assinar e acessar o Workspace', 'Sign in with your GAIA account to complete your subscription and open the Workspace'],
-      ['Continuar com o Google', 'Continue with Google'],
-      ['Continuar com Google', 'Continue with Google'],
-      ['— ou —', '— or —'],
-      ['Sua Gaia hoje', 'Your Gaia today'],
-      ['Entre para ver plano, quota, pedidos e projetos reais da sua conta.', 'Sign in to view your real plan, quota, orders and projects.'],
-      ['Portal digital contínuo e auditado', 'Continuous audited digital portal'],
-      ['Assinaturas', 'Subscriptions'],
-      ['Privacidade (LGPD)', 'Privacy (LGPD)'],
-      ['Privacidade e LGPD', 'Privacy and LGPD'],
-      ['Mais', 'More'],
-      ['Planos', 'Plans'],
-      ['Som desativado', 'Sound off'],
-      ['Som ativo', 'Sound on'],
-      ['Baixar App', 'Download App'],
-      ['Área do Cliente', 'Client Area'],
-      ['Área do cliente', 'Client Area'],
-      ['Esqueci minha senha', 'Forgot my password'],
-      ['Entrar na minha conta', 'Sign in to my account'],
-      ['Catálogo e contratação', 'Catalog & plans'],
-      ['Confirmar e-mail', 'Confirm email']
-    ];
+    if (!document.body) return;
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     var n;
     while ((n = walker.nextNode())) {
       var p = n.parentElement;
       if (!p || /SCRIPT|STYLE|TEXTAREA/.test(p.tagName) || p.closest('#gaia-inline-lang')) continue;
       var v = n.nodeValue;
-      for (var i = 0; i < D.length; i++) {
-        if (v.indexOf(D[i][0]) !== -1) v = v.split(D[i][0]).join(D[i][1]);
+      var orig = v;
+      // Normalize internal whitespace only for lookup if exact phrase spans newlines
+      var norm = v.replace(/\s+/g, ' ');
+      var changed = false;
+      for (var i = 0; i < EN_PAIRS.length; i++) {
+        var src = EN_PAIRS[i][0];
+        var dst = EN_PAIRS[i][1];
+        if (v.indexOf(src) !== -1) {
+          v = v.split(src).join(dst);
+          changed = true;
+        } else if (norm.indexOf(src) !== -1) {
+          norm = norm.split(src).join(dst);
+          v = norm;
+          changed = true;
+        }
       }
-      if (v !== n.nodeValue) n.nodeValue = v;
+      if (changed && v !== orig) n.nodeValue = v;
     }
-    // Single 'ou' inside divider span
     document.querySelectorAll('.tx-auth-divider span, .gaia-auth-divider span').forEach(function (el) {
       if ((el.textContent || '').trim() === 'ou') el.textContent = 'or';
     });
-    // Rewrite stray ?lang=pt links
     document.querySelectorAll('a[href*="lang=pt"]').forEach(function (a) {
       if (a.closest('#gaia-inline-lang')) return;
       a.setAttribute('href', a.getAttribute('href').replace('lang=pt', 'lang=en'));
     });
-    // Force light/dark toggle text on /tax/app
     var tBtn = document.getElementById('tx-theme-toggle');
     if (tBtn) {
       var tt = (tBtn.textContent || '').trim();
       if (tt === 'Modo Claro') tBtn.textContent = 'Light Mode';
       else if (tt === 'Modo Escuro') tBtn.textContent = 'Dark Mode';
     }
-    // Deduplicate left-column Google button on cliente.html
     var formGoogle = document.querySelector('#login .gaia-google-btn');
     if (formGoogle) {
       document.querySelectorAll('header.nx-intro a, header.nx-intro button, header.nx-intro [id*="google"], .g_id_signin').forEach(function (el) {
@@ -187,17 +285,36 @@
     }
   }
 
+  var _obsTimer = null;
+  function startEnObserver() {
+    if (!isEn() || !window.MutationObserver || !document.body || window.__GAIA_EN_OBS__) return;
+    window.__GAIA_EN_OBS__ = true;
+    var obs = new MutationObserver(function () {
+      if (_obsTimer) return;
+      _obsTimer = setTimeout(function () {
+        _obsTimer = null;
+        translateEnPass();
+        clampNodeTags();
+        bindHamburgerA11y();
+      }, 150);
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+  }
+
   function run() {
+    applyTaxEnBanner();
     applyFeaturedBadge();
     applyServiceTabs();
     translateEnPass();
     clampNodeTags();
+    bindHamburgerA11y();
+    startEnObserver();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, { once: true });
   else run();
   setTimeout(run, 400);
-  setTimeout(run, 1000);
-  setTimeout(run, 2000);
+  setTimeout(run, 1100);
+  setTimeout(run, 2200);
   window.addEventListener('resize', clampNodeTags);
 })();

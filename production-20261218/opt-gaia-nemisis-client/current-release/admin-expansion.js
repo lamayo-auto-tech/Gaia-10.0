@@ -1,4 +1,4 @@
-/* GAIA Admin Expansion Dashboard (Onda 5+ — real data only, zero inline scripts) */
+/* GAIA Admin Expansion Dashboard (v3 — real data only, zero inline scripts) */
 (function () {
   'use strict';
   function esc(s) {
@@ -20,19 +20,24 @@
     var qs = gpt.quota_summary || {};
     var rfb = az.rfb_watcher || {};
     var term = az.terminal_ubuntu || {};
+    var ps = az.plan_entitlement_split || {};
     var ohRuns = data.openhands_runs || [];
 
     var ab = document.getElementById('exp-azure-badge');
     if (ab) ab.textContent = (vm.last_verified_power || 'DESCONHECIDO').toUpperCase();
     var aBody = document.getElementById('exp-azure-body');
     if (aBody) {
+      var wStatus = vm.worker_8787_reachable
+        ? ('ATIVO (' + esc(vm.gpu_name || 'A10') + ')')
+        : esc(vm.worker_8787_status || 'aguardando provisionamento Windows/NVIDIA');
       aBody.innerHTML =
-        '<div><strong>vm-a10-david:</strong> ' + esc(vm.vm_size || '—') + ' · <strong>' + esc(vm.last_verified_power || '—') + '</strong></div>' +
+        '<div><strong>vm-a10-david:</strong> ' + esc(vm.vm_size || '—') + ' · <strong>' + esc(vm.last_verified_power || '—') + '</strong> · Worker 8787: <strong>' + wStatus + '</strong></div>' +
         '<div><strong>Auto-Shutdown:</strong> ' + esc(vm.auto_shutdown || '—') + ' (' + esc(vm.policy || '') + ')</div>' +
         '<div><strong>GPT-4o (' + esc(gpt.region || '—') + '):</strong> ' + (gpt.env_configured ? 'Configurado (ATIVO)' : 'Pendente') + ' · Bloqueio por custo: <strong>' + (gpt.cost_blocking ? 'Sim' : 'NÃO (monitor/alerta)') + '</strong></div>' +
         '<div><strong>GPT-5.4-mini (' + esc(g54.region || '—') + '):</strong> ' + esc(g54.status || '—') + ' · ' + esc(g54.sku || '') + ' ' + esc(g54.capacity_tpm_k || 0) + 'K TPM · <em>Nunca disfarçado de Astra</em></div>' +
         '<div><strong>Astra 6.3:</strong> ' + esc(qs.astra_6_3_status || 'bloqueado externo') + '</div>' +
         '<div><strong>Ledger real (Azure):</strong> ' + esc(gpt.ledger_calls || 0) + ' chamadas · ' + esc(gpt.ledger_total_tokens || 0) + ' tokens · US$ ' + esc(gpt.ledger_estimated_cost_usd || 0) + ' · Bloqueios cota: ' + esc(qs.quota_blocks || 0) + ' · Alertas custo: ' + esc(gpt.ledger_cost_alerts || 0) + '</div>' +
+        '<div style="margin-top:6px;"><strong>Contas &amp; Assinaturas (reconciliação real):</strong> ' + esc(ps.auth_users_total || 0) + ' contas (' + esc(ps.auth_users_verified || 0) + ' verificadas) · ' + esc(ps.active_paid_subscriptions || 0) + ' assinaturas pagas ativas · ' + esc(ps.free_accounts_estimated || 0) + ' contas Free</div>' +
         '<div style="margin-top:6px;"><strong>Terminal Ubuntu:</strong> ' + esc(term.mode || 'aws_ssm_session_manager_audited') + ' · Shell web público: <strong>' + (term.public_web_shell_exposed ? 'EXPOSTO' : 'BLOQUEADO') + '</strong></div>';
     }
 
