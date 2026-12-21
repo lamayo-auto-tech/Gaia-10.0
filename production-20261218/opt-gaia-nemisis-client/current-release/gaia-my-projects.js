@@ -66,29 +66,30 @@
     var st = document.createElement('style');
     st.id = 'gaia-cmp-css';
     st.textContent =
-      '#gaia-client-my-projects{margin:24px auto;max-width:1160px;border-radius:18px;padding:22px 24px;' +
-      'background:rgba(15,23,42,.92);color:#f1f5f9;border:1px solid rgba(56,189,248,.35);box-shadow:0 12px 32px rgba(0,0,0,.28);}' +
+      '#gaia-client-my-projects{margin:20px 0;width:100%;max-width:100%;box-sizing:border-box;border-radius:16px;padding:20px 22px;' +
+      'background:#111827!important;color:#f8fafc!important;border:1px solid rgba(148,163,184,.24)!important;box-shadow:0 10px 30px rgba(0,0,0,.32)!important;}' +
       'html[data-theme="light"] #gaia-client-my-projects,html[data-gaia-theme="light"] #gaia-client-my-projects{' +
-      'background:#ffffff!important;color:#0f172a!important;border:1px solid #cbd5e1!important;box-shadow:0 8px 24px rgba(15,23,42,.08)!important;}' +
-      '.cmp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;}' +
-      '.cmp-head h2{margin:0;font-size:1.25rem;display:flex;align-items:center;gap:8px;}' +
-      '.cmp-pill{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:rgba(245,158,11,.18);color:#fbbf24;border:1px solid rgba(245,158,11,.45);}' +
-      'html[data-theme="light"] .cmp-pill,html[data-gaia-theme="light"] .cmp-pill{background:#fef3c7!important;color:#92400e!important;border-color:#f59e0b!important;}' +
-      '.cmp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;}' +
-      '.cmp-card{border:1px solid rgba(148,163,184,.28);border-radius:14px;padding:14px 16px;background:rgba(30,41,59,.62);display:flex;flex-direction:column;gap:8px;}' +
-      'html[data-theme="light"] .cmp-card,html[data-gaia-theme="light"] .cmp-card{background:#f8fafc!important;color:#0f172a!important;border-color:#cbd5e1!important;}' +
-      '.cmp-thumb-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#020617;border:1px solid rgba(56,189,248,.28);display:flex;align-items:center;justify-content:center;}' +
-      '.cmp-thumb-img{width:100%;height:100%;object-fit:contain;background:#020617;display:block;}' +
-      '.cmp-thumb-pill{position:absolute;bottom:7px;right:7px;background:rgba(2,6,23,.84);color:#f8fafc;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid rgba(56,189,248,.45);}' +
-      '.cmp-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}' +
-      '.cmp-btn{background:#f59e0b!important;color:#0b1120!important;border:0;border-radius:9px;padding:7px 12px;font-weight:700;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;}' +
-      '.cmp-btn-exe{background:#10b981!important;color:#052e16!important;border:0;border-radius:9px;padding:8px 13px;font-weight:800;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;}' +
-      'html[data-theme="light"] .cmp-btn-exe,html[data-gaia-theme="light"] .cmp-btn-exe{background:#047857!important;color:#ffffff!important;}' +
-      '.cmp-btn-vid{background:#0284c7!important;color:#ffffff!important;border:0;border-radius:9px;padding:8px 13px;font-weight:800;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;}' +
-      '.cmp-btn-sec{background:transparent;color:inherit;border:1px solid rgba(148,163,184,.5);border-radius:9px;padding:6px 10px;font-weight:600;font-size:12px;cursor:pointer;text-decoration:none;}' +
-      'html[data-theme="light"] .cmp-btn-sec,html[data-gaia-theme="light"] .cmp-btn-sec{background:#ffffff!important;color:#0f172a!important;border-color:#94a3b8!important;}' +
-      '.cmp-btn-danger{background:transparent;color:#f87171;border:1px solid rgba(248,113,113,.5);border-radius:9px;padding:6px 10px;font-weight:600;font-size:12px;cursor:pointer;}' +
-      'html[data-theme="light"] .cmp-btn-danger,html[data-gaia-theme="light"] .cmp-btn-danger{color:#b91c1c!important;border-color:#dc2626!important;}' +
+      'background:#ffffff!important;color:#0f172a!important;border:1px solid #e2e8f0!important;box-shadow:0 6px 24px rgba(15,23,42,.06)!important;}' +
+      '#gaia-client-my-projects .cmp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;}' +
+      '#gaia-client-my-projects .cmp-head h2{margin:0;font-size:1.2rem;font-weight:800;color:inherit!important;display:flex;align-items:center;gap:8px;}' +
+      '#gaia-client-my-projects .cmp-pill{font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(245,158,11,.14)!important;color:#fbbf24!important;border:1px solid rgba(245,158,11,.42)!important;}' +
+      'html[data-theme="light"] #gaia-client-my-projects .cmp-pill,html[data-gaia-theme="light"] #gaia-client-my-projects .cmp-pill{background:#fef3c7!important;color:#92400e!important;border-color:#f59e0b!important;}' +
+      '#gaia-client-my-projects .cmp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}' +
+      '#gaia-client-my-projects .cmp-card{border:1px solid rgba(148,163,184,.22)!important;border-radius:14px;padding:15px 16px;background:#0b1220!important;color:#f1f5f9!important;display:flex;flex-direction:column;gap:8px;}' +
+      'html[data-theme="light"] #gaia-client-my-projects .cmp-card,html[data-gaia-theme="light"] #gaia-client-my-projects .cmp-card{background:#f8fafc!important;color:#0f172a!important;border-color:#cbd5e1!important;}' +
+      '#gaia-client-my-projects .cmp-thumb-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#020617;border:1px solid rgba(56,189,248,.28);display:flex;align-items:center;justify-content:center;}' +
+      '#gaia-client-my-projects .cmp-thumb-img{width:100%;height:100%;object-fit:contain;background:#020617;display:block;}' +
+      '#gaia-client-my-projects .cmp-thumb-pill{position:absolute;bottom:7px;right:7px;background:rgba(2,6,23,.86);color:#f8fafc!important;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid rgba(56,189,248,.45);}' +
+      '#gaia-client-my-projects .cmp-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}' +
+      '#gaia-client-my-projects :is(a.cmp-btn,button.cmp-btn){width:auto!important;background:#f59e0b!important;color:#090d16!important;border:1px solid #f59e0b!important;border-radius:9px;padding:8px 14px!important;font-weight:800!important;font-size:12.5px!important;cursor:pointer;text-decoration:none!important;display:inline-flex!important;align-items:center;gap:5px;line-height:1.25;}' +
+      'html[data-theme="light"] #gaia-client-my-projects :is(a.cmp-btn,button.cmp-btn),html[data-gaia-theme="light"] #gaia-client-my-projects :is(a.cmp-btn,button.cmp-btn){background:#2563eb!important;color:#ffffff!important;border-color:#2563eb!important;}' +
+      '#gaia-client-my-projects :is(a.cmp-btn-exe,button.cmp-btn-exe){width:auto!important;background:#10b981!important;color:#052e16!important;border:1px solid #10b981!important;border-radius:9px;padding:8px 14px!important;font-weight:800!important;font-size:12.5px!important;cursor:pointer;text-decoration:none!important;display:inline-flex!important;align-items:center;gap:5px;line-height:1.25;}' +
+      'html[data-theme="light"] #gaia-client-my-projects :is(a.cmp-btn-exe,button.cmp-btn-exe),html[data-gaia-theme="light"] #gaia-client-my-projects :is(a.cmp-btn-exe,button.cmp-btn-exe){background:#047857!important;color:#ffffff!important;border-color:#047857!important;}' +
+      '#gaia-client-my-projects :is(a.cmp-btn-vid,button.cmp-btn-vid){width:auto!important;background:#0284c7!important;color:#ffffff!important;border:1px solid #0284c7!important;border-radius:9px;padding:8px 14px!important;font-weight:800!important;font-size:12.5px!important;cursor:pointer;text-decoration:none!important;display:inline-flex!important;align-items:center;gap:5px;line-height:1.25;}' +
+      '#gaia-client-my-projects :is(a.cmp-btn-sec,button.cmp-btn-sec){width:auto!important;background:#1e293b!important;color:#f1f5f9!important;border:1px solid rgba(148,163,184,.4)!important;border-radius:9px;padding:7px 12px!important;font-weight:600!important;font-size:12.5px!important;cursor:pointer;text-decoration:none!important;display:inline-flex!important;align-items:center;gap:5px;line-height:1.25;}' +
+      'html[data-theme="light"] #gaia-client-my-projects :is(a.cmp-btn-sec,button.cmp-btn-sec),html[data-gaia-theme="light"] #gaia-client-my-projects :is(a.cmp-btn-sec,button.cmp-btn-sec){background:#ffffff!important;color:#0f172a!important;border-color:#cbd5e1!important;}' +
+      '#gaia-client-my-projects button.cmp-btn-danger{width:auto!important;background:rgba(239,68,68,.12)!important;color:#fca5a5!important;border:1px solid rgba(248,113,113,.45)!important;border-radius:9px;padding:7px 12px!important;font-weight:700!important;font-size:12.5px!important;cursor:pointer;line-height:1.25;}' +
+      'html[data-theme="light"] #gaia-client-my-projects button.cmp-btn-danger,html[data-gaia-theme="light"] #gaia-client-my-projects button.cmp-btn-danger{background:#fef2f2!important;color:#b91c1c!important;border-color:#dc2626!important;}' +
       '.cmp-badge{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase;}' +
       '.cmp-ok{background:rgba(34,197,94,.2);color:#4ade80;border:1px solid rgba(34,197,94,.4);}' +
       '.cmp-exe{background:rgba(16,185,129,.22);color:#34d399;border:1px solid rgba(16,185,129,.45);}' +
@@ -341,15 +342,19 @@
     var sec = document.createElement('section');
     sec.id = 'gaia-client-my-projects';
     sec.setAttribute('aria-label', T('Meus Projetos / Arquivos Gerados', 'My Projects / Generated Files'));
-    var anchor = document.getElementById('gpc2-cliente') || document.querySelector('main') || document.body;
-    if (anchor.id === 'gpc2-cliente' && anchor.parentNode) anchor.parentNode.insertBefore(sec, anchor.nextSibling);
-    else if (anchor.tagName === 'MAIN') anchor.appendChild(sec);
-    else document.body.appendChild(sec);
-    load();
+    // Always mount INSIDE #dashboard so login screen 2-column layout stays 100% clean (zero misplaced card or empty box!)
     var dash = document.getElementById('dashboard');
+    if (dash) {
+      var firstPanel = dash.querySelector('.nx-panel');
+      if (firstPanel && firstPanel.nextSibling) dash.insertBefore(sec, firstPanel.nextSibling);
+      else dash.appendChild(sec);
+    } else {
+      (document.querySelector('main') || document.body).appendChild(sec);
+    }
+    load();
     if (dash && typeof MutationObserver !== 'undefined') {
       new MutationObserver(function () {
-        if (!dash.hidden && state.authError) load();
+        if (!dash.hidden) load();
       }).observe(dash, { attributes: true, attributeFilter: ['hidden'] });
     }
   }

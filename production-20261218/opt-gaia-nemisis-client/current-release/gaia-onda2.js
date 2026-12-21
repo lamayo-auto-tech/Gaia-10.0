@@ -356,12 +356,159 @@
     });
   }
 
+  var _GAIA_GIS_CID = '486841067456-8pam2ad6ipi506sn231885qukha4vich.apps.googleusercontent.com';
+  var _gaiaGisNext = '/cliente.html';
+
+  function _gaiaGoogleSvg() {
+    return '<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+  }
+
+  function _gaiaGisCallback(resp) {
+    if (!resp || !resp.credential) return;
+    var stEl = document.getElementById('status');
+    if (stEl) stEl.textContent = isEn() ? 'Signing in with Google...' : 'Autenticando com Google...';
+    fetch('/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ credential: resp.credential })
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; });
+    }).then(function (res) {
+      var tok = (res.j && res.j.data && res.j.data.token) || (res.j && res.j.token) || '';
+      if (res.ok && res.j && (res.j.success || tok)) {
+        try {
+          if (tok) {
+            sessionStorage.setItem('gaia_session_token', tok);
+            localStorage.setItem('gaia_token', tok);
+          }
+        } catch (_) {}
+        location.href = _gaiaGisNext || '/cliente.html';
+      } else if (stEl) {
+        stEl.textContent = (res.j && res.j.message) || (isEn() ? 'Google sign-in failed. Please try again.' : 'Falha no login Google. Tente novamente.');
+      }
+    }).catch(function () {
+      if (stEl) stEl.textContent = isEn() ? 'Network error during Google sign-in.' : 'Erro de rede no login Google.';
+    });
+  }
+
+  function initGaiaGoogleAuth() {
+    // 1. Neutralize any legacy broken /api/auth/google/start link anywhere on the DOM
+    document.querySelectorAll('a[href*="/api/auth/google/start"]').forEach(function (a) {
+      var nextUrl = '/cliente.html';
+      try {
+        var u = new URL(a.getAttribute('href'), location.origin);
+        nextUrl = u.searchParams.get('next') || '/cliente.html';
+      } catch (_) {}
+      var wrap = document.createElement('div');
+      wrap.className = 'gaia-google-wrap';
+      wrap.innerHTML = '<div class="gaia-google-gis-slot" data-next="' + nextUrl + '"></div>' +
+        '<button type="button" class="gaia-google-btn" data-next="' + nextUrl + '">' +
+        _gaiaGoogleSvg() + '<span>' + (isEn() ? 'Continue with Google' : 'Continuar com o Google') + '</span></button>';
+      if (a.parentNode) a.parentNode.replaceChild(wrap, a);
+    });
+
+    // 2. Wire click handler on all .gaia-google-btn fallback buttons
+    document.querySelectorAll('.gaia-google-btn').forEach(function (btn) {
+      if (btn.dataset.gaiaGisBound) return;
+      btn.dataset.gaiaGisBound = '1';
+      btn.addEventListener('click', function (ev) {
+        if (btn.tagName === 'A') ev.preventDefault();
+        _gaiaGisNext = btn.getAttribute('data-next') || '/cliente.html';
+        if (window.google && window.google.accounts && window.google.accounts.id) {
+          try { window.google.accounts.id.prompt(); } catch (_) {}
+        } else {
+          var stEl = document.getElementById('status');
+          if (stEl) stEl.textContent = isEn()
+            ? 'Loading Google Sign-In... If blocked by an ad-blocker or Opera shield, allow accounts.google.com.'
+            : 'Carregando Login Google... Se um bloqueador/VPN impedir o popup, libere accounts.google.com.';
+        }
+      });
+    });
+
+    // 3. Hide duplicate legacy #gx-google-btn in header when a dedicated form button exists
+    if (document.querySelector('.gaia-google-gis-slot, .gaia-google-btn')) {
+      var legacy = document.getElementById('gx-google-btn');
+      if (legacy) legacy.style.display = 'none';
+    }
+
+    // 4. Load Google GIS & render official button inside every .gaia-google-gis-slot
+    var slots = document.querySelectorAll('.gaia-google-gis-slot');
+    if (!slots.length) return;
+    _gaiaGisNext = slots[0].getAttribute('data-next') || '/cliente.html';
+
+    function renderSlots() {
+      if (!window.google || !window.google.accounts || !window.google.accounts.id) return false;
+      if (!window.__GAIA_GIS_INIT__) {
+        window.__GAIA_GIS_INIT__ = true;
+        window.google.accounts.id.initialize({
+          client_id: _GAIA_GIS_CID,
+          callback: _gaiaGisCallback,
+          ux_mode: 'popup',
+          auto_select: false,
+          cancel_on_tap_outside: true
+        });
+      }
+      var isLight = document.documentElement.getAttribute('data-theme') === 'light' || document.documentElement.getAttribute('data-gaia-theme') === 'light';
+      slots.forEach(function (slot) {
+        if (slot.dataset.rendered) return;
+        slot.dataset.rendered = '1';
+        var w = Math.min(400, Math.max(260, Math.round((slot.parentElement && slot.parentElement.clientWidth) || 340)));
+        window.google.accounts.id.renderButton(slot, {
+          theme: isLight ? 'outline' : 'filled_black',
+          size: 'large',
+          text: 'continue_with',
+          shape: 'rectangular',
+          width: w,
+          locale: isEn() ? 'en' : 'pt-BR'
+        });
+        // Keep fallback button cleanly hidden once Google's iframe renders
+        var sib = slot.nextElementSibling;
+        if (sib && sib.classList && sib.classList.contains('gaia-google-btn')) {
+          setTimeout(function () {
+            if (slot.querySelector('iframe')) sib.style.display = 'none';
+          }, 900);
+        }
+      });
+      return true;
+    }
+
+    if (!renderSlots()) {
+      if (!document.querySelector('script[src="https://accounts.google.com/gsi/client"]')) {
+        var sc = document.createElement('script');
+        sc.src = 'https://accounts.google.com/gsi/client';
+        sc.async = true; sc.defer = true;
+        sc.onload = renderSlots;
+        document.head.appendChild(sc);
+      } else {
+        setTimeout(renderSlots, 700);
+      }
+    }
+  }
+
+  function syncClienteLoginLayout() {
+    if ((location.pathname || '').indexOf('/cliente') !== 0) return;
+    var login = document.getElementById('login');
+    var dash = document.getElementById('dashboard');
+    var isLoginVisible = Boolean(login && !login.hidden);
+    ['gpc2-cliente', 'gpc-cliente'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.style.display = isLoginVisible ? 'none' : '';
+      if (!isLoginVisible && dash && el.parentNode !== dash) {
+        dash.insertBefore(el, dash.firstChild);
+      }
+    });
+  }
+
   function run() {
     applyTaxEnBanner();
     applyFeaturedBadge();
     applyServiceTabs();
     deduplicateLangSwitches();
     ensureAssinaturasCtas();
+    initGaiaGoogleAuth();
+    syncClienteLoginLayout();
     translateEnPass();
     clampNodeTags();
     bindHamburgerA11y();
