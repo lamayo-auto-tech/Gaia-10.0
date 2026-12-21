@@ -903,3 +903,56 @@ html.gaia-ui #gaia-seletor-unico button[data-l]{
   padding:0!important;margin:0!important;font-size:13px!important;line-height:1!important;
   white-space:nowrap!important;
 }
+
+
+/* === GAIA-MOBILE-RESPONSIVE-V6 (360px/390px mobile — Desktop > 768px untouched) === */
+@media (max-width: 768px) {
+  html.gaia-ui :is(body.gaia-portal, body.gaia-recovery) {
+    padding: 10px 8px !important;
+    overflow-x: clip !important;
+  }
+  html.gaia-ui :is(.gaia-portal, .gaia-recovery) .nx-topbar {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 10px 12px !important;
+    margin: 0 auto 12px !important;
+    gap: 8px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  html.gaia-ui :is(.gaia-portal, .gaia-recovery) .nx-topbar .nx-nav {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 6px !important;
+  }
+  html.gaia-ui :is(.gaia-portal, .gaia-recovery) .nx-topbar .nx-nav a,
+  html.gaia-ui :is(.gaia-portal, .gaia-recovery) .nx-topbar .nx-toggle,
+  html.gaia-ui :is(.gaia-portal, .gaia-recovery) .nx-topbar #nx-pwa-install-btn {
+    flex: 0 1 auto !important;
+    max-width: 100% !important;
+    min-height: 36px !important;
+    padding: 6px 10px !important;
+    font-size: 0.78rem !important;
+    white-space: normal !important;
+  }
+  html.gaia-ui :is(.gaia-portal, .gaia-recovery) main {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 16px !important;
+  }
+  html.gaia-ui .gaia-portal #dashboard {
+    padding: 12px !important;
+    gap: 12px !important;
+    grid-template-columns: 1fr !important;
+  }
+  html.gaia-ui .gaia-portal table {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+  }
+}

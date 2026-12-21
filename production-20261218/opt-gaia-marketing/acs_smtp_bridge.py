@@ -78,6 +78,52 @@ def _is_test_recipient(addr: str) -> bool:
     return dom in TEST_DOMAINS or any(dom.endswith(s) for s in TEST_TLDS) or any(local.startswith(p) for p in TEST_PREFIXES)
 
 
+LOCAL_URL_RE = re.compile(r"https?://(?:127\.0\.0\.1|localhost)(?::\d+)?([^\s\"'<>]*)", re.I)
+MAUTIC_R_RE = re.compile(r"^/r/([A-Za-z0-9]+)")
+
+
+def _lookup_mautic_redirect(redirect_id: str) -> str:
+    rid = re.sub(r"[^A-Za-z0-9]", "", redirect_id or "")[:64]
+    if not rid:
+        return "https://gaia.lamayoai.com/"
+    try:
+        r = subprocess.run(
+            ["mysql", "-N", "-B", "gaia_mautic", "-e", f"SELECT url FROM page_redirects WHERE redirect_id='{rid}' LIMIT 1;"],
+            capture_output=True, text=True, timeout=6,
+        )
+        u = (r.stdout or "").strip()
+        if u.startswith("https://") or u.startswith("http://"):
+            if "127.0.0.1" not in u and "localhost" not in u:
+                return u
+    except Exception:
+        pass
+    return "https://gaia.lamayoai.com/"
+
+
+def _sanitize_outbound_urls(html_body: str, text_body: str) -> tuple[str, str, int]:
+    """Never allow broken 127.0.0.1:8088 / localhost links to leave Pandora 3 in outbound emails."""
+    replaced = 0
+
+    def _repl(m: re.Match) -> str:
+        nonlocal replaced
+        replaced += 1
+        path_part = m.group(1) or "/"
+        if "/email/unsubscribe" in path_part or "unsubscribe" in path_part.lower():
+            return "https://gaia.lamayoai.com/privacidade.html?unsubscribe=1"
+        if "/email/view" in path_part:
+            return "https://gaia.lamayoai.com/"
+        rm = MAUTIC_R_RE.match(path_part)
+        if rm:
+            return _lookup_mautic_redirect(rm.group(1))
+        if path_part.startswith("/mtracking.gif"):
+            return "https://gaia.lamayoai.com/favicon.ico"
+        return "https://gaia.lamayoai.com/"
+
+    new_html = LOCAL_URL_RE.sub(_repl, html_body or "")
+    new_text = LOCAL_URL_RE.sub(_repl, text_body or "")
+    return new_html, new_text, replaced
+
+
 def _is_suppressed(addr: str) -> bool:
     eh = hashlib.sha256(addr.strip().lower().encode("utf-8")).hexdigest()
     try:
@@ -160,6 +206,10 @@ def _send_via_acs(sender: str, recipients: list[str], raw_mime: bytes) -> tuple[
     if not text_body and html_body:
         text_body = re.sub(r"<[^>]+>", " ", html_body)
         text_body = re.sub(r"\s+", " ", text_body).strip()[:4000]
+
+    html_body, text_body, n_san = _sanitize_outbound_urls(html_body, text_body)
+    if n_san:
+        print(f"GAIA_ACS_BRIDGE_SANITIZED_LOCAL_URLS={n_san}", flush=True)
 
     clean_rcpts = []
     for r in recipients:
