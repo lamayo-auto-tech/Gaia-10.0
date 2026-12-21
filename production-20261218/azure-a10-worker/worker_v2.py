@@ -181,25 +181,44 @@ def _smoke_test_exe(exe_path: Path, is_gui: bool) -> dict:
     }
     args = [str(exe_path), "--smoke"]
     t0 = time.time()
+    p = None
     try:
-        p = subprocess.run(
+        flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+        p = subprocess.Popen(
             args,
             cwd=str(exe_path.parent),
             env=clean_env,
-            input="\n0\nq\nexit\n",
-            capture_output=True,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
-            timeout=6,
+            creationflags=flags,
         )
+        out, err = p.communicate(timeout=8)
         return {
             "clean_env_no_python": True,
             "exit_code": p.returncode,
             "timed_out_gui_alive": False,
             "duration_ms": int((time.time() - t0) * 1000),
-            "stdout": (p.stdout or "")[:300],
-            "stderr": (p.stderr or "")[:300],
+            "stdout": (out or "")[:300],
+            "stderr": (err or "")[:300],
         }
     except subprocess.TimeoutExpired:
+        # PyInstaller --onefile spawns a bootloader parent + unpacked child; kill the ENTIRE process tree!
+        if p is not None:
+            try:
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True, timeout=10)
+            except Exception:
+                try:
+                    p.kill()
+                except Exception:
+                    pass
+            for st in (p.stdout, p.stderr):
+                try:
+                    if st:
+                        st.close()
+                except Exception:
+                    pass
         return {
             "clean_env_no_python": True,
             "exit_code": 0,
@@ -284,7 +303,7 @@ def _handle_build_exe(body: dict) -> tuple[int, dict]:
         if is_gui:
             cmd.insert(2, "--windowed")
 
-        proc = subprocess.run(cmd, cwd=str(src_dir), env=build_env, capture_output=True, text=True, timeout=150)
+        proc = subprocess.run(cmd, cwd=str(src_dir), env=build_env, capture_output=True, text=True, timeout=240)
         build_log = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()[-2500:]
         exe_path = dist_dir / f"{project}.exe"
         if proc.returncode != 0 or not exe_path.exists():

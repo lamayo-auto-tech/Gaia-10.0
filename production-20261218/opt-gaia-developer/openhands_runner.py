@@ -525,7 +525,7 @@ def _execute_exe_build_bg(run_id: str) -> None:
         "files": files_payload,
         "entry_point": entry_point,
         "owner_plan": rec.get("plan") or "free",
-    }, timeout=165)
+    }, timeout=280)
 
     if code != 200 or not resp.get("ok") or not resp.get("exe_b64"):
         rec["stage"] = "build_failed"
