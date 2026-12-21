@@ -165,6 +165,8 @@
       'html[data-theme="light"] .suggestions button{background:#ffffff!important;border-color:#cbd5e1!important;}\n' +
       'html[data-theme="light"] .composer-box{background:#ffffff!important;border-color:#94a3b8!important;}\n' +
       'html[data-theme="light"] .tool-button{background:#f1f5f9!important;border-color:#cbd5e1!important;}\n' +
+      'html[data-theme="light"] .sidebar .nav-item,html[data-theme="light"] .sidebar .nav-item span,html[data-gaia-theme="light"] .sidebar .nav-item,html[data-gaia-theme="light"] .sidebar .nav-item span{color:#0f172a!important;}\n' +
+      'html[data-theme="light"] .sidebar .nav-item.active,html[data-theme="light"] .sidebar .nav-item.active span,html[data-theme="light"] .sidebar .nav-item.new-conversation,html[data-theme="light"] .sidebar .nav-item.new-conversation span{color:#1e3a8a!important;}\n' +
       'html:not([data-theme="light"]):not([data-gaia-theme="light"]) .sidebar .nav-item,' +
       'html:not([data-theme="light"]):not([data-gaia-theme="light"]) .sidebar .nav-item span,' +
       'html:not([data-theme="light"]):not([data-gaia-theme="light"]) .sidebar a[href="/cadastro.html"],' +
