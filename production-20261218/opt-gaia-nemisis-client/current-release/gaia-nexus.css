@@ -907,30 +907,38 @@ html.gaia-ui #gaia-seletor-unico button[data-l]{
 
 /* === GAIA-MOBILE-RESPONSIVE-V7 (360px/390px mobile — Desktop > 768px untouched) === */
 a.gx-wa-float,
-.gx-wa-float {
+.gx-wa-float,
+body a.gx-wa-float.gx-dynamic {
+  position: fixed !important;
   left: auto !important;
   right: 16px !important;
   bottom: 16px !important;
+  margin: 0 !important;
   max-width: calc(100vw - 24px) !important;
+  z-index: 9999 !important;
 }
 @media (max-width: 768px) {
   html.gaia-ui :is(body.gaia-portal, body.gaia-recovery) {
     padding: 8px 8px !important;
     overflow-x: clip !important;
   }
+  html.gaia-ui body:is(.gaia-portal, .gaia-recovery) .nx-topbar,
   html.gaia-ui :is(.gaia-portal, .gaia-recovery) .nx-topbar {
     width: 100% !important;
     max-width: 100% !important;
     padding: 8px 10px !important;
     margin: 0 auto 10px !important;
     gap: 6px !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
     overflow: hidden !important;
     box-sizing: border-box !important;
   }
+  html.gaia-ui body:is(.gaia-portal, .gaia-recovery) .nx-topbar .nx-nav,
   html.gaia-ui :is(.gaia-portal, .gaia-recovery) .nx-topbar .nx-nav {
     display: flex !important;
+    flex: 1 0 100% !important;
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch !important;
