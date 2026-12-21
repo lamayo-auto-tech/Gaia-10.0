@@ -296,7 +296,7 @@ function cb(r){
  .then(function(x){return x.json().then(function(j){return{ok:x.ok,j:j};});})
  .then(function(o){
    if(o.ok&&o.j&&(o.j.success||o.j.token||o.j.user)){
-     try{if(o.j.token)sessionStorage.setItem('gaia_session_token',o.j.token);}catch(e){}
+     try{var _gt=(o.j.data&&o.j.data.token)||o.j.token;if(_gt){sessionStorage.setItem('gaia_session_token',_gt);localStorage.setItem('gaia_token',_gt);}}catch(e){}
      location.href='/cliente.html';
    }else{alert((o.j&&o.j.message)||'Falha no login Google. Tente novamente.');}
  })
@@ -395,16 +395,23 @@ var css=""
 +".gpc2-table th,.gpc2-table td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;vertical-align:top}"
 +".gpc2-table th{background:#18181B} .gpc2-proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}"
 +".gpc2-faq{margin-top:16px} .gpc2-faq details{border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:12px 14px;margin:8px 0;background:#18181B}"
-+".gpc2-faq summary{cursor:pointer;font-weight:700} .gpc2-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}"
++".gpc2-faq summary{cursor:pointer;font-weight:700} .gpc2-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}"
++"@media(max-width:780px){.gpc2-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}"
 +".gpc2-kpi{background:#18181B;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px} .gpc2-kpi b{font-size:20px;display:block} .gpc2-kpi span{color:#A1A1AA;font-size:13px}"
 +".gpc2-badge{display:inline-block;background:#FACC15;color:#111;font-weight:800;border-radius:999px;padding:3px 12px;font-size:13px}"
-+".gpc2-empty{border:1px dashed rgba(255,255,255,.22);border-radius:12px;padding:16px;text-align:center;color:#D4D4D8}"
++".gpc2-empty-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}"
++"@media(max-width:680px){.gpc2-empty-grid{grid-template-columns:1fr}}"
++".gpc2-empty{border:1px dashed rgba(255,255,255,.22);border-radius:12px;padding:16px;text-align:center;color:#D4D4D8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}"
 +".gpc2-skel{min-height:74px;border-radius:12px;background:linear-gradient(100deg,#18181B 40%,#27272A 50%,#18181B 60%);background-size:200% 100%;animation:gpc2sk 1.2s infinite}"
 +"@keyframes gpc2sk{to{background-position:-200% 0}} @media(prefers-reduced-motion:reduce){.gpc2-skel{animation:none}}"
-+".gpc2-drawer{position:fixed;top:0;right:0;height:100dvh;width:min(440px,94vw);background:#111114;color:#F4F4F5;border-left:1px solid rgba(255,255,255,.14);z-index:99990;padding:20px;overflow:auto;transform:translateX(105%);transition:transform .25s}"
-+".gpc2-drawer.open{transform:none} .gpc2-drawer label{display:block;margin:12px 0 4px;font-weight:700;font-size:14px}"
-+".gpc2-drawer input,.gpc2-drawer select,.gpc2-drawer textarea{width:100%;box-sizing:border-box;background:#18181B;color:#F4F4F5;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:11px}"
-+".gpc2-x{width:36px!important;height:36px!important;max-width:36px!important;background:#27272A!important;color:#fff!important;float:right;background:#27272A;color:#fff;border:0;border-radius:8px;width:36px;height:36px;cursor:pointer;font-size:18px}"
++".gpc2-drawer{position:fixed;top:0;right:0;height:100dvh;width:min(460px,95vw);background:#0f172a!important;color:#f8fafc!important;border-left:1px solid rgba(148,163,184,.28)!important;z-index:99999!important;padding:22px;overflow:auto;transform:translateX(105%);transition:transform .22s ease;box-shadow:-16px 0 48px rgba(0,0,0,.55)}"
++".gpc2-drawer.open{transform:none!important} .gpc2-drawer h2{color:#f8fafc!important;margin:0 0 6px} .gpc2-drawer .gpc2-sub{color:#cbd5e1!important} .gpc2-drawer label{display:block;margin:12px 0 4px;font-weight:700;font-size:14px;color:#f1f5f9!important}"
++".gpc2-drawer input,.gpc2-drawer select,.gpc2-drawer textarea{width:100%;box-sizing:border-box;background:#1e293b!important;color:#f8fafc!important;border:1px solid #475569!important;border-radius:10px;padding:11px}"
++"html[data-theme='light'] .gpc2-drawer,html[data-gaia-theme='light'] .gpc2-drawer{background:#ffffff!important;color:#0f172a!important;border-left:1px solid #cbd5e1!important;box-shadow:-12px 0 36px rgba(15,23,42,.16)}"
++"html[data-theme='light'] .gpc2-drawer h2,html[data-gaia-theme='light'] .gpc2-drawer h2,html[data-theme='light'] .gpc2-drawer label,html[data-gaia-theme='light'] .gpc2-drawer label{color:#0f172a!important}"
++"html[data-theme='light'] .gpc2-drawer .gpc2-sub,html[data-gaia-theme='light'] .gpc2-drawer .gpc2-sub{color:#475569!important}"
++"html[data-theme='light'] .gpc2-drawer input,html[data-gaia-theme='light'] .gpc2-drawer input,html[data-theme='light'] .gpc2-drawer select,html[data-gaia-theme='light'] .gpc2-drawer select,html[data-theme='light'] .gpc2-drawer textarea,html[data-gaia-theme='light'] .gpc2-drawer textarea{background:#f8fafc!important;color:#0f172a!important;border:1px solid #94a3b8!important}"
++".gpc2-x{width:36px!important;height:36px!important;max-width:36px!important;background:#334155!important;color:#ffffff!important;float:right;border:0;border-radius:8px;cursor:pointer;font-size:18px;line-height:1}"
 +".gpc2-err{color:#FCA5A5} .gpc2-ok{color:#86EFAC} .gpc2-list{margin:8px 0;padding-left:18px;line-height:1.6}"
 +"body.gpc2-dense #gpc-panel{display:none!important} body.gpc2-dense section{padding-top:28px!important;padding-bottom:28px!important}"
 +"body.gpc2-dense .hero,body.gpc2-dense [class*=hero]{min-height:0!important}"
@@ -446,38 +453,58 @@ function quotaFix(){var w=document.createTreeWalker(document.body,NodeFilter.SHO
 function headerFix(){document.body.classList.add('gpc2-dense');qa('a,button').forEach(function(el){var t=(el.textContent||'').trim();var al=(el.getAttribute('aria-label')||'').toLowerCase();
 if(t==='←'||t==='‹'||al.indexOf('voltar')>=0)el.classList.add('gpc2-back');
 if(t==='☰'||al.indexOf('menu')>=0){el.classList.add('gpc2-burger');if(!el.dataset.gpc2){el.dataset.gpc2='1';el.setAttribute('aria-expanded','false');el.addEventListener('click',function(ev){var nav=q('header nav')||q('nav');if(!nav)return;var closed=nav.classList.toggle('gpc2-navclosed');el.setAttribute('aria-expanded',String(!closed));ev.stopPropagation()});document.addEventListener('click',function(ev){var nav=q('header nav')||q('nav');if(nav&&!nav.contains(ev.target)&&ev.target!==el){nav.classList.add('gpc2-navclosed');el.setAttribute('aria-expanded','false')}})}}})}
-function api(p,opt){return fetch(p,Object.assign({credentials:'same-origin',headers:Object.assign({'Content-Type':'application/json'},(function(){try{var t=sessionStorage.getItem('gaia_session_token');return t?{Authorization:'Bearer '+t}:{}}catch(e){return{}}})())},opt||{})).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error((j&&(j.message||j.error||j.reason))||('HTTP '+r.status));return j})})}
+function _tok(){try{return sessionStorage.getItem('gaia_session_token')||localStorage.getItem('gaia_token')||localStorage.getItem('gaia_session')||''}catch(e){return ''}}
+function api(p,opt){var t=_tok();var hdrs=Object.assign({'Content-Type':'application/json'},t?{Authorization:'Bearer '+t}:{},(opt&&opt.headers)||{});var o=Object.assign({credentials:'include'},opt||{},{headers:hdrs});return fetch(p,o).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error((j&&(j.message||j.error||j.reason))||('HTTP '+r.status));return j})})}
 function drawer(){if(q('#gpc2-drawer'))return q('#gpc2-drawer');var d=document.createElement('aside');d.id='gpc2-drawer';d.className='gpc2 gpc2-drawer';d.setAttribute('aria-label','Novo pedido');
-d.innerHTML='<button class="gpc2-x" aria-label="Fechar">×</button><h2>Novo pedido</h2><p class="gpc2-sub">Conte o que você precisa. O pedido é criado na sua conta e aparece em Meus pedidos/projetos com status.</p>'
+d.innerHTML='<button type="button" class="gpc2-x" aria-label="Fechar">×</button><h2>Novo pedido / projeto</h2><p class="gpc2-sub">Conte o que você precisa. O pedido é criado na sua conta e aparece em Meus pedidos/projetos com status.</p>'
 +'<form id="gpc2-form"><label>Tipo de serviço</label><select name="tipo"><option>Marketing e conteúdo</option><option>Site, loja ou landing page</option><option>Automação e IA</option><option>Documento e design</option><option>GAIA TAX / fiscal</option><option>Outro</option></select>'
 +'<label>Título do pedido</label><input name="titulo" required maxlength="120" placeholder="Ex.: Landing page da campanha de janeiro">'
-+'<label>Descrição / briefing</label><textarea name="descricao" required rows="6" placeholder="Objetivo, público, referências, o que já existe..."></textarea>'
++'<label>Descrição / briefing</label><textarea name="descricao" required rows="5" placeholder="Objetivo, público, referências, o que já existe..."></textarea>'
 +'<label>Prazo desejado</label><input name="prazo" type="date"><label>Faixa de investimento (opcional)</label><select name="investimento"><option value="">A definir</option><option>Até R$ 500</option><option>R$ 500–2.000</option><option>R$ 2.000–5.000</option><option>Acima de R$ 5.000</option></select>'
 +'<label>Anexos (opcional, enviados no briefing do pedido)</label><input name="anexos" type="file" multiple>'
-+'<p id="gpc2-msg" role="status"></p><button class="gpc2-btn" type="submit" style="width:100%">Criar pedido</button></form>';
++'<p id="gpc2-msg" role="status" style="margin:10px 0;font-size:13.5px;line-height:1.45;"></p><button class="gpc2-btn" type="submit" style="width:100%">Criar pedido</button></form>';
 document.body.appendChild(d);q('.gpc2-x',d).onclick=function(){d.classList.remove('open')};
 q('#gpc2-form',d).onsubmit=function(ev){ev.preventDefault();var f=ev.target,msg=q('#gpc2-msg',d);msg.className='';msg.textContent='Criando pedido...';
 var titulo=f.titulo.value.trim(),desc='['+f.tipo.value+'] '+f.descricao.value.trim()+(f.prazo.value?'\nPrazo desejado: '+f.prazo.value:'')+(f.investimento.value?'\nInvestimento: '+f.investimento.value:'');
 try{localStorage.setItem('gpc2-briefing-draft',JSON.stringify({titulo:titulo,descricao:desc}))}catch(e){}
-api('/api/portal/resumo').then(function(r){var projs=(r&&r.projects)||[];var pid=projs.length?(projs[0].id||projs[0].project_id):null;var mk=pid?Promise.resolve(pid):api('/api/portal/workspace',{method:'POST',body:JSON.stringify({kind:'project',title:titulo,description:desc})}).then(function(w){return w.id||w.project_id||(w.item&&w.item.id)});return mk.then(function(pid2){if(!pid2)throw new Error('SEM_PROJETO');return api('/api/portal/chamados',{method:'POST',body:JSON.stringify({project_id:projs[0].id||projs[0].project_id,request_id:(crypto.randomUUID?crypto.randomUUID():'gpc2-'+Date.now()),title:titulo,description:desc})})})})
-.then(function(j){msg.className='gpc2-ok';msg.textContent='Pedido criado com sucesso. Atualizando sua lista...';cliente(true);setTimeout(function(){d.classList.remove('open')},3000)})
-.catch(function(e){msg.className='gpc2-err';if(e.message==='SEM_PROJETO')msg.innerHTML='Seu briefing ficou salvo neste navegador. Para criar o pedido é preciso um projeto/assinatura ativa: <a href="/planos">ver planos</a> ou abra um projeto no workspace abaixo e tente de novo.';else if(/401|unauthor|login|sess/i.test(e.message))msg.innerHTML='Entre na sua conta para criar o pedido. Seu briefing ficou salvo. <a href="/cliente.html">Entrar / criar conta</a>';else msg.textContent='Não foi possível criar agora: '+e.message+'. Seu briefing foi mantido.'})};
+api('/api/portal/resumo').then(function(r){
+  var rd=(r&&r.data)?r.data:(r||{});
+  var projs=Array.isArray(rd.projects)?rd.projects:(Array.isArray(r&&r.projects)?r.projects:[]);
+  var pid=projs.length?(projs[0].id||projs[0].project_id):null;
+  var mk=pid?Promise.resolve(pid):api('/api/portal/workspace',{method:'POST',body:JSON.stringify({kind:'project',title:titulo,description:desc})}).then(function(w){
+    var wd=(w&&w.data)?w.data:(w||{});
+    return wd.id||wd.project_id||(w&&w.item&&w.item.id)||null;
+  });
+  return mk.then(function(pid2){
+    if(!pid2)throw new Error('SEM_PROJETO');
+    return api('/api/portal/chamados',{method:'POST',body:JSON.stringify({project_id:pid2,request_id:(crypto.randomUUID?crypto.randomUUID():'gpc2-'+Date.now()),title:titulo,description:desc})});
+  });
+})
+.then(function(){msg.className='gpc2-ok';msg.textContent='Pedido criado com sucesso! Atualizando sua lista...';cliente(true);setTimeout(function(){d.classList.remove('open')},2200)})
+.catch(function(e){msg.className='gpc2-err';var em=String((e&&e.message)||e||'erro');if(/401|unauthor|login|sess/i.test(em)){msg.innerHTML='Entre na sua conta para criar o pedido. Seu briefing ficou salvo. <a href="/cliente.html">Entrar / criar conta</a>';}else{msg.innerHTML='Seu briefing foi salvo com segurança neste navegador ('+esc(em)+'). Para executar imediatamente um app/vídeo/projeto agora, abra o <a href="/pandora-one#openhands" style="color:#fbbf24;text-decoration:underline;font-weight:700">OpenHands Studio</a> ou escolha um serviço em <a href="/assinaturas" style="color:#60a5fa;text-decoration:underline;font-weight:700">Planos e Serviços</a>.';}})};
 return d}
-function novoPedidoBtn(){drawer().classList.add('open')}
+function novoPedidoBtn(ev){if(ev&&ev.preventDefault)ev.preventDefault();var d=drawer();d.classList.add('open');var inp=q('input[name="titulo"]',d);if(inp)setTimeout(function(){try{inp.focus()}catch(e){}},80)}
+if(!window.__gpc2Delegated){window.__gpc2Delegated=1;document.addEventListener('click',function(ev){var t=ev.target&&ev.target.closest?ev.target.closest('#gpc2-novo,#gpc2-first,#gpc2-proj'):null;if(t){novoPedidoBtn(ev)}})}
 var clienteStarted=false;
-function cliente(force){if(!/cliente/.test(location.pathname))return;if(clienteStarted&&!force)return;clienteStarted=true;window.__gpc2Cliente=1;document.querySelectorAll('#gpc-panel,#gpc-cliente,section.gpc-panel').forEach(function(e){e.remove()});var sec=q('#gpc2-cliente');
-if(!sec){sec=document.createElement('section');sec.id='gpc2-cliente';sec.className='gpc2 gpc2-sec';var anchor=qa('h1,h2').filter(function(h){return /Sua Gaia hoje|Bem-vindo/.test(h.textContent)})[0];if(anchor&&anchor.parentNode&&anchor.parentNode.parentNode)anchor.parentNode.parentNode.insertBefore(sec,anchor.parentNode);else(q('main')||document.body).appendChild(sec)}
+function cliente(force){if(!/cliente/.test(location.pathname))return;if(clienteStarted&&!force)return;var dash=q('#dashboard');if(dash&&dash.hidden){return}clienteStarted=true;window.__gpc2Cliente=1;document.querySelectorAll('#gpc-panel,#gpc-cliente,section.gpc-panel').forEach(function(e){e.remove()});var sec=q('#gpc2-cliente');
+if(!sec){sec=document.createElement('section');sec.id='gpc2-cliente';sec.className='gpc2 gpc2-sec';if(dash){dash.insertBefore(sec,dash.firstChild)}else{(q('main')||document.body).appendChild(sec)}}else if(dash&&sec.parentElement!==dash){dash.insertBefore(sec,dash.firstChild)}
 sec.innerHTML='<h2>Sua Gaia hoje</h2><div class="gpc2-skel" aria-label="Carregando"></div>';
 Promise.allSettled([api('/api/portal/resumo'),api('/api/portal/pedidos'),api('/api/portal/workspace')]).then(function(res){
 var resumo=res[0].status==='fulfilled'?(res[0].value&&res[0].value.data?res[0].value.data:res[0].value):null;var pedidos=res[1].status==='fulfilled'?((res[1].value&&res[1].value.data)||res[1].value.orders||res[1].value.pedidos||[]):[];if(!Array.isArray(pedidos))pedidos=[];var ws=res[2].status==='fulfilled'?(res[2].value&&res[2].value.data?res[2].value.data:res[2].value):null;
-if(!resumo){sec.innerHTML='<h2>Sua Gaia hoje</h2><p class="gpc2-sub">Entre para ver plano, quota, pedidos e projetos reais da sua conta.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="gpc2-btn" id="gpc2-novo">+ Novo pedido</button><a class="gpc2-btn gpc2-btn2" href="/cadastro.html">Criar conta</a><a class="gpc2-btn gpc2-btn2" href="/planos">Planos</a></div>';q('#gpc2-novo',sec).onclick=novoPedidoBtn;return}
+if(!resumo){sec.innerHTML='<h2>Sua Gaia hoje</h2><p class="gpc2-sub">Entre para ver plano, quota, pedidos e projetos reais da sua conta.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="gpc2-btn" id="gpc2-novo">+ Novo pedido</button><a class="gpc2-btn gpc2-btn2" href="/cadastro.html">Criar conta</a><a class="gpc2-btn gpc2-btn2" href="/planos">Planos</a></div>';return}
 var plan=(resumo.plan_sku||resumo.plan||resumo.plano||resumo.tier||'FREE');var quota=resumo.quota||resumo.usage||{};var projs=resumo.projects||[];
-sec.innerHTML='<h2>Sua Gaia hoje <span class="gpc2-badge">'+esc(String(plan).toUpperCase())+'</span></h2>'
+var emptyPedidos='<div class="gpc2-empty"><b>Nenhum pedido ainda.</b><button type="button" class="gpc2-btn" id="gpc2-first">Fazer meu primeiro pedido</button></div>';
+var emptyProjs='<div class="gpc2-empty"><b>Nenhum projeto ainda.</b><button type="button" class="gpc2-btn gpc2-btn2" id="gpc2-proj">Abrir novo projeto/chamado</button></div>';
+var bottomHtml=(!pedidos.length&&!projs.length)
+  ?('<div class="gpc2-empty-grid">'+emptyPedidos+emptyProjs+'</div>')
+  :((pedidos.length?'<h3>Meus pedidos</h3><ul class="gpc2-list">'+pedidos.slice(0,8).map(function(o){return '<li><b>'+esc(o.title||o.sku||o.order_ref||'Pedido')+'</b> — '+esc(o.status||'registrado')+'</li>'}).join('')+'</ul>':emptyPedidos)
+   +(projs.length?'<h3>Projetos</h3><ul class="gpc2-list">'+projs.slice(0,8).map(function(p){return '<li>'+esc(p.name||p.title||p.id)+'</li>'}).join('')+'</ul>':'<div style="margin-top:10px">'+emptyProjs+'</div>'));
+sec.innerHTML='<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px"><h2>Sua Gaia hoje <span class="gpc2-badge">'+esc(String(plan).toUpperCase())+'</span></h2>'
++'<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="gpc2-btn" id="gpc2-novo">+ Novo pedido</button><a class="gpc2-btn gpc2-btn2" href="/pandora-one">Nemesis / Pandora One</a><a class="gpc2-btn gpc2-btn2" href="/tax">GAIA TAX</a><a class="gpc2-btn gpc2-btn2" href="/assinaturas">Planos e upgrade</a></div></div>'
 +'<div class="gpc2-kpis"><div class="gpc2-kpi"><span>Plano</span><b>'+esc(plan)+'</b></div><div class="gpc2-kpi"><span>Quota</span><b>'+esc(quota.remaining!=null?quota.remaining+' restantes':(quota.limit!=null?quota.limit+'/dia':'ver plano'))+'</b></div><div class="gpc2-kpi"><span>Pedidos</span><b>'+pedidos.length+'</b></div><div class="gpc2-kpi"><span>Projetos</span><b>'+projs.length+'</b></div></div>'
-+'<div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"><button class="gpc2-btn" id="gpc2-novo">+ Novo pedido</button><a class="gpc2-btn gpc2-btn2" href="/pandora-one">Nemesis / Pandora One</a><a class="gpc2-btn gpc2-btn2" href="/tax">GAIA TAX</a><a class="gpc2-btn gpc2-btn2" href="/planos">Planos e upgrade</a></div>'
-+(pedidos.length?'<h3>Meus pedidos</h3><ul class="gpc2-list">'+pedidos.slice(0,8).map(function(o){return '<li><b>'+esc(o.title||o.sku||o.order_ref||'Pedido')+'</b> — '+esc(o.status||'registrado')+'</li>'}).join('')+'</ul>':'<div class="gpc2-empty"><b>Nenhum pedido ainda.</b><br><button class="gpc2-btn" id="gpc2-first" style="margin-top:10px">Fazer meu primeiro pedido</button></div>')
-+(projs.length?'<h3>Projetos</h3><ul class="gpc2-list">'+projs.slice(0,8).map(function(p){return '<li>'+esc(p.name||p.title||p.id)+'</li>'}).join('')+'</ul>':'<div class="gpc2-empty" style="margin-top:10px"><b>Nenhum projeto ainda.</b><br><button class="gpc2-btn gpc2-btn2" id="gpc2-proj" style="margin-top:10px">Abrir novo projeto/chamado</button></div>');
-q('#gpc2-novo',sec).onclick=novoPedidoBtn;var f=q('#gpc2-first',sec);if(f)f.onclick=novoPedidoBtn;var pj=q('#gpc2-proj',sec);if(pj)pj.onclick=novoPedidoBtn})}
++bottomHtml;
+})}
+try{var _dObs=document.getElementById('dashboard');if(_dObs&&typeof MutationObserver!=='undefined'){new MutationObserver(function(){if(!_dObs.hidden)cliente(true)}).observe(_dObs,{attributes:true,attributeFilter:['hidden']})}}catch(e){}
 function workspace(){if(!/pandora-one/.test(location.pathname)||q('#gpc2-ws'))return;var b=document.createElement('button');b.id='gpc2-ws';b.className='gpc2-btn';b.textContent='Workspace: arquivos e projetos';b.style.cssText='position:fixed;right:16px;bottom:86px;z-index:99980';b.onclick=function(){var d=drawer();d.classList.add('open')};document.body.appendChild(b)}
 function palette(){if(q('#gpc2-pal'))return;var p=document.createElement('div');p.id='gpc2-pal';p.className='gpc2 gpc2-palette';p.innerHTML='<div class="gpc2-palbox"><input placeholder="Buscar módulo... (Esc fecha)" aria-label="Buscar módulo"><a href="/">Início</a><a href="/planos">Serviços e planos</a><a href="/tax">GAIA TAX</a><a href="/pandora-one">Pandora One</a><a href="/cliente.html">Área do cliente</a><a href="/cadastro.html">Criar conta</a></div>';document.body.appendChild(p);
 document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();p.classList.add('open');q('input',p).focus()}if(e.key==='Escape'){p.classList.remove('open');var d=q('#gpc2-drawer');if(d)d.classList.remove('open')}});
@@ -487,14 +514,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 var tries=0,iv=setInterval(function(){tries++;headerFix();quotaFix();planos();workspace();if(tries>16)clearInterval(iv)},3000);
 })();
 
-/* gpc3 roteamento pagamento por idioma 20261215 */
-(function(){if(window.__gpc3)return;window.__gpc3=1;
-function isEN(){var l=(document.documentElement.lang||'').toLowerCase();if(l.indexOf('en')===0)return true;var b=[].slice.call(document.querySelectorAll('button')).filter(function(x){return x.textContent.trim()==='EN'})[0];return !!(b&&(b.getAttribute('aria-pressed')==='true'||b.classList.contains('active')))}
-var USD={'R$ 39,90':'US$ 9.90','R$ 79,90':'US$ 29.90','R$ 149,90':'US$ 79.90','R$ 0,00':'US$ 0.00'};
-var ENQ=[['Developer Core & Antigravity: 10 included calls (project mode)','Developer Core & Antigravity: 50 calls/day (project mode)'],['Developer Core & Antigravity: 10 included calls (project/code mode)','Developer Core & Antigravity: 150 calls/day (project/code mode)'],['Developer Core & Antigravity: 300 calls/day + robust code & attachments','Developer Core & Antigravity: 400 calls/day + robust code & attachments'],['10 trial calls','50 calls/day'],['300 calls/day • Robust mode + attachments','400 calls/day • Robust mode + attachments']];
-function apply(){if(!isEN())return;var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while(n=w.nextNode()){var v=n.nodeValue;Object.keys(USD).forEach(function(k){if(v.indexOf(k)>=0)v=v.split(k).join(USD[k])});ENQ.forEach(function(p){if(v.indexOf(p[0])>=0)v=v.split(p[0]).join(p[1])});if(v!==n.nodeValue)n.nodeValue=v}
-[].slice.call(document.querySelectorAll('button,a')).forEach(function(el){var t=(el.textContent||'').trim();if(/Proceed to checkout|Assinar|Checkout/i.test(t)&&!el.dataset.gpc3){el.dataset.gpc3='1';el.textContent='USD checkout coming soon — request a quote';el.setAttribute('aria-disabled','true');if(el.tagName==='BUTTON')el.disabled=true;else{el.removeAttribute('href');el.style.pointerEvents='none';el.style.opacity='.65'}}})}
-var iv=setInterval(apply,3000);setTimeout(function(){clearInterval(iv)},20000);apply();})();
+/* gpc3 retired: canonical Stripe EN & Mercado Pago PT buttons preserved without disabling checkout */
 (function(){var s=document.createElement('style');s.textContent='.gpc2-btn{width:auto!important;max-width:320px;padding:9px 18px!important;font-size:14px!important} .gpc2-empty .gpc2-btn{display:inline-block!important} #gpc2-cliente .gpc2-btn{flex:0 1 auto} @media(max-width:480px){.gpc2-btn{max-width:100%}}';document.head.appendChild(s)})();
 
 /* Gaia login/sessao guard 2026-12-15: um unico painel Sua Gaia hoje; sem Google logado; sem dashboard no cadastro. Aditivo, nao altera render existente. */

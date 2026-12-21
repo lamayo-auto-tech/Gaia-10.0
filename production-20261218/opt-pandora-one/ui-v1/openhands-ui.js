@@ -1,6 +1,6 @@
-/* Pandora One — OpenHands Full-Page Workspace + Windows .exe & Avatar Video Studio (v4 - 2026-12-20)
+/* Pandora One — OpenHands Full-Page Workspace + Windows .exe & Avatar Video Studio (v5 - 2026-12-20)
  * Fixed left-sidebar item (#nav-openhands) + full-page workspace (#openhands-page)
- * External CSP 'self' · PT-BR & EN · Dark & Light high-contrast · Mobile/Tablet/Desktop responsive */
+ * Smart filter pills + live search + pagination (6/page) · External CSP 'self' · PT-BR & EN · Dark & Light */
 (function () {
   'use strict';
 
@@ -104,12 +104,20 @@
       '.oh-tab:hover{opacity:1;}\n' +
       '.oh-tab.is-active{border-bottom-color:#f59e0b;opacity:1;color:#fbbf24;background:rgba(245,158,11,.08);}\n' +
       'html[data-theme="light"] .oh-tab.is-active,html[data-gaia-theme="light"] .oh-tab.is-active{color:#b45309;border-bottom-color:#d97706;background:#fffbeb;}\n' +
-      '.oh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;}\n' +
+      '.oh-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}\n' +
+      '@media(max-width:1080px){.oh-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}\n' +
+      '.oh-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,.55);border:1px solid rgba(148,163,184,.22);}\n' +
+      'html[data-theme="light"] .oh-toolbar,html[data-gaia-theme="light"] .oh-toolbar{background:#f8fafc;border-color:#cbd5e1;}\n' +
+      '.oh-ftab{padding:6px 12px;border-radius:999px;font:700 12px system-ui;background:#1e293b;color:#e2e8f0;border:1px solid rgba(148,163,184,.34);cursor:pointer;}\n' +
+      '.oh-ftab.is-active{background:#f59e0b;color:#0b1120;border-color:#f59e0b;}\n' +
+      'html[data-theme="light"] .oh-ftab,html[data-gaia-theme="light"] .oh-ftab{background:#ffffff;color:#0f172a;border-color:#cbd5e1;}\n' +
+      'html[data-theme="light"] .oh-ftab.is-active,html[data-gaia-theme="light"] .oh-ftab.is-active{background:#2563eb;color:#ffffff;border-color:#2563eb;}\n' +
+      '.oh-pager{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(148,163,184,.22);}\n' +
       '.oh-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;}\n' +
       '.oh-card{border:1px solid rgba(148,163,184,.28);border-radius:16px;padding:16px 18px;background:rgba(15,23,42,.86);color:#f1f5f9;display:flex;flex-direction:column;gap:9px;transition:border-color .18s,box-shadow .18s;}\n' +
       '.oh-card:hover{border-color:rgba(56,189,248,.48);}\n' +
       'html[data-theme="light"] .oh-card,html[data-gaia-theme="light"] .oh-card{background:#ffffff;color:#0f172a;border-color:#cbd5e1;box-shadow:0 2px 12px rgba(15,23,42,.05);}\n' +
-      '.oh-thumb-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:11px;overflow:hidden;background:#020617;border:1px solid rgba(56,189,248,.28);display:flex;align-items:center;justify-content:center;}\n' +
+      '.oh-thumb-wrap{position:relative;width:100%;aspect-ratio:16/9;max-height:175px;border-radius:11px;overflow:hidden;background:#020617;border:1px solid rgba(56,189,248,.28);display:flex;align-items:center;justify-content:center;}\n' +
       '.oh-thumb-img{width:100%;height:100%;object-fit:contain;background:#020617;display:block;}\n' +
       '.oh-thumb-pill{position:absolute;bottom:8px;right:8px;background:rgba(2,6,23,.82);color:#f8fafc;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid rgba(56,189,248,.45);}\n' +
       '.oh-detail-grid{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px;align-items:start;}\n' +
@@ -180,8 +188,15 @@
   var state = {
     open: false, tab: 'projects', runs: [], quota: null, selected: null,
     previewFile: null, videoData: null, videoPlayErr: '', customAvatarB64: '',
-    includeArchived: false, pollTimer: null, prevWelcomeHidden: false, prevConvHidden: true
+    includeArchived: false, pollTimer: null, prevWelcomeHidden: false, prevConvHidden: true,
+    filter: 'all', search: '', page: 1, pageSize: 6
   };
+
+  function runCat(r) {
+    if (r.kind === 'video') return 'video';
+    if (r.exe_info && r.exe_info.available) return 'exe';
+    return 'code';
+  }
 
   function stopPoll() {
     if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
@@ -364,7 +379,35 @@
       var bVid = document.getElementById('oh-empty-vid');
       if (bVid) bVid.addEventListener('click', function () { setTab('video'); });
     } else {
-      box.innerHTML = hdr + '<div class="oh-grid">' + state.runs.map(function (r) {
+      var cAll = state.runs.length;
+      var cExe = state.runs.filter(function (r) { return runCat(r) === 'exe'; }).length;
+      var cVid = state.runs.filter(function (r) { return runCat(r) === 'video'; }).length;
+      var cCod = state.runs.filter(function (r) { return runCat(r) === 'code'; }).length;
+      var sq = String(state.search || '').trim().toLowerCase();
+      var filt = state.runs.filter(function (r) {
+        if (state.filter !== 'all' && runCat(r) !== state.filter) return false;
+        if (sq && ((r.project || '') + ' ' + (r.prompt || '') + ' ' + (r.model || '')).toLowerCase().indexOf(sq) === -1) return false;
+        return true;
+      });
+      var totalP = Math.max(1, Math.ceil(filt.length / state.pageSize));
+      if (state.page > totalP) state.page = totalP;
+      if (state.page < 1) state.page = 1;
+      var shown = filt.slice((state.page - 1) * state.pageSize, state.page * state.pageSize);
+      var tbHtml = '<div class="oh-toolbar">' +
+        '<div class="oh-row">' +
+        '<button type="button" class="oh-ftab' + (state.filter === 'all' ? ' is-active' : '') + '" data-oh-filter="all">' + T('Todos', 'All') + ' (' + cAll + ')</button>' +
+        '<button type="button" class="oh-ftab' + (state.filter === 'exe' ? ' is-active' : '') + '" data-oh-filter="exe">🖥 ' + T('Apps .exe', '.exe Apps') + ' (' + cExe + ')</button>' +
+        '<button type="button" class="oh-ftab' + (state.filter === 'video' ? ' is-active' : '') + '" data-oh-filter="video">🎬 ' + T('Vídeos', 'Videos') + ' (' + cVid + ')</button>' +
+        '<button type="button" class="oh-ftab' + (state.filter === 'code' ? ' is-active' : '') + '" data-oh-filter="code">💻 ' + T('Código', 'Code') + ' (' + cCod + ')</button>' +
+        '</div>' +
+        '<input id="oh-search" type="text" value="' + esc(state.search) + '" style="width:min(260px,100%);margin:0;padding:7px 11px;" placeholder="' + esc(T('Buscar projeto...', 'Search project...')) + '">' +
+        '</div>';
+      var pagerHtml = totalP > 1
+        ? ('<div class="oh-pager"><span class="oh-muted">' + T('Página ', 'Page ') + state.page + ' / ' + totalP + ' (' + filt.length + ' ' + T('itens', 'items') + ')</span>' +
+          '<div class="oh-row"><button type="button" class="oh-btn-sec" id="oh-prev"' + (state.page <= 1 ? ' disabled' : '') + '>← ' + T('Anterior', 'Previous') + '</button>' +
+          '<button type="button" class="oh-btn-sec" id="oh-next"' + (state.page >= totalP ? ' disabled' : '') + '>' + T('Próximo', 'Next') + ' →</button></div></div>')
+        : '';
+      box.innerHTML = hdr + tbHtml + (!shown.length ? ('<div class="oh-empty">' + T('Nenhum projeto encontrado neste filtro.', 'No projects match this filter.') + '</div>') : ('<div class="oh-grid">' + shown.map(function (r) {
         var bCls = r.status === 'passed' ? 'oh-b-ok' : (r.status === 'running' ? 'oh-b-warn' : 'oh-b-fail');
         var fCnt = (r.files_changed || []).length;
         var ei = r.exe_info || {};
@@ -385,15 +428,15 @@
             (vi.available ? '<button type="button" class="oh-btn-exe" data-oh-mp4="' + esc(r.run_id) + '">⬇ ' + T('Baixar MP4', 'Download MP4') + '</button>' : '');
         } else {
           primaryBtn = (ei.available
-              ? '<button type="button" class="oh-btn-exe" data-oh-exe="' + esc(r.run_id) + '">⬇ ' + T('Baixar executável (.exe)', 'Download executable (.exe)') + '</button>'
+              ? '<button type="button" class="oh-btn-exe" data-oh-exe="' + esc(r.run_id) + '">⬇ ' + T('Baixar .exe', 'Download .exe') + '</button>'
               : '') +
-            '<button type="button" class="' + (ei.available ? 'oh-btn-sec' : 'oh-btn') + '" data-oh-open="' + esc(r.run_id) + '">' + T('Código-fonte & Detalhes', 'Source code & Details') + '</button>' +
-            '<button type="button" class="oh-btn-sec" data-oh-zip="' + esc(r.run_id) + '">' + T('Baixar ZIP', 'Download ZIP') + '</button>';
+            '<button type="button" class="' + (ei.available ? 'oh-btn-sec' : 'oh-btn') + '" data-oh-open="' + esc(r.run_id) + '">' + T('Detalhes', 'Details') + '</button>' +
+            '<button type="button" class="oh-btn-sec" data-oh-zip="' + esc(r.run_id) + '">ZIP</button>';
         }
         return '<div class="oh-card">' +
           thumbHtml +
           '<div class="oh-row" style="justify-content:space-between;">' +
-          '<div class="oh-row"><strong style="font-size:15px;">' + esc(r.project || 'projeto') + '</strong> <span class="oh-badge ' + bCls + '">' + esc(r.status || '?') + '</span> ' + exeBadgeHtml(r) + '</div>' +
+          '<div class="oh-row"><strong style="font-size:14.5px;word-break:break-word;">' + esc(r.project || 'projeto') + '</strong> <span class="oh-badge ' + bCls + '">' + esc(r.status || '?') + '</span> ' + exeBadgeHtml(r) + '</div>' +
           '<span class="oh-muted">' + esc(fmtDate(r.at)) + '</span>' +
           '</div>' +
           '<div class="oh-muted">' +
@@ -405,7 +448,22 @@
           primaryBtn +
           '<button type="button" class="oh-btn-sec" data-oh-rerun="' + esc(r.run_id) + '">' + T('Nova versão', 'Re-run') + '</button>' +
           '</div></div>';
-      }).join('') + '</div>';
+      }).join('') + '</div>')) + pagerHtml;
+      box.querySelectorAll('[data-oh-filter]').forEach(function (fb) {
+        fb.addEventListener('click', function () { state.filter = fb.getAttribute('data-oh-filter') || 'all'; state.page = 1; renderProjectList(); });
+      });
+      var ohs = document.getElementById('oh-search');
+      if (ohs) {
+        ohs.addEventListener('input', function () {
+          state.search = ohs.value; state.page = 1;
+          var pos = ohs.selectionStart || ohs.value.length;
+          renderProjectList();
+          var ohs2 = document.getElementById('oh-search');
+          if (ohs2) { ohs2.focus(); try { ohs2.setSelectionRange(pos, pos); } catch (_) {} }
+        });
+      }
+      var bp = document.getElementById('oh-prev'); if (bp) bp.addEventListener('click', function () { if (state.page > 1) { state.page--; renderProjectList(); } });
+      var bn = document.getElementById('oh-next'); if (bn) bn.addEventListener('click', function () { if (state.page < totalP) { state.page++; renderProjectList(); } });
     }
 
     var bRef = document.getElementById('oh-list-refresh');

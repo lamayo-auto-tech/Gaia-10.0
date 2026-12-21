@@ -210,6 +210,162 @@ def _scan_sources_for_exe(files: list[dict[str, str]]) -> tuple[bool, list[str]]
     return (len(findings) == 0), sorted(set(findings))
 
 
+def _check_python_static_quality(files: list[dict[str, str]]) -> list[str]:
+    """Static syntax + AST scope/undefined-name analyzer.
+    Catches NameError (e.g. undefined `dados`) and SyntaxError BEFORE saving or building .exe."""
+    import builtins as _bi
+
+    builtin_names = set(dir(_bi)) | {"__file__", "__name__", "__doc__", "__package__", "__spec__", "__annotations__"}
+    errors: list[str] = []
+
+    def _collect_target(node: ast.AST, out: set[str]) -> None:
+        if isinstance(node, ast.Name):
+            out.add(node.id)
+        elif isinstance(node, (ast.Tuple, ast.List)):
+            for elt in node.elts:
+                _collect_target(elt, out)
+        elif isinstance(node, ast.Starred):
+            _collect_target(node.value, out)
+
+    def _collect_block_defs(stmts: list[ast.stmt], out: set[str]) -> None:
+        for st in stmts:
+            if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                out.add(st.name)
+            elif isinstance(st, ast.Import):
+                for a in st.names:
+                    out.add((a.asname or a.name.split(".")[0]))
+            elif isinstance(st, ast.ImportFrom):
+                for a in st.names:
+                    if a.name != "*":
+                        out.add(a.asname or a.name)
+            elif isinstance(st, ast.Assign):
+                for t in st.targets:
+                    _collect_target(t, out)
+            elif isinstance(st, (ast.AnnAssign, ast.AugAssign)):
+                _collect_target(st.target, out)
+            elif isinstance(st, (ast.For, ast.AsyncFor)):
+                _collect_target(st.target, out)
+                _collect_block_defs(st.body, out)
+                _collect_block_defs(st.orelse, out)
+            elif isinstance(st, (ast.With, ast.AsyncWith)):
+                for item in st.items:
+                    if item.optional_vars is not None:
+                        _collect_target(item.optional_vars, out)
+                _collect_block_defs(st.body, out)
+            elif isinstance(st, ast.If):
+                _collect_block_defs(st.body, out)
+                _collect_block_defs(st.orelse, out)
+            elif isinstance(st, ast.While):
+                _collect_block_defs(st.body, out)
+                _collect_block_defs(st.orelse, out)
+            elif isinstance(st, ast.Try):
+                _collect_block_defs(st.body, out)
+                for h in st.handlers:
+                    if h.name:
+                        out.add(h.name)
+                    _collect_block_defs(h.body, out)
+                _collect_block_defs(st.orelse, out)
+                _collect_block_defs(st.finalbody, out)
+            elif isinstance(st, (ast.Global, ast.Nonlocal)):
+                for nm in st.names:
+                    out.add(nm)
+
+    def _has_star_import(tree: ast.AST) -> bool:
+        for n in ast.walk(tree):
+            if isinstance(n, ast.ImportFrom) and any(a.name == "*" for a in n.names):
+                return True
+        return False
+
+    def _check_node(node: ast.AST, visible: set[str], path: str) -> None:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for dec in node.decorator_list:
+                _check_node(dec, visible, path)
+            for d in node.args.defaults:
+                _check_node(d, visible, path)
+            for d in node.args.kw_defaults:
+                if d is not None:
+                    _check_node(d, visible, path)
+            local_defs: set[str] = set()
+            for a in (
+                list(node.args.posonlyargs)
+                + list(node.args.args)
+                + list(node.args.kwonlyargs)
+            ):
+                local_defs.add(a.arg)
+            if node.args.vararg:
+                local_defs.add(node.args.vararg.arg)
+            if node.args.kwarg:
+                local_defs.add(node.args.kwarg.arg)
+            _collect_block_defs(node.body, local_defs)
+            inner = visible | local_defs
+            for st in node.body:
+                _check_node(st, inner, path)
+            return
+        if isinstance(node, ast.Lambda):
+            for d in node.args.defaults:
+                _check_node(d, visible, path)
+            local_defs = {a.arg for a in list(node.args.posonlyargs) + list(node.args.args) + list(node.args.kwonlyargs)}
+            if node.args.vararg:
+                local_defs.add(node.args.vararg.arg)
+            if node.args.kwarg:
+                local_defs.add(node.args.kwarg.arg)
+            _check_node(node.body, visible | local_defs, path)
+            return
+        if isinstance(node, ast.ClassDef):
+            for dec in node.decorator_list:
+                _check_node(dec, visible, path)
+            for b in node.bases:
+                _check_node(b, visible, path)
+            cls_defs: set[str] = set()
+            _collect_block_defs(node.body, cls_defs)
+            inner = visible | cls_defs
+            for st in node.body:
+                _check_node(st, inner, path)
+            return
+        if isinstance(node, (ast.ListComp, ast.SetComp, ast.GeneratorExp, ast.DictComp)):
+            comp_scope = set(visible)
+            for gen in node.generators:
+                _check_node(gen.iter, comp_scope, path)
+                _collect_target(gen.target, comp_scope)
+                for cond in gen.ifs:
+                    _check_node(cond, comp_scope, path)
+            if isinstance(node, ast.DictComp):
+                _check_node(node.key, comp_scope, path)
+                _check_node(node.value, comp_scope, path)
+            else:
+                _check_node(node.elt, comp_scope, path)
+            return
+        if isinstance(node, ast.NamedExpr):
+            _check_node(node.value, visible, path)
+            visible.add(node.target.id)
+            return
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
+            if node.id not in visible:
+                errors.append(f"{path}:{getattr(node, 'lineno', 0)}: NameError: name '{node.id}' is not defined")
+            return
+        for child in ast.iter_child_nodes(node):
+            _check_node(child, visible, path)
+
+    for item in files:
+        p = str(item.get("path") or "")
+        if not p.lower().endswith(".py"):
+            continue
+        content = str(item.get("content") or "")
+        try:
+            compile(content, p, "exec")
+            tree = ast.parse(content, filename=p)
+        except SyntaxError as exc:
+            errors.append(f"{p}:{exc.lineno or 0}: SyntaxError: {exc.msg}")
+            continue
+        if _has_star_import(tree):
+            continue
+        mod_defs: set[str] = set(builtin_names)
+        _collect_block_defs(tree.body, mod_defs)
+        for st in tree.body:
+            _check_node(st, mod_defs, p)
+    return sorted(set(errors))[:25]
+
+
 def _should_auto_build_exe(prompt: str, explicit_flag: Any) -> bool:
     if explicit_flag is True:
         return True
@@ -519,23 +675,90 @@ def _execute_exe_build_bg(run_id: str) -> None:
         return
 
     entry_point = non_test[0] if non_test else py_files[0]
-    code, resp = _call_a10("/build/exe", {
-        "run_id": run_id,
-        "project": rec.get("project") or "app",
-        "files": files_payload,
-        "entry_point": entry_point,
-        "owner_plan": rec.get("plan") or "free",
-    }, timeout=280)
+    code, resp = 500, {"ok": False, "error": "build_not_started"}
+    for attempt in range(3):
+        code, resp = _call_a10("/build/exe", {
+            "run_id": run_id,
+            "project": rec.get("project") or "app",
+            "files": files_payload,
+            "entry_point": entry_point,
+            "owner_plan": rec.get("plan") or "free",
+        }, timeout=280)
+        if code == 200 and resp.get("ok") and resp.get("exe_b64"):
+            break
+        if code == 422 and resp.get("error") in ("python_runtime_crash", "exe_smoke_failed") and attempt < 2:
+            tb = str(resp.get("traceback") or resp.get("message") or "")[:1600]
+            try:
+                _load_azure_env()
+                heal_sys = (
+                    "Você é o executor OpenHands da GAIA NEMISIS em modo auto-correção de executável Windows. "
+                    "O código Python falhou ao iniciar no Windows. Corrija o erro exato do Traceback e retorne SOMENTE JSON válido: "
+                    '{"plan": "correção aplicada", "files": [{"path": "...", "content": "..."}]}. '
+                    "Use apenas biblioteca padrão Python; PROIBIDO eval/exec/subprocess/ctypes; inicialize todas as variáveis/estado antes de chamar funções de UI."
+                )
+                heal_user = (
+                    f"Projeto: {rec.get('project')}\nEntrypoint: {entry_point}\n"
+                    f"ERRO REAL NO WINDOWS:\n{tb}\n\n"
+                    f"ARQUIVOS ATUAIS:\n{json.dumps(files_payload, ensure_ascii=False)[:9000]}"
+                )
+                h_res = router.route_chat(
+                    user_id=rec.get("user_masked") or "openhands-heal",
+                    plan=rec.get("plan") or "pro",
+                    module="openhands",
+                    requested_mode="openhands",
+                    messages=[{"role": "system", "content": heal_sys}, {"role": "user", "content": heal_user}],
+                    local_fallback=lambda m, o: "",
+                    max_tokens=2600,
+                )
+                fixed = _extract_json(h_res.get("text") or "")
+                new_files = [{"path": str(f.get("path") or ""), "content": str(f.get("content") or "")} for f in (fixed.get("files") or []) if f.get("path")]
+                if not new_files:
+                    break
+                ok_s, _ = _scan_sources_for_exe(new_files)
+                st_errs = _check_python_static_quality(new_files)
+                if not ok_s or st_errs:
+                    continue
+                for nf in new_files:
+                    rel = _validate_rel_path(nf["path"])
+                    dst = (ws / rel).resolve()
+                    if str(dst).startswith(str(ws.resolve()) + os.sep):
+                        dst.parent.mkdir(parents=True, exist_ok=True)
+                        dst.write_text(nf["content"], encoding="utf-8")
+                # Refresh files_payload & rec metadata
+                refreshed = []
+                new_meta = []
+                new_changed = []
+                for rel_s in sorted({str(_validate_rel_path(x["path"])).replace("\\", "/") for x in (files_payload + new_files)}):
+                    fp = (ws / rel_s).resolve()
+                    if fp.exists() and fp.is_file() and str(fp).startswith(str(ws.resolve()) + os.sep):
+                        raw_b = fp.read_bytes()
+                        refreshed.append({"path": rel_s, "content": raw_b.decode("utf-8", errors="replace")})
+                        new_changed.append(rel_s)
+                        new_meta.append({"path": rel_s, "size_bytes": len(raw_b), "sha256": hashlib.sha256(raw_b).hexdigest()[:16]})
+                files_payload = refreshed
+                rec["files_changed"] = new_changed
+                rec["files_meta"] = new_meta
+                subprocess.run(["git", "add", "-A"], cwd=ws, capture_output=True)
+                subprocess.run(["git", "commit", "--allow-empty", "-m", f"fix(openhands): auto-heal Windows runtime crash (attempt {attempt + 1})"], cwd=ws, capture_output=True)
+                sha_h = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ws, capture_output=True, text=True).stdout.strip()
+                if sha_h:
+                    rec["git_commit"] = sha_h
+                rec["tokens"] = int(rec.get("tokens") or 0) + int(h_res.get("tokens_in") or 0) + int(h_res.get("tokens_out") or 0)
+                _save_run(rec)
+                continue
+            except Exception:
+                break
+        break
 
     if code != 200 or not resp.get("ok") or not resp.get("exe_b64"):
         rec["stage"] = "build_failed"
         rec["exe_info"] = {
-            "status": "security_blocked" if code == 422 else "failed",
+            "status": "security_blocked" if (code == 422 and resp.get("error") not in ("python_runtime_crash", "exe_smoke_failed")) else "failed",
             "available": False,
             "entry_point": entry_point,
-            "security_scan": "blocked" if code == 422 else "clean",
+            "security_scan": "blocked" if (code == 422 and resp.get("error") not in ("python_runtime_crash", "exe_smoke_failed")) else "clean",
             "defender_status": resp.get("defender_status") or "",
-            "build_log": str(resp.get("build_log") or resp.get("message") or "")[:1800],
+            "build_log": str(resp.get("traceback") or resp.get("build_log") or resp.get("message") or "")[:1800],
             "error": str(resp.get("message") or resp.get("error") or f"build_http_{code}")[:300],
             "downloads": 0,
             "engine": "azure-a10-pyinstaller",
@@ -1123,6 +1346,7 @@ def run_task(
 
     exe_hint = (
         " Suporte `--smoke` em `if __name__ == '__main__':` imprimindo OK e saindo com 0; use apenas biblioteca padrão Python."
+        " Inicialize TODAS as variáveis/estado (preferencialmente encapsuladas em uma classe com `self.dados = []` antes de qualquer `atualizar_tabela()` ou widget) e garanta zero NameError/variável indefinida."
         " PROIBIDO usar eval(), exec(), compile(), __import__(), subprocess, os.system ou ctypes (o scanner de segurança bloqueia; em calculadoras use lógica aritmética direta ou ast.parse seguro)."
         if want_exe else ""
     )
@@ -1187,6 +1411,34 @@ def run_task(
                 res["cost_usd"] += _fix_res["cost_usd"]
             except Exception:
                 pass
+
+    # Static AST undefined-name / SyntaxError verification with up to 2 automatic GPT-4o repair retries
+    for _st_try in range(2):
+        _cand_files = [{"path": str(f.get("path") or ""), "content": str(f.get("content") or "")} for f in (parsed.get("files") or [])]
+        _st_errs = _check_python_static_quality(_cand_files)
+        if not _st_errs:
+            break
+        _st_fix = router.route_chat(
+            user_id=user_id,
+            plan=norm_plan,
+            module="openhands",
+            requested_mode="openhands",
+            messages=[
+                {"role": "system", "content": sys_msg},
+                {"role": "user", "content": prompt},
+                {"role": "assistant", "content": json.dumps(parsed, ensure_ascii=False)[:4200]},
+                {"role": "user", "content": "ERROS ESTÁTICOS DETECTADOS ANTES DO BUILD (corrija TODOS para evitar NameError/SyntaxError):\n" + "\n".join(_st_errs) + "\nRetorne SOMENTE o JSON completo corrigido no mesmo formato."},
+            ],
+            local_fallback=lambda m, o: json.dumps(parsed, ensure_ascii=False),
+            max_tokens=2600,
+        )
+        try:
+            parsed = _extract_json(_st_fix["text"])
+            res["tokens_in"] += _st_fix["tokens_in"]
+            res["tokens_out"] += _st_fix["tokens_out"]
+            res["cost_usd"] += _st_fix["cost_usd"]
+        except Exception:
+            break
     changed: list[str] = []
     files_meta: list[dict[str, Any]] = []
     total_bytes = 0

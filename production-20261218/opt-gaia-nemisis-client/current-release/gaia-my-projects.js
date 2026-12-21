@@ -1,6 +1,7 @@
-/* GAIA Área do Cliente — "Meus Projetos / Arquivos Gerados" + .exe & Avatar MP4 Preview (v3 - 2026-12-20)
+/* GAIA Área do Cliente — "Meus Projetos / Arquivos Gerados" + .exe & Avatar MP4 Preview (v5 - 2026-12-20)
  * Mesmo backend OpenHands da Pandora One (zero duplicação de dados)
- * External CSP 'self' · PT-BR & EN · Dark & Light high-contrast · Mobile/Tablet/Desktop responsive */
+ * Full-width 3-col desktop / 2-col tablet / 1-col mobile · Filter pills + Search + Pagination (6/page)
+ * External CSP 'self' · PT-BR & EN · Dark & Light high-contrast */
 (function () {
   'use strict';
   if (window.__GAIA_CLIENT_MY_PROJECTS__) return;
@@ -66,29 +67,46 @@
     var st = document.createElement('style');
     st.id = 'gaia-cmp-css';
     st.textContent =
-      '#gaia-client-my-projects{margin:20px 0;width:100%;max-width:100%;box-sizing:border-box;border-radius:16px;padding:20px 22px;' +
+      'html.gaia-ui .gaia-portal main:has(#dashboard:not([hidden])),html.gaia-ui body.gaia-portal.gaia-dash-open main{display:block!important;width:min(100%,1380px)!important;max-width:1380px!important;}' +
+      'html.gaia-ui .gaia-portal #dashboard{width:100%!important;max-width:100%!important;padding:20px 24px!important;gap:16px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;}' +
+      'html.gaia-ui .gaia-portal #dashboard>#gpc2-cliente,html.gaia-ui .gaia-portal #dashboard>#gaia-client-my-projects,html.gaia-ui .gaia-portal #dashboard>.nx-summary,html.gaia-ui .gaia-portal #dashboard>#lgpd-section{grid-column:1/-1!important;width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;}' +
+      '@media(max-width:820px){html.gaia-ui .gaia-portal #dashboard{grid-template-columns:1fr!important;padding:14px!important;}}' +
+      '#gaia-client-my-projects{grid-column:1/-1!important;margin:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box;border-radius:16px;padding:20px 22px;' +
       'background:#111827!important;color:#f8fafc!important;border:1px solid rgba(148,163,184,.24)!important;box-shadow:0 10px 30px rgba(0,0,0,.32)!important;}' +
       'html[data-theme="light"] #gaia-client-my-projects,html[data-gaia-theme="light"] #gaia-client-my-projects{' +
       'background:#ffffff!important;color:#0f172a!important;border:1px solid #e2e8f0!important;box-shadow:0 6px 24px rgba(15,23,42,.06)!important;}' +
-      '#gaia-client-my-projects .cmp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;}' +
+      '#gaia-client-my-projects .cmp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;}' +
       '#gaia-client-my-projects .cmp-head h2{margin:0;font-size:1.2rem;font-weight:800;color:inherit!important;display:flex;align-items:center;gap:8px;}' +
       '#gaia-client-my-projects .cmp-pill{font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:999px;background:rgba(245,158,11,.14)!important;color:#fbbf24!important;border:1px solid rgba(245,158,11,.42)!important;}' +
       'html[data-theme="light"] #gaia-client-my-projects .cmp-pill,html[data-gaia-theme="light"] #gaia-client-my-projects .cmp-pill{background:#fef3c7!important;color:#92400e!important;border-color:#f59e0b!important;}' +
-      '#gaia-client-my-projects .cmp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}' +
-      '#gaia-client-my-projects .cmp-card{border:1px solid rgba(148,163,184,.22)!important;border-radius:14px;padding:15px 16px;background:#0b1220!important;color:#f1f5f9!important;display:flex;flex-direction:column;gap:8px;}' +
+      '#gaia-client-my-projects .cmp-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,.6);border:1px solid rgba(148,163,184,.2);}' +
+      'html[data-theme="light"] #gaia-client-my-projects .cmp-toolbar,html[data-gaia-theme="light"] #gaia-client-my-projects .cmp-toolbar{background:#f8fafc!important;border-color:#cbd5e1!important;}' +
+      '#gaia-client-my-projects .cmp-filters{display:flex;flex-wrap:wrap;gap:6px;}' +
+      '#gaia-client-my-projects button.cmp-ftab{width:auto!important;min-height:34px!important;margin:0!important;padding:6px 12px!important;border-radius:999px!important;font-size:12px!important;font-weight:700!important;background:#1e293b!important;color:#e2e8f0!important;border:1px solid rgba(148,163,184,.32)!important;cursor:pointer;}' +
+      '#gaia-client-my-projects button.cmp-ftab.is-active{background:#f59e0b!important;color:#090d16!important;border-color:#f59e0b!important;}' +
+      'html[data-theme="light"] #gaia-client-my-projects button.cmp-ftab,html[data-gaia-theme="light"] #gaia-client-my-projects button.cmp-ftab{background:#ffffff!important;color:#0f172a!important;border-color:#cbd5e1!important;}' +
+      'html[data-theme="light"] #gaia-client-my-projects button.cmp-ftab.is-active,html[data-gaia-theme="light"] #gaia-client-my-projects button.cmp-ftab.is-active{background:#2563eb!important;color:#ffffff!important;border-color:#2563eb!important;}' +
+      '#gaia-client-my-projects input#cmp-search{width:min(280px,100%)!important;min-height:36px!important;padding:7px 12px!important;margin:0!important;border-radius:9px!important;font-size:13px!important;background:#0b1220!important;color:#f8fafc!important;border:1px solid rgba(148,163,184,.36)!important;}' +
+      'html[data-theme="light"] #gaia-client-my-projects input#cmp-search,html[data-gaia-theme="light"] #gaia-client-my-projects input#cmp-search{background:#ffffff!important;color:#0f172a!important;border-color:#94a3b8!important;}' +
+      '#gaia-client-my-projects .cmp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}' +
+      '@media(max-width:1023px){#gaia-client-my-projects .cmp-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}' +
+      '@media(max-width:639px){#gaia-client-my-projects .cmp-grid{grid-template-columns:1fr;}}' +
+      '#gaia-client-my-projects .cmp-card{border:1px solid rgba(148,163,184,.22)!important;border-radius:14px;padding:14px 15px;background:#0b1220!important;color:#f1f5f9!important;display:flex;flex-direction:column;gap:8px;min-width:0;}' +
       'html[data-theme="light"] #gaia-client-my-projects .cmp-card,html[data-gaia-theme="light"] #gaia-client-my-projects .cmp-card{background:#f8fafc!important;color:#0f172a!important;border-color:#cbd5e1!important;}' +
-      '#gaia-client-my-projects .cmp-thumb-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#020617;border:1px solid rgba(56,189,248,.28);display:flex;align-items:center;justify-content:center;}' +
+      '#gaia-client-my-projects .cmp-title{font-weight:800;font-size:14.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;}' +
+      '#gaia-client-my-projects .cmp-thumb-wrap{position:relative;width:100%;aspect-ratio:16/9;max-height:175px;border-radius:10px;overflow:hidden;background:#020617;border:1px solid rgba(56,189,248,.28);display:flex;align-items:center;justify-content:center;}' +
       '#gaia-client-my-projects .cmp-thumb-img{width:100%;height:100%;object-fit:contain;background:#020617;display:block;}' +
       '#gaia-client-my-projects .cmp-thumb-pill{position:absolute;bottom:7px;right:7px;background:rgba(2,6,23,.86);color:#f8fafc!important;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid rgba(56,189,248,.45);}' +
-      '#gaia-client-my-projects .cmp-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}' +
-      '#gaia-client-my-projects :is(a.cmp-btn,button.cmp-btn){width:auto!important;background:#f59e0b!important;color:#090d16!important;border:1px solid #f59e0b!important;border-radius:9px;padding:8px 14px!important;font-weight:800!important;font-size:12.5px!important;cursor:pointer;text-decoration:none!important;display:inline-flex!important;align-items:center;gap:5px;line-height:1.25;}' +
+      '#gaia-client-my-projects .cmp-pager{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(148,163,184,.2);}' +
+      '#gaia-client-my-projects .cmp-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;}' +
+      '#gaia-client-my-projects :is(a.cmp-btn,button.cmp-btn){width:auto!important;min-height:36px!important;margin:0!important;background:#f59e0b!important;color:#090d16!important;border:1px solid #f59e0b!important;border-radius:9px;padding:7px 13px!important;font-weight:800!important;font-size:12.5px!important;cursor:pointer;text-decoration:none!important;display:inline-flex!important;align-items:center;gap:5px;line-height:1.25;}' +
       'html[data-theme="light"] #gaia-client-my-projects :is(a.cmp-btn,button.cmp-btn),html[data-gaia-theme="light"] #gaia-client-my-projects :is(a.cmp-btn,button.cmp-btn){background:#2563eb!important;color:#ffffff!important;border-color:#2563eb!important;}' +
-      '#gaia-client-my-projects :is(a.cmp-btn-exe,button.cmp-btn-exe){width:auto!important;background:#10b981!important;color:#052e16!important;border:1px solid #10b981!important;border-radius:9px;padding:8px 14px!important;font-weight:800!important;font-size:12.5px!important;cursor:pointer;text-decoration:none!important;display:inline-flex!important;align-items:center;gap:5px;line-height:1.25;}' +
+      '#gaia-client-my-projects :is(a.cmp-btn-exe,button.cmp-btn-exe){width:auto!important;min-height:36px!important;margin:0!important;background:#10b981!important;color:#052e16!important;border:1px solid #10b981!important;border-radius:9px;padding:7px 13px!important;font-weight:800!important;font-size:12.5px!important;cursor:pointer;text-decoration:none!important;display:inline-flex!important;align-items:center;gap:5px;line-height:1.25;}' +
       'html[data-theme="light"] #gaia-client-my-projects :is(a.cmp-btn-exe,button.cmp-btn-exe),html[data-gaia-theme="light"] #gaia-client-my-projects :is(a.cmp-btn-exe,button.cmp-btn-exe){background:#047857!important;color:#ffffff!important;border-color:#047857!important;}' +
-      '#gaia-client-my-projects :is(a.cmp-btn-vid,button.cmp-btn-vid){width:auto!important;background:#0284c7!important;color:#ffffff!important;border:1px solid #0284c7!important;border-radius:9px;padding:8px 14px!important;font-weight:800!important;font-size:12.5px!important;cursor:pointer;text-decoration:none!important;display:inline-flex!important;align-items:center;gap:5px;line-height:1.25;}' +
-      '#gaia-client-my-projects :is(a.cmp-btn-sec,button.cmp-btn-sec){width:auto!important;background:#1e293b!important;color:#f1f5f9!important;border:1px solid rgba(148,163,184,.4)!important;border-radius:9px;padding:7px 12px!important;font-weight:600!important;font-size:12.5px!important;cursor:pointer;text-decoration:none!important;display:inline-flex!important;align-items:center;gap:5px;line-height:1.25;}' +
+      '#gaia-client-my-projects :is(a.cmp-btn-vid,button.cmp-btn-vid){width:auto!important;min-height:36px!important;margin:0!important;background:#0284c7!important;color:#ffffff!important;border:1px solid #0284c7!important;border-radius:9px;padding:7px 13px!important;font-weight:800!important;font-size:12.5px!important;cursor:pointer;text-decoration:none!important;display:inline-flex!important;align-items:center;gap:5px;line-height:1.25;}' +
+      '#gaia-client-my-projects :is(a.cmp-btn-sec,button.cmp-btn-sec){width:auto!important;min-height:36px!important;margin:0!important;background:#1e293b!important;color:#f1f5f9!important;border:1px solid rgba(148,163,184,.4)!important;border-radius:9px;padding:7px 11px!important;font-weight:600!important;font-size:12px!important;cursor:pointer;text-decoration:none!important;display:inline-flex!important;align-items:center;gap:5px;line-height:1.25;}' +
       'html[data-theme="light"] #gaia-client-my-projects :is(a.cmp-btn-sec,button.cmp-btn-sec),html[data-gaia-theme="light"] #gaia-client-my-projects :is(a.cmp-btn-sec,button.cmp-btn-sec){background:#ffffff!important;color:#0f172a!important;border-color:#cbd5e1!important;}' +
-      '#gaia-client-my-projects button.cmp-btn-danger{width:auto!important;background:rgba(239,68,68,.12)!important;color:#fca5a5!important;border:1px solid rgba(248,113,113,.45)!important;border-radius:9px;padding:7px 12px!important;font-weight:700!important;font-size:12.5px!important;cursor:pointer;line-height:1.25;}' +
+      '#gaia-client-my-projects button.cmp-btn-danger{width:auto!important;min-height:36px!important;margin:0!important;background:rgba(239,68,68,.12)!important;color:#fca5a5!important;border:1px solid rgba(248,113,113,.45)!important;border-radius:9px;padding:7px 11px!important;font-weight:700!important;font-size:12px!important;cursor:pointer;line-height:1.25;}' +
       'html[data-theme="light"] #gaia-client-my-projects button.cmp-btn-danger,html[data-gaia-theme="light"] #gaia-client-my-projects button.cmp-btn-danger{background:#fef2f2!important;color:#b91c1c!important;border-color:#dc2626!important;}' +
       '.cmp-badge{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;text-transform:uppercase;}' +
       '.cmp-ok{background:rgba(34,197,94,.2);color:#4ade80;border:1px solid rgba(34,197,94,.4);}' +
@@ -110,7 +128,24 @@
     document.head.appendChild(st);
   }
 
-  var state = { runs: [], quota: null, selected: null, preview: null, videoData: null, authError: false };
+  var state = { runs: [], quota: null, selected: null, preview: null, videoData: null, authError: false, filter: 'all', search: '', page: 1, pageSize: 6 };
+
+  function runCategory(r) {
+    if (r.kind === 'video') return 'video';
+    if (r.exe_info && r.exe_info.available) return 'exe';
+    return 'code';
+  }
+  function filteredRuns() {
+    var q = String(state.search || '').trim().toLowerCase();
+    return state.runs.filter(function (r) {
+      if (state.filter !== 'all' && runCategory(r) !== state.filter) return false;
+      if (q) {
+        var hay = ((r.project || '') + ' ' + (r.prompt || '') + ' ' + (r.model || '')).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
 
   function api(path, method, body) {
     var opts = { method: method || 'GET', credentials: 'include', headers: Object.assign({ 'Content-Type': 'application/json' }, getAuthHeader()) };
@@ -169,7 +204,29 @@
       return;
     }
 
-    var cards = state.runs.map(function (r) {
+    var cAll = state.runs.length;
+    var cExe = state.runs.filter(function (r) { return runCategory(r) === 'exe'; }).length;
+    var cVid = state.runs.filter(function (r) { return runCategory(r) === 'video'; }).length;
+    var cCod = state.runs.filter(function (r) { return runCategory(r) === 'code'; }).length;
+    var toolbar = '<div class="cmp-toolbar">' +
+      '<div class="cmp-filters">' +
+      '<button type="button" class="cmp-ftab' + (state.filter === 'all' ? ' is-active' : '') + '" data-cmp-filter="all">' + T('Todos', 'All') + ' (' + cAll + ')</button>' +
+      '<button type="button" class="cmp-ftab' + (state.filter === 'exe' ? ' is-active' : '') + '" data-cmp-filter="exe">🖥 ' + T('Apps .exe', '.exe Apps') + ' (' + cExe + ')</button>' +
+      '<button type="button" class="cmp-ftab' + (state.filter === 'video' ? ' is-active' : '') + '" data-cmp-filter="video">🎬 ' + T('Vídeos', 'Videos') + ' (' + cVid + ')</button>' +
+      '<button type="button" class="cmp-ftab' + (state.filter === 'code' ? ' is-active' : '') + '" data-cmp-filter="code">💻 ' + T('Código', 'Code') + ' (' + cCod + ')</button>' +
+      '</div>' +
+      '<input id="cmp-search" type="search" value="' + esc(state.search) + '" placeholder="' + esc(T('Buscar projeto por nome ou pedido...', 'Search project by name or prompt...')) + '" aria-label="' + esc(T('Buscar projeto', 'Search project')) + '">' +
+      '</div>';
+
+    var list = filteredRuns();
+    var totalPages = Math.max(1, Math.ceil(list.length / state.pageSize));
+    if (state.page > totalPages) state.page = totalPages;
+    if (state.page < 1) state.page = 1;
+    var slice = list.slice((state.page - 1) * state.pageSize, state.page * state.pageSize);
+
+    var cardsHtml = !slice.length
+      ? ('<div class="cmp-empty"><strong>' + T('Nenhum projeto encontrado neste filtro.', 'No projects match this filter.') + '</strong></div>')
+      : ('<div class="cmp-grid">' + slice.map(function (r) {
       var bCls = r.status === 'passed' ? 'cmp-ok' : 'cmp-fail';
       var fCnt = (r.files_changed || []).length;
       var ei = r.exe_info || {};
@@ -190,18 +247,45 @@
       var actions = r.kind === 'video'
         ? ('<button type="button" class="cmp-btn-vid" data-cmp-open="' + esc(r.run_id) + '">▶ ' + T('Assistir prévia', 'Watch preview') + '</button>' +
            (vi.available ? '<button type="button" class="cmp-btn-exe" data-cmp-mp4="' + esc(r.run_id) + '">⬇ ' + T('Baixar MP4', 'Download MP4') + '</button>' : ''))
-        : ((ei.available ? '<button type="button" class="cmp-btn-exe" data-cmp-exe="' + esc(r.run_id) + '">⬇ ' + T('Baixar executável (.exe)', 'Download .exe') + '</button>' : '') +
-           '<button type="button" class="' + (ei.available ? 'cmp-btn-sec' : 'cmp-btn') + '" data-cmp-open="' + esc(r.run_id) + '">' + T('Código-fonte & Detalhes', 'Source & Details') + '</button>' +
-           '<button type="button" class="cmp-btn-sec" data-cmp-zip="' + esc(r.run_id) + '">' + T('Baixar ZIP', 'Download ZIP') + '</button>');
+        : ((ei.available ? '<button type="button" class="cmp-btn-exe" data-cmp-exe="' + esc(r.run_id) + '">⬇ ' + T('Baixar .exe', 'Download .exe') + '</button>' : '') +
+           '<button type="button" class="' + (ei.available ? 'cmp-btn-sec' : 'cmp-btn') + '" data-cmp-open="' + esc(r.run_id) + '">' + T('Detalhes', 'Details') + '</button>' +
+           '<button type="button" class="cmp-btn-sec" data-cmp-zip="' + esc(r.run_id) + '">ZIP</button>');
       return '<article class="cmp-card">' + thumbHtml +
-        '<div class="cmp-row" style="justify-content:space-between;">' +
-        '<div><strong>' + esc(r.project) + '</strong> ' + badge + '</div><span class="cmp-badge ' + bCls + '">' + esc(r.status) + '</span></div>' +
+        '<div class="cmp-row" style="justify-content:space-between;align-items:flex-start;">' +
+        '<div style="min-width:0;flex:1;"><div class="cmp-title">' + esc(r.project) + '</div><div style="margin-top:4px;">' + badge + '</div></div><span class="cmp-badge ' + bCls + '">' + esc(r.status) + '</span></div>' +
         '<div class="cmp-muted">' + esc(fmtDate(r.at)) + ' · <code>' + esc(r.model || '—') + '</code> · ' + fCnt + ' ' + T('arquivo(s)', 'file(s)') + shaShort + '</div>' +
-        '<div class="cmp-row" style="margin-top:auto;">' + actions + '</div></article>';
-    }).join('');
+        '<div class="cmp-row" style="margin-top:auto;padding-top:4px;">' + actions + '</div></article>';
+    }).join('') + '</div>');
 
-    sec.innerHTML = top + '<div class="cmp-grid">' + cards + '</div>';
+    var pagerHtml = totalPages > 1
+      ? ('<div class="cmp-pager">' +
+        '<span class="cmp-muted">' + T('Mostrando ', 'Showing ') + (((state.page - 1) * state.pageSize) + 1) + '–' + Math.min(state.page * state.pageSize, list.length) + T(' de ', ' of ') + list.length + T(' projetos', ' projects') + '</span>' +
+        '<div class="cmp-row">' +
+        '<button type="button" class="cmp-btn-sec" id="cmp-prev"' + (state.page <= 1 ? ' disabled' : '') + '>← ' + T('Anterior', 'Previous') + '</button>' +
+        '<span class="cmp-muted">' + T('Página ', 'Page ') + state.page + ' / ' + totalPages + '</span>' +
+        '<button type="button" class="cmp-btn-sec" id="cmp-next"' + (state.page >= totalPages ? ' disabled' : '') + '>' + T('Próximo', 'Next') + ' →</button>' +
+        '</div></div>')
+      : '';
+
+    sec.innerHTML = top + toolbar + cardsHtml + pagerHtml;
     bindCommon(sec);
+    sec.querySelectorAll('[data-cmp-filter]').forEach(function (b) {
+      b.addEventListener('click', function () { state.filter = b.getAttribute('data-cmp-filter') || 'all'; state.page = 1; render(); });
+    });
+    var sInp = document.getElementById('cmp-search');
+    if (sInp) {
+      sInp.addEventListener('input', function () {
+        state.search = sInp.value; state.page = 1;
+        var pos = sInp.selectionStart || sInp.value.length;
+        render();
+        var s2 = document.getElementById('cmp-search');
+        if (s2) { s2.focus(); try { s2.setSelectionRange(pos, pos); } catch (_) {} }
+      });
+    }
+    var bPrev = document.getElementById('cmp-prev');
+    if (bPrev) bPrev.addEventListener('click', function () { if (state.page > 1) { state.page--; render(); } });
+    var bNext = document.getElementById('cmp-next');
+    if (bNext) bNext.addEventListener('click', function () { if (state.page < totalPages) { state.page++; render(); } });
     sec.querySelectorAll('[data-cmp-exe]').forEach(function (b) { b.addEventListener('click', function () { downloadExe(b.getAttribute('data-cmp-exe')); }); });
     sec.querySelectorAll('[data-cmp-mp4]').forEach(function (b) { b.addEventListener('click', function () { downloadVideo(b.getAttribute('data-cmp-mp4'), false); }); });
     sec.querySelectorAll('[data-cmp-open]').forEach(function (b) { b.addEventListener('click', function () { openDetail(b.getAttribute('data-cmp-open')); }); });
@@ -345,6 +429,7 @@
     // Always mount INSIDE #dashboard so login screen 2-column layout stays 100% clean (zero misplaced card or empty box!)
     var dash = document.getElementById('dashboard');
     if (dash) {
+      document.body.classList.toggle('gaia-dash-open', !dash.hidden);
       var firstPanel = dash.querySelector('.nx-panel');
       if (firstPanel && firstPanel.nextSibling) dash.insertBefore(sec, firstPanel.nextSibling);
       else dash.appendChild(sec);
@@ -354,6 +439,7 @@
     load();
     if (dash && typeof MutationObserver !== 'undefined') {
       new MutationObserver(function () {
+        document.body.classList.toggle('gaia-dash-open', !dash.hidden);
         if (!dash.hidden) load();
       }).observe(dash, { attributes: true, attributeFilter: ['hidden'] });
     }

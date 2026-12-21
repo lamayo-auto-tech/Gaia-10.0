@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""GAIA Azure A10 24/7 Multi-Engine Heavy Worker (v2.5 - 2026-12-20).
+"""GAIA Azure A10 24/7 Multi-Engine Heavy Worker (v2.6-zero-crash-exe - 2026-12-20).
 Runs on vm-a10-david (NVIDIA A10-24Q 24GB VRAM, Windows x64), port 8787.
 Authenticated via X-Gaia-A10-Token / Authorization Bearer, Windows Firewall restricted to Pandora 3 EIP (35.174.47.70).
 Engines:
-  - code_exe: Isolated PyInstaller --onefile Windows .exe build + AST static security scan + Windows Defender scan + clean-PATH smoke test + SHA-256
+  - code_exe: Isolated PyInstaller --onefile Windows .exe build + AST static security scan + pre-build Windows runtime launch check + Windows Defender scan + clean-PATH smoke test + SHA-256
   - video: Real H.264+AAC MP4 engine with Microsoft Neural TTS (PT-BR/EN), audio-energy presenter lip-sync & blink animation,
            9:16 (1080x1920) / 16:9 (1920x1080) / 1:1 (1080x1080), word-by-word captions, studio scenes, final CTA & JPG thumbnail
   - image / voice / batch: Modular queued heavy jobs with status tracking
@@ -171,6 +171,51 @@ def _scan_defender(exe_path: Path) -> str:
         return f"scan_error:{str(exc)[:80]}"
 
 
+def _prebuild_runtime_check(entry_file: Path, src_dir: Path, build_env: dict, is_gui: bool) -> tuple[bool, str]:
+    """Run the Python entrypoint directly via python.exe (without --smoke) for 3.5s on Windows.
+    Catches NameError, ImportError, AttributeError, TypeError, SyntaxError, TclError BEFORE PyInstaller packages a broken .exe!"""
+    p = None
+    try:
+        flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+        p = subprocess.Popen(
+            [str(PY_EXE), str(entry_file)],
+            cwd=str(src_dir),
+            env=build_env,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            creationflags=flags,
+        )
+        out, err = p.communicate(timeout=3.5)
+        combined = ((out or "") + "\n" + (err or "")).strip()
+        crash_re = re.compile(
+            r"(Traceback \(most recent call last\):|\b(?:NameError|SyntaxError|IndentationError|ImportError|ModuleNotFoundError|AttributeError|TypeError|UnboundLocalError|ZeroDivisionError|KeyError|IndexError)\s*:)",
+            flags=re.IGNORECASE,
+        )
+        if p.returncode != 0 or crash_re.search(combined):
+            return False, (combined[-1800:] or f"python_exited_rc_{p.returncode}")
+        return True, "exited_0_cleanly"
+    except subprocess.TimeoutExpired:
+        if p is not None:
+            try:
+                subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True, timeout=10)
+            except Exception:
+                try:
+                    p.kill()
+                except Exception:
+                    pass
+            for st in (p.stdout, p.stderr):
+                try:
+                    if st:
+                        st.close()
+                except Exception:
+                    pass
+        return True, "gui_or_interactive_started_cleanly"
+    except Exception as exc:
+        return False, f"prebuild_check_exception: {str(exc)[:300]}"
+
+
 def _smoke_test_exe(exe_path: Path, is_gui: bool) -> dict:
     clean_env = {
         "SystemRoot": os.environ.get("SystemRoot", r"C:\Windows"),
@@ -295,6 +340,21 @@ def _handle_build_exe(body: dict) -> tuple[int, dict]:
             "PATH": r"C:\Python312;C:\Python312\Scripts;C:\Windows\System32;C:\Windows",
             "PYTHONUTF8": "1",
         }
+        # Pre-build Windows runtime check (catches NameError/ImportError/AttributeError BEFORE PyInstaller!)
+        rt_ok, rt_out = _prebuild_runtime_check(entry_file, src_dir, build_env, is_gui)
+        if not rt_ok:
+            with STATE_LOCK:
+                COUNTERS["exe_builds_failed"] += 1
+                COUNTERS["failed_jobs"] += 1
+            last_ln = rt_out.strip().splitlines()[-1][:220] if rt_out.strip() else "runtime_error"
+            _record_job({"job_id": f"exe-{run_id}", "engine": "code_exe", "status": "runtime_crash", "project": project, "error": last_ln, "duration_ms": int((time.time() - t0) * 1000), "at": datetime.now(timezone.utc).isoformat()})
+            return 422, {
+                "ok": False,
+                "error": "python_runtime_crash",
+                "traceback": rt_out[-1800:],
+                "message": "Erro de execução detectado no Windows antes de empacotar: " + last_ln,
+            }
+
         cmd = [
             str(PYINSTALLER_EXE), "--onefile", "--noconfirm", "--clean", "--log-level=WARN",
             "--distpath", str(dist_dir), "--workpath", str(bld_dir), "--specpath", str(work_dir),
@@ -323,6 +383,19 @@ def _handle_build_exe(body: dict) -> tuple[int, dict]:
         raw = exe_path.read_bytes()
         sha256 = hashlib.sha256(raw).hexdigest()
         smoke = _smoke_test_exe(exe_path, is_gui)
+        smoke["prebuild_runtime_check"] = rt_out
+        smoke_err = str(smoke.get("stderr") or "")
+        if smoke.get("exit_code") not in (0, None) and not smoke.get("timed_out_gui_alive") and ("Traceback" in smoke_err or "Error" in smoke_err):
+            with STATE_LOCK:
+                COUNTERS["exe_builds_failed"] += 1
+                COUNTERS["failed_jobs"] += 1
+            _record_job({"job_id": f"exe-{run_id}", "engine": "code_exe", "status": "smoke_failed", "project": project, "error": smoke_err[:180], "duration_ms": int((time.time() - t0) * 1000), "at": datetime.now(timezone.utc).isoformat()})
+            return 422, {
+                "ok": False,
+                "error": "exe_smoke_failed",
+                "traceback": smoke_err[:1800],
+                "message": "Executável falhou no smoke test Windows: " + (smoke_err.strip().splitlines()[-1][:200] if smoke_err.strip() else f"rc={smoke.get('exit_code')}"),
+            }
         dur_ms = int((time.time() - t0) * 1000)
         with STATE_LOCK:
             COUNTERS["exe_builds_ok"] += 1
@@ -889,7 +962,7 @@ class WorkerHandler(http.server.BaseHTTPRequestHandler):
                 stats = dict(COUNTERS)
                 recent = list(JOB_HISTORY)[:15]
             return self._send(200, {
-                "ok": True, "version": "2.5-avatar-video-exe", "vm": "vm-a10-david", "gpu": gpu,
+                "ok": True, "version": "2.6-zero-crash-exe", "vm": "vm-a10-david", "gpu": gpu,
                 "engines": ["code_exe", "video", "image", "voice", "batch"],
                 "pyinstaller_ready": PYINSTALLER_EXE.exists(), "ffmpeg_ready": FFMPEG_EXE.exists(),
                 "defender_ready": DEFENDER_EXE.exists(), "edge_tts_ready": True,
@@ -934,5 +1007,5 @@ class ThreadedHTTPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
 
 if __name__ == "__main__":
     srv = ThreadedHTTPServer(("0.0.0.0", PORT), WorkerHandler)
-    print(f"GAIA A10 Worker v2.5 listening on 0.0.0.0:{PORT}", flush=True)
+    print(f"GAIA A10 Worker v2.6-zero-crash-exe listening on 0.0.0.0:{PORT}", flush=True)
     srv.serve_forever()
