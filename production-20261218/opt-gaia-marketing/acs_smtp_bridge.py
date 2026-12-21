@@ -109,7 +109,7 @@ def _sanitize_outbound_urls(html_body: str, text_body: str) -> tuple[str, str, i
         replaced += 1
         path_part = m.group(1) or "/"
         if "/email/unsubscribe" in path_part or "unsubscribe" in path_part.lower():
-            return "https://gaia.lamayoai.com/privacidade.html?unsubscribe=1"
+            return "https://gaia.lamayoai.com/privacidade.html#descadastro"
         if "/email/view" in path_part:
             return "https://gaia.lamayoai.com/"
         rm = MAUTIC_R_RE.match(path_part)
@@ -138,12 +138,15 @@ def _is_suppressed(addr: str) -> bool:
 
 def _log_send(addr: str, subject: str, status: str, op_id: str) -> None:
     eh = hashlib.sha256(addr.strip().lower().encode("utf-8")).hexdigest()
-    sub_s = (subject or "")[:120].replace("'", "''")
-    st_s = (status or "")[:40].replace("'", "''")
+    sub_s = (subject or "mautic")[:120].replace("'", "''")
+    st_s = (status or "queued")[:40].replace("'", "''")
     op_s = (op_id or "")[:80].replace("'", "''")
+    loc = "en-US" if any(k in sub_s.lower() for k in ("autonomous", "ai workspace", "english", "usd")) else "pt-BR"
+    arm = "gaia_tax" if "tax" in sub_s.lower() or "tribut" in sub_s.lower() else ("pandora_one" if "pandora" in sub_s.lower() else "gaia_nemesis")
+    seg = f"{arm.replace('_', '-')}-{'en' if loc == 'en-US' else 'pt'}"
     sql = (
-        f"INSERT INTO gaia_marketing.send_log (email_hash, arm, locale, status, provider_message_id, subject_preview) "
-        f"VALUES ('{eh}', 'mautic_campaign', 'auto', '{st_s}', '{op_s}', '{sub_s}');"
+        f"INSERT INTO gaia_marketing.send_log (email_hash, locale, arm, segment, campaign, provider, message_id, status) "
+        f"VALUES ('{eh}', '{loc}', '{arm}', '{seg}', '{sub_s}', 'azure_email', '{op_s}', '{st_s}');"
     )
     try:
         subprocess.run(
@@ -172,7 +175,8 @@ def _send_via_acs(sender: str, recipients: list[str], raw_mime: bytes) -> tuple[
         return False, "ACS_CONNECTION_STRING missing"
 
     default_sender = env.get("AZURE_EMAIL_FROM") or "contato@mail.lamayoai.com"
-    if not sender or "@mail.lamayoai.com" not in sender.lower():
+    allowed_senders = {s.strip().lower() for s in (env.get("AZURE_ALLOWED_SENDERS") or f"{default_sender},contato@mail.lamayoai.com,donotreply@mail.lamayoai.com").split(",") if s.strip()}
+    if not sender or sender.strip().lower() not in allowed_senders:
         sender = default_sender
 
     msg = email.message_from_bytes(raw_mime, policy=email.policy.default)
