@@ -108,6 +108,34 @@ def refresh_oauth(oauth: dict, verify_scope: bool = False) -> str:
     return access_token
 
 
+TEST_RECIPIENT_DOMAINS = {
+    "example.test", "example.com", "example.org", "example.net", "example.invalid",
+    "test.local", "localhost", "invalid", "mailinator.com",
+}
+TEST_RECIPIENT_TLDS = (".test", ".invalid", ".localhost", ".example")
+TEST_LOCAL_PREFIXES = ("e2e.", "e2e_", "qa.test.", "test.e2e.", "smoke.test.")
+
+
+def is_test_recipient(addr: str) -> bool:
+    em = (addr or "").strip().lower()
+    if not em or "@" not in em:
+        return False
+    local, dom = em.rsplit("@", 1)
+    if dom in TEST_RECIPIENT_DOMAINS or any(dom.endswith(s) for s in TEST_RECIPIENT_TLDS):
+        return True
+    if any(local.startswith(p) for p in TEST_LOCAL_PREFIXES):
+        return True
+    return False
+
+
+def extract_to_address(raw_b64url: str) -> str:
+    padded = raw_b64url + "=" * (-len(raw_b64url) % 4)
+    raw_bytes = base64.urlsafe_b64decode(padded.encode("ascii"))
+    msg = BytesParser(policy=email.policy.default).parsebytes(raw_bytes)
+    to_headers = msg.get_all("To", [])
+    return str(to_headers[0]).strip() if len(to_headers) == 1 else ""
+
+
 def validate_raw_mime(raw_b64url: str, purpose: str, origin: str) -> str:
     if not valid_origin(origin):
         raise ValueError("Invalid configured origin")
@@ -247,10 +275,18 @@ class MailerHandler(http.server.BaseHTTPRequestHandler):
         try:
             oauth, config = load_credentials()
             canonical_raw = validate_raw_mime(payload["raw"], purpose, str(config.get("origin", "")))
+            to_addr = extract_to_address(canonical_raw)
         except ValueError:
             return self.reply(400, {"success": False, "error": "invalid_mime"})
         except Exception:
             return self.reply(503, {"success": False, "error": "credentials_unavailable"})
+
+        if is_test_recipient(to_addr):
+            import hashlib
+            h = hashlib.sha256(to_addr.lower().encode("utf-8")).hexdigest()[:12]
+            dom = to_addr.lower().rsplit("@", 1)[-1]
+            print(f"GAIA_TX_MAILER_SUPPRESSED_TEST:{purpose}:{h}:{dom}", flush=True)
+            return self.reply(200, {"data": {"id": f"suppressed-test-{h}", "suppressed": True, "reason": "test_address_blocked"}})
 
         try:
             msg_id = send_gmail_raw(oauth, canonical_raw)

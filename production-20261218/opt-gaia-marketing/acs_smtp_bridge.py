@@ -65,6 +65,19 @@ def _parse_acs_conn(conn_str: str) -> tuple[str, str]:
     return ep, key
 
 
+TEST_DOMAINS = {"example.test", "example.com", "example.org", "example.net", "example.invalid", "localhost", "invalid"}
+TEST_TLDS = (".test", ".invalid", ".localhost", ".example")
+TEST_PREFIXES = ("e2e.", "e2e_", "qa.test.", "test.e2e.")
+
+
+def _is_test_recipient(addr: str) -> bool:
+    em = (addr or "").strip().lower()
+    if "@" not in em:
+        return True
+    local, dom = em.rsplit("@", 1)
+    return dom in TEST_DOMAINS or any(dom.endswith(s) for s in TEST_TLDS) or any(local.startswith(p) for p in TEST_PREFIXES)
+
+
 def _is_suppressed(addr: str) -> bool:
     eh = hashlib.sha256(addr.strip().lower().encode("utf-8")).hexdigest()
     try:
@@ -152,6 +165,9 @@ def _send_via_acs(sender: str, recipients: list[str], raw_mime: bytes) -> tuple[
     for r in recipients:
         r = r.strip().strip("<>").lower()
         if not r or "@" not in r:
+            continue
+        if _is_test_recipient(r):
+            _log_send(r, subject, "test_address_suppressed", "")
             continue
         if _is_suppressed(r):
             _log_send(r, subject, "suppressed_blocked", "")
