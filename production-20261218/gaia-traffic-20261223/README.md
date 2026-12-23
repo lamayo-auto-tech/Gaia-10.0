@@ -1,46 +1,47 @@
-# Contador proprio de visitas do Gaia (2026-12-23)
+# Contador proprio de visitas do Gaia — v3 human/bot (2026-12-23)
 
-Ordem do David: contador igual ao da Shezeni. Sem cookie, sem
-terceiros, IP/UA nunca gravados; agregado diario em SQLite
-(dia/pagina/idioma/origem/campanha/dispositivo, views + visitantes).
-Visitante do dia = hash SHA-256 com salt aleatorio so em memoria do
-gateway; hash de dedupe apagado apos 2 dias; bots excluidos.
+Ordem do David 12:28 -03: distinguir visitante real de bot/monitoramento.
 
-## Arquitetura (producao Pandora 3)
+## O que muda na v3
 
-- Trafego publico: nginx stream 443 -> API Gateway -> Lambda ->
-  TLS privado (172.31.14.15:8444/8445) -> gateway.py
-  (/opt/gaia-public-portal, servicos gaia-public-portal e
-  gaia-portal-private-tls).
-- `traffic_service.py` -> /opt/gaia-traffic/, servico systemd
-  `gaia-traffic`, escuta so 127.0.0.1:8097, banco
-  /var/lib/gaia-traffic/traffic.db (StateDirectory).
-- `patch_gateway_traffic.py`: patch idempotente do gateway.py.
-  Libera utm_source/utm_campaign nas paginas HTML (link de campanha
-  nao retorna 400) e, apos GET 200 de pagina contada, dispara hit
-  assincrono (thread, timeout 0,5s, erro ignorado) para o servico.
-  Nao altera HTML/aparencia/home 3D/precos/pagamentos.
-- Paginas contadas (servidas pelo gateway): /, /pandora-one,
-  /cadastro.html, /cliente.html, /termos.html, /privacidade.html.
-  /planos, /assinaturas, /tax e /contratar sao servidas pela Lambda
-  e NAO sao contadas nesta etapa (exigiria mexer/publicar Lambda).
-- Links de campanha: https://gaia.lamayoai.com/?utm_source=facebook&utm_campaign=<peca>
+- Classificacao por hit: `human` (UA de navegador), `bot` (UA conhecido
+  de crawler/ferramenta: Googlebot, GPTBot, curl, headless...),
+  `internal` (monitoramento conhecido: UptimeRobot, healthcheck... ou
+  loopback) e `unknown` (sem UA).
+- Visitante unico aproximado do dia = SHA-256(salt diario rotativo |
+  IP | UA). Salt aleatorio por dia em arquivo 0600 ao lado do banco,
+  apagado apos 2 dias. IP/UA puros nunca gravados nem logados; vao do
+  gateway somente ao servico local 127.0.0.1:8097.
+- Origem por referrer/utm quando disponivel (google, facebook,
+  instagram, linkedin, direct, internal...).
+- Resumo com `by_kind` e `today_by_kind` (views+visitantes por tipo).
+- Migracao v2->v3 preserva historico: linhas antigas viram `unknown`.
 
-## Leitura da metrica
+## Limitacao provada atras da Lambda (continua)
 
-Local na Pandora 3 (ponte aws-ops/SSM ou SSH):
-`curl -s "http://127.0.0.1:8097/summary?days=30"`
-Health: `curl -s http://127.0.0.1:8097/healthz`
-Sem exposicao publica do endpoint.
+A Lambda entrega ao gateway User-Agent vazio, query vazia, referrer
+vazio e IP dela propria (provado 2026-12-23). Logo, o trafego publico
+atual cai em `unknown`: nao e provavel humano nem bot nessa camada, e
+visitante unico/origem/dispositivo nao sao distinguiveis
+(visitors == views em unknown). A classificacao human/bot/internal
+atua assim que um UA real chega ao gateway.
 
-Visitas anteriores a instalacao nao sao recuperaveis pelo contador.
+Provar humano de verdade no trafego publico exige uma destas rotas,
+fora desta etapa (sem overlay, sem publicar Lambda $LATEST):
+1. beacon no navegador adicionado na FONTE das paginas (HTML/JS de
+   origem, nao injecao em runtime pelo gateway); o servico v3 ja
+   aceita payload `beacon` com fingerprint/webdriver; ou
+2. Lambda passar a repassar User-Agent/X-Forwarded-For/Referer
+   (exige publicar Lambda, ordem separada do David).
 
-## Limitacao provada atras da Lambda (2026-12-23)
+## Paginas contadas
 
-A Lambda entrega ao gateway User-Agent vazio, query vazia e IP dela
-propria. Portanto: views por pagina/dia sao exatas; visitante unico,
-origem/campanha (utm), dispositivo e idioma nao sao distinguiveis
-nesta camada (visitors == views, source=direct, device=desktop,
-lang=pt por padrao). Filtro de bot so atua quando um UA real chega.
-Medir origem/visitante real exigiria beacon no navegador ou mexer
-na Lambda, fora desta etapa.
+`/`, `/pandora-one`, `/cadastro.html`, `/cliente.html`, `/termos.html`,
+`/privacidade.html`. `/planos`, `/assinaturas`, `/tax`, `/contratar`
+sao da Lambda e nao sao contadas (sem publicar Lambda).
+
+## Leitura
+
+Local na Pandora 3: `curl -s "http://127.0.0.1:8097/summary?days=30"`
+Health: `curl -s http://127.0.0.1:8097/healthz` (version 3)
+Sem exposicao publica. Nao altera aparencia/home 3D/precos/pagamentos.
