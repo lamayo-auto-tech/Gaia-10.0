@@ -1,0 +1,25 @@
+[Unit]
+Description=GAIA contador proprio de visitas (sem cookie/terceiros)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=gaia-traffic
+ExecStart=/usr/bin/python3 -B /opt/gaia-traffic/traffic_service.py
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET
+CapabilityBoundingSet=
+MemoryMax=96M
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target
