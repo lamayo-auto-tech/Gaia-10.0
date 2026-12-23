@@ -978,3 +978,18 @@ body a.gx-wa-float.gx-dynamic {
     overflow-x: auto !important;
   }
 }
+
+/* === RESPONSIVO PADRAO ASTRA 2026-12-23 (lote 1) ===
+   Apenas contencao em telas <=820px; home Experiencia 3D e
+   aparencia desktop intocadas (nenhuma regra fora de @media). */
+@media (max-width:820px){
+  html.gaia-ui :where(img,video,iframe,canvas){max-width:100%;height:auto}
+  html.gaia-ui :where(pre){max-width:100%;overflow-x:auto}
+  html.gaia-ui :where(main,section,article,footer,header){min-width:0}
+  html.gaia-ui :where(p,li,td,th){overflow-wrap:anywhere}
+  html.gaia-ui :where(button,input,select,textarea){min-height:44px}
+  html.gaia-ui :where(footer){max-width:100%;overflow-wrap:anywhere}
+}
+@media (max-width:380px){
+  html.gaia-ui :where(main){padding-left:10px;padding-right:10px}
+}
