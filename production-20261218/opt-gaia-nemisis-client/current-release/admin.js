@@ -517,12 +517,45 @@
     }
   }
 
-  async function loadOverview(silentInit = false) {
-    const r = await fetch("/api/admin/overview?_=" + Date.now(), {
+  // Sem cache-bust na query: o gateway rejeita query nao permitida com
+  // HTTP 400 em /api/admin/overview e /api/admin/users (regressao v31,
+  // 2026-12-23). cache:"no-store" ja impede cache sem tocar na URL.
+  async function fetchOverview(useBearer) {
+    return fetch("/api/admin/overview", {
       credentials: "same-origin",
-      headers: authHeaders(),
+      headers: useBearer ? authHeaders() : {},
       cache: "no-store"
     });
+  }
+
+  async function loadOverview(silentInit = false, attempt = 0) {
+    let r;
+    try {
+      r = await fetchOverview(true);
+    } catch {
+      if (attempt < 2) {
+        await new Promise((res) => setTimeout(res, 700 * (attempt + 1)));
+        return loadOverview(silentInit, attempt + 1);
+      }
+      // Falha transitoria de rede nao desloga: mantem o painel se ja carregou.
+      if (lastOverview) { showShell(); return false; }
+      showGate("Falha de comunicacao ao consultar telemetria administrativa.", true);
+      return false;
+    }
+    if ((r.status === 401 || r.status === 403) && getToken()) {
+      // Token velho/expirado em sessionStorage nao pode derrubar a sessao
+      // valida do cookie HttpOnly: tenta uma vez so com cookie.
+      try {
+        const r2 = await fetchOverview(false);
+        if (r2.ok) {
+          setToken("");
+          try { sessionStorage.removeItem(FALLBACK_KEY); } catch {}
+          r = r2;
+        } else if (r2.status !== 401 && r2.status !== 403) {
+          r = r2;
+        }
+      } catch {}
+    }
     if (r.status === 401) {
       setToken("");
       try { sessionStorage.removeItem(FALLBACK_KEY); } catch {}
@@ -540,11 +573,23 @@
       return false;
     }
     if (!r.ok) {
+      // Erro transitorio (400/429/5xx) nao e logout: tenta de novo e,
+      // se o painel ja estava carregado, mantem a sessao/painel visivel.
+      if (attempt < 2) {
+        await new Promise((res) => setTimeout(res, 700 * (attempt + 1)));
+        return loadOverview(silentInit, attempt + 1);
+      }
+      if (lastOverview) { showShell(); return false; }
       showGate("Falha ao consultar telemetria administrativa (HTTP " + r.status + ").", true);
       return false;
     }
-    const j = await r.json();
-    if (!j.success || !j.data) {
+    const j = await r.json().catch(() => null);
+    if (!j || !j.success || !j.data) {
+      if (attempt < 2) {
+        await new Promise((res) => setTimeout(res, 700 * (attempt + 1)));
+        return loadOverview(silentInit, attempt + 1);
+      }
+      if (lastOverview) { showShell(); return false; }
       showGate("Resposta inválida da API administrativa.", true);
       return false;
     }
@@ -675,10 +720,19 @@
     finally{_usersBusy=false;if(btn){btn.disabled=false;btn.textContent="Atualizar";}if(_usersQueued){_usersQueued=false;loadUsers(true);}}}
 async function loadUsersInner(){const _s=document.getElementById("users-summary");if(_s&&!_s.dataset.loaded)_s.textContent="Buscando usuarios...";
     const q=document.getElementById("users-search")?.value||"";
-    const r=await fetch("/api/admin/users?limit=100&_="+Date.now()+"&search="+encodeURIComponent(q),{credentials:'same-origin',cache:'no-store',headers:{Authorization:"Bearer "+tok()}});
+    // Sem "_=" na query: gateway so permite search/limit/offset e responde
+    // HTTP 400 ao cache-bust (regressao v31). no-store impede cache.
+    const _url="/api/admin/users?limit=100&search="+encodeURIComponent(q);
+    let r=await fetch(_url,{credentials:'same-origin',cache:'no-store',headers:tok()?{Authorization:"Bearer "+tok()}:{}});
+    if((r.status===401||r.status===403)&&tok()){
+      // Token velho nao derruba cookie valido: tenta so com cookie.
+      try{const r2=await fetch(_url,{credentials:'same-origin',cache:'no-store',headers:{}});
+        if(r2.ok){try{sessionStorage.removeItem("gaia_admin_token");sessionStorage.removeItem("gaia_session_token");}catch{}r=r2;}
+        else if(r2.status!==401&&r2.status!==403)r=r2;}catch{}
+    }
     const d=await r.json().catch(()=>({}));
     const tb=document.getElementById("users-tbody"); if(!tb) return;
-    if(!r.ok||!d.success){document.getElementById("users-summary").textContent="Sem acesso admin ou sessao expirada ("+r.status+").";tb.innerHTML="";return;}
+    if(!r.ok||!d.success){const _s2=document.getElementById("users-summary");_s2.textContent=(r.status===401||r.status===403?"Sem acesso admin ou sessao expirada (":"Falha transitoria ao carregar usuarios (")+r.status+").";if(!_s2.dataset.loaded)tb.innerHTML="";return;}
     const data=d.data;
     const _el=document.getElementById("users-summary");_el.dataset.loaded="1";_el.textContent="Total: "+data.total+" | verificados: "+data.verified+" | por plano (pagina): "+JSON.stringify(data.by_plan_page||{})+" | atualizado "+new Date().toLocaleTimeString("pt-BR");
     tb.innerHTML=(data.users||[]).map(u=>"<tr><td>"+esc(u.email)+"</td><td>"+esc(u.nome)+"</td><td>"+esc(u.plan_sku)+(u.plan_status?" ("+esc(u.plan_status)+")":"")+"</td><td>"+(u.verified?"sim":"nao")+"</td><td>"+esc(String(u.criado_em||"").slice(0,10))+"</td><td><button type=\"button\" data-del=\""+esc(u.id)+"\" data-email=\""+esc(u.email)+"\">Excluir</button></td></tr>").join("");
@@ -686,7 +740,7 @@ async function loadUsersInner(){const _s=document.getElementById("users-summary"
       const email=b.getAttribute("data-email");
       const typed=prompt("Excluir usuario definitivamente? Digite o e-mail exato para confirmar: "+email);
       if(typed===null) return;
-      const rr=await fetch("/api/admin/users/delete",{method:"POST",headers:{Authorization:"Bearer "+tok(),"Content-Type":"application/json"},body:JSON.stringify({user_id:b.getAttribute("data-del"),confirm_email:typed})});
+      const rr=await fetch("/api/admin/users/delete",{method:"POST",credentials:'same-origin',headers:Object.assign({"Content-Type":"application/json"},tok()?{Authorization:"Bearer "+tok()}:{}),body:JSON.stringify({user_id:b.getAttribute("data-del"),confirm_email:typed})});
       const dd=await rr.json().catch(()=>({}));
       document.getElementById("users-status").textContent=rr.ok&&dd.success?("Usuario excluido: "+email):("Exclusao recusada: "+(dd.code||rr.status));
       loadUsers();
