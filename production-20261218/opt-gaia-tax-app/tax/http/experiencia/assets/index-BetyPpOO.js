@@ -4148,17 +4148,17 @@ void main() {
     <path d="M20 12.2L21.9 18.1L27.8 20L21.9 21.9L20 27.8L18.1 21.9L12.2 20L18.1 18.1L20 12.2Z" fill="url(#gaiaTopSpark)"/>
   </svg>
 `,Xo="gaia-pwa-installed-v1";function oT(){try{if(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===!0||localStorage.getItem(Xo)==="1")return!0}catch{}return!1}function aT(r,t){var E,P,S,y;r.innerHTML="";const e=document.createElement("header");e.className="topbar",e.innerHTML=`
-    <a class="brand-mark" href="/?lang=pt" id="brand-home-link">
+    <a class="brand-mark" href="/" id="brand-home-link">
       ${_h}
       <span>GAIA · NEMISIS &amp; TAX</span>
     </a>
     <nav class="topbar-nav" aria-label="Navegação principal">
       <div class="topbar-links">
-        <a class="nav-pill" href="/planos?lang=pt" id="nav-planos">Planos Studio</a>
-        <a class="nav-pill" href="/tax/planos?lang=pt" id="nav-tax-planos">GAIA TAX</a>
-        <a class="nav-pill" href="/pandora-one?lang=pt" id="nav-pandora">Pandora One</a>
+        <a class="nav-pill" href="/planos" id="nav-planos">Planos Studio</a>
+        <a class="nav-pill" href="/tax/planos" id="nav-tax-planos">GAIA TAX</a>
+        <a class="nav-pill" href="/pandora-one" id="nav-pandora">Pandora One</a>
         <a class="nav-pill nav-pill--action" href="https://astra.lamayoai.com" id="nav-astra" style="background:linear-gradient(135deg,rgba(124,58,237,.60),rgba(236,72,153,.65));border-color:rgba(244,114,182,.90);color:#fff;font-weight:700;box-shadow:0 0 18px rgba(139,92,246,.50)">Pandora Astra</a>
-        <a class="nav-pill" href="/cadastro.html?lang=pt" id="nav-cadastro">Criar Conta</a>
+        <a class="nav-pill" href="/cadastro.html" id="nav-cadastro">Criar Conta</a>
         <button type="button" class="nav-pill nav-pill--action" id="pwa-install-nav-btn">Baixar App</button>
       </div>
       <div class="topbar-actions">
@@ -4170,23 +4170,23 @@ void main() {
     </nav>
   `,r.appendChild(e);const n=document.createElement("div");n.id="mobile-nav-drawer",n.className="mobile-drawer",n.hidden=!0,n.setAttribute("role","dialog"),n.setAttribute("aria-modal","true"),n.setAttribute("aria-label","Menu de navegação móvel"),n.innerHTML=`
     <div class="mobile-drawer-head">
-      <a class="brand-mark" href="/?lang=pt">
+      <a class="brand-mark" href="/">
         ${_h}
         <span>GAIA · NEMISIS &amp; TAX</span>
       </a>
       <button type="button" class="nav-pill" id="mobile-drawer-close" aria-label="Fechar menu">Fechar</button>
     </div>
     <div class="mobile-drawer-links">
-      <a class="drawer-link" href="/planos?lang=pt">Planos Studio</a>
-      <a class="drawer-link" href="/tax/planos?lang=pt">GAIA TAX</a>
-      <a class="drawer-link" href="/pandora-one?lang=pt">Pandora One (Chat · Dev · Voz)</a>
+      <a class="drawer-link" href="/planos">Planos Studio</a>
+      <a class="drawer-link" href="/tax/planos">GAIA TAX</a>
+      <a class="drawer-link" href="/pandora-one">Pandora One (Chat · Dev · Voz)</a>
       <a class="drawer-link drawer-link--accent" href="https://astra.lamayoai.com">Pandora Astra (Jogo 3D · Código · Automação · Vídeo)</a>
-      <a class="drawer-link" href="/cliente.html?lang=pt">Área do Cliente</a>
-      <a class="drawer-link" href="/cadastro.html?lang=pt">Criar Conta</a>
+      <a class="drawer-link" href="/cliente.html">Área do Cliente</a>
+      <a class="drawer-link" href="/cadastro.html">Criar Conta</a>
       <button type="button" class="drawer-link drawer-link--accent" id="mobile-pwa-install-btn">Baixar Aplicativo (PWA)</button>
       <div class="drawer-legal">
-        <a href="/termos.html?lang=pt">Termos de Uso</a>
-        <a href="/privacidade.html?lang=pt">Privacidade (LGPD)</a>
+        <a href="/termos.html">Termos de Uso</a>
+        <a href="/privacidade.html">Privacidade (LGPD)</a>
       </div>
     </div>
   `,document.body.appendChild(n);const i=document.createElement("div");i.className="sections-root",i.id="scroll-story-root",i.innerHTML=`
@@ -4205,8 +4205,8 @@ void main() {
           <span><strong>Pandora One</strong> Developer &amp; Antigravity</span>
         </div>
         <div class="cta-group hero-stagger">
-          <a class="cta-primary" href="/pandora-one?lang=pt" id="hero-cta-pandora">Testar Pandora One (10 chamadas grátis)</a>
-          <a class="cta-secondary" href="/planos?lang=pt" id="hero-cta-planos">Explorar Assinaturas</a>
+          <a class="cta-primary" href="/pandora-one" id="hero-cta-pandora">Testar Pandora One (10 chamadas grátis)</a>
+          <a class="cta-secondary" href="/planos" id="hero-cta-planos">Explorar Assinaturas</a>
         </div>
         <style>@keyframes gaiaAstraFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}#hero-astra-card{animation:gaiaAstraFloat 3.2s ease-in-out infinite}#nav-astra{animation:gaiaAstraFloat 3.2s ease-in-out infinite}@media (prefers-reduced-motion:reduce){#hero-astra-card,#nav-astra{animation:none}}@media (max-width:900px){#hero-astra-card,#nav-astra{animation:none}}</style>
         <a class="hero-stagger" href="https://astra.lamayoai.com" id="hero-astra-card" style="display:block;margin-top:18px;padding:18px 20px;border-radius:18px;text-decoration:none;color:#fff;background:linear-gradient(135deg,rgba(124,58,237,.34),rgba(236,72,153,.30));border:1px solid rgba(244,114,182,.85);box-shadow:0 0 34px rgba(219,39,119,.55),0 0 18px rgba(124,58,237,.45),inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(12px);transition:border-color .2s,box-shadow .2s,transform .2s">
@@ -4232,8 +4232,8 @@ void main() {
           <span><strong>Studio &amp; TAX</strong> 300 req/dia Dev + Antigravity</span>
         </div>
         <div class="cta-group">
-          <a class="cta-primary" href="/tax/planos?lang=pt" id="tech-cta-tax">Assinar GAIA TAX</a>
-          <a class="cta-secondary" href="/tax/app?lang=pt" id="tech-cta-workspace">Abrir Workspace Tributário</a>
+          <a class="cta-primary" href="/tax/planos" id="tech-cta-tax">Assinar GAIA TAX</a>
+          <a class="cta-secondary" href="/tax/app" id="tech-cta-workspace">Abrir Workspace Tributário</a>
         </div>
       </div>
     </section>
@@ -4252,8 +4252,8 @@ void main() {
           <span><strong>Isolamento</strong> zero impacto na infra</span>
         </div>
         <div class="cta-group">
-          <a class="cta-primary" href="/cadastro.html?lang=pt" id="exp-cta-cadastro">Criar Conta e Testar Agora</a>
-          <a class="cta-secondary" href="/cliente.html?lang=pt" id="exp-cta-cliente">Área do Cliente</a>
+          <a class="cta-primary" href="/cadastro.html" id="exp-cta-cadastro">Criar Conta e Testar Agora</a>
+          <a class="cta-secondary" href="/cliente.html" id="exp-cta-cliente">Área do Cliente</a>
         </div>
       </div>
     </section>
@@ -4267,13 +4267,13 @@ void main() {
           com total transparência sob a LGPD, Marco Civil da Internet e Código de Defesa do Consumidor.
         </p>
         <div class="cta-group">
-          <a class="cta-primary" href="/contratar?lang=pt" id="contact-cta-contratar">Contratar Plano Agora</a>
-          <a class="cta-secondary" href="/planos?lang=pt" id="contact-cta-comparar">Comparar Benefícios</a>
+          <a class="cta-primary" href="/contratar" id="contact-cta-contratar">Contratar Plano Agora</a>
+          <a class="cta-secondary" href="/planos" id="contact-cta-comparar">Comparar Benefícios</a>
         </div>
         <div class="legal-row">
           <span>Conformidade Legal Brasil:</span>
-          <a class="footer-link" href="/termos.html?lang=pt" id="exp-link-termos">Termos de Uso</a>
-          <a class="footer-link" href="/privacidade.html?lang=pt" id="exp-link-privacidade">Política de Privacidade (LGPD)</a>
+          <a class="footer-link" href="/termos.html" id="exp-link-termos">Termos de Uso</a>
+          <a class="footer-link" href="/privacidade.html" id="exp-link-privacidade">Política de Privacidade (LGPD)</a>
         </div>
       </div>
     </section>
@@ -4301,7 +4301,7 @@ void main() {
       </div>
       <div class="pwa-modal-actions">
         <button type="button" class="cta-primary" id="pwa-trigger-install-btn">Instalar aplicativo agora</button>
-        <a class="cta-secondary" href="/pandora-one?lang=pt" id="pwa-open-pandora">Abrir Pandora One</a>
+        <a class="cta-secondary" href="/pandora-one" id="pwa-open-pandora">Abrir Pandora One</a>
       </div>
       <p id="pwa-install-status" class="pwa-install-status" role="status" aria-live="polite"></p>
     </div>
