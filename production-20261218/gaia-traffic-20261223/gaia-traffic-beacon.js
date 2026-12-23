@@ -5,6 +5,8 @@
    unico aproximado do dia. Nao altera aparencia nem comportamento. */
 (function () {
   "use strict";
+  if (window.__gaiaTrafficBeaconSent) return;
+  window.__gaiaTrafficBeaconSent = 1;
   try {
     var TRACKED = { "/": 1, "/pandora-one": 1, "/pandora-one/": 1,
       "/cadastro.html": 1, "/cliente.html": 1, "/termos.html": 1,
