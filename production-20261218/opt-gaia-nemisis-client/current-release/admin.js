@@ -621,6 +621,13 @@
 
   // Auto-init via cookie HttpOnly (ou sessionStorage se presente)
   loadOverview(true);
+  // Atualizacao automatica: snapshot do servidor regenera a cada 1 min;
+  // sem polling a pagina ficava congelada no primeiro carregamento.
+  setInterval(() => {
+    if (document.hidden) return;
+    if ($("admin-shell").classList.contains("hidden")) return;
+    loadOverview(true).catch(() => {});
+  }, 60000);
 })();
 
 // Painel admin de usuarios (aditivo 2026-12-15)
@@ -650,4 +657,5 @@ async function loadUsersInner(){document.getElementById("users-summary").textCon
   document.getElementById("users-refresh")?.addEventListener("click",loadUsers);
   document.getElementById("users-search")?.addEventListener("input",()=>setTimeout(loadUsers,400));
   if(document.getElementById("panel-users")) loadUsers();
+  setInterval(()=>{if(!document.hidden)loadUsers();},60000);
 })();

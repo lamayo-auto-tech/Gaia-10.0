@@ -140,6 +140,7 @@
       btn.addEventListener('click', load);
     });
     setTimeout(load, 1200);
+    setInterval(function () { if (!document.hidden) load(); }, 60000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
   else bind();
