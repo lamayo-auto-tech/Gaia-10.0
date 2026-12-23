@@ -207,7 +207,7 @@
     }
 
     // Visitas sincronizadas (2026-12-23): contador proprio via overview,
-    // atualiza junto no polling de 60s. unknown = sem UA atras da Lambda
+    // atualiza junto no polling de 10s (contador lido fresco a cada overview). unknown = sem UA atras da Lambda
     // (nao provavel humano nem bot); human = beacon JS executado.
     let tBox = $("traffic-panel");
     if (!tBox) {
@@ -235,7 +235,7 @@
         mk("div", beaconOn
           ? "Beacon ativo: visitante humano real sendo medido."
           : "Beacon instalado na fonte, ainda sem hit humano registrado (página pública servida sem o beacon / cache da Lambda).", "kpi-sub"),
-        mk("div", "Atualiza a cada 60s • /planos, /assinaturas, /tax e /contratar não contadas (Lambda)", "kpi-sub"));
+        mk("div", "Atualiza a cada 10s • atualizado " + new Date().toLocaleTimeString("pt-BR") + " • /planos, /assinaturas, /tax e /contratar não contadas (Lambda)", "kpi-sub"));
     }
 
     // Infra tab: stability bars & resources
@@ -518,7 +518,7 @@
   }
 
   async function loadOverview(silentInit = false) {
-    const r = await fetch("/api/admin/overview", {
+    const r = await fetch("/api/admin/overview?_=" + Date.now(), {
       credentials: "same-origin",
       headers: authHeaders(),
       cache: "no-store"
@@ -659,22 +659,28 @@
     if (document.hidden) return;
     if ($("admin-shell").classList.contains("hidden")) return;
     loadOverview(true).catch(() => {});
-  }, 60000);
+  }, 10000);
 })();
 
 // Painel admin de usuarios (aditivo 2026-12-15)
 (function(){
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const tok=()=>sessionStorage.getItem("gaia_admin_token")||sessionStorage.getItem("gaia_session_token")||"";
-  async function loadUsers(){try{await loadUsersInner()}catch(e){const el=document.getElementById("users-summary");if(el)el.textContent="Erro ao carregar usuarios: "+(e&&e.message||e)}}
-async function loadUsersInner(){document.getElementById("users-summary").textContent="Buscando usuarios...";
+  let _usersBusy=false,_usersQueued=false;
+  async function loadUsers(manual){if(_usersBusy){if(manual)_usersQueued=true;return;}_usersBusy=true;
+    const btn=document.getElementById("users-refresh"),st=document.getElementById("users-status");
+    if(manual){if(btn){btn.disabled=true;btn.textContent="Atualizando...";}if(st)st.textContent="Atualizando usuarios "+new Date().toLocaleTimeString("pt-BR")+"...";}
+    try{await loadUsersInner();if(manual&&st)st.textContent="Usuarios atualizados "+new Date().toLocaleTimeString("pt-BR")+".";}
+    catch(e){const el=document.getElementById("users-summary");if(el)el.textContent="Erro ao carregar usuarios: "+(e&&e.message||e);if(st)st.textContent="Falha ao atualizar: "+(e&&e.message||e);}
+    finally{_usersBusy=false;if(btn){btn.disabled=false;btn.textContent="Atualizar";}if(_usersQueued){_usersQueued=false;loadUsers(true);}}}
+async function loadUsersInner(){const _s=document.getElementById("users-summary");if(_s&&!_s.dataset.loaded)_s.textContent="Buscando usuarios...";
     const q=document.getElementById("users-search")?.value||"";
-    const r=await fetch("/api/admin/users?limit=100&search="+encodeURIComponent(q),{credentials:'same-origin',headers:{Authorization:"Bearer "+tok()}});
+    const r=await fetch("/api/admin/users?limit=100&_="+Date.now()+"&search="+encodeURIComponent(q),{credentials:'same-origin',cache:'no-store',headers:{Authorization:"Bearer "+tok()}});
     const d=await r.json().catch(()=>({}));
     const tb=document.getElementById("users-tbody"); if(!tb) return;
     if(!r.ok||!d.success){document.getElementById("users-summary").textContent="Sem acesso admin ou sessao expirada ("+r.status+").";tb.innerHTML="";return;}
     const data=d.data;
-    document.getElementById("users-summary").textContent="Total: "+data.total+" | verificados: "+data.verified+" | por plano (pagina): "+JSON.stringify(data.by_plan_page||{});
+    const _el=document.getElementById("users-summary");_el.dataset.loaded="1";_el.textContent="Total: "+data.total+" | verificados: "+data.verified+" | por plano (pagina): "+JSON.stringify(data.by_plan_page||{})+" | atualizado "+new Date().toLocaleTimeString("pt-BR");
     tb.innerHTML=(data.users||[]).map(u=>"<tr><td>"+esc(u.email)+"</td><td>"+esc(u.nome)+"</td><td>"+esc(u.plan_sku)+(u.plan_status?" ("+esc(u.plan_status)+")":"")+"</td><td>"+(u.verified?"sim":"nao")+"</td><td>"+esc(String(u.criado_em||"").slice(0,10))+"</td><td><button type=\"button\" data-del=\""+esc(u.id)+"\" data-email=\""+esc(u.email)+"\">Excluir</button></td></tr>").join("");
     tb.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",async()=>{
       const email=b.getAttribute("data-email");
@@ -686,8 +692,8 @@ async function loadUsersInner(){document.getElementById("users-summary").textCon
       loadUsers();
     }));
   }
-  document.getElementById("users-refresh")?.addEventListener("click",loadUsers);
+  document.addEventListener("click",e=>{if(e.target&&e.target.id==="users-refresh"){e.preventDefault();loadUsers(true);}});
   document.getElementById("users-search")?.addEventListener("input",()=>setTimeout(loadUsers,400));
   if(document.getElementById("panel-users")) loadUsers();
-  setInterval(()=>{if(!document.hidden)loadUsers();},60000);
+  setInterval(()=>{if(!document.hidden)loadUsers();},10000);
 })();
