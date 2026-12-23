@@ -4157,7 +4157,7 @@ void main() {
         <a class="nav-pill" href="/planos?lang=pt" id="nav-planos">Planos Studio</a>
         <a class="nav-pill" href="/tax/planos?lang=pt" id="nav-tax-planos">GAIA TAX</a>
         <a class="nav-pill" href="/pandora-one?lang=pt" id="nav-pandora">Pandora One</a>
-        <a class="nav-pill nav-pill--action" href="https://astra.lamayoai.com" id="nav-astra" style="background:linear-gradient(135deg,rgba(236,72,153,.45),rgba(168,85,247,.55));border-color:rgba(236,72,153,.85);color:#fff;font-weight:700;box-shadow:0 0 18px rgba(139,92,246,.50)">Pandora Astra</a>
+        <a class="nav-pill nav-pill--action" href="https://astra.lamayoai.com" id="nav-astra" style="background:linear-gradient(135deg,rgba(124,58,237,.60),rgba(236,72,153,.65));border-color:rgba(244,114,182,.90);color:#fff;font-weight:700;box-shadow:0 0 18px rgba(139,92,246,.50)">Pandora Astra</a>
         <a class="nav-pill" href="/cadastro.html?lang=pt" id="nav-cadastro">Criar Conta</a>
         <button type="button" class="nav-pill nav-pill--action" id="pwa-install-nav-btn">Baixar App</button>
       </div>
@@ -4208,7 +4208,8 @@ void main() {
           <a class="cta-primary" href="/pandora-one?lang=pt" id="hero-cta-pandora">Testar Pandora One (10 chamadas grátis)</a>
           <a class="cta-secondary" href="/planos?lang=pt" id="hero-cta-planos">Explorar Assinaturas</a>
         </div>
-        <a class="hero-stagger" href="https://astra.lamayoai.com" id="hero-astra-card" style="display:block;margin-top:18px;padding:18px 20px;border-radius:18px;text-decoration:none;color:#fff;background:linear-gradient(135deg,rgba(236,72,153,.22),rgba(168,85,247,.34));border:1px solid rgba(236,72,153,.80);box-shadow:0 0 30px rgba(219,39,119,.50),inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(12px);transition:border-color .2s,box-shadow .2s,transform .2s">
+        <style>@keyframes gaiaAstraFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}#hero-astra-card{animation:gaiaAstraFloat 3.2s ease-in-out infinite}#nav-astra{animation:gaiaAstraFloat 3.2s ease-in-out infinite}@media (prefers-reduced-motion:reduce){#hero-astra-card,#nav-astra{animation:none}}@media (max-width:900px){#hero-astra-card,#nav-astra{animation:none}}</style>
+        <a class="hero-stagger" href="https://astra.lamayoai.com" id="hero-astra-card" style="display:block;margin-top:18px;padding:18px 20px;border-radius:18px;text-decoration:none;color:#fff;background:linear-gradient(135deg,rgba(124,58,237,.34),rgba(236,72,153,.30));border:1px solid rgba(244,114,182,.85);box-shadow:0 0 34px rgba(219,39,119,.55),0 0 18px rgba(124,58,237,.45),inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(12px);transition:border-color .2s,box-shadow .2s,transform .2s">
           <span style="display:block;font-size:.72rem;font-weight:800;letter-spacing:.18em;color:#f9a8d4">NOVO · DESTAQUE</span>
           <span style="display:block;margin-top:6px;font-size:1.45rem;font-weight:800;line-height:1.15">Pandora Astra</span>
           <span style="display:block;margin-top:8px;font-size:.95rem;line-height:1.55;color:#e9d5ff">Sua ideia vira jogo 3D, sistema, automação ou vídeo com IA — sem começar do zero. Teste grátis e planos a partir de R$ 19,90/mês.</span>
