@@ -206,6 +206,38 @@
       kpiBox.append(card);
     }
 
+    // Visitas sincronizadas (2026-12-23): contador proprio via overview,
+    // atualiza junto no polling de 60s. unknown = sem UA atras da Lambda
+    // (nao provavel humano nem bot); human = beacon JS executado.
+    let tBox = $("traffic-panel");
+    if (!tBox) {
+      tBox = mk("div", null, "kpi");
+      tBox.id = "traffic-panel";
+      kpiBox.after(tBox);
+    }
+    tBox.replaceChildren();
+    const tr = data.traffic || {};
+    if (tr.error || tr.today_views === undefined) {
+      tBox.append(mk("div", "Visitas do site", "kpi-label"),
+        mk("div", "contador indisponível", "kpi-val"),
+        mk("div", "serviço gaia-traffic não respondeu nesta leitura", "kpi-sub"));
+    } else {
+      const tk = tr.today_by_kind || {};
+      const kind = (k) => (tk[k]?.views ?? 0) + " views / " + (tk[k]?.visitors ?? 0) + " visitantes";
+      const paths = (tr.by_path || []).map((p) => p.k + " " + p.views).join(" • ");
+      const beaconOn = (tk.human?.views ?? 0) > 0;
+      tBox.append(
+        mk("div", "Visitas do site (hoje / total)", "kpi-label"),
+        mk("div", tr.today_views + " / " + tr.views + " views", "kpi-val"),
+        mk("div", "Humano (beacon): " + kind("human") + " • Bot: " + kind("bot") +
+          " • Interno: " + kind("internal") + " • Desconhecido (Lambda sem UA): " + kind("unknown"), "kpi-sub"),
+        mk("div", "Por página: " + (paths || "—"), "kpi-sub"),
+        mk("div", beaconOn
+          ? "Beacon ativo: visitante humano real sendo medido."
+          : "Beacon instalado na fonte, ainda sem hit humano registrado (página pública servida sem o beacon / cache da Lambda).", "kpi-sub"),
+        mk("div", "Atualiza a cada 60s • /planos, /assinaturas, /tax e /contratar não contadas (Lambda)", "kpi-sub"));
+    }
+
     // Infra tab: stability bars & resources
     $("history-summary").textContent = `${hist.healthy_samples ?? 0}/${hist.total ?? 0} saudáveis (${hist.healthy_percent ?? 0}%)`;
     const bars = $("stability-bars");

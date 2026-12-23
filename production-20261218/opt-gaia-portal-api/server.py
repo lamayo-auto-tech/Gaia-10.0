@@ -551,6 +551,15 @@ class Handler(BaseHTTPRequestHandler):
         snap["admin_email"] = info.get("email")
         snap["admin_role"] = info.get("role")
         snap["audit_log"] = audit if isinstance(audit, list) else []
+        # Visitas sincronizadas (2026-12-23, ordem do David): contador
+        # proprio local, leitura fresca a cada overview (polling 60s).
+        # Falha do contador nao derruba o admin.
+        try:
+            import urllib.request as _ur
+            with _ur.urlopen("http://127.0.0.1:8097/summary?days=30", timeout=3) as _r:
+                snap["traffic"] = json.loads(_r.read().decode("utf-8"))
+        except Exception:
+            snap["traffic"] = {"error": "contador_indisponivel"}
         self._log_admin(subject, "overview_read", {"source": "admin_panel"})
         return self.reply(200, {"success": True, "data": snap})
 
