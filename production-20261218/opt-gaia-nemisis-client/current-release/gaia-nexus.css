@@ -993,3 +993,11 @@ body a.gx-wa-float.gx-dynamic {
 @media (max-width:380px){
   html.gaia-ui :where(main){padding-left:10px;padding-right:10px}
 }
+
+/* === MOBILE FIX 2026-12-23 (lote 2) === */
+@media (max-width:900px){
+  .nx-topbar{flex-wrap:wrap!important;max-width:100vw!important}
+  .nx-nav{flex-wrap:wrap!important;max-width:100%!important}
+  .gaia-topbar-lang{flex:0 1 auto!important}
+  html,body{overflow-x:hidden!important}
+}

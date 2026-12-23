@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "gaia-shell-v19-20261218";
+const CACHE = "gaia-shell-v20-20261223-mobile2";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (ev) => {
   ev.waitUntil(

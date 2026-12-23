@@ -30,7 +30,7 @@
       'radial-gradient(ellipse 60% 50% at 50% 45%,rgba(14,165,233,.06),transparent 65%);}' +
       '#gaia-live-bg-canvas{display:block;width:100%;height:100%;opacity:.75;}' +
       'html[data-theme="light"] #gaia-live-bg-canvas,html[data-gaia-theme="light"] #gaia-live-bg-canvas{opacity:.65;}' +
-      'body > *:not(#gaia-live-bg-wrap):not(script):not(style):not(link){position:relative;z-index:1;}' +
+      'body > *:not(#gaia-live-bg-wrap):not(script):not(style):not(link):not(.sidebar):not(.sidebar-backdrop){position:relative;z-index:1;}' +
       'header,.topbar,.tx-header,.nx-topbar,.sidebar,.app-shell{z-index:2;}';
     document.head.appendChild(st);
   }
