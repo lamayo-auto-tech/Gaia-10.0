@@ -164,3 +164,37 @@ a:hover { text-decoration: underline; }
 .list-item { background: #080f1d; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
 .filter-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .filter-row select { width: auto; min-width: 170px; padding: 7px 10px; }
+
+/* === RESPONSIVO PADRAO ASTRA 2026-12-23 (lote 1) ===
+   Breakpoints 820/380, tabelas com scroll interno, toque 44px.
+   Desktop intocado: regras novas so dentro de @media/contencao. */
+img, video, iframe, canvas { max-width: 100%; }
+pre { max-width: 100%; overflow-x: auto; }
+.table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.data-table th, .data-table td { overflow-wrap: anywhere; }
+#users-table th, #users-table td { overflow-wrap: anywhere; }
+.kpi, .agent-card, .kv, .panel { min-width: 0; }
+.kpi-val, .agent-meta, .list-item { overflow-wrap: anywhere; }
+@media (max-width: 820px) {
+  .workspace { width: calc(100% - 20px); margin: 14px auto 40px; }
+  .topbar { padding: 10px 14px; }
+  .topbar-left, .topbar-right { min-width: 0; }
+  .kpi-strip { grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); }
+  .agents-grid { grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); }
+  .kv-grid { grid-template-columns: repeat(auto-fill, minmax(min(175px, 100%), 1fr)); }
+  .panel { padding: 14px; }
+  .data-table { min-width: 560px; }
+  button, .tab, input, select, textarea { min-height: 44px; }
+  .filter-row select { min-width: 0; flex: 1 1 160px; }
+  .auth-gate { padding: 14px; }
+  .auth-card { padding: 22px 18px; }
+}
+@media (max-width: 380px) {
+  .workspace { width: calc(100% - 12px); }
+  .panel { padding: 12px 10px; }
+  .kpi { padding: 12px; }
+  .kpi-val { font-size: 1.3rem; }
+  .auth-card { padding: 18px 14px; }
+  .tabs { gap: 6px; }
+  .tab { padding: 9px 10px; }
+}

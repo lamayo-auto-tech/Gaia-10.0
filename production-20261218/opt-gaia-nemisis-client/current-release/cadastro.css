@@ -13,3 +13,19 @@ button.secondary{background:#24344d;color:#e7eefb;border:1px solid #475b75}
 button:disabled{opacity:.55;cursor:wait}a{color:#7dd3fc}
 [hidden]{display:none!important}#status{min-height:1.4em;line-height:1.5;margin-top:16px}
 .hint{color:#9fb2cc;font-size:.88rem;margin:6px 0 0}
+
+/* === RESPONSIVO PADRAO ASTRA 2026-12-23 (lote 1) ===
+   @media proprios 820/380; cores/identidade preservadas. */
+img,video,iframe,canvas{max-width:100%}
+main{min-width:0;overflow-wrap:anywhere}
+@media (max-width:820px){
+  body{padding:14px}
+  main{padding:22px 18px}
+  input:not([type="checkbox"]),button,select{min-height:44px}
+  .consent-row label{min-height:44px;display:flex;align-items:center}
+}
+@media (max-width:380px){
+  body{padding:8px}
+  main{padding:16px 12px;border-radius:14px}
+  h1{font-size:1.4rem}
+}

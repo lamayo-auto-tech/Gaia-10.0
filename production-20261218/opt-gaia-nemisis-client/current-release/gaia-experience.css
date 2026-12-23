@@ -313,3 +313,14 @@ html.gaia-ui .gx-stage--collapsed button.gx-pill-btn,
     font-size: 0.67rem !important;
   }
 }
+
+/* === RESPONSIVO PADRAO ASTRA 2026-12-23 (lote 1) ===
+   Contencao <=820/380 sem alterar o visual desktop/3D. */
+@media (max-width:820px){
+  .gx-stage,.gx-stage-overlay,.gx-stage-top,.gx-stage-controls{min-width:0;max-width:100%}
+  .gx-stage :where(img,video,iframe,canvas){max-width:100%;height:auto}
+  .gx-stage-overlay{overflow-wrap:anywhere}
+}
+@media (max-width:380px){
+  .gx-stage-overlay{padding:10px}
+}
