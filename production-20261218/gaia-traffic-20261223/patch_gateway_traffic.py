@@ -61,7 +61,10 @@ def _traffic_hit(path, query, client_ip, user_agent, referrer):
         if path not in _TRAFFIC_PATHS:
             return
         ua = user_agent or ""
-        if not ua or _TRAFFIC_BOT_RE.search(ua):
+        # A Lambda entrega UA/query vazios ao gateway (provado 2026-12-23):
+        # sem UA nao da para filtrar bot nem deduplicar visitante; a view
+        # conta mesmo assim. Com UA real, bot conhecido nao conta.
+        if ua and _TRAFFIC_BOT_RE.search(ua):
             return
         qs = urllib.parse.parse_qs(query or "")
         day = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 3 * 3600))
@@ -74,9 +77,12 @@ def _traffic_hit(path, query, client_ip, user_agent, referrer):
             "device": ("mobile" if re.search(
                 r"mobi|android|iphone|ipad", ua, re.IGNORECASE)
                 else "desktop"),
+            # Sem UA/IP real (atras da Lambda) cada view e um visitante
+            # indistinguivel: hash unico, visitors == views (declarado).
             "visitor_hash": hashlib.sha256(
                 _TRAFFIC_SALT
-                + f"|{day}|{client_ip}|{ua}".encode()).hexdigest(),
+                + (f"|{day}|{client_ip}|{ua}".encode() if ua
+                   else _secrets.token_bytes(16))).hexdigest(),
         }
         raw = json.dumps(payload).encode()
 
@@ -120,6 +126,37 @@ HOOK = ("            if method == 'GET' and r.status == 200:\n"
 def main():
     text = GATEWAY.read_text(encoding="utf-8")
     changed = []
+    if "_TRAFFIC_PATHS" in text and "indistinguivel" not in text:
+        text = text.replace(
+            '        ua = user_agent or ""\n'
+            '        if not ua or _TRAFFIC_BOT_RE.search(ua):\n'
+            '            return',
+            '        ua = user_agent or ""\n'
+            '        # A Lambda entrega UA/query vazios ao gateway (provado '
+            '2026-12-23):\n'
+            '        # sem UA nao da para filtrar bot nem deduplicar '
+            'visitante; a view\n'
+            '        # conta mesmo assim. Com UA real, bot conhecido nao '
+            'conta.\n'
+            '        if ua and _TRAFFIC_BOT_RE.search(ua):\n'
+            '            return', 1)
+        text = text.replace(
+            '            "visitor_hash": hashlib.sha256(\n'
+            '                _TRAFFIC_SALT\n'
+            '                + f"|{day}|{client_ip}|{ua}".encode())'
+            '.hexdigest(),',
+            '            # Sem UA/IP real (atras da Lambda) cada view e um '
+            'visitante\n'
+            '            # indistinguivel: hash unico, visitors == views '
+            '(declarado).\n'
+            '            "visitor_hash": hashlib.sha256(\n'
+            '                _TRAFFIC_SALT\n'
+            '                + (f"|{day}|{client_ip}|{ua}".encode() if ua\n'
+            '                   else _secrets.token_bytes(16)))'
+            '.hexdigest(),', 1)
+        if "indistinguivel" not in text:
+            raise SystemExit("upgrade do bloco traffic falhou")
+        changed.append("traffic-block-v2")
     if "_TRAFFIC_PATHS" not in text:
         anchor = "\nclass Limiter:"
         if anchor not in text:

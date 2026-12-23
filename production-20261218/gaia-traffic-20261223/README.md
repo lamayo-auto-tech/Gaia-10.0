@@ -34,3 +34,13 @@ Health: `curl -s http://127.0.0.1:8097/healthz`
 Sem exposicao publica do endpoint.
 
 Visitas anteriores a instalacao nao sao recuperaveis pelo contador.
+
+## Limitacao provada atras da Lambda (2026-12-23)
+
+A Lambda entrega ao gateway User-Agent vazio, query vazia e IP dela
+propria. Portanto: views por pagina/dia sao exatas; visitante unico,
+origem/campanha (utm), dispositivo e idioma nao sao distinguiveis
+nesta camada (visitors == views, source=direct, device=desktop,
+lang=pt por padrao). Filtro de bot so atua quando um UA real chega.
+Medir origem/visitante real exigiria beacon no navegador ou mexer
+na Lambda, fora desta etapa.
