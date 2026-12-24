@@ -232,6 +232,132 @@ function renderMarkdown(container, markdown) {
     }
 }
 
+/* === BOTOES CHAT 2026-12-24: gostei/nao gostei, copiar, compartilhar, regenerar, parar === */
+function gaiaMsgHash(text) {
+    let h = 5381; const s = String(text || "");
+    for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+    return "m" + h.toString(36) + "-" + s.length;
+}
+function gaiaFeedbackLoad() {
+    try { return JSON.parse(localStorage.getItem("gaia-msg-feedback-v1") || "{}") || {}; } catch (_) { return {}; }
+}
+function gaiaFeedbackSave(map) {
+    try { localStorage.setItem("gaia-msg-feedback-v1", JSON.stringify(map)); } catch (_) {}
+}
+async function gaiaCopyText(text) {
+    const value = String(text || "");
+    if (!value) return false;
+    try {
+        if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(value); return true; }
+        throw new Error("clipboard");
+    } catch (_) {
+        try {
+            const ta = document.createElement("textarea");
+            ta.value = value; ta.setAttribute("readonly", "");
+            ta.style.cssText = "position:fixed;left:-9999px;top:0";
+            document.body.append(ta); ta.select();
+            const ok = document.execCommand("copy"); ta.remove(); return ok;
+        } catch (_) { return false; }
+    }
+}
+function gaiaRefreshLastMessage() {
+    const items = conversation.querySelectorAll(".message-assistant:not(.message-thinking)");
+    items.forEach(el => el.classList.remove("msg-is-last"));
+    if (items.length) items[items.length - 1].classList.add("msg-is-last");
+}
+function gaiaAddMsgActions(item, content) {
+    item._gaiaMsgText = String(content || "");
+    const en = gaiaLang() === "en";
+    const L = en
+        ? {like:"Like", dislike:"Dislike", copy:"Copy", copied:"Copied", share:"Share", regen:"Regenerate", listen:"Listen"}
+        : {like:"Gostei", dislike:"Não gostei", copy:"Copiar", copied:"Copiado", share:"Compartilhar", regen:"Regenerar", listen:"Ouvir"};
+    const bar = document.createElement("div");
+    bar.className = "msg-actions";
+    const mk = (cls, label, title) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "msg-action-btn " + cls;
+        b.textContent = label; b.title = title || label; b.setAttribute("aria-label", title || label);
+        bar.append(b); return b;
+    };
+    const likeBtn = mk("msg-like", "👍 " + L.like);
+    const dislikeBtn = mk("msg-dislike", "👎 " + L.dislike);
+    likeBtn.setAttribute("aria-pressed", "false");
+    dislikeBtn.setAttribute("aria-pressed", "false");
+    const applyFeedback = () => {
+        const saved = gaiaFeedbackLoad()[gaiaMsgHash(item._gaiaMsgText)] || "";
+        likeBtn.setAttribute("aria-pressed", saved === "like" ? "true" : "false");
+        dislikeBtn.setAttribute("aria-pressed", saved === "dislike" ? "true" : "false");
+        likeBtn.classList.toggle("is-active", saved === "like");
+        dislikeBtn.classList.toggle("is-active", saved === "dislike");
+    };
+    const setFeedback = (value) => {
+        const map = gaiaFeedbackLoad(); const key = gaiaMsgHash(item._gaiaMsgText);
+        if (map[key] === value) delete map[key]; else map[key] = value;
+        gaiaFeedbackSave(map); applyFeedback();
+        setStatus(map[key] === "like" ? (en ? "Thanks for the feedback." : "Obrigado pelo retorno.")
+            : map[key] === "dislike" ? (en ? "Feedback saved. We will improve." : "Retorno salvo. Vamos melhorar.")
+            : (en ? "Feedback removed." : "Retorno removido."));
+    };
+    likeBtn.addEventListener("click", () => setFeedback("like"));
+    dislikeBtn.addEventListener("click", () => setFeedback("dislike"));
+    applyFeedback();
+    item._gaiaRefreshFeedback = applyFeedback;
+    const listenBtn = mk("msg-listen", "🔊 " + L.listen);
+    listenBtn.addEventListener("click", () => speakText(String(item._gaiaMsgText || "")));
+    const copyBtn = mk("msg-copy", "⧉ " + L.copy);
+    copyBtn.addEventListener("click", async () => {
+        const ok = await gaiaCopyText(item._gaiaMsgText);
+        copyBtn.textContent = ok ? "✓ " + L.copied : "⧉ " + L.copy;
+        setStatus(ok ? (en ? "Response copied." : "Resposta copiada.") : (en ? "Could not copy." : "Não foi possível copiar."));
+        setTimeout(() => { copyBtn.textContent = "⧉ " + L.copy; }, 2000);
+    });
+    const shareBtn = mk("msg-share", "↗ " + L.share);
+    shareBtn.addEventListener("click", async () => {
+        const text = String(item._gaiaMsgText || "");
+        if (!text) return;
+        if (navigator.share) {
+            try { await navigator.share({title: "Pandora One", text}); return; }
+            catch (err) { if (err && err.name === "AbortError") return; }
+        }
+        const ok = await gaiaCopyText(text);
+        setStatus(ok ? (en ? "Text copied to share." : "Texto copiado para compartilhar.")
+                     : (en ? "Sharing unavailable here." : "Compartilhar indisponível aqui."));
+    });
+    const regenBtn = mk("msg-regen", "↻ " + L.regen, en ? "Regenerate last response" : "Regenerar última resposta");
+    regenBtn.addEventListener("click", () => {
+        if (busy) { setStatus(en ? "Wait for the current response or stop it first." : "Aguarde a resposta atual ou pare a geração primeiro."); return; }
+        let prev = item.previousElementSibling; let prompt = "";
+        while (prev) {
+            if (prev.classList && prev.classList.contains("message-user")) {
+                const c = prev.querySelector(".message-content");
+                prompt = c ? c.textContent.trim() : ""; break;
+            }
+            prev = prev.previousElementSibling;
+        }
+        if (!prompt) { setStatus(en ? "No previous question to regenerate." : "Sem pergunta anterior para regenerar."); return; }
+        input.value = prompt;
+        input.dispatchEvent(new Event("input"));
+        form.requestSubmit();
+    });
+    item.append(bar);
+}
+let gaiaStopBtn = null;
+function gaiaSyncStopButton(value) {
+    if (!gaiaStopBtn && send && send.parentNode) {
+        gaiaStopBtn = document.createElement("button");
+        gaiaStopBtn.type = "button"; gaiaStopBtn.id = "gaia-stop-generation";
+        gaiaStopBtn.className = "msg-stop-btn";
+        gaiaStopBtn.textContent = gaiaLang() === "en" ? "■ Stop" : "■ Parar";
+        gaiaStopBtn.title = gaiaLang() === "en" ? "Stop generating" : "Parar geração";
+        gaiaStopBtn.setAttribute("aria-label", gaiaStopBtn.title);
+        gaiaStopBtn.hidden = true;
+        gaiaStopBtn.addEventListener("click", () => { if (busy) form.requestSubmit(); });
+        send.parentNode.insertBefore(gaiaStopBtn, send);
+    }
+    if (gaiaStopBtn) gaiaStopBtn.hidden = !value;
+}
+/* === FIM BOTOES CHAT 2026-12-24 === */
+
 function addMessage(role, content) {
     welcome.hidden = true;
     conversation.hidden = false;
@@ -258,7 +384,9 @@ function addMessage(role, content) {
         speak.addEventListener("click", () => speakText(String(content)));
         head.append(speak);
     }
+    if (role === "assistant") gaiaAddMsgActions(item, content);
     conversation.append(item);
+    if (role === "assistant") gaiaRefreshLastMessage();
     scrollConversation();
     return item;
 }
@@ -301,6 +429,7 @@ function setBusy(value) {
     attachButton.disabled = value || !identity || !supportsChatTools;
     projectsButton.disabled = value || !identity || !supportsChatTools;
     send.textContent = value ? "■" : "↑";send.setAttribute("aria-label", value ? "Parar geração" : "Enviar mensagem");send.title = value ? "Parar" : "Enviar";
+    gaiaSyncStopButton(value);
 }
 
 async function request(path, options = {}) {
@@ -2921,8 +3050,10 @@ if(busy){event.preventDefault();chatStopRequested=true;if(currentChatJobId){requ
                 streamBodyEl.textContent = "";
                 renderMarkdown(streamBodyEl, result.answer);
                 const speakBtn = streamBubble.querySelector(".speak-button");
+                const finalAns = String(result.answer);
+                streamBubble._gaiaMsgText = finalAns;
+                if (streamBubble._gaiaRefreshFeedback) streamBubble._gaiaRefreshFeedback();
                 if (speakBtn) {
-                    const finalAns = String(result.answer);
                     speakBtn.onclick = () => speakText(finalAns);
                 }
                 scrollConversation();

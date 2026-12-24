@@ -944,3 +944,24 @@ html:not([data-theme="light"]) .theme-toggle-btn {
   .composer-hint{flex:1 1 100%!important;max-width:100%!important}
   .suggestions button{color:inherit}
 }
+
+/* === BOTOES CHAT 2026-12-24 === */
+.msg-actions{display:flex;flex-wrap:wrap;gap:6px;padding-left:31px;margin-top:2px}
+.msg-action-btn{border:1px solid #414141;background:transparent;color:#aaa;border-radius:14px;padding:4px 10px;font-size:11px;line-height:1.4;cursor:pointer;min-height:28px}
+.msg-action-btn:hover{background:#333;color:#fff}
+.msg-action-btn.is-active{border-color:var(--gold,#d4af37);color:var(--gold,#d4af37);background:rgba(212,175,55,.12)}
+.msg-action-btn:focus-visible,.msg-stop-btn:focus-visible{outline:2px solid var(--gold,#d4af37);outline-offset:2px}
+.msg-regen{display:none}
+.message.msg-is-last .msg-regen{display:inline-block}
+.msg-stop-btn{border:1px solid #b91c1c;background:rgba(185,28,28,.16);color:#fca5a5;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:38px;white-space:nowrap}
+.msg-stop-btn:hover{background:rgba(185,28,28,.3);color:#fff}
+html[data-theme="light"] .msg-action-btn{border-color:#cbd5e1;color:#334155}
+html[data-theme="light"] .msg-action-btn:hover{background:#e2e8f0;color:#0f172a}
+html[data-theme="light"] .msg-action-btn.is-active{border-color:#b45309;color:#b45309;background:rgba(245,158,11,.14)}
+html[data-theme="light"] .msg-stop-btn{color:#b91c1c;background:rgba(185,28,28,.08)}
+@media (max-width:900px){
+  .msg-actions{padding-left:0;gap:5px}
+  .msg-action-btn{padding:6px 9px;font-size:11.5px;min-height:34px}
+  .msg-stop-btn{padding:8px 11px}
+}
+/* === FIM BOTOES CHAT 2026-12-24 === */
