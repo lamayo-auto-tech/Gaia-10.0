@@ -227,10 +227,11 @@
       const paths = (tr.by_path || []).map((p) => p.k + " " + p.views).join(" • ");
       const beaconOn = (tk.human?.views ?? 0) > 0;
       tBox.append(
-        mk("div", "Visitas do site (hoje / total)", "kpi-label"),
-        mk("div", tr.today_views + " / " + tr.views + " views", "kpi-val"),
-        mk("div", "Humano (beacon): " + kind("human") + " • Bot: " + kind("bot") +
-          " • Interno: " + kind("internal") + " • Desconhecido (Lambda sem UA): " + kind("unknown"), "kpi-sub"),
+        mk("div", "Gente de verdade hoje (humano/beacon)", "kpi-label"),
+        mk("div", kind("human"), "kpi-val"),
+        mk("div", "Visitas do site hoje/total: " + tr.today_views + " / " + tr.views + " views", "kpi-sub"),
+        mk("div", "Googlebot: " + kind("googlebot") + " • Outros robôs: " + kind("bot") +
+          " • Interno/monitor: " + kind("internal") + " • Desconhecido: " + kind("unknown"), "kpi-sub"),
         mk("div", "Por página: " + (paths || "—"), "kpi-sub"),
         mk("div", beaconOn
           ? "Beacon ativo: visitante humano real sendo medido."

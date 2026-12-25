@@ -33,7 +33,7 @@ DB_PATH = os.environ.get("GAIA_TRAFFIC_DB",
                          "/var/lib/gaia-traffic/traffic.db")
 _SAFE_RE = re.compile(r"[^a-z0-9._-]+")
 _lock = threading.Lock()
-KINDS = ("human", "bot", "internal", "unknown")
+KINDS = ("human", "googlebot", "bot", "internal", "unknown")
 
 _BOT_RE = re.compile(
     r"bot|crawl|spider|slurp|bingpreview|facebookexternalhit|whatsapp|"
@@ -49,7 +49,8 @@ _INTERNAL_RE = re.compile(
     r"uptimerobot|pingdom|statuscake|healthcheck|health-check|"
     r"gaia-monitor|gaia-worker|muse-monitor|kube-probe|"
     r"googlehc|elb-healthchecker|datadog|newrelic|site24x7|"
-    r"betteruptime|freshping|monitis|wormly",
+    r"betteruptime|freshping|monitis|wormly|gaia-readiness|"
+    r"readiness|public-readiness|site-monitor|uptime-check",
     re.IGNORECASE)
 _BROWSER_RE = re.compile(
     r"mozilla/5\.0.*(chrome|chromium|safari|firefox|edg|opr|vivaldi|"
@@ -153,6 +154,8 @@ def classify(ua, ip, beacon=None):
     ua = ua or ""
     if ip in ("127.0.0.1", "::1") or _INTERNAL_RE.search(ua):
         return "internal"
+    if "googlebot" in ua.lower() or "google-inspectiontool" in ua.lower():
+        return "googlebot"
     if beacon:
         if beacon.get("webdriver") or _BOT_RE.search(ua):
             return "bot"
@@ -273,7 +276,7 @@ def summary(days=30):
             "COALESCE(SUM(visitors),0) visitors FROM traffic_daily "
             "WHERE day=?", (today,)).fetchone()
         return {
-            "version": 3,
+            "version": 4,
             "days": days, "since": since, "today": today,
             "views": total["views"], "visitors": total["visitors"],
             "today_views": today_row["views"],
@@ -290,9 +293,9 @@ def summary(days=30):
             "tracked_paths": sorted(TRACKED_PATHS),
             "privacy": ("contador proprio sem cookie/terceiros; IP/UA "
                         "nunca gravados; visitante=dia via hash com "
-                        "salt diario rotativo; human/bot/internal/"
-                        "unknown separados; unknown=sem UA atras da "
-                        "Lambda, nao provavel humano nem bot"),
+                        "salt diario rotativo; human/googlebot/bot/"
+                        "internal/unknown separados; human=beacon JS; "
+                        "unknown=sem UA identificavel"),
         }
     finally:
         conn.close()
@@ -318,7 +321,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlsplit(self.path)
         if parsed.path == "/healthz":
-            return self._json(200, {"status": "ok", "version": 3})
+            return self._json(200, {"status": "ok", "version": 4})
         if parsed.path == "/summary":
             try:
                 days = int(parse_qs(parsed.query).get("days", ["30"])[0])
