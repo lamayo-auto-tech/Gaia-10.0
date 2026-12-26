@@ -4157,7 +4157,7 @@ void main() {
         <a class="nav-pill" href="/planos" id="nav-planos">Planos Studio</a>
         <a class="nav-pill" href="/tax/planos" id="nav-tax-planos">GAIA TAX</a>
         <a class="nav-pill" href="/pandora-one" id="nav-pandora">Pandora One</a>
-        <a class="nav-pill nav-pill--action" href="https://astra.lamayoai.com" id="nav-astra" style="background:linear-gradient(135deg,rgba(124,58,237,.60),rgba(236,72,153,.65));border-color:rgba(244,114,182,.90);color:#fff;font-weight:700;box-shadow:0 0 18px rgba(139,92,246,.50)">Pandora Astra</a>
+        <a class="nav-pill nav-pill--action" href="https://jim.com/a/david-ferreira-74z" id="nav-astra" style="background:linear-gradient(135deg,rgba(124,58,237,.60),rgba(236,72,153,.65));border-color:rgba(244,114,182,.90);color:#fff;font-weight:700;box-shadow:0 0 18px rgba(139,92,246,.50)">ZENIQS · SEO Local</a>
         <a class="nav-pill" href="/cadastro.html" id="nav-cadastro">Criar Conta</a>
         <button type="button" class="nav-pill nav-pill--action" id="pwa-install-nav-btn">Baixar App</button>
       </div>
@@ -4180,7 +4180,7 @@ void main() {
       <a class="drawer-link" href="/planos">Planos Studio</a>
       <a class="drawer-link" href="/tax/planos">GAIA TAX</a>
       <a class="drawer-link" href="/pandora-one">Pandora One (Chat · Dev · Voz)</a>
-      <a class="drawer-link drawer-link--accent" href="https://astra.lamayoai.com">Pandora Astra (Jogo 3D · Código · Automação · Vídeo)</a>
+      <a class="drawer-link drawer-link--accent" href="https://jim.com/a/david-ferreira-74z">ZENIQS · SEO Local (Consultoria e Auditoria)</a>
       <a class="drawer-link" href="/cliente.html">Área do Cliente</a>
       <a class="drawer-link" href="/cadastro.html">Criar Conta</a>
       <button type="button" class="drawer-link drawer-link--accent" id="mobile-pwa-install-btn">Baixar Aplicativo (PWA)</button>
@@ -4209,11 +4209,11 @@ void main() {
           <a class="cta-secondary" href="/planos" id="hero-cta-planos">Explorar Assinaturas</a>
         </div>
         <style>@keyframes gaiaAstraFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}#hero-astra-card{animation:gaiaAstraFloat 3.2s ease-in-out infinite}#nav-astra{animation:gaiaAstraFloat 3.2s ease-in-out infinite}@media (prefers-reduced-motion:reduce){#hero-astra-card,#nav-astra{animation:none}}@media (max-width:900px){#hero-astra-card,#nav-astra{animation:none}}</style>
-        <a class="hero-stagger" href="https://astra.lamayoai.com" id="hero-astra-card" style="display:block;pointer-events:auto;cursor:pointer;position:relative;z-index:3;touch-action:manipulation;margin-top:18px;padding:18px 20px;border-radius:18px;text-decoration:none;color:#fff;background:linear-gradient(135deg,rgba(124,58,237,.34),rgba(236,72,153,.30));border:1px solid rgba(244,114,182,.85);box-shadow:0 0 34px rgba(219,39,119,.55),0 0 18px rgba(124,58,237,.45),inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(12px);transition:border-color .2s,box-shadow .2s,transform .2s">
+        <a class="hero-stagger" href="https://jim.com/a/david-ferreira-74z" id="hero-astra-card" style="display:block;pointer-events:auto;cursor:pointer;position:relative;z-index:3;touch-action:manipulation;margin-top:18px;padding:18px 20px;border-radius:18px;text-decoration:none;color:#fff;background:linear-gradient(135deg,rgba(124,58,237,.34),rgba(236,72,153,.30));border:1px solid rgba(244,114,182,.85);box-shadow:0 0 34px rgba(219,39,119,.55),0 0 18px rgba(124,58,237,.45),inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(12px);transition:border-color .2s,box-shadow .2s,transform .2s">
           <span style="display:block;font-size:.72rem;font-weight:800;letter-spacing:.18em;color:#f9a8d4">NOVO · DESTAQUE</span>
-          <span style="display:block;margin-top:6px;font-size:1.45rem;font-weight:800;line-height:1.15">Pandora Astra</span>
-          <span style="display:block;margin-top:8px;font-size:.95rem;line-height:1.55;color:#e9d5ff">Sua ideia vira jogo 3D, sistema, automação ou vídeo com IA — sem começar do zero. Teste grátis e planos a partir de R$ 19,90/mês.</span>
-          <span style="display:inline-block;margin-top:12px;padding:8px 16px;border-radius:999px;font-weight:800;font-size:.85rem;color:#0b0618;background:linear-gradient(90deg,#ec4899,#a855f7);color:#fff;box-shadow:0 0 18px rgba(236,72,153,.70)">Conhecer a Pandora Astra →</span>
+          <span style="display:block;margin-top:6px;font-size:1.45rem;font-weight:800;line-height:1.15">ZENIQS — Consultoria de SEO Local</span>
+          <span style="display:block;margin-top:8px;font-size:.95rem;line-height:1.55;color:#e9d5ff">Sua empresa aparecendo no Google da sua cidade: auditoria, estratégia e gestão de SEO local para atrair clientes da sua região. Pacotes a partir de R$ 280.</span>
+          <span style="display:inline-block;margin-top:12px;padding:8px 16px;border-radius:999px;font-weight:800;font-size:.85rem;color:#0b0618;background:linear-gradient(90deg,#ec4899,#a855f7);color:#fff;box-shadow:0 0 18px rgba(236,72,153,.70)">Conhecer a ZENIQS →</span>
         </a>
       </div>
     </section>
